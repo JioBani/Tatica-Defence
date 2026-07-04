@@ -19,7 +19,7 @@ namespace Scenes.Battle.Feature.Units.UnitStats
             {
                 UnitStatKind.MaxHealth                => new UnitStatMetadata(StatUnit.Integer, 1f, float.PositiveInfinity, 1f),
                 UnitStatKind.Attack                   => new UnitStatMetadata(StatUnit.Integer, 0f, float.PositiveInfinity, 0f),
-                UnitStatKind.Defense                  => new UnitStatMetadata(StatUnit.Percent, 0f, 0.95f, 0f, StatCalculationMode.SeparatedMultiplicative),
+                UnitStatKind.Defense                  => new UnitStatMetadata(StatUnit.Percent, 0f, 0.95f, 0f),
                 UnitStatKind.AttackSpeed              => new UnitStatMetadata(StatUnit.Float, 0.1f, float.PositiveInfinity, 0.1f),
                 UnitStatKind.AttackRange              => new UnitStatMetadata(StatUnit.Float, 0f, float.PositiveInfinity, 0f),
                 UnitStatKind.MoveSpeed                => new UnitStatMetadata(StatUnit.Float, 0f, float.PositiveInfinity, 0f),

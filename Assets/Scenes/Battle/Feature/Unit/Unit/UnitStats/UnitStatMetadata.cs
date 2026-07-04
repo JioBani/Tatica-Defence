@@ -18,11 +18,7 @@ namespace Scenes.Battle.Feature.Units.UnitStats
         /// <summary>성급 기준값 미입력 시 사용할 기본값.</summary>
         public float Default { get; }
 
-        /// <summary>수정자 합산 방식.</summary>
-        public StatCalculationMode CalculationMode { get; }
-
-        public UnitStatMetadata(StatUnit unit, float min, float max, float defaultValue,
-                                StatCalculationMode mode = StatCalculationMode.Additive)
+        public UnitStatMetadata(StatUnit unit, float min, float max, float defaultValue)
         {
             // 정의 자체의 오류(상한 < 하한)는 무음 통과시키지 않고 즉시 드러낸다.
             if (max < min)
@@ -35,7 +31,6 @@ namespace Scenes.Battle.Feature.Units.UnitStats
             Min = min;
             Max = max;
             Default = defaultValue;
-            CalculationMode = mode;
         }
 
         /// <summary>원시 최종값을 단위·범위 정의에 맞게 정규화한다(범위 클램프 + 정수 단위면 정수화).</summary>

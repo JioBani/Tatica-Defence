@@ -4,12 +4,6 @@ using UnityEngine;
 
 namespace Scenes.Battle.Feature.Units.UnitStats
 {
-    public enum StatCalculationMode
-    {
-        Additive,
-        SeparatedMultiplicative,
-    }
-
     public class UnitStat
     {
         private readonly UnitStatMetadata _metadata;
@@ -62,12 +56,7 @@ namespace Scenes.Battle.Feature.Units.UnitStats
 
         private void Recalculate()
         {
-            float rawValue = _metadata.CalculationMode switch
-            {
-                StatCalculationMode.Additive => CalculateAdditive(),
-                StatCalculationMode.SeparatedMultiplicative => CalculateSeparatedMultiplicative(),
-                _ => _baseValue,
-            };
+            float rawValue = CalculateAdditive();
 
             // 단위·범위 정의에 맞게 최종값을 강제한다(범위 클램프 + 정수 단위면 정수화).
             float newValue = _metadata.Normalize(rawValue);
@@ -97,23 +86,5 @@ namespace Scenes.Battle.Feature.Units.UnitStats
             return _baseValue * (1f + percentSum) + flatSum;
         }
 
-        private float CalculateSeparatedMultiplicative()
-        {
-            float increaseProduct = 1f;
-            float decreaseProduct = 1f;
-
-            foreach (var mod in _modifiers)
-            {
-                if (mod.Value > 0f)
-                    increaseProduct *= (1f - mod.Value);
-                else if (mod.Value < 0f)
-                    decreaseProduct *= (1f - Mathf.Abs(mod.Value));
-            }
-
-            float increaseResult = 1f - increaseProduct;
-            float decreaseResult = 1f - decreaseProduct;
-
-            return _baseValue + increaseResult - decreaseResult;
-        }
     }
 }

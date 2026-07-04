@@ -11,10 +11,6 @@ namespace Tests.Editor
         private static UnitStatMetadata AdditiveMeta() =>
             new UnitStatMetadata(StatUnit.Float, 0f, float.PositiveInfinity, 0f);
 
-        private static UnitStatMetadata SepMultMeta() =>
-            new UnitStatMetadata(StatUnit.Percent, 0f, float.PositiveInfinity, 0f,
-                StatCalculationMode.SeparatedMultiplicative);
-
         // ── Additive 계산 ──
 
         [Test]
@@ -64,54 +60,6 @@ namespace Tests.Editor
             stat.AddModifier(new StatModifier("a", StatModifierType.Percent, 0.3f));
             stat.AddModifier(new StatModifier("b", StatModifierType.Percent, 0.2f));
             Assert.AreEqual(150f, stat.CurrentValue, 0.01f);
-        }
-
-        // ── SeparatedMultiplicative 계산 ──
-
-        [Test]
-        public void SeparatedMult_SingleIncrease()
-        {
-            // base=0, +30% → 0 + 0.3 = 0.3
-            var stat = new UnitStat(SepMultMeta());
-            stat.SetBaseValue(0f);
-            stat.AddModifier(new StatModifier("armor", StatModifierType.Flat, 0.3f));
-            Assert.AreEqual(0.3f, stat.CurrentValue, 0.001f);
-        }
-
-        [Test]
-        public void SeparatedMult_MultipleIncreases()
-        {
-            // base=0, +30%, +20% → 1 - (1-0.3)(1-0.2) = 0.44
-            var stat = new UnitStat(SepMultMeta());
-            stat.SetBaseValue(0f);
-            stat.AddModifier(new StatModifier("a", StatModifierType.Flat, 0.3f));
-            stat.AddModifier(new StatModifier("b", StatModifierType.Flat, 0.2f));
-            Assert.AreEqual(0.44f, stat.CurrentValue, 0.001f);
-        }
-
-        [Test]
-        public void SeparatedMult_IncreaseAndDecrease()
-        {
-            // 기획서 예시: base=0, +30%, +20%, -10%
-            // 증가: 1 - (1-0.3)(1-0.2) = 0.44
-            // 감소: 1 - (1-0.1) = 0.10
-            // 최종: 0 + 0.44 - 0.10 = 0.34
-            var stat = new UnitStat(SepMultMeta());
-            stat.SetBaseValue(0f);
-            stat.AddModifier(new StatModifier("a", StatModifierType.Flat, 0.3f));
-            stat.AddModifier(new StatModifier("b", StatModifierType.Flat, 0.2f));
-            stat.AddModifier(new StatModifier("debuff", StatModifierType.Flat, -0.1f));
-            Assert.AreEqual(0.34f, stat.CurrentValue, 0.001f);
-        }
-
-        [Test]
-        public void SeparatedMult_WithBaseValue()
-        {
-            // base=0.2, +30% → 0.2 + 0.3 = 0.5
-            var stat = new UnitStat(SepMultMeta());
-            stat.SetBaseValue(0.2f);
-            stat.AddModifier(new StatModifier("a", StatModifierType.Flat, 0.3f));
-            Assert.AreEqual(0.5f, stat.CurrentValue, 0.001f);
         }
 
         // ── 수정자 추가/제거 ──

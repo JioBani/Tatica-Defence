@@ -105,7 +105,7 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
         private void ApplyModifier()
         {
             // 받는 피해 감소 스탯 제거(10종 정정)로, 생존하는 경감성 스탯인 방어력에 의탁한다.
-            // 방어력은 증감분리 곱연산 모드라 수정자 값(양수)이 방어 비율에 가산되는 형태가 된다.
+            // 방어력은 합연산(Additive) 모드로, Flat 수정자 값이 방어 비율로 직접 합산된다.
             float value = _isAboveThreshold ? _highReduction : _lowReduction;
             _unit.StatSheet.Defense.AddModifier(
                 new StatModifier(this, StatModifierType.Flat, value));
