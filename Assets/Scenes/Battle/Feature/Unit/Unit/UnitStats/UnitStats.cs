@@ -83,7 +83,8 @@ namespace Scenes.Battle.Feature.Units.UnitStats
                     percentSum += mod.Value;
             }
 
-            return _baseValue * (1f + percentSum) + flatSum;
+            // 최종값 = (기본값 + 고정값형 수정자 합) × (1 + 비율형 수정자 합) (Req-23)
+            return (_baseValue + flatSum) * (1f + percentSum);
         }
 
     }
