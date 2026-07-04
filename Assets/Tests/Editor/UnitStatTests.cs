@@ -5,7 +5,7 @@ namespace Tests.Editor
 {
     public class UnitStatTests
     {
-        // 본 테스트는 UnitStat의 합산 계산 로직(가산/증감분리 곱연산)을 검증한다.
+        // 본 테스트는 UnitStat의 합연산 계산 로직을 검증한다.
         // 단위·범위 강제는 stat-unit-range(Task-3)에서 메타데이터로 추가됐으므로,
         // 계산 로직만 격리해 보도록 클램프·정수화가 개입하지 않는 메타데이터(실수·0~무한)를 주입한다.
         private static UnitStatMetadata AdditiveMeta() =>
@@ -43,12 +43,12 @@ namespace Tests.Editor
         [Test]
         public void Additive_MixedModifiers()
         {
-            // final = 100 * (1 + 0.3) + 20 = 150
+            // final = (100 + 20) * (1 + 0.3) = 156
             var stat = new UnitStat(AdditiveMeta());
             stat.SetBaseValue(100f);
             stat.AddModifier(new StatModifier("buff", StatModifierType.Percent, 0.3f));
             stat.AddModifier(new StatModifier("item", StatModifierType.Flat, 20f));
-            Assert.AreEqual(150f, stat.CurrentValue, 0.01f);
+            Assert.AreEqual(156f, stat.CurrentValue, 0.01f);
         }
 
         [Test]
@@ -87,7 +87,7 @@ namespace Tests.Editor
             stat.AddModifier(new StatModifier("synergy", StatModifierType.Percent, 0.1f));
 
             stat.RemoveModifiersBySource("synergy");
-            // buff만 남음: 100 * 1 + 30 = 130
+            // buff만 남음: (100 + 30) * (1 + 0) = 130
             Assert.AreEqual(130f, stat.CurrentValue, 0.01f);
         }
 
