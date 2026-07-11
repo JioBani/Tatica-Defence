@@ -34,6 +34,9 @@ namespace Scenes.Battle.Feature.Units.Attackers
 
         private AttackCast _attackCast;
 
+        /// <summary>사거리 내 후보 중 최근접 대상을 고르는 순수 선정 서비스.</summary>
+        private readonly NearestTargetSelector _nearestTargetSelector = new();
+
         private void Awake()
         {
             _circleCollider2D = GetComponent<CircleCollider2D>();
@@ -102,25 +105,31 @@ namespace Scenes.Battle.Feature.Units.Attackers
             }
         }
 
-        /// <summary>
-        /// 사거리 내 적 목록에서 유효한 타겟을 찾아 _victim으로 설정한다.
-        /// 순회 중 파괴되었거나 다운된 엔트리는 목록에서 제거한다.
-        /// </summary>
+        /// <summary>유효한 타겟이 없을 때 (재)선정을 위해 호출된다.</summary>
         private void TryAcquireTarget()
         {
+            // 재선정 전에 파괴되었거나 다운된 후보를 목록에서 제거한다.
             for (int i = _victimsInRange.Count - 1; i >= 0; i--)
             {
-                var candidate = _victimsInRange[i];
+                Victim candidate = _victimsInRange[i];
                 if (candidate == null ||
                     candidate.Unit.ActionStateController.CurrentState == ActionStateType.Downed)
                 {
                     _victimsInRange.RemoveAt(i);
-                    continue;
                 }
+            }
 
-                _victim = candidate;
+            // 남은 유효 후보 중 공격 주체에서 가장 가까운 대상을 선정한다(진입 순서가 아니라 최근접 거리).
+            Victim nearest = _nearestTargetSelector.SelectNearest(
+                transform.position,
+                _victimsInRange,
+                candidate => (Vector2)candidate.transform.position);
+
+            // 사거리 안에 유효 후보가 없으면 타겟을 잡지 못한 채로 둔다(정상 흐름 — 획득 알림 없음).
+            if (nearest != null)
+            {
+                _victim = nearest;
                 OnTargetEnter?.Invoke(_victim);
-                return;
             }
         }
 
