@@ -63,6 +63,7 @@
 | `DefenderFusionManager` | 합성 | `Assets/Scenes/Battle/Feature/Fusion/Scripts/DefenderFusionManager.cs` | 강화 합성 시도·강화량 조회(`TryEnhanceFusion`·`GetReinforcementAmount`) |
 | `FusionGroupDetector` / `EnhancementFusionDetector` | 합성 | `Assets/Scenes/Battle/Feature/Fusion/Scripts/` | Unity 의존 없이 합성/강화 그룹 판정(테스트 용이) |
 | `Attacker` (`OnAttackHitEvent`·`OnTargetEnter/Exit`) | 공격과 타겟팅 | `Assets/Scenes/Battle/Feature/Unit/Attacker/Attacker.cs` | 공격 적중/타겟 획득 구독 |
+| `NearestTargetSelector.SelectNearest` | 공격과 타겟팅 | `Assets/Scenes/Battle/Feature/Unit/Attacker/NearestTargetSelector.cs` | 후보 목록에서 원점과 가장 가까운 대상 선정 (순수 C#) |
 | `Victim.Hit` | 공격과 타겟팅 | `Assets/Scenes/Battle/Feature/Unit/Attacker/Victim.cs` | 피해 적용 + 적중 통지 |
 | `DamageCalculator.Calculate` | 데미지 계산 | `Assets/Scenes/Battle/Feature/Unit/Damage/DamageCalculator.cs` | 공격력/기본데미지에서 최종 피해 산출 |
 | `SkillCoefficientCalculator.Calculate` | 데미지 계산 | `Assets/Scenes/Battle/Feature/Unit/Damage/SkillCoefficientCalculator.cs` | 스킬 계수+시전자 스탯으로 기본 데미지 산출 |
