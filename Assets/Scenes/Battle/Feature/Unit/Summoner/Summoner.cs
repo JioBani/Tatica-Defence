@@ -15,8 +15,10 @@ namespace Scenes.Battle.Feature.Unit.Summoners
         /// <summary>소환술사 정의 데이터. OnSpawn 이후 접근 가능.</summary>
         public SummonerDefinitionData SummonerDefinition { get; private set; }
 
-        private void Awake()
+        protected override void Awake()
         {
+            // 공통 유닛 라이프사이클 배선(드래그 캐시·체력 변화→체력바 갱신·성급 변경 구독)을 먼저 적용한다.
+            base.Awake();
             ActionStateController.RegisterListener(this);
         }
 
