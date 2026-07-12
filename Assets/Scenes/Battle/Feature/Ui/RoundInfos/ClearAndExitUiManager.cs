@@ -52,7 +52,11 @@ namespace Scenes.Battle.Feature.Ui.RoundInfos
 
         private void OnDestroy()
         {
-            confirmDialogPanel.transform.DOKill();
+            // 씬 언로드(재도전 재로드 등) 시 패널이 먼저 파괴될 수 있어 파괴 여부를 확인한다.
+            if (confirmDialogPanel != null)
+            {
+                confirmDialogPanel.transform.DOKill();
+            }
         }
 
         /// <summary>엑스트라 진행 여부가 바뀔 때 호출된다.</summary>

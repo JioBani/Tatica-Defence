@@ -75,8 +75,15 @@ namespace Scenes.Battle.Feature.Unit.Castables
 
         private void OnDestroy()
         {
-            RoundManager.Instance.UnregisterListener(this);
-            actionStateController.UnregisterListener(this);
+            // 씬 언로드(재도전 재로드 등) 시 참조 대상이 먼저 파괴될 수 있어 존재를 확인한다.
+            if (RoundManager.Instance != null)
+            {
+                RoundManager.Instance.UnregisterListener(this);
+            }
+            if (actionStateController != null)
+            {
+                actionStateController.UnregisterListener(this);
+            }
         }
 
         // IStateListener<ActionStateType> 명시적 구현

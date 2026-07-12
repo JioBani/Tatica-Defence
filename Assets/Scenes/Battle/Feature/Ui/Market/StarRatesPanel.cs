@@ -31,7 +31,11 @@ namespace Scenes.Battle.Feature.Ui.Markets
 
         private void OnDisable()
         {
-            MarketManager.Instance.Level.OnChange -= UpdatePanel;
+            // 씬 언로드(재도전 재로드 등) 시 MarketManager가 먼저 파괴될 수 있어 존재를 확인한다.
+            if (MarketManager.Instance != null)
+            {
+                MarketManager.Instance.Level.OnChange -= UpdatePanel;
+            }
         }
 
         /// <summary>

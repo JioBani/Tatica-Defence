@@ -30,7 +30,11 @@ namespace Scenes.Battle.Feature.Ui.RoundInfos
 
         private void OnDestroy()
         {
-            battleWinPanel.transform.DOKill();
+            // 씬 언로드(재도전 재로드 등) 시 패널이 먼저 파괴될 수 있어 파괴 여부를 확인한다.
+            if (battleWinPanel != null)
+            {
+                battleWinPanel.transform.DOKill();
+            }
         }
 
         private void OnBattleWin(OnBattleWinEventDto _)

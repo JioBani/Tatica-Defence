@@ -27,7 +27,7 @@ namespace Scenes.Battle.Feature.Rounds
         [SerializeField] private float readyPhaseDuration = 3f;
         [SerializeField] private float endPhaseDuration = 3f;
 
-        public const int MaxFailCount = 2;
+        public const int MaxFailCount = 3;
 
         public RxValue<int> RoundFailCount { get; private set; } = new RxValue<int>(0);
 

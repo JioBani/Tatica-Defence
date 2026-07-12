@@ -33,9 +33,16 @@ namespace Scenes.Battle.Feature.Ui.RoundInfos
 
         private void OnDestroy()
         {
-            RoundManager.Instance.UnregisterListener(this);
-            // DOTween 정리
-            roundPanel.transform.DOKill();
+            // 씬 언로드(재도전 재로드 등) 시 RoundManager가 먼저 파괴될 수 있어 존재를 확인한다.
+            if (RoundManager.Instance != null)
+            {
+                RoundManager.Instance.UnregisterListener(this);
+            }
+            // DOTween 정리. 씬 언로드 시 패널이 먼저 파괴될 수 있어 파괴 여부를 확인한다.
+            if (roundPanel != null)
+            {
+                roundPanel.transform.DOKill();
+            }
         }
 
         public void OnStateEnter(PhaseType phaseType)
