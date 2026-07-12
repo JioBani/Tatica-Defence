@@ -53,6 +53,7 @@
 |------|------|----------------|-------------|
 | `RoundManager` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/RoundManager.cs` | 라운드 루프 접근·페이즈 전이 구독(`SetReady`·`GetCurrentRoundData`·`RoundIndex`·`CurrentExtraOrdinal`·`RemainingFailCount`·`IsMissionFailed`) |
 | `RoundAggressorManager.IsAllAggressorsCompleted` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/RoundAggressorManager.cs` | 현재 라운드 침략자 완료 여부 조회 |
+| `NextWaveCompositionAssembler.Assemble` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/NextWaveCompositionAssembler.cs` | `RoundData`를 종류+성급 그룹·총 마릿수 DTO로 조립. 다음 웨이브 프리뷰·상세 창 공유 지점 (순수 C#) |
 | `ExtraRoundDifficultyScaler.GetDifficultyPercent` | 라운드와 페이즈 | `Assets/Common/Data/Battlefields/ExtraRoundDifficultyScaler.cs` | 엑스트라 회차 서수·구성으로 난이도 배수(비율 수정자 값) 산출 (순수 C#) |
 | `OnMissionCompletedEventDto` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Events/RoundEvents/OnMissionCompletedEventDto.cs` | 임무 완수(승리 확정) 구독. 확정 보상(`ConfirmedMana`·`ConfirmedExperience`) 수신 시 |
 | `RoundManager.IsExtraRoundActive` (`RxValue<bool>`) | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/RoundManager.cs` | 엑스트라 구간 진입/종료 구독(UI 버튼 노출 제어 등) |
