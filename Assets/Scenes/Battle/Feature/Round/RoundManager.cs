@@ -183,7 +183,30 @@ namespace Scenes.Battle.Feature.Rounds
 
         public void StartRound()
         {
+            // 임무 완수(승리 확정) 판정은 정규 라운드가 최소 1개 있어야 정의된다. 0개 전장은 지원 대상이 아니므로 조용히 두지 않고 즉시 드러낸다.
+            if (Battlefield.Rounds.Count < 1)
+            {
+                throw new InvalidOperationException(
+                    $"[RoundManager] 전장 '{Battlefield.BattlefieldName}' 에 정규 라운드가 없다(정규 라운드는 최소 1개 필요).");
+            }
+
             StartStateBase(PhaseType.Maintenance);
+        }
+
+        /// <summary>정규 라운드를 모두 클리어해 임무가 완수되었을 때, 확정된 클리어 보상 스냅샷을 실어 임무 완수 신호를 발행한다.</summary>
+        private void PublishMissionCompleted()
+        {
+            RewardData reward = Battlefield.Reward;
+
+            // 보상 결손이면 "보상 확정" 계약이 성립하지 않으므로, 널을 확정값으로 성공처럼 전파하지 않고 즉시 드러낸다.
+            if (reward == null)
+            {
+                throw new InvalidOperationException(
+                    $"[RoundManager] 전장 '{Battlefield.BattlefieldName}' 의 클리어 보상이 설정되지 않았다(임무 완수 보상 확정 불가).");
+            }
+
+            // 발행 순간의 보상 값을 복사한 불변 스냅샷으로 싣는다(원본 변경에도 확정값 불변).
+            GlobalEventBus.Publish(new OnMissionCompletedEventDto(reward.mana, reward.experience));
         }
 
         /// <summary>현재 회차 인덱스에 해당하는 라운드 구성을 반환한다. 정규 범위 밖이면 엑스트라 기본 구성을 반환한다.</summary>
@@ -304,12 +327,20 @@ namespace Scenes.Battle.Feature.Rounds
 
                 if (CurrentState == PhaseType.End)
                 {
-                    bool isLastNormalRound = RoundIndex >= Battlefield.Rounds.Count - 1;
+                    int normalRoundCount = Battlefield.Rounds.Count;
+                    bool isLastNormalRound = RoundIndex >= normalRoundCount - 1;
                     ExtraRoundConfig extra = Battlefield.ExtraRounds;
                     bool extraEnabled = extra != null && extra.enabled;
 
-                    // 마지막 정규 라운드를 클리어했고 엑스트라가 비활성이면 전장을 종료(승리 판정은 SubFeature-28 소관, 현행 유지).
-                    // 그 외(정규가 더 남았거나 엑스트라 활성)면 다음 라운드로 이어간다 — 엑스트라 활성 전장은 끝없이 연장된다.
+                    // 정규 마지막 라운드를 막 클리어한 순간(엑스트라 여부 무관) 임무 완수(승리 확정)로 판정하고 확정 보상을 실어 신호한다.
+                    // 엑스트라 연장 중(회차가 정규 범위를 넘어선 이후)에는 이 조건이 성립하지 않아 재발행되지 않는다.
+                    if (RoundIndex == normalRoundCount - 1)
+                    {
+                        PublishMissionCompleted();
+                    }
+
+                    // 마지막 정규 라운드를 클리어했고 엑스트라가 비활성이면 전장을 종료(BattleWin), 그 외(정규가 더 남았거나 엑스트라 활성)면 다음 라운드로 연장한다.
+                    // 엑스트라 활성 전장은 이 상태 전이(정비 재진입)가 곧 엑스트라 진행 시작 신호가 되어 끝없이 연장된다.
                     bool shouldTerminate = isLastNormalRound && !extraEnabled;
                     RequestStateChange(shouldTerminate ? PhaseType.BattleWin : PhaseType.Maintenance);
                 }
