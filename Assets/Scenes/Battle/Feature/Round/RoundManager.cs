@@ -31,7 +31,22 @@ namespace Scenes.Battle.Feature.Rounds
 
         public RxValue<int> RoundFailCount { get; private set; } = new RxValue<int>(0);
 
-        public int RemainingFailCount => MaxFailCount - RoundFailCount.Value;
+        /// <summary>이번 전장에서 앞으로 더 허용되는 패배 횟수를 반환한다. 남은 패배 표기 UI가 이 값을 그대로 표기한다.</summary>
+        public int RemainingFailCount
+        {
+            get
+            {
+                // 엑스트라 구간은 잔여 패배를 0으로 취급한다(정규 구간에서 누적된 패배 횟수와 무관하게 0).
+                if (CurrentExtraOrdinal >= 0)
+                {
+                    return 0;
+                }
+                else
+                {
+                    return MaxFailCount - RoundFailCount.Value;
+                }
+            }
+        }
 
         public bool IsMissionFailed => RoundFailCount.Value >= MaxFailCount;
 
@@ -281,7 +296,16 @@ namespace Scenes.Battle.Feature.Rounds
         {
             if (CurrentState == PhaseType.Combat)
             {
-                RequestStateChange(PhaseType.RoundLose);
+                // 엑스트라 구간의 패배는 잔여 패배 0 규칙에 따라 라운드 실패(재도전) 경로를 건너뛰고,
+                // 임무는 이미 완수된 상태이므로 실패가 아니라 전장 종료(승리 정산) 흐름으로 즉시 전이한다.
+                if (CurrentExtraOrdinal >= 0)
+                {
+                    RequestStateChange(PhaseType.BattleWin);
+                }
+                else
+                {
+                    RequestStateChange(PhaseType.RoundLose);
+                }
             }
         }
 
