@@ -51,8 +51,9 @@
 
 | 헬퍼 | 소속 | 위치(파일 경로) | 이럴 때 쓴다 |
 |------|------|----------------|-------------|
-| `RoundManager` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/RoundManager.cs` | 라운드 루프 접근·페이즈 전이 구독(`SetReady`·`GetCurrentRoundData`·`RoundIndex`·`RemainingFailCount`·`IsMissionFailed`) |
+| `RoundManager` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/RoundManager.cs` | 라운드 루프 접근·페이즈 전이 구독(`SetReady`·`GetCurrentRoundData`·`RoundIndex`·`CurrentExtraOrdinal`·`RemainingFailCount`·`IsMissionFailed`) |
 | `RoundAggressorManager.IsAllAggressorsCompleted` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/RoundAggressorManager.cs` | 현재 라운드 침략자 완료 여부 조회 |
+| `ExtraRoundDifficultyScaler.GetDifficultyPercent` | 라운드와 페이즈 | `Assets/Common/Data/Battlefields/ExtraRoundDifficultyScaler.cs` | 엑스트라 회차 서수·구성으로 난이도 배수(비율 수정자 값) 산출 (순수 C#) |
 | `MarketManager` | 소환 터미널 | `Assets/Scenes/Battle/Feature/Market/Scripts/MarketManager.cs` | 소환 터미널 접근·액션(`Mana`·`BuyDefender`·`Sell`·`Reroll`·`LevelUp`·`ToggleScanLock`·`DefenderPlacementLimit`) |
 | `MarketUnitRoller` | 소환 터미널 | `Assets/Scenes/Battle/Feature/Market/Scripts/MarketUnitRoller.cs` | 등장 확률·추첨 상태 조회 |
 | `DefenderManager` | 소환수 | `Assets/Scenes/Battle/Feature/Unit/Defender/DefenderManager.cs` | 전장 소환수 조회/생성/제거(`Defenders`·`GetBattleAreaDefenders`·`GetPlacementCount`·`GenerateDefender`·`IsAllDefenderDowned`) |
