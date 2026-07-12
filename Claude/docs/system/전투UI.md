@@ -20,7 +20,9 @@
 | 스탯 표기(이름·서식) | `UnitStatKindExtensions` | `Ui/StatInfoPanel/Scripts/UnitStatKindExtensions.cs` | `UnitStatKind` → 한국어 표시명·값 서식(% / 배수 등) |
 | 라운드/페이즈 정보 표시 | `RoundUiManager` / `RoundFailCountUiManager` | `Ui/RoundInfos/RoundUiManager.cs`, `RoundFailCountUiManager.cs` | 페이즈 전환 배너, 남은 패배 횟수 표시 |
 | 엑스트라 퇴장 버튼·확인 다이얼로그 | `ClearAndExitUiManager` | `Ui/RoundInfos/ClearAndExitUiManager.cs` | `IsExtraRoundActive` 구독 → 버튼 노출/숨김. 확인 클릭 → `ConfirmExtraClearAndExit()` 위임 |
-| 전장 승리 화면 | `BattleWinUiManager` | `Ui/RoundInfos/BattleWinUiManager.cs` | `OnBattleWinEventDto` 수신 → 승리 패널 표시·확인 후 로비 전환 |
+| 전장 승리 정산 화면 | `BattleWinUiManager` | `Ui/RoundInfos/BattleWinUiManager.cs` | `OnBattleWinEventDto` 수신 → `BattleSettlementAssembler`로 정산 데이터 조립 → 정산 패널(클리어 라운드·기본 보상·엑스트라 배수) 표시·확인 후 로비 전환 |
+| 정산 표시 데이터 계약(DTO) | `BattleSettlementData` | `Ui/RoundInfos/BattleSettlementData.cs` | 전투 정보(총 클리어 라운드·도달 엑스트라 회차)와 확정 기본 보상을 불변으로 보유. 엑스트라 배수·최종 보상은 `HasFinalReward` 플래그로 게이팅(SubFeature-29 연동 전에는 false) |
+| 정산 데이터 조립 계층 | `BattleSettlementAssembler` (순수 C#) | `Ui/RoundInfos/BattleSettlementAssembler.cs` | 라운드 진행 스냅샷(`RoundIndex`·`CurrentExtraOrdinal`)과 확정 기본 보상 스냅샷을 받아 `BattleSettlementData`를 조립. SF-29 최종 보상은 선택 입력(`ExtraFinalReward?`)으로 소비 — 값 계산은 하지 않는다 |
 | 전장 패배 화면 | `BattleLoseUiManager` | `Ui/RoundInfos/BattleLoseUiManager.cs` | `OnBattleLoseEventDto` 수신 → 패배 패널 표시. 재도전(`OnRetryButtonClick`) / 로비(`OnLobbyButtonClick`) 두 선택지 제공 |
 | 소환 터미널 UI | `MarketUiManager` | `Ui/Market/MarketUiManager.cs` | 마나·배치 상한·재스캔·스캔 잠금·터미널 열기/닫기 표시·위임 |
 | 소환수 구매 슬롯 | `DefenderSlot` | `Ui/Market/DefenderSlot.cs` | 리롤된 마켓 슬롯(유닛·성급·역할군) 카드 표시 |
@@ -36,7 +38,7 @@
 
 - **시너지 정보 UI** (`Ui/SynergyInfo/`): 루트 `SynergyInfoPanel` → `SynergyListPanel`(인디케이터 바인딩) → 클릭 → `SynergyDetailPanel.Show(SynergyActivation)`. 상세는 UIToolkit(UXML/USS, `SynergyInfo/Uxml/`) 기반이며 `SynergyDetailEffectSection`(효과·티어 진행도) + `SynergyDetailMemberList`(보유 소환수) 두 일반 클래스 섹션 뷰로 분할.
 - **유닛 스탯 패널** (`Ui/StatInfoPanel/`): 진입점 `StatInfoPanel.Show(Unit)` — `OnObjectSelectedEvent` 수신으로 표시, `OnDefenderFusedEventDto` 로 갱신. `MainStats`/서브 스탯을 `StatCell` 프리팹으로 인스턴스화.
-- **라운드 정보** (`Ui/RoundInfos/`): `RoundUiManager`(페이즈 배너, `IStateListener<PhaseType>`), `RoundFailCountUiManager`(남은 패배 횟수), `BattleWinUiManager`(승리 결과·로비), `BattleLoseUiManager`(패배 결과·재도전/로비 2선택지, `OnBattleLoseEventDto` 구독), `ClearAndExitUiManager`(엑스트라 퇴장 버튼·확인 다이얼로그, `IsExtraRoundActive.OnChange` 구독).
+- **라운드 정보** (`Ui/RoundInfos/`): `RoundUiManager`(페이즈 배너, `IStateListener<PhaseType>`), `RoundFailCountUiManager`(남은 패배 횟수), `BattleWinUiManager`(정산 화면·로비 — `OnMissionCompletedEventDto`로 기본 보상 스냅샷 캐싱 후 `OnBattleWinEventDto` 수신 시 `BattleSettlementAssembler`로 조립·표시), `BattleLoseUiManager`(패배 결과·재도전/로비 2선택지, `OnBattleLoseEventDto` 구독), `ClearAndExitUiManager`(엑스트라 퇴장 버튼·확인 다이얼로그, `IsExtraRoundActive.OnChange` 구독). 정산 조립 순수 C# 계층 — `BattleSettlementAssembler`(조립), `BattleSettlementData`(불변 DTO), `ExtraFinalReward`(SF-29 결과 나르는 값 타입).
 - **소환 터미널 UI** (`Ui/Market/`): `MarketUiManager`(마나·레벨업·리롤·스캔잠금·슬라이드 토글), `DefenderSlot`(구매 카드), `StarRatesPanel`(확률), `DefenderPlacementLimitText`(배치 수), `ShopUiEventHandler`(구매 버튼 위임). 프리팹은 `Ui/Market/Prefebs/`.
 - **카메라/뷰 전환** (`Ui/`): `SwitchViewManager`(진영 전환·라운드 정보, `IStateListener<PhaseType>`), `ButtonHandler`(적 진영 미리보기 카메라 트윈).
 - **알림 stub**: `AlertManager`(`SceneSingleton`) — `Ui/AlertManager.cs`. 현재 `Debug.Log` 만 하는 placeholder.
@@ -64,6 +66,7 @@
 - **분할 의도 (Service 분리)**: `SynergyIndicatorService` 는 비율 계산만 떼어내 MonoBehaviour 밖으로 빼서 유닛 테스트를 가능하게 한 의도적 분리(주석 명시). UI 본체는 테스트 어려운 표시만 남긴다.
 - **분할 의도 (시너지 상세 UIToolkit)**: 시너지 상세만 UGUI가 아닌 UIToolkit(UXML/USS)로 구현되어, 진행도 노드/connector 의 시각 상태를 USS 클래스(`progress-node--passed/active/next` 등) 토글로 표현한다. 나머지 전투 UI는 UGUI(TMP/Image) 기반 — 혼용 상태.
 - **도메인적 의도 (시너지 표시 규칙)**: 인디케이터는 카운트 1 이상인 시너지만 노출하고, 카운트는 매니저 측 유니크 기준을 그대로 따른다. 상세의 보유 소환수 목록은 시너지 종류(소환술사 효과/소환수 특성) 분기 없이 역참조 통로만 읽어, 누적 정보 없는 시너지는 자연히 빈 목록이 된다(`SynergyDetailMemberList` 주석).
+- **분할 의도 (정산 조립 Assembler 분리)**: `BattleWinUiManager`에서 조립 책임을 `BattleSettlementAssembler`(순수 C#)로 분리해 뷰는 표시만 한다. Assembler는 RoundManager 스냅샷(전투 정보)과 확정 보상 스냅샷(이벤트 DTO)을 받아 불변 DTO를 반환하며, SF-29 연동 전까지는 `finalReward = null`을 넘겨 기본 보상만 담는다. SF-29가 `ExtraFinalReward`를 계산해 주면 같은 Assembler에 값만 채워 넣어 배수·최종 보상이 활성화되는 게이팅 구조(`HasFinalReward`).
 - **비자명한 제약/관례**:
   - `AlertManager` 는 현재 `Debug.Log` 만 하는 placeholder — 실제 토스트/알림 UI는 미구현.
   - `ShopUiEventHandler` 는 임시 데이터(`tempUnitLoadOutData`)로 소환수를 생성하며 대기석 확인 위치에 대한 TODO 가 남아 있다(실험/임시 경로).
