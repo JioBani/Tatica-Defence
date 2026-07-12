@@ -31,6 +31,9 @@ namespace Scenes.Battle.Feature.Rounds
 
         public RxValue<int> RoundFailCount { get; private set; } = new RxValue<int>(0);
 
+        /// <summary>엑스트라 구간에 진입했는지 여부. 엑스트라 전용 UI('클리어 확정 후 퇴장' 버튼 등)의 노출 제어에 구독된다.</summary>
+        public RxValue<bool> IsExtraRoundActive { get; private set; } = new RxValue<bool>(false);
+
         /// <summary>이번 전장에서 앞으로 더 허용되는 패배 횟수를 반환한다. 남은 패배 표기 UI가 이 값을 그대로 표기한다.</summary>
         public int RemainingFailCount
         {
@@ -94,7 +97,8 @@ namespace Scenes.Battle.Feature.Rounds
         private void OnEnable()
         {
             RoundFailCount.Value = 0;
-            
+            IsExtraRoundActive.Value = false;
+
             // 침략자 모두 처치 이벤트 구독
             GlobalEventBus.Subscribe<RoundAggressorCompletedEventDto>(OnAggressorAllCompleted);
 
@@ -145,10 +149,13 @@ namespace Scenes.Battle.Feature.Rounds
                     break;
 
                 case PhaseType.BattleWin:
+                    // 전장이 종료되면 엑스트라 진행 관측을 내려 엑스트라 전용 UI(퇴장 버튼 등)를 닫고, 종료 후 승리 재요청을 차단한다.
+                    IsExtraRoundActive.Value = false;
                     GlobalEventBus.Publish(new OnBattleWinEventDto());
                     break;
 
                 case PhaseType.BattleLose:
+                    IsExtraRoundActive.Value = false;
                     GlobalEventBus.Publish(new OnBattleLoseEventDto());
                     break;
             }
@@ -276,9 +283,30 @@ namespace Scenes.Battle.Feature.Rounds
             }
         }
 
+        /// <summary>엑스트라 라운드 진행 중 플레이어가 '클리어 확정 후 퇴장'을 확정했을 때 호출된다. 승리(클리어 확정)로 전장을 종료한다.</summary>
+        public void ConfirmExtraClearAndExit()
+        {
+            // 엑스트라 구간이며 아직 전장이 종료되지 않은 경우에만 승리 클리어 확정 종료를 1회 수락한다.
+            // 첫 확인으로 이미 종료(BattleWin/BattleLose)에 든 뒤의 재호출은 승리 이벤트 중복을 부르므로 배선 이상으로 보고 거부한다.
+            bool inExtra = CurrentExtraOrdinal >= 0;
+            bool alreadyEnded = CurrentState == PhaseType.BattleWin || CurrentState == PhaseType.BattleLose;
+            if (inExtra && !alreadyEnded)
+            {
+                RequestStateChange(PhaseType.BattleWin);
+            }
+            else
+            {
+                Debug.LogError(
+                    $"[RoundManager] '클리어 확정 후 퇴장'이 부적합 상태에서 호출되었다(엑스트라={inExtra}, 이미종료={alreadyEnded}, RoundIndex={RoundIndex}). 승리 종료로 전이하지 않는다.");
+            }
+        }
+
         public void IncrementRoundIndex()
         {
             RoundIndex++;
+
+            // 회차가 엑스트라 구간에 진입하면 엑스트라 전용 UI 노출을 위해 관측값을 갱신한다(RxValue라 실제 변화 시에만 통지된다).
+            IsExtraRoundActive.Value = CurrentExtraOrdinal >= 0;
         }
 
         // 라운드의 모든 침략자가 처치되었을 때
