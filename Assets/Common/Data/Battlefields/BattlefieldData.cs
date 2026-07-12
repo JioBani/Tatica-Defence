@@ -36,9 +36,14 @@ namespace Common.Data.Battlefields
         [SerializeField] private int maxRoundCount;
         public int MaxRoundCount => maxRoundCount;
 
-        [Tooltip("라운드 데이터 목록")]
+        [Tooltip("정규 라운드 데이터 목록")]
         [SerializeField] private List<RoundData> rounds = new List<RoundData>();
         public IReadOnlyList<RoundData> Rounds => rounds;
+
+        [Header("엑스트라 라운드 정보")]
+        [Tooltip("정규 클리어 후 이어지는 엑스트라(끝없는 연장) 라운드 구성")]
+        [SerializeField] private ExtraRoundConfig extraRounds = new ExtraRoundConfig();
+        public ExtraRoundConfig ExtraRounds => extraRounds;
 
         [Header("보상 정보")]
         [Tooltip("전장 클리어 보상")]
@@ -78,6 +83,29 @@ namespace Common.Data.Battlefields
         /// <summary>침략자 성급. 같은 유닛이라도 성급이 다르면 프리뷰에서 별도 항목으로 표시된다.</summary>
         [Tooltip("침략자 성급 (1~3)")]
         [Range(1, 3)] public int star = 1;
+    }
+
+    // ─────────────────────────────────────────────
+    // ExtraRoundConfig: 한 전장의 엑스트라(정규 클리어 후 끝없이 이어지는) 라운드 구성 정의.
+    // 각 엑스트라 회차는 baseRound 구성으로 스폰되며, 회차 서수가 오를수록 난이도 배수가
+    // 가팔라진다(배수 산식은 ExtraRoundDifficultyScaler 가 소유, 파라미터만 여기 데이터로 둔다).
+    // ─────────────────────────────────────────────
+    [Serializable]
+    public class ExtraRoundConfig
+    {
+        [Tooltip("엑스트라 라운드 활성 여부. 비활성 전장은 정규 클리어 후 즉시 종료된다.")]
+        public bool enabled;
+
+        [Tooltip("엑스트라 각 회차가 스폰할 기본 라운드 구성")]
+        public RoundData baseRound = new RoundData();
+
+        /// <summary>엑스트라 첫 회차(서수 0)에 적용할 기본 난이도 비율. 0 이면 정규와 동일 강도에서 시작한다.</summary>
+        [Tooltip("엑스트라 첫 회차의 기본 난이도 비율 (0 = 정규와 동일, 0.5 = +50%)")]
+        [Min(0f)] public float baseDifficultyPercent = 0f;
+
+        /// <summary>엑스트라 회차가 1 오를 때마다 누적 능력치 배율에 곱해지는 성장 계수(복리).</summary>
+        [Tooltip("엑스트라 회차당 난이도 성장 계수 (1 초과, 클수록 가파름. 예: 1.5 = 매 회차 1.5배)")]
+        [Min(1f)] public float difficultyGrowthPerRound = 1.5f;
     }
 
     [Serializable]

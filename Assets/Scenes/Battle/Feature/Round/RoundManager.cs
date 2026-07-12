@@ -186,9 +186,48 @@ namespace Scenes.Battle.Feature.Rounds
             StartStateBase(PhaseType.Maintenance);
         }
 
+        /// <summary>현재 회차 인덱스에 해당하는 라운드 구성을 반환한다. 정규 범위 밖이면 엑스트라 기본 구성을 반환한다.</summary>
         public RoundData GetCurrentRoundData()
         {
-            return Battlefield.Rounds[RoundIndex];
+            var rounds = Battlefield.Rounds;
+            int normalRoundCount = rounds.Count;
+
+            if (RoundIndex < normalRoundCount)
+            {
+                // 정규 라운드 구간.
+                return rounds[RoundIndex];
+            }
+            else
+            {
+                // 정규 범위를 벗어남 = 엑스트라 구간.
+                ExtraRoundConfig extra = Battlefield.ExtraRounds;
+
+                // 엑스트라 비활성인데 여기 도달하면 종료 분기가 어긋난 진행 불변식 위반이다 — fallback 없이 즉시 중단한다.
+                if (extra == null || !extra.enabled)
+                {
+                    throw new InvalidOperationException(
+                        $"[RoundManager] 엑스트라 비활성 전장에서 정규 범위를 벗어난 라운드 조회(RoundIndex={RoundIndex}, 정규 수={normalRoundCount}). 종료 분기 불변식이 깨졌다.");
+                }
+
+                // 엑스트라 활성인데 기본 구성이 비어 있으면 진행 불가한 데이터 셋업 오류다 — 빈 라운드로 진행하지 않고 즉시 중단한다.
+                if (extra.baseRound == null || extra.baseRound.spawnEntries == null || extra.baseRound.spawnEntries.Count == 0)
+                {
+                    throw new InvalidOperationException(
+                        $"[RoundManager] 엑스트라 활성 전장 '{Battlefield.BattlefieldName}' 의 엑스트라 기본 라운드 구성이 비어 있다. 전장 데이터를 확인하라.");
+                }
+
+                return extra.baseRound;
+            }
+        }
+
+        /// <summary>현재 라운드가 엑스트라면 0-기반 서수를, 정규면 -1 을 반환한다.</summary>
+        public int CurrentExtraOrdinal
+        {
+            get
+            {
+                int normalRoundCount = Battlefield.Rounds.Count;
+                return RoundIndex >= normalRoundCount ? RoundIndex - normalRoundCount : -1;
+            }
         }
 
         public void SetReady()
@@ -250,10 +289,7 @@ namespace Scenes.Battle.Feature.Rounds
             }
         }
 
-        /// <summary>
-        /// End 페이즈 진입 시 3초 대기 후 다음 페이즈로 전환
-        /// 마지막 라운드면 BattleWin, 아니면 Maintenance
-        /// </summary>
+        /// <summary>End 페이즈 진입 시 대기 후 다음 페이즈(종료 또는 다음 라운드)로 전환한다.</summary>
         private async UniTaskVoid WaitAndTransitionToMaintenance()
         {
             // 기존 취소 토큰 정리
@@ -268,9 +304,14 @@ namespace Scenes.Battle.Feature.Rounds
 
                 if (CurrentState == PhaseType.End)
                 {
-                    // 마지막 라운드면 BattleWin, 아니면 Maintenance
-                    bool isLastRound = RoundIndex >= Battlefield.Rounds.Count - 1;
-                    RequestStateChange(isLastRound ? PhaseType.BattleWin : PhaseType.Maintenance);
+                    bool isLastNormalRound = RoundIndex >= Battlefield.Rounds.Count - 1;
+                    ExtraRoundConfig extra = Battlefield.ExtraRounds;
+                    bool extraEnabled = extra != null && extra.enabled;
+
+                    // 마지막 정규 라운드를 클리어했고 엑스트라가 비활성이면 전장을 종료(승리 판정은 SubFeature-28 소관, 현행 유지).
+                    // 그 외(정규가 더 남았거나 엑스트라 활성)면 다음 라운드로 이어간다 — 엑스트라 활성 전장은 끝없이 연장된다.
+                    bool shouldTerminate = isLastNormalRound && !extraEnabled;
+                    RequestStateChange(shouldTerminate ? PhaseType.BattleWin : PhaseType.Maintenance);
                 }
             }
             catch (OperationCanceledException)

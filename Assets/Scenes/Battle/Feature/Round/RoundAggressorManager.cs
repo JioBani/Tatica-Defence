@@ -14,6 +14,7 @@ using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Rounds.Phases;
 using Scenes.Battle.Feature.Units;
 using Scenes.Battle.Feature.Units.ActionStates;
+using Scenes.Battle.Feature.Units.UnitStats;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -31,6 +32,9 @@ namespace Scenes.Battle.Feature.Rounds
     {
         [SerializeField] private UnitGenerator unitGenerator;
         [SerializeField] private List<Transform> spawnPoints;
+
+        /// <summary>엑스트라 라운드 회차별 난이도 배수 산식 서비스.</summary>
+        private readonly ExtraRoundDifficultyScaler _difficultyScaler = new();
 
         // 한 라운드(Combat 페이즈) 동안의 스폰 작업을 제어할 취소 토큰 소스
         private CancellationTokenSource _roundContext;
@@ -215,6 +219,9 @@ namespace Scenes.Battle.Feature.Rounds
         {
             Units.Unit unit = unitGenerator.GenerateAggressor(unitLoadOutData, star);
 
+            // 엑스트라 라운드면 회차 서수 기반 난이도 배수를 침략자 능력치에 적용한다.
+            ApplyExtraRoundDifficulty(unit);
+
             unit.transform.position = new Vector3(
                 spawnPoints[spawnPointIndex].position.x,
                 spawnPoints[spawnPointIndex].position.y,
@@ -222,6 +229,25 @@ namespace Scenes.Battle.Feature.Rounds
             );
 
             _aggressors.Add(unit);
+        }
+
+        /// <summary>엑스트라 라운드에서 스폰된 침략자에 회차별 난이도 배수를 적용한다. 정규 라운드면 아무것도 하지 않는다.</summary>
+        private void ApplyExtraRoundDifficulty(Units.Unit unit)
+        {
+            int extraOrdinal = RoundManager.Instance.CurrentExtraOrdinal;
+            // 정규 라운드(-1)면 배수를 적용하지 않는다(정상 분기).
+            if (extraOrdinal >= 0)
+            {
+                var extraConfig = RoundManager.Instance.Battlefield.ExtraRounds;
+                float difficultyPercent = _difficultyScaler.GetDifficultyPercent(extraConfig, extraOrdinal);
+
+                // 핵심 위협 능력치(최대 체력·공격력)에 비율 수정자로 배수를 부여한다. 출처는 본 매니저.
+                unit.StatSheet.MaxHealth.AddModifier(new StatModifier(this, StatModifierType.Percent, difficultyPercent));
+                unit.StatSheet.Attack.AddModifier(new StatModifier(this, StatModifierType.Percent, difficultyPercent));
+
+                // 최대 체력 배수 후, 생성 시 배수 이전 값으로 채워진 현재 체력을 늘어난 최대치에 맞춘다.
+                unit.StatSheet.RecoverFullHealth();
+            }
         }
 
         /// <summary>
