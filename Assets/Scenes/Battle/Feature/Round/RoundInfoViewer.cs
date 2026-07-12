@@ -1,11 +1,12 @@
 using System.Collections.Generic;
-using System.Linq;
+using Common.Data.Battlefields;
 using Common.Scripts.ObjectPool;
 using Common.Scripts.StateBase;
 using Common.Scripts.TransformChildrenIterator;
 using Scenes.Battle.Feature.Aggressors;
 using Scenes.Battle.Feature.Rounds.Phases;
 using Scenes.Battle.Feature.Units;
+using TMPro;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Rounds
@@ -17,8 +18,14 @@ namespace Scenes.Battle.Feature.Rounds
         /// <summary>프리뷰 슬롯의 부모 오브젝트. 자식 Transform들을 슬롯으로 사용한다.</summary>
         [SerializeField] private Transform previewSlotParent;
 
+        /// <summary>다음 웨이브 총 마릿수 요약 텍스트. 프리뷰 표시 시 전체 구성 기준으로 갱신한다.</summary>
+        [SerializeField] private TMP_Text totalCountText;
+
          private readonly List<Transform> _previewSlots = new();
         private readonly List<Feature.Units.Unit> _previewUnits = new();
+
+        /// <summary>다음 웨이브 구성을 종류+성급별 그룹·총 마릿수로 조립하는 순수 계층.</summary>
+        private readonly NextWaveCompositionAssembler _compositionAssembler = new();
 
         private void Awake()
         {
@@ -73,20 +80,16 @@ namespace Scenes.Battle.Feature.Rounds
         /// </summary>
         private void ShowRoundInfo()
         {
-            var roundData = RoundManager.Instance.GetCurrentRoundData();
-
-            var grouped = roundData.spawnEntries
-                .GroupBy(entry => (entry.aggressor.Unit.ID, entry.star))
-                .Select(group => (
-                    Aggressor: group.First().aggressor,
-                    Star: group.Key.star,
-                    Count: group.Sum(entry => entry.count)
-                ));
+            RoundData roundData = RoundManager.Instance.GetCurrentRoundData();
+            NextWaveComposition composition = _compositionAssembler.Assemble(roundData);
 
             int slotIndex = 0;
-            foreach (var group in grouped)
+            foreach (NextWaveAggressorGroup group in composition.Groups)
             {
-                if (slotIndex >= _previewSlots.Count) break;
+                if (slotIndex >= _previewSlots.Count)
+                {
+                    break;
+                }
 
                 Feature.Units.Unit unit = unitGenerator.GenerateAggressor(group.Aggressor, group.Star);
 
@@ -102,6 +105,9 @@ namespace Scenes.Battle.Feature.Rounds
                 _previewUnits.Add(unit);
                 slotIndex++;
             }
+
+            // 총 마릿수는 슬롯 절삭(초과 그룹 미표시)과 무관하게 전체 구성 기준으로 표시한다.
+            totalCountText.text = $"총 {composition.TotalCount}마리";
         }
 
         /// <summary>
@@ -116,6 +122,9 @@ namespace Scenes.Battle.Feature.Rounds
             }
 
             _previewUnits.Clear();
+
+            // 정비 이탈(전투 시작 등) 시 요약도 함께 비워 전투 중 잔여 표기가 남지 않게 한다.
+            totalCountText.text = "";
         }
     }
 }

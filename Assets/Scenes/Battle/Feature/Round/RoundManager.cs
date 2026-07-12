@@ -124,14 +124,9 @@ namespace Scenes.Battle.Feature.Rounds
             switch (phaseType)
             {
                 case PhaseType.Maintenance:
-                    if (_isRetry)
-                    {
-                        _isRetry = false;
-                    }
-                    else
-                    {
-                        IncrementRoundIndex();
-                    }
+                    // 회차 증가(재도전 스킵)는 리스너 통지 전 AdvanceRoundIndexForMaintenance()에서 처리한다.
+                    // 증분을 이 리스너 콜백에서 하면 다른 정비 리스너(다음 웨이브 프리뷰·라운드 수입)와 통지 순서가 경쟁해
+                    // 프리뷰가 증분 전 회차를 읽는 오프바이원이 발생하기 때문이다.
                     break;
 
                 case PhaseType.Ready:
@@ -212,6 +207,8 @@ namespace Scenes.Battle.Feature.Rounds
                     $"[RoundManager] 전장 '{Battlefield.BattlefieldName}' 에 정규 라운드가 없다(정규 라운드는 최소 1개 필요).");
             }
 
+            // 첫 정비 진입도 다른 정비 진입과 동일하게 회차를 먼저 확정한 뒤 리스너에 통지한다.
+            AdvanceRoundIndexForMaintenance();
             StartStateBase(PhaseType.Maintenance);
         }
 
@@ -298,6 +295,21 @@ namespace Scenes.Battle.Feature.Rounds
             {
                 Debug.LogError(
                     $"[RoundManager] '클리어 확정 후 퇴장'이 부적합 상태에서 호출되었다(엑스트라={inExtra}, 이미종료={alreadyEnded}, RoundIndex={RoundIndex}). 승리 종료로 전이하지 않는다.");
+            }
+        }
+
+        /// <summary>정비 페이즈로 진입시키기 직전에 회차 증가(재도전이면 스킵)를 확정한다.</summary>
+        private void AdvanceRoundIndexForMaintenance()
+        {
+            // 리스너 통지 전에 증분을 끝내야 정비 리스너(다음 웨이브 프리뷰·라운드 수입)가 항상 증분 후(=곧 싸울) 회차를 관측한다.
+            // 재도전이면 같은 라운드를 재플레이하므로 회차를 올리지 않는다.
+            if (_isRetry)
+            {
+                _isRetry = false;
+            }
+            else
+            {
+                IncrementRoundIndex();
             }
         }
 
@@ -394,7 +406,16 @@ namespace Scenes.Battle.Feature.Rounds
                     // 마지막 정규 라운드를 클리어했고 엑스트라가 비활성이면 전장을 종료(BattleWin), 그 외(정규가 더 남았거나 엑스트라 활성)면 다음 라운드로 연장한다.
                     // 엑스트라 활성 전장은 이 상태 전이(정비 재진입)가 곧 엑스트라 진행 시작 신호가 되어 끝없이 연장된다.
                     bool shouldTerminate = isLastNormalRound && !extraEnabled;
-                    RequestStateChange(shouldTerminate ? PhaseType.BattleWin : PhaseType.Maintenance);
+                    if (shouldTerminate)
+                    {
+                        RequestStateChange(PhaseType.BattleWin);
+                    }
+                    else
+                    {
+                        // 정비 재진입 전에 회차를 먼저 올려 프리뷰·수입이 다음 라운드 기준으로 정합되게 한다.
+                        AdvanceRoundIndexForMaintenance();
+                        RequestStateChange(PhaseType.Maintenance);
+                    }
                 }
             }
             catch (OperationCanceledException)
@@ -419,9 +440,16 @@ namespace Scenes.Battle.Feature.Rounds
 
                 if (CurrentState == PhaseType.RoundLose)
                 {
-                    RequestStateChange(IsMissionFailed
-                        ? PhaseType.BattleLose
-                        : PhaseType.Maintenance);
+                    if (IsMissionFailed)
+                    {
+                        RequestStateChange(PhaseType.BattleLose);
+                    }
+                    else
+                    {
+                        // 재도전 정비 진입 — AdvanceRoundIndexForMaintenance가 _isRetry면 증분을 스킵해 같은 라운드를 재플레이한다.
+                        AdvanceRoundIndexForMaintenance();
+                        RequestStateChange(PhaseType.Maintenance);
+                    }
                 }
             }
             catch (OperationCanceledException)
