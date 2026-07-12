@@ -20,7 +20,8 @@
 | 스탯 표기(이름·서식) | `UnitStatKindExtensions` | `Ui/StatInfoPanel/Scripts/UnitStatKindExtensions.cs` | `UnitStatKind` → 한국어 표시명·값 서식(% / 배수 등) |
 | 라운드/페이즈 정보 표시 | `RoundUiManager` / `RoundFailCountUiManager` | `Ui/RoundInfos/RoundUiManager.cs`, `RoundFailCountUiManager.cs` | 페이즈 전환 배너, 남은 패배 횟수 표시 |
 | 엑스트라 퇴장 버튼·확인 다이얼로그 | `ClearAndExitUiManager` | `Ui/RoundInfos/ClearAndExitUiManager.cs` | `IsExtraRoundActive` 구독 → 버튼 노출/숨김. 확인 클릭 → `ConfirmExtraClearAndExit()` 위임 |
-| 전장 승리·패배 화면 | `BattleWinUiManager` / `BattleLoseUiManager` | `Ui/RoundInfos/BattleWinUiManager.cs`, `BattleLoseUiManager.cs` | 승/패 이벤트 수신 → 결과 패널 표시·확인 대기 |
+| 전장 승리 화면 | `BattleWinUiManager` | `Ui/RoundInfos/BattleWinUiManager.cs` | `OnBattleWinEventDto` 수신 → 승리 패널 표시·확인 후 로비 전환 |
+| 전장 패배 화면 | `BattleLoseUiManager` | `Ui/RoundInfos/BattleLoseUiManager.cs` | `OnBattleLoseEventDto` 수신 → 패배 패널 표시. 재도전(`OnRetryButtonClick`) / 로비(`OnLobbyButtonClick`) 두 선택지 제공 |
 | 소환 터미널 UI | `MarketUiManager` | `Ui/Market/MarketUiManager.cs` | 마나·배치 상한·재스캔·스캔 잠금·터미널 열기/닫기 표시·위임 |
 | 소환수 구매 슬롯 | `DefenderSlot` | `Ui/Market/DefenderSlot.cs` | 리롤된 마켓 슬롯(유닛·성급·역할군) 카드 표시 |
 | 성급별 등장 확률 패널 | `StarRatesPanel` | `Ui/Market/StarRatesPanel.cs` | 레벨별 `StarProbabilityConfig` 확률 표시 |
@@ -35,7 +36,7 @@
 
 - **시너지 정보 UI** (`Ui/SynergyInfo/`): 루트 `SynergyInfoPanel` → `SynergyListPanel`(인디케이터 바인딩) → 클릭 → `SynergyDetailPanel.Show(SynergyActivation)`. 상세는 UIToolkit(UXML/USS, `SynergyInfo/Uxml/`) 기반이며 `SynergyDetailEffectSection`(효과·티어 진행도) + `SynergyDetailMemberList`(보유 소환수) 두 일반 클래스 섹션 뷰로 분할.
 - **유닛 스탯 패널** (`Ui/StatInfoPanel/`): 진입점 `StatInfoPanel.Show(Unit)` — `OnObjectSelectedEvent` 수신으로 표시, `OnDefenderFusedEventDto` 로 갱신. `MainStats`/서브 스탯을 `StatCell` 프리팹으로 인스턴스화.
-- **라운드 정보** (`Ui/RoundInfos/`): `RoundUiManager`(페이즈 배너, `IStateListener<PhaseType>`), `RoundFailCountUiManager`(남은 패배 횟수), `BattleWinUiManager`·`BattleLoseUiManager`(전장 결과, `OnBattleWin/LoseEventDto` 구독), `ClearAndExitUiManager`(엑스트라 퇴장 버튼·확인 다이얼로그, `IsExtraRoundActive.OnChange` 구독).
+- **라운드 정보** (`Ui/RoundInfos/`): `RoundUiManager`(페이즈 배너, `IStateListener<PhaseType>`), `RoundFailCountUiManager`(남은 패배 횟수), `BattleWinUiManager`(승리 결과·로비), `BattleLoseUiManager`(패배 결과·재도전/로비 2선택지, `OnBattleLoseEventDto` 구독), `ClearAndExitUiManager`(엑스트라 퇴장 버튼·확인 다이얼로그, `IsExtraRoundActive.OnChange` 구독).
 - **소환 터미널 UI** (`Ui/Market/`): `MarketUiManager`(마나·레벨업·리롤·스캔잠금·슬라이드 토글), `DefenderSlot`(구매 카드), `StarRatesPanel`(확률), `DefenderPlacementLimitText`(배치 수), `ShopUiEventHandler`(구매 버튼 위임). 프리팹은 `Ui/Market/Prefebs/`.
 - **카메라/뷰 전환** (`Ui/`): `SwitchViewManager`(진영 전환·라운드 정보, `IStateListener<PhaseType>`), `ButtonHandler`(적 진영 미리보기 카메라 트윈).
 - **알림 stub**: `AlertManager`(`SceneSingleton`) — `Ui/AlertManager.cs`. 현재 `Debug.Log` 만 하는 placeholder.
