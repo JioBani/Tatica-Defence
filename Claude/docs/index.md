@@ -55,6 +55,8 @@
 | `RoundAggressorManager.IsAllAggressorsCompleted` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/RoundAggressorManager.cs` | 현재 라운드 침략자 완료 여부 조회 |
 | `ExtraRoundDifficultyScaler.GetDifficultyPercent` | 라운드와 페이즈 | `Assets/Common/Data/Battlefields/ExtraRoundDifficultyScaler.cs` | 엑스트라 회차 서수·구성으로 난이도 배수(비율 수정자 값) 산출 (순수 C#) |
 | `OnMissionCompletedEventDto` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Events/RoundEvents/OnMissionCompletedEventDto.cs` | 임무 완수(승리 확정) 구독. 확정 보상(`ConfirmedMana`·`ConfirmedExperience`) 수신 시 |
+| `RoundManager.IsExtraRoundActive` (`RxValue<bool>`) | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/RoundManager.cs` | 엑스트라 구간 진입/종료 구독(UI 버튼 노출 제어 등) |
+| `RoundManager.ConfirmExtraClearAndExit()` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/RoundManager.cs` | 플레이어 '클리어 확정 후 퇴장' 확인 시 BattleWin 전이 트리거 |
 | `MarketManager` | 소환 터미널 | `Assets/Scenes/Battle/Feature/Market/Scripts/MarketManager.cs` | 소환 터미널 접근·액션(`Mana`·`BuyDefender`·`Sell`·`Reroll`·`LevelUp`·`ToggleScanLock`·`DefenderPlacementLimit`) |
 | `MarketUnitRoller` | 소환 터미널 | `Assets/Scenes/Battle/Feature/Market/Scripts/MarketUnitRoller.cs` | 등장 확률·추첨 상태 조회 |
 | `DefenderManager` | 소환수 | `Assets/Scenes/Battle/Feature/Unit/Defender/DefenderManager.cs` | 전장 소환수 조회/생성/제거(`Defenders`·`GetBattleAreaDefenders`·`GetPlacementCount`·`GenerateDefender`·`IsAllDefenderDowned`) |
