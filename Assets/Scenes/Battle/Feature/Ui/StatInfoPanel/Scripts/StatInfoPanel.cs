@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Common.Data.Skills.SkillDefinitions;
 using Common.Data.Units.UnitStatsByLevel;
 using Common.Scripts.GlobalEventBus;
 using Scenes.Battle.Feature.Events;
@@ -27,6 +28,16 @@ namespace Scenes.Battle.Feature.Ui.StatInfoPanel
         [SerializeField] private Transform statGrid;
         [SerializeField] private Transform subStatGrid;
 
+        [Header("Skill")]
+        /// <summary>스킬 섹션 루트. 스킬이 없는 유닛일 때 통째로 숨기는 토글 대상이다.</summary>
+        [SerializeField] private GameObject skillSection;
+        /// <summary>선택 유닛 스킬의 아이콘.</summary>
+        [SerializeField] private Image skillIconImage;
+        /// <summary>선택 유닛 스킬의 이름.</summary>
+        [SerializeField] private TMP_Text skillNameText;
+        /// <summary>선택 유닛 스킬의 설명(한 줄 지향).</summary>
+        [SerializeField] private TMP_Text skillDescriptionText;
+
         [Header("Positioning")]
         [SerializeField] private float positionOffsetX = 10f;
 
@@ -34,6 +45,7 @@ namespace Scenes.Battle.Feature.Ui.StatInfoPanel
 
         private Camera _camera;
         private RectTransform _rectTransform;
+        private Canvas _canvas;
         private RectTransform _canvasRect;
         private Units.Unit _currentUnit;
         private int _showFrame;
@@ -62,7 +74,8 @@ namespace Scenes.Battle.Feature.Ui.StatInfoPanel
         {
             _camera = Camera.main;
             _rectTransform = GetComponent<RectTransform>();
-            _canvasRect = GetComponentInParent<Canvas>().GetComponent<RectTransform>();
+            _canvas = GetComponentInParent<Canvas>();
+            _canvasRect = _canvas.GetComponent<RectTransform>();
 
             closeButton.onClick.AddListener(Hide);
             GlobalEventBus.Subscribe<OnObjectSelectedEvent>(OnObjectSelected);
@@ -111,12 +124,34 @@ namespace Scenes.Battle.Feature.Ui.StatInfoPanel
         {
             var definition = _currentUnit.UnitLoadOutData.Unit;
             nameText.text = definition.DisplayName;
-            illustrationImage.sprite = definition.Illustration;
+            // 일러스트 미설정(침략자 등 아트 미확정)은 상시 케이스 — 아이콘으로 폴백해 빈 사진 슬롯을 피한다.
+            // (illustrationImage는 preserveAspect로 왜곡 없이 렌더. 정식 일러스트가 채워지면 자동 승급.)
+            illustrationImage.sprite = definition.Illustration != null ? definition.Illustration : definition.Icon;
 
             UpdateStars(_currentUnit.StatSheet.Star);
             UpdateReinforcement(_currentUnit.StatSheet.Reinforcement);
 
             BindStats(_currentUnit.StatSheet);
+            BindSkill(_currentUnit.UnitLoadOutData.Skill);
+        }
+
+        /// <summary>선택된 유닛의 스킬 정보를 스킬 섹션에 표시한다. SyncDisplay에서 호출된다.</summary>
+        /// <param name="skill">현재 유닛의 스킬 정의. 스킬이 없는 유닛이면 null.</param>
+        private void BindSkill(SkillDefinitionData skill)
+        {
+            // 스킬 없는 유닛(평타 딜러·단순 침략자 등)은 정상 케이스이므로 섹션을 숨긴다.
+            if (skill == null)
+            {
+                skillSection.SetActive(false);
+            }
+            else
+            {
+                // 아이콘 미설정도 정상 가능(선택 필드) — sprite=null이면 빈 아이콘, 이름·설명은 표시.
+                skillSection.SetActive(true);
+                skillIconImage.sprite = skill.Icon;
+                skillNameText.text = skill.DisplayName;
+                skillDescriptionText.text = skill.Description;
+            }
         }
 
         private void OnDefenderFused(OnDefenderFusedEventDto evt)
@@ -149,9 +184,12 @@ namespace Scenes.Battle.Feature.Ui.StatInfoPanel
             // 레이아웃을 즉시 재계산하여 패널 높이를 확정
             LayoutRebuilder.ForceRebuildLayoutImmediate(_rectTransform);
 
-            // 스크린 좌표 → Canvas 로컬 좌표 변환
+            // 스크린 좌표 → Canvas 로컬 좌표 변환.
+            // ScreenSpace-Camera/WorldSpace 캔버스는 렌더 카메라를, Overlay 캔버스는 null 을 넘겨야 변환이 올바르다.
+            // (Overlay 에 non-null 을, Camera 에 null 을 넘기면 좌표가 폭주해 패널이 화면 밖으로 배치된다.)
+            Camera eventCamera = _canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : _canvas.worldCamera;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                _canvasRect, screenPosition, null, out var localPos);
+                _canvasRect, screenPosition, eventCamera, out var localPos);
 
             // anchor (0,0) 기준 오프셋 보정: Canvas 로컬 좌표 → 좌하단 기준 좌표
             var canvasRect = _canvasRect.rect;
