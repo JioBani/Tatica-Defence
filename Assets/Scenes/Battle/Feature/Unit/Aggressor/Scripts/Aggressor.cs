@@ -1,5 +1,7 @@
+using Common.Scripts.GlobalEventBus;
 using Common.Scripts.ObjectPool;
 using Common.Scripts.StateBase;
+using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Units.ActionStates;
 using UnityEngine;
 
@@ -51,6 +53,8 @@ namespace Scenes.Battle.Feature.Aggressors
 
         private void OnDown()
         {
+            // 처치 순간을 1회 통지한다 — 남은 침략자 수 카운트다운이 처치를 누적 집계하는 원천(풀 재사용과 무관하게 정확).
+            GlobalEventBus.Publish(new AggressorDefeatedEventDto());
             poolable.DeSpawn();
         }
 

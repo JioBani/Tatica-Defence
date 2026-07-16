@@ -7,6 +7,7 @@ using Common.Data.Units.UnitLoadOuts;
 using Common.Scripts.GlobalEventBus;
 using Common.Scripts.ObjectPool;
 using Common.Scripts.RepeatX;
+using Common.Scripts.Rxs;
 using Common.Scripts.StateBase;
 using Common.Scripts.UniTaskHandles;
 using Cysharp.Threading.Tasks;
@@ -36,6 +37,18 @@ namespace Scenes.Battle.Feature.Rounds
         /// <summary>엑스트라 라운드 회차별 난이도 배수 산식 서비스.</summary>
         private readonly ExtraRoundDifficultyScaler _difficultyScaler = new();
 
+        /// <summary>남은 침략자 수 카운트다운의 시작값(웨이브 총량)을 정비 프리뷰와 동일 출처로 계산하는 조립기.</summary>
+        private readonly NextWaveCompositionAssembler _compositionAssembler = new();
+
+        /// <summary>이번 라운드 웨이브 총량. 전투 진입 시 확정되며 남은 침략자 수 = 총량 − 처치 수의 기준이 된다.</summary>
+        private int _waveTotal;
+
+        /// <summary>이번 라운드 누적 처치 수. 처치 이벤트마다 1회 증가하며(풀 재사용 무관) 단조 감소 계약을 보장한다.</summary>
+        private int _defeatedCount;
+
+        /// <summary>처치 이벤트 구독 여부. 전투 진입/이탈에 대칭 구독·해제하며 중복을 막는다.</summary>
+        private bool _defeatedSubscribed;
+
         // 한 라운드(Combat 페이즈) 동안의 스폰 작업을 제어할 취소 토큰 소스
         private CancellationTokenSource _roundContext;
         private readonly List<Units.Unit> _aggressors = new ();
@@ -48,6 +61,12 @@ namespace Scenes.Battle.Feature.Rounds
 
         /// <summary>아직 살아있는(활성) 침략자 수(QA 관측용).</summary>
         public int RemainingAggressorCount => _aggressors.Count(aggressor => aggressor.gameObject.activeInHierarchy);
+
+        /// <summary>
+        /// UI가 구독하는 남은 침략자 수(잔여 처치 총량 = 웨이브 총량 − 누적 처치 수) 관측 표면.
+        /// 활성 수(RemainingAggressorCount)와 달리 스폰 시차와 무관하게 단조 감소해 0(전멸)까지 카운트다운한다.
+        /// </summary>
+        public RxValue<int> RemainingWaveAggressorCount { get; } = new RxValue<int>(0);
 
         private void Awake()
         {
@@ -90,6 +109,7 @@ namespace Scenes.Battle.Feature.Rounds
                 RoundManager.Instance.UnregisterListener(this);
             }
             CancelGeneration();
+            UnsubscribeDefeated();
         }
 
         private void Update()
@@ -116,6 +136,26 @@ namespace Scenes.Battle.Feature.Rounds
         private void OnRoundEnter()
         {
             RoundAggressorState = RoundAggressorState.Spawning;
+
+            // 남은 침략자 수 카운트다운의 시작값 = 이번 웨이브 총량(정비 프리뷰와 동일 출처). 처치 누적은 0에서 시작.
+            RoundData roundData = RoundManager.Instance.GetCurrentRoundData();
+            _waveTotal = _compositionAssembler.Assemble(roundData).TotalCount;
+            _defeatedCount = 0;
+            RemainingWaveAggressorCount.Value = _waveTotal;
+            SubscribeDefeated();
+
+            // [탐지 가드] 웨이브 총량(프리뷰=원시 합산)이 실효 스폰 수(엔트리당 상한 반영)와 어긋나면
+            // 카운트다운이 0(전멸)에 도달하지 못한다. 그 데이터가 들어오는 순간을 시끄럽게 드러낸다(값은 clamp 하지 않는다).
+            // 근본 수정(웨이브 총량 출처가 실효 스폰 수를 반영)은 공용 출처(NextWaveCompositionAssembler)의 별건 의무다.
+            int effectiveSpawnTotal = roundData.spawnEntries.Sum(entry => Math.Min(entry.count, MaxSpawnCountPerEntry));
+            if (_waveTotal != effectiveSpawnTotal)
+            {
+                Debug.LogError(
+                    $"[RoundAggressorManager] 웨이브 총량({_waveTotal})이 실효 스폰 수({effectiveSpawnTotal})와 다르다 — " +
+                    $"어떤 스폰 엔트리 수량이 상한({MaxSpawnCountPerEntry})을 초과한다. '남은 침략자 수'가 0에 도달하지 못하므로 " +
+                    "웨이브 총량 출처(NextWaveCompositionAssembler)가 실효 스폰 수를 반영하도록 고쳐야 한다.");
+            }
+
             GenerateAggressorByRound();
         }
 
@@ -125,6 +165,39 @@ namespace Scenes.Battle.Feature.Rounds
 
             _aggressors.Clear();
             CancelGeneration();
+            UnsubscribeDefeated();
+
+            // 남은 침략자 수 표시를 리셋한다(다음 라운드 진입 시 총량으로 다시 초기화된다).
+            _waveTotal = 0;
+            _defeatedCount = 0;
+            RemainingWaveAggressorCount.Value = 0;
+        }
+
+        /// <summary>전투 진입 시 침략자 처치 이벤트 구독을 시작한다.</summary>
+        private void SubscribeDefeated()
+        {
+            if (!_defeatedSubscribed)
+            {
+                GlobalEventBus.Subscribe<AggressorDefeatedEventDto>(OnAggressorDefeated);
+                _defeatedSubscribed = true;
+            }
+        }
+
+        /// <summary>전투 이탈·파괴 시 침략자 처치 이벤트 구독을 해제한다.</summary>
+        private void UnsubscribeDefeated()
+        {
+            if (_defeatedSubscribed)
+            {
+                GlobalEventBus.Unsubscribe<AggressorDefeatedEventDto>(OnAggressorDefeated);
+                _defeatedSubscribed = false;
+            }
+        }
+
+        /// <summary>침략자 하나가 처치될 때 호출된다. 누적 처치를 1 늘리고 남은 침략자 수를 갱신한다.</summary>
+        private void OnAggressorDefeated(AggressorDefeatedEventDto evt)
+        {
+            _defeatedCount++;
+            RemainingWaveAggressorCount.Value = _waveTotal - _defeatedCount;
         }
 
         /// <summary>
