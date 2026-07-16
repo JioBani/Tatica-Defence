@@ -19,6 +19,7 @@
 | 유닛 정보 패널 | `StatInfoPanel` / `StatCell` | `Ui/StatInfoPanel/Scripts/StatInfoPanel.cs`, `StatCell.cs` | 선택된 유닛의 능력치(메인·서브 스탯 셀)와 스킬 정보(이름·아이콘·설명)를 표시. 스킬 없는 유닛은 스킬 섹션 숨김. 합성 시 자동 갱신. 소환수·침략자 모두 동일 파이프라인 재사용 |
 | 스탯 표기(이름·서식) | `UnitStatKindExtensions` | `Ui/StatInfoPanel/Scripts/UnitStatKindExtensions.cs` | `UnitStatKind` → 한국어 표시명·값 서식(% / 배수 등) |
 | 라운드/페이즈 정보 표시 | `RoundUiManager` / `RoundFailCountUiManager` | `Ui/RoundInfos/RoundUiManager.cs`, `RoundFailCountUiManager.cs` | 페이즈 전환 배너, 남은 패배 횟수 표시 |
+| 남은 침략자 수 HUD | `RemainingAggressorCountUiManager` | `Ui/RoundInfos/RemainingAggressorCountUiManager.cs` | 전투 페이즈 진입 시 우상단 HUD 노출·`RemainingWaveAggressorCount` 구독. 이탈 시 해제·숨김 |
 | 엑스트라 퇴장 버튼·확인 다이얼로그 | `ClearAndExitUiManager` | `Ui/RoundInfos/ClearAndExitUiManager.cs` | `IsExtraRoundActive` 구독 → 버튼 노출/숨김. 확인 클릭 → `ConfirmExtraClearAndExit()` 위임 |
 | 전장 승리 정산 화면 | `BattleWinUiManager` | `Ui/RoundInfos/BattleWinUiManager.cs` | `OnBattleWinEventDto` 수신 → `BattleSettlementAssembler`로 정산 데이터 조립 → 정산 패널(클리어 라운드·기본 보상·엑스트라 배수) 표시·확인 후 로비 전환 |
 | 정산 표시 데이터 계약(DTO) | `BattleSettlementData` | `Ui/RoundInfos/BattleSettlementData.cs` | 전투 정보(총 클리어 라운드·도달 엑스트라 회차)와 확정 기본 보상을 불변으로 보유. 엑스트라 배수·최종 보상은 `HasFinalReward` 플래그로 게이팅(SubFeature-29 연동 전에는 false) |
@@ -38,7 +39,7 @@
 
 - **시너지 정보 UI** (`Ui/SynergyInfo/`): 루트 `SynergyInfoPanel` → `SynergyListPanel`(인디케이터 바인딩) → 클릭 → `SynergyDetailPanel.Show(SynergyActivation)`. 상세는 UIToolkit(UXML/USS, `SynergyInfo/Uxml/`) 기반이며 `SynergyDetailEffectSection`(효과·티어 진행도) + `SynergyDetailMemberList`(보유 소환수) 두 일반 클래스 섹션 뷰로 분할.
 - **유닛 정보 패널** (`Ui/StatInfoPanel/`): 진입점 `StatInfoPanel.Show(Unit)` — `OnObjectSelectedEvent` 수신으로 표시, `OnDefenderFusedEventDto` 로 갱신. `MainStats`/서브 스탯을 `StatCell` 프리팹으로 인스턴스화. 스킬 섹션(`skillSection` GO)은 `UnitLoadOutData.Skill`이 null이면 비활성, 있으면 아이콘·이름·설명 바인딩(`BindSkill`). 일러스트 미설정 시 아이콘으로 폴백(`preserveAspect`).
-- **라운드 정보** (`Ui/RoundInfos/`): `RoundUiManager`(페이즈 배너, `IStateListener<PhaseType>`), `RoundFailCountUiManager`(남은 패배 횟수), `BattleWinUiManager`(정산 화면·로비 — `OnMissionCompletedEventDto`로 기본 보상 스냅샷 캐싱 후 `OnBattleWinEventDto` 수신 시 `BattleSettlementAssembler`로 조립·표시), `BattleLoseUiManager`(패배 결과·재도전/로비 2선택지, `OnBattleLoseEventDto` 구독), `ClearAndExitUiManager`(엑스트라 퇴장 버튼·확인 다이얼로그, `IsExtraRoundActive.OnChange` 구독). 정산 조립 순수 C# 계층 — `BattleSettlementAssembler`(조립), `BattleSettlementData`(불변 DTO), `ExtraFinalReward`(SF-29 결과 나르는 값 타입).
+- **라운드 정보** (`Ui/RoundInfos/`): `RoundUiManager`(페이즈 배너, `IStateListener<PhaseType>`), `RoundFailCountUiManager`(남은 패배 횟수), `RemainingAggressorCountUiManager`(전투 중 남은 침략자 수 HUD — Combat 진입 시 노출·`RemainingWaveAggressorCount` 구독, 이탈 시 해제, `aggressorManager`는 Inspector 주입), `BattleWinUiManager`(정산 화면·로비 — `OnMissionCompletedEventDto`로 기본 보상 스냅샷 캐싱 후 `OnBattleWinEventDto` 수신 시 `BattleSettlementAssembler`로 조립·표시), `BattleLoseUiManager`(패배 결과·재도전/로비 2선택지, `OnBattleLoseEventDto` 구독), `ClearAndExitUiManager`(엑스트라 퇴장 버튼·확인 다이얼로그, `IsExtraRoundActive.OnChange` 구독). 정산 조립 순수 C# 계층 — `BattleSettlementAssembler`(조립), `BattleSettlementData`(불변 DTO), `ExtraFinalReward`(SF-29 결과 나르는 값 타입).
 - **소환 터미널 UI** (`Ui/Market/`): `MarketUiManager`(마나·레벨업·리롤·스캔잠금·슬라이드 토글), `DefenderSlot`(구매 카드), `StarRatesPanel`(확률), `DefenderPlacementLimitText`(배치 수), `ShopUiEventHandler`(구매 버튼 위임). 프리팹은 `Ui/Market/Prefebs/`.
 - **카메라/뷰 전환** (`Ui/`): `SwitchViewManager`(진영 전환·라운드 정보, `IStateListener<PhaseType>`), `ButtonHandler`(적 진영 미리보기 카메라 트윈).
 - **알림 stub**: `AlertManager`(`SceneSingleton`) — `Ui/AlertManager.cs`. 현재 `Debug.Log` 만 하는 placeholder.
@@ -69,6 +70,7 @@
 - **분할 의도 (정산 조립 Assembler 분리)**: `BattleWinUiManager`에서 조립 책임을 `BattleSettlementAssembler`(순수 C#)로 분리해 뷰는 표시만 한다. Assembler는 RoundManager 스냅샷(전투 정보)과 확정 보상 스냅샷(이벤트 DTO)을 받아 불변 DTO를 반환하며, SF-29 연동 전까지는 `finalReward = null`을 넘겨 기본 보상만 담는다. SF-29가 `ExtraFinalReward`를 계산해 주면 같은 Assembler에 값만 채워 넣어 배수·최종 보상이 활성화되는 게이팅 구조(`HasFinalReward`).
 - **비자명한 제약 (StatInfoPanel — 일러스트 폴백)**: `UnitDefinitionData.Illustration`이 null이면 `Icon`으로 폴백한다(침략자·아트 미확정 유닛은 상시 케이스). `illustrationImage`는 `preserveAspect = true`라 아이콘이 채워져도 비율 왜곡 없이 렌더된다. 정식 일러스트가 나중에 채워지면 소스 교체만으로 자동 승급.
 - **비자명한 제약 (StatInfoPanel — 캔버스 렌더모드별 이벤트 카메라)**: `ScreenPointToLocalPointInRectangle` 호출 시 캔버스 렌더 모드에 따라 전달 카메라가 달라야 한다. **ScreenSpaceOverlay**이면 반드시 `null`을, **ScreenSpaceCamera / WorldSpace**이면 `canvas.worldCamera`를 넘긴다. 역으로 넘기면 좌표 변환이 폭주해 패널이 화면 밖에 배치된다 — 이 분기를 건드릴 때 `_canvas.renderMode` 조건을 보존해야 한다.
+- **비자명한 제약 (RemainingAggressorCountUiManager — 싱글톤 아닌 Inspector 주입)**: `RoundAggressorManager`는 씬 단일 싱글톤이지만 `RemainingAggressorCountUiManager`는 `.Instance`로 접근하지 않고 `[SerializeField] aggressorManager`로 Inspector에서 씬 직결 주입을 받는다. `RxValue` 구독 후 첫 값은 자동 통지가 없으므로 구독 직후 `UpdateText()`를 수동 1회 호출해 초기 표시를 맞춘다.
 - **비자명한 제약/관례**:
   - `AlertManager` 는 현재 `Debug.Log` 만 하는 placeholder — 실제 토스트/알림 UI는 미구현.
   - `ShopUiEventHandler` 는 임시 데이터(`tempUnitLoadOutData`)로 소환수를 생성하며 대기석 확인 위치에 대한 TODO 가 남아 있다(실험/임시 경로).
