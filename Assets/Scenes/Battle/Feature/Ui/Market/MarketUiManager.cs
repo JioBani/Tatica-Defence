@@ -15,6 +15,9 @@ namespace Scenes.Battle.Feature.Ui.Markets
     {
         [SerializeField] private MarketManager marketManager;
         [SerializeField] private TextMeshProUGUI manaText;
+
+        /// <summary>다음 라운드 마나 수입 예상치 표시 텍스트. 현재 마나 표시와 동일 가시성으로 갱신된다.</summary>
+        [SerializeField] private TextMeshProUGUI incomeEstimateText;
         [SerializeField] private TextMeshProUGUI levelUpCostText;
         [SerializeField] private GameObject levelUpButton;
         [SerializeField] private TextMeshProUGUI scanLockText;
@@ -43,15 +46,19 @@ namespace Scenes.Battle.Feature.Ui.Markets
         private void OnEnable()
         {
             marketManager.Mana.OnChange += OnManaChange;
+            marketManager.NextRoundIncomeEstimate.OnChange += OnIncomeEstimateChange;
             marketManager.Level.OnChange += OnLevelChange;
             marketManager.IsScanLocked.OnChange += OnScanLockChange;
             marketManager.IsMarketAvailable.OnChange += OnMarketAvailableChange;
             OnLevelChange(marketManager.Level.Value);
+            // RxValue는 구독 시 초기값을 통지하지 않으므로 현재 예상치를 1회 렌더한다.
+            OnIncomeEstimateChange(marketManager.NextRoundIncomeEstimate.Value);
         }
 
         private void OnDisable()
         {
             marketManager.Mana.OnChange -= OnManaChange;
+            marketManager.NextRoundIncomeEstimate.OnChange -= OnIncomeEstimateChange;
             marketManager.Level.OnChange -= OnLevelChange;
             marketManager.IsScanLocked.OnChange -= OnScanLockChange;
             marketManager.IsMarketAvailable.OnChange -= OnMarketAvailableChange;
@@ -65,6 +72,12 @@ namespace Scenes.Battle.Feature.Ui.Markets
         private void OnManaChange(int mana)
         {
             manaText.text = $"{mana} MANA";
+        }
+
+        /// <summary>다음 라운드 수입 예상치가 바뀔 때 호출된다.</summary>
+        private void OnIncomeEstimateChange(int estimate)
+        {
+            incomeEstimateText.text = $"다음 수입 +{estimate}";
         }
 
         private void OnLevelChange(int level)

@@ -38,6 +38,9 @@ namespace Scenes.Battle.Feature.Markets
         public readonly RxValue<int> LevelUpMana = new RxValue<int>(0);
         public readonly RxValue<int> RerollMana = new RxValue<int>(2);
 
+        /// <summary>다음 라운드에 지급될 마나 수입 예상치(기본 마나 + 보유 마나 기반 이자). 실제 지급과 동일 계산 경로를 공유한다.</summary>
+        public readonly RxValue<int> NextRoundIncomeEstimate = new RxValue<int>(0);
+
         /// <summary>스캔 잠금 상태. true이면 라운드 시작 시 자동 재스캔을 스킵한다.</summary>
         public readonly RxValue<bool> IsScanLocked = new RxValue<bool>(false);
 
@@ -65,6 +68,14 @@ namespace Scenes.Battle.Feature.Markets
             _roller = new MarketUnitRoller(appearUnits, starProbabilityConfig);
 
             // TOOD: RoundManager 에 게임 시작 상태를 만들고 그곳에 콜백 등록
+            if (manaIncomeConfig == null)
+            {
+                throw new NullReferenceException("[MarketManager] ManaIncomeConfig가 할당되지 않았습니다. 예상치·실제 지급 계산이 모두 이 설정에 의존합니다.");
+            }
+            if (manaIncomeConfig.baseManaPerRound == null || manaIncomeConfig.baseManaPerRound.Length == 0)
+            {
+                throw new InvalidOperationException("[MarketManager] ManaIncomeConfig.baseManaPerRound가 비어있습니다. 기본 마나 지급·예상치가 조용히 0이 됩니다 — 설정을 확인하세요.");
+            }
             if (placementConfig == null)
                 throw new NullReferenceException("[MarketManager] PlacementConfig가 할당되지 않았습니다.");
             if (placementConfig.levelUpTable.Length == 0)
@@ -79,6 +90,10 @@ namespace Scenes.Battle.Feature.Markets
         {
             RoundManager.Instance.RegisterListener(this);
             GlobalEventBus.Subscribe<OnDefenderDragEventDto>(OnDefenderDrag);
+
+            // 보유 마나 변화(소환·리롤·환원·지급)마다 이자분이 달라지므로 예상치를 재계산한다.
+            Mana.OnChange += HandleManaChangedForEstimate;
+            RecalculateNextRoundIncomeEstimate();
         }
 
         private void OnDisable()
@@ -89,6 +104,7 @@ namespace Scenes.Battle.Feature.Markets
                 RoundManager.Instance.UnregisterListener(this);
             }
             GlobalEventBus.Unsubscribe<OnDefenderDragEventDto>(OnDefenderDrag);
+            Mana.OnChange -= HandleManaChangedForEstimate;
         }
 
         // IStateListener 명시적 구현
@@ -117,6 +133,10 @@ namespace Scenes.Battle.Feature.Markets
         {
             IsMarketAvailable.Value = true;
             Mana.Value += GetRoundStartIncome();
+
+            // 라운드 인덱스가 다음 회차로 확정된 뒤이므로 예상치를 갱신한다.
+            // 지급액이 0이면 Mana.OnChange가 울리지 않아 인덱스 전환이 반영되지 않으므로 여기서 명시적으로 재계산한다.
+            RecalculateNextRoundIncomeEstimate();
 
             if (IsScanLocked.Value)
             {
@@ -247,24 +267,39 @@ namespace Scenes.Battle.Feature.Markets
             Mana.Value += defender.UnitLoadOutData.GetRefundMana(defender.StatSheet.Star, defender.StatSheet.Reinforcement);
         }
 
+        /// <summary>정비 진입 시 현재 회차 기준으로 실제 지급할 마나 수입을 산출한다.</summary>
         private int GetRoundStartIncome()
         {
-            int roundIndex = RoundManager.Instance.RoundIndex;
-            int income = manaIncomeConfig.GetBaseMana(roundIndex);
+            return ComputeRoundStartIncome(RoundManager.Instance.RoundIndex);
+        }
 
-            // 이자
-            int steps = Mathf.Min(Mana.Value / manaIncomeConfig.manaPerInterestStep, manaIncomeConfig.maxInterest);
-            income += steps * manaIncomeConfig.interestPerStep;
+        /// <summary>주어진 회차 인덱스의 마나 수입을 계산한다 — 실제 지급·예상치가 공유하는 단일 계산 진입점.</summary>
+        private int ComputeRoundStartIncome(int roundIndex)
+        {
+            // 실제 지급과 예상치는 이 래퍼 하나로 ManaIncomeConfig 순수 계산을 공유해 산식 불일치를 원천 차단한다.
+            // 연승/연패 보너스는 현재 미반영이므로 0을 전달한다(인자가 0이면 보너스 가산 분기가 성립하지 않음).
+            return manaIncomeConfig.GetRoundStartIncome(roundIndex, Mana.Value, 0, 0);
+        }
 
-            // 연승 보너스
-            // if (winStreak > 0 && winStreak < winStreakBonusByCount.Length)
-            //     income += winStreakBonusByCount[winStreak];
+        /// <summary>보유 마나가 바뀔 때 호출된다 — 이자분 변화를 다음 라운드 수입 예상치에 반영한다.</summary>
+        private void HandleManaChangedForEstimate(int currentMana)
+        {
+            RecalculateNextRoundIncomeEstimate();
+        }
+
+        /// <summary>다음 라운드 수입 예상치를 현재 입력(다음 회차 인덱스·보유 마나)으로 재계산한다.</summary>
+        private void RecalculateNextRoundIncomeEstimate()
+        {
+            // 현재 라운드 수입은 정비 진입 시 이미 지급되었으므로, 앞으로 지급될 가장 가까운 수입은 다음 회차(RoundIndex + 1)의 것이다.
             //
-            // // 연패 보너스
-            // if (loseStreak > 0 && loseStreak < loseStreakBonusByCount.Length)
-            //     income += loseStreakBonusByCount[loseStreak];
-
-            return income;
+            // [불변식 — 재도전 경로] "승리 진행" 기준으로 +1을 사용한다. 패배 후 재도전은 회차가 증가하지 않아
+            // 다음 실제 지급이 현재 회차 기준이 되지만, 이 예상치는 재도전을 반영하지 않는다(항상 +1).
+            // 이 근사가 안전한 근거: 재도전-대기 구간은 소환 터미널이 닫혀 예상치가 관측되지 않고,
+            // 터미널이 열리는 정비 페이즈에선 +1이 항상 정확하다 — 즉 "관측 가능한 모든 상태에서 정확".
+            // ⚠ 이월 의무: 향후 재도전-대기 상태에서 터미널이 보이도록 바뀌면, 예상치를 재도전-인지로 만들거나
+            //    그 상태에서 숨겨야 한다(안 그러면 관측 불가하던 오차가 관측 가능한 오차가 된다).
+            int nextRoundIndex = RoundManager.Instance.RoundIndex + 1;
+            NextRoundIncomeEstimate.Value = ComputeRoundStartIncome(nextRoundIndex);
         }
     }
 }
