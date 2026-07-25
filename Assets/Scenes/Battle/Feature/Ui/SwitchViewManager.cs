@@ -19,7 +19,6 @@ namespace Scenes.Battle.Feature.Rounds.Ui
         [SerializeField] private bool isEnemySideView;
         [SerializeField] private TextMeshProUGUI buttonText;
         [SerializeField] private GameObject roundPanel;
-        [SerializeField] private TextMeshProUGUI roundText;
         [SerializeField] private TextMeshProUGUI roundInfoText;
         [SerializeField] private CameraControlManager cameraControlManager;
 
@@ -106,8 +105,6 @@ namespace Scenes.Battle.Feature.Rounds.Ui
         void SetRoundInfo()
         {
             RoundData roundData = RoundManager.Instance.GetCurrentRoundData();
-
-            roundText.text = $"{RoundManager.Instance.RoundIndex} 라운드";
 
             Dictionary<string, int> enemyInfos = roundData.spawnEntries
                 .GroupBy(spawn => spawn.aggressor.Unit.DisplayName)
