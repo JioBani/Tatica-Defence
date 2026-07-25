@@ -10,7 +10,10 @@ using Common.Data.Synergies;
 using Common.Scripts.GlobalEventBus;
 using Common.Scripts.StatusEffect;
 using Scenes.Battle.Feature.Events;
+using Scenes.Battle.Feature.Rounds;
+using Scenes.Battle.Feature.Rounds.Phases;
 using Scenes.Battle.Feature.Unit.Defenders;
+using UnityEngine;
 
 namespace Scenes.Battle.Feature.Synergy
 {
@@ -32,6 +35,9 @@ namespace Scenes.Battle.Feature.Synergy
 
         /// <summary>SSE가 부여된 Defender와 해당 SSE 인스턴스의 매핑. 퇴장 시 RemoveImmediate에 사용한다.</summary>
         private readonly Dictionary<Defender, SynergyStatusEffect> _appliedDefenders = new();
+
+        /// <summary>전투 중 시너지 지속 불변식의 위반 여부 판정기.</summary>
+        private readonly SynergyCombatPersistenceGuard _combatPersistenceGuard = new();
 
         protected SynergyController(SynergyActivation activation)
         {
@@ -71,12 +77,21 @@ namespace Scenes.Battle.Feature.Synergy
         }
 
         // ── Defender 이벤트 핸들러 ──
+        //
+        // 전투 중 시너지 지속 불변식:
+        //   "전투 페이즈 동안 시너지 활성 티어는 정비에서 확정된 값으로 유지된다."
+        // 시너지 효과(SSE)는 ActiveTier 구독 종속이라 티어가 유지되는 한 유지되고, 티어를 바꾸는 것은
+        // 아래 두 재계산 트리거(배치 변경·판매)뿐이다. 두 트리거의 발생원(드래그 배치·판매·합성)이 모두
+        // 정비 페이즈 전용으로 게이팅되어 있어 전투 중에는 도달하지 않는 것이 정상이다.
+        // 따라서 전투 페이즈에서 이 경로가 실행되는 것 자체가 불변식 위반이며, 가드가 이를 드러낸다.
 
         /// <summary>Defender 배치 변경 시 호출된다.</summary>
         protected virtual void HandlePlacementChanged(OnDefenderPlacementChangedEventDto dto)
         {
             if (dto.defender.HasSynergy(Definition))
             {
+                CheckCombatPersistenceInvariant("Defender 배치 변경");
+
                 if (dto.placement == Placement.BattleArea)
                 {
                     _synergyDefenders.Add(dto.defender);
@@ -99,9 +114,35 @@ namespace Scenes.Battle.Feature.Synergy
         {
             if (dto.Change == DefenderChanges.Despawn && _synergyDefenders.Remove(dto.Defender))
             {
+                CheckCombatPersistenceInvariant("Defender 소멸(판매)");
+
                 RemoveSSEFromDefender(dto.Defender);
                 Activation.Recalculate(CountUnique(_synergyDefenders));
                 GlobalEventBus.Publish(new OnSynergyRecalculatedEventDto(Activation));
+            }
+        }
+
+        // ── 전투 중 지속 불변식 점검 ──
+
+        /// <summary>시너지 재계산 트리거가 도달했을 때, 전투 중 지속 불변식 위반 여부를 점검한다.</summary>
+        /// <param name="triggerName">재계산을 유발한 트리거. 위반 로그에 남겨 원인 추적에 쓴다.</param>
+        private void CheckCombatPersistenceInvariant(string triggerName)
+        {
+            // 위반이더라도 기존 재계산 동작은 그대로 수행한다 — 본 가드는 회귀를 드러내기만 하고 런타임 동작을 바꾸지 않는다.
+            if (RoundManager.Instance == null)
+            {
+                // 라운드 소유자 부재(씬 언로드 등)로 페이즈를 확정할 수 없다. 전투로 단정하면 오탐이므로
+                // 위반으로 처리하지 않되, 정상 재계산 흐름에서는 기대되지 않는 경로이므로 조용히 넘기지 않는다.
+                Debug.LogWarning($"[SynergyController] 라운드 페이즈를 확정할 수 없어 전투 중 시너지 지속 불변식을 점검하지 못했습니다. (시너지: {Definition.DisplayName}, 트리거: {triggerName})");
+            }
+            else
+            {
+                PhaseType currentPhase = RoundManager.Instance.CurrentState;
+
+                if (_combatPersistenceGuard.IsRecalculationForbidden(currentPhase))
+                {
+                    Debug.LogError($"[SynergyController] 전투 페이즈 중 시너지 재계산이 발생했습니다 — 전투 중 시너지 지속 불변식 위반입니다. 전투 도중 시너지 효과가 끊길 수 있습니다. (시너지: {Definition.DisplayName}({Definition.Id}), 트리거: {triggerName})");
+                }
             }
         }
 
