@@ -257,17 +257,18 @@
 | SynergyCoordinator | 소환술사와 특성 구성, 전장별 시너지 연결 | Synergy/Scripts/SynergyCoordinator.cs |
 | SynergySession | 배치에 따른 단계와 효과 차이 계산 | Assets/Game/Battle/Synergies/Application/SynergySession.cs |
 | SynergyActivation | 시너지 구성 수와 활성 단계의 읽기 전용 조회 | Synergy/Scripts/SynergyActivation.cs |
-| SynergyController | Template Method 패턴. SSE 부여를 보장하고 자식이 추가 효과를 확장 | Synergy/Scripts/SynergyController.cs |
-| SynergyControllerFactory | 동작 키로 등록된 효과 구현 생성 | Synergy/Scripts/SynergyControllerFactory.cs |
-| SynergyStatusEffect\<T\> | 시너지 전용 SE 추상 클래스. ActiveTier 구독으로 티어 변경/비활성화 자체 처리 | Synergy/Scripts/SynergyStatusEffect.cs |
+| SynergyController | 소속과 활성 단계에 따라 개체별 효과 적용·회수 | Synergy/Scripts/SynergyController.cs |
+| SynergyControllerFactory | 씬에서 Bootstrap 등록 목록과 전장 객체를 연결 | Synergy/Scripts/SynergyControllerFactory.cs |
+| SynergyStatusEffect | 현재 단계로 효과를 활성화·갱신하고 해제 시 구독 정리 | Synergy/Scripts/SynergyStatusEffect.cs |
+| BattleSynergies | 시너지별 구현과 동작 키 등록 | Assets/Game/Battle/Bootstrap/BattleSynergies.cs |
 | EffectReactionQueue | 사건별 우선순위와 후속 행동 관리 | Assets/Game/Battle/Effects/Application/EffectReactionQueue.cs |
 
 ### 6.3 SE HookProvider (공격 적중 훅)
 
 | 클래스 | 역할 | 경로 |
 |--------|------|------|
-| IOnAttackHitHook | 공격 적중 시 SE에 전달되는 훅 인터페이스 | Assets/Game/Battle/Effects/Infrastructure/IOnAttackHitHook.cs |
-| OnAttackHitHookProvider | Attacker 이벤트를 구독하여 IOnAttackHitHook SE에 전달 | Assets/Game/Battle/Effects/Infrastructure/OnAttackHitHookProvider.cs |
+| IEffectReaction | 전용 효과의 사건 판정과 후속 행동 요청 | Assets/Game/Battle/Effects/Application/Contracts/IEffectReaction.cs |
+| OnAttackHitHookProvider | Attacker의 적중 사건에서 AttackHit을 꺼내 반응 대기열에 전달 | Assets/Game/Battle/Effects/Infrastructure/OnAttackHitHookProvider.cs |
 
 ---
 

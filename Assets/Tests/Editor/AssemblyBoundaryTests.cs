@@ -56,18 +56,18 @@ namespace Tatica.Tests.Editor
             "Assets/Game/Battle/Effects/Infrastructure/ActionStateHookBinder.cs",
             "Assets/Game/Battle/Effects/Infrastructure/AttackHitHookBinder.cs",
             "Assets/Game/Battle/Effects/Infrastructure/EffectHookBinder.cs",
-            "Assets/Game/Battle/Effects/Infrastructure/IOnActionStateChangedHook.cs",
-            "Assets/Game/Battle/Effects/Infrastructure/IOnAttackHitHook.cs",
+            "Assets/Game/Battle/Effects/Infrastructure/EffectReactionProvider.cs",
             "Assets/Game/Battle/Effects/Infrastructure/OnActionStateChangedHookProvider.cs",
             "Assets/Game/Battle/Effects/Infrastructure/OnAttackHitHookProvider.cs",
-            "Assets/Game/Battle/Effects/Infrastructure/UnitEffectAction.cs",
+            "Assets/Game/Battle/Effects/Infrastructure/TimedStatModifier.cs",
+            "Assets/Game/Battle/Effects/Infrastructure/UnitEffectTarget.cs",
+            "Assets/Game/Battle/Effects/Infrastructure/Contracts/IEffectReactionSource.cs",
+            "Assets/Game/Battle/Effects/Infrastructure/Contracts/UnitEffectAction.cs",
             "Assets/Game/Battle/Skills/Infrastructure/SkillCaster.cs",
-            "Assets/Game/Battle/Synergies/Infrastructure/BattleSynergies.cs",
             "Assets/Game/Battle/Synergies/Infrastructure/SynergyBinder.cs",
-            "Assets/Game/Battle/Synergies/Infrastructure/SynergyDependencies.cs",
-            "Assets/Game/Battle/Synergies/Infrastructure/SynergyRegistration.cs",
-            "Assets/Game/Battle/Synergies/Infrastructure/SynergyRegistry.cs",
+            "Assets/Game/Battle/Synergies/Infrastructure/SynergyEffectHost.cs",
             "Assets/Game/Battle/Units/Infrastructure/Mover.cs",
+            "Assets/Game/Battle/Units/Infrastructure/Contracts/SpawnedUnits.cs",
         };
 
         private static readonly string[] TestFrameworkAssemblies = { "UnityEngine.TestRunner", "UnityEditor.TestRunner" };
@@ -290,10 +290,17 @@ namespace Tatica.Tests.Editor
                 return Bootstrap;
             }
 
-            Match skillLayer = Regex.Match(path, "^Assets/Game/Skills/[^/]+/(?:(Domain|Application)|Infrastructure|Presentation)/");
-            if (skillLayer.Success)
+            // 여러 능력이 함께 쓰는 순수 구성 요소.
+            if (path.StartsWith("Assets/Game/Battle/Effects/Components/", StringComparison.Ordinal))
             {
-                return skillLayer.Groups[1].Success ? Abilities : AbilitiesUnity;
+                return Abilities;
+            }
+
+            Match abilityLayer = Regex.Match(path,
+                "^Assets/Game/(?:(?:Skills|Synergies)/[^/]+|Summoners/[^/]+/Synergy)/(?:(Domain|Application)|Infrastructure|Presentation)/");
+            if (abilityLayer.Success)
+            {
+                return abilityLayer.Groups[1].Success ? Abilities : AbilitiesUnity;
             }
 
             // 배치 칸은 기존 드래그 타입을 상속하고 HUD 큐는 기존 화면이 사용하므로 그 의존성이 이관될 때까지 기본 어셈블리에 둔다.

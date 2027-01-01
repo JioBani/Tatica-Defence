@@ -1,40 +1,52 @@
 using System;
 using System.Collections.Generic;
+using Common.Data.StatusEffects;
 using Common.Data.Synergies;
 using Common.Scripts.StatusEffect;
 using Scenes.Battle.Feature.Unit.Defenders;
+using Tatica.Battle.Synergies.Application.Contracts;
+using Tatica.Battle.Synergies.Infrastructure;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 
 namespace Scenes.Battle.Feature.Synergy
 {
     /// <summary>
     /// 시너지 하나의 효과를 소환수에게 걸고 걷는다. 누구에게 언제 걸지는 SynergySession이 판정하고 SynergyBinder가 전달한다.
-    /// 새 효과가 필요한 시너지는 상속해서 만들고 BattleSynergies에 동작 키로 등록한다.
+    /// 효과의 내용은 등록된 시너지별 구현이 정한다.
     /// </summary>
-    public abstract class SynergyController
+    public sealed class SynergyController
     {
         /// <summary>효과를 건 소환수. 풀에서 다시 나온 같은 객체와 섞이지 않도록 꺼낸 건마다 기록한다.</summary>
         private readonly Dictionary<UnitSpawnId, AppliedEffect> _applied = new();
+        private readonly ISynergyBehavior _behavior;
+        private readonly SpawnedUnits _units;
+        private readonly SummonedUnitRoster _roster;
 
-        protected SynergyController(SynergyActivation activation)
+        public SynergyController(
+            SynergyActivation activation, ISynergyBehavior behavior, SpawnedUnits units, SummonedUnitRoster roster)
         {
             Activation = activation ?? throw new ArgumentNullException(nameof(activation));
+            _behavior = behavior ?? throw new ArgumentNullException(nameof(behavior));
+            _units = units ?? throw new ArgumentNullException(nameof(units));
+            _roster = roster;
         }
 
         /// <summary>이 시너지의 카운트·티어 상태.</summary>
         public SynergyActivation Activation { get; }
 
-        /// <summary>이 시너지의 정의 데이터.</summary>
-        protected SynergyAsset Definition => Activation.Definition;
-
-        /// <summary>시너지가 켜져 있는 동안 전장의 소환수에게 효과를 건다.</summary>
+        /// <summary>시너지가 켜져 있는 동안 전장의 소환수에게 효과를 건다. 그 소환수에게 줄 효과가 없으면 아무것도 하지 않는다.</summary>
         /// <param name="isHolder">이 시너지를 가진 소환수인지 여부.</param>
         public void Apply(Defender defender, bool isHolder)
         {
-            StatusEffect effect = isHolder ? ApplyToHolder(defender) : ApplyToOther(defender);
-            if (effect != null)
+            SynergyAsset synergy = Activation.Definition;
+            StatusEffectAsset definition = isHolder ? synergy.StatusEffectDefinition : synergy.OtherStatusEffectDefinition;
+            var host = new SynergyEffectHost(synergy, definition, defender, _units, _roster);
+            if (_behavior.TryCreateEffect(host, isHolder, out ISynergyEffect effect))
             {
-                _applied.Add(defender.SpawnId, new AppliedEffect(defender.StatusEffectController, effect));
+                var statusEffect = new SynergyStatusEffect(definition, Activation, effect);
+                defender.StatusEffectController.Apply(statusEffect, new StatusEffectContext());
+                _applied.Add(defender.SpawnId, new AppliedEffect(defender.StatusEffectController, statusEffect));
             }
         }
 
@@ -45,22 +57,6 @@ namespace Scenes.Battle.Feature.Synergy
             {
                 applied.Controller.RemoveImmediate(applied.Effect);
             }
-        }
-
-        /// <summary>이 시너지를 가진 소환수에게 줄 SSE 인스턴스를 생성한다.</summary>
-        protected abstract SynergyStatusEffect CreateSynergyStatusEffect();
-
-        /// <summary>시너지가 없는 소환수에게 줄 효과를 걸고 돌려준다. 전체 효과가 없는 시너지는 null을 돌려준다.</summary>
-        protected virtual StatusEffect ApplyToOther(Defender defender)
-        {
-            return null;
-        }
-
-        private StatusEffect ApplyToHolder(Defender defender)
-        {
-            SynergyStatusEffect effect = CreateSynergyStatusEffect();
-            defender.StatusEffectController.Apply(effect, new SynergyStatusEffectContext(Activation, Definition, defender));
-            return effect;
         }
 
         private readonly struct AppliedEffect

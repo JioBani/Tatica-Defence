@@ -6,7 +6,6 @@ using Common.Data.Synergies;
 using Common.Scripts.StatusEffect;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Synergy.SynergyEffects;
 using Scenes.Battle.Feature.Units;
 using Tatica.Battle.Combat.Application.Contracts;
 using Tatica.Battle.Combat.Domain.Contracts;
@@ -18,6 +17,7 @@ using Tatica.Battle.Effects.Domain.Contracts;
 using Tatica.Battle.Effects.Infrastructure;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Content.Units;
 using Tatica.Shared.Infrastructure;
 using Tatica.Tests.Editor.Battle.Units;
@@ -43,6 +43,7 @@ namespace Tatica.Tests.Editor.Battle.Effects
         private Unit _victimUnit;
         private Victim _victim;
         private OnAttackHitHookProvider _provider;
+        private SpawnedUnits _units;
         private List<AttackHit> _hits;
         private SynergyActivation _gunslinger;
         private SynergyActivation _freljord;
@@ -65,6 +66,10 @@ namespace Tatica.Tests.Editor.Battle.Effects
             _victimUnit.AssignSpawnId(2);
             _victim = victimRoot.AddComponent<Victim>();
             SetField(typeof(Victim), _victim, "unit", _victimUnit);
+
+            _units = new SpawnedUnits();
+            _units.Add(_attacker.Owner.SpawnId, _attacker.Owner);
+            _units.Add(_victimUnit.SpawnId, _victimUnit);
 
             // 효과가 일으킨 적중보다 원인이 된 적중을 먼저 적도록 훅보다 앞에 구독한다.
             _hits = new List<AttackHit>();
@@ -95,13 +100,13 @@ namespace Tatica.Tests.Editor.Battle.Effects
         {
             if (isGunslingerFirst)
             {
-                Apply(new GunslingerSynergyStatusEffect(null), _gunslinger);
-                Apply(new FreljordSynergyStatusEffect(null), _freljord);
+                Apply("Gunslinger", _gunslinger);
+                Apply("Freljord", _freljord);
             }
             else
             {
-                Apply(new FreljordSynergyStatusEffect(null), _freljord);
-                Apply(new GunslingerSynergyStatusEffect(null), _gunslinger);
+                Apply("Freljord", _freljord);
+                Apply("Gunslinger", _gunslinger);
             }
 
             HitVictim(AttackCause.BasicAttack);
@@ -120,7 +125,7 @@ namespace Tatica.Tests.Editor.Battle.Effects
         [Test]
         public void Hit_ExtraDamage_NamesSourceEffectAndUnits()
         {
-            Apply(new GunslingerSynergyStatusEffect(null), _gunslinger);
+            Apply("Gunslinger", _gunslinger);
 
             HitVictim(4);
 
@@ -135,7 +140,7 @@ namespace Tatica.Tests.Editor.Battle.Effects
         [Test]
         public void Hit_EightTimes_DoesNotCountOwnExtraDamage()
         {
-            Apply(new GunslingerSynergyStatusEffect(null), _gunslinger);
+            Apply("Gunslinger", _gunslinger);
 
             HitVictim(7);
             Assert.That(_hits.Count(hit => hit.Cause == AttackCause.ExtraDamage), Is.EqualTo(1));
@@ -147,7 +152,7 @@ namespace Tatica.Tests.Editor.Battle.Effects
         [Test]
         public void Hit_EffectRemoved_StopsReacting()
         {
-            GunslingerSynergyStatusEffect effect = Apply(new GunslingerSynergyStatusEffect(null), _gunslinger);
+            SynergyStatusEffect effect = Apply("Gunslinger", _gunslinger);
             HitVictim(3);
 
             _attackerEffects.RemoveImmediate(effect);
@@ -161,9 +166,9 @@ namespace Tatica.Tests.Editor.Battle.Effects
         [Test]
         public void React_VictimRespawnedBeforeExecution_DoesNotSlowNewUnit()
         {
-            FreljordSynergyStatusEffect effect = Apply(new FreljordSynergyStatusEffect(null), _freljord);
+            SynergyStatusEffect effect = Apply("Freljord", _freljord);
             var requests = new RecordingRequests();
-            effect.React(new AttackContext(CreateHit(AttackCause.BasicAttack), _attacker, _victim), requests);
+            effect.FindReaction<AttackHit>().React(CreateHit(AttackCause.BasicAttack), requests);
             Assert.That(requests.Actions.Single().HasValidTarget, Is.True);
 
             _victimUnit.AssignSpawnId(3);
@@ -171,10 +176,29 @@ namespace Tatica.Tests.Editor.Battle.Effects
             Assert.That(requests.Actions.Single().HasValidTarget, Is.False);
         }
 
-        private T Apply<T>(T effect, SynergyActivation activation) where T : StatusEffect
+        /// <summary>공격자가 전장을 떠난 뒤 실행된 추가 피해는 적중을 알릴 곳이 없어도 대상에게 들어간다.</summary>
+        [Test]
+        public void Execute_AttackerGone_DamagesWithoutNotifyingHit()
+        {
+            SynergyStatusEffect effect = Apply("Gunslinger", _gunslinger);
+            var requests = new RecordingRequests();
+            for (int i = 0; i < 4; i++)
+            {
+                effect.FindReaction<AttackHit>().React(CreateHit(AttackCause.BasicAttack), requests);
+            }
+            _attacker.Owner.AssignSpawnId(9);
+
+            requests.Actions.Single().Execute();
+
+            Assert.That(_victimUnit.StatSheet.Health.Value, Is.EqualTo(MaxHealth - ExtraDamage).Within(0.01f));
+            Assert.That(_hits, Is.Empty);
+        }
+
+        private SynergyStatusEffect Apply(string behaviorId, SynergyActivation activation)
         {
             activation.Recalculate(2);
-            _attackerEffects.Apply(effect, new SynergyStatusEffectContext(activation, activation.Definition, _attacker.Owner));
+            SynergyStatusEffect effect = activation.CreateEffect(behaviorId, _attacker.Owner, units: _units);
+            _attackerEffects.Apply(effect, new StatusEffectContext());
             return effect;
         }
 

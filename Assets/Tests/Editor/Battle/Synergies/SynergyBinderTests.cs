@@ -11,7 +11,6 @@ using Common.Scripts.StatusEffect;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Synergy.SynergyControllers;
 using Scenes.Battle.Feature.Unit.Defenders;
 using Scenes.Battle.Feature.Units;
 using Scenes.Battle.Feature.Units.ActionStates;
@@ -39,7 +38,7 @@ namespace Tatica.Tests.Editor.Battle.Synergies
             SetField(_synergy, "displayName", "시험");
             SetField(_synergy, "tiers", new List<SynergyTier> { CreateTier(requiredCount: 2) });
             _activation = new SynergyActivation(_synergy);
-            _binder = new SynergyBinder(new[] { new SummonTraitSynergyController(_activation) });
+            _binder = new SynergyBinder(new[] { _activation.CreateController("SummonTrait") });
 
             _notices = 0;
             GlobalEventBus.Subscribe<OnSynergyRecalculatedEventDto>(CountNotice);

@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using Tatica.Content.Synergies;
 using Tatica.Shared.Infrastructure;
 using UnityEngine;
 
@@ -33,6 +36,12 @@ namespace Common.Data.Synergies
         {
             if (constants == null) return null;
             return constants.TryGetValue(name, out var value) ? value : null;
+        }
+
+        /// <summary>현재 입력한 상수를 복사한 정의를 만든다.</summary>
+        public readonly SynergyTierDefinition CreateDefinition()
+        {
+            return new SynergyTierDefinition(constants ?? Enumerable.Empty<KeyValuePair<string, float>>());
         }
     }
 }

@@ -35,7 +35,7 @@ namespace Common.Scripts.StatusEffect
 
             statusEffect.Controller = this;
             _statusEffects.Add(statusEffect);
-            debugActiveEffects.Add(statusEffect.GetType().Name);
+            debugActiveEffects.Add(GetDebugName(statusEffect));
             statusEffect.OnApply(context);
 
             // OnApply가 스스로를 걷었으면 사건에 반응하도록 등록하지 않는다.
@@ -58,7 +58,7 @@ namespace Common.Scripts.StatusEffect
             {
                 statusEffect.Controller = null;
                 _statusEffects.Remove(statusEffect);
-                debugActiveEffects.Remove(statusEffect.GetType().Name);
+                debugActiveEffects.Remove(GetDebugName(statusEffect));
 
                 foreach (var hookProvider in _hookProviders)
                 {
@@ -100,6 +100,13 @@ namespace Common.Scripts.StatusEffect
             }
 
             RemoveExpiredEffects();
+        }
+
+        /// <summary>여러 시너지가 같은 SE 타입을 쓰므로 정의의 표시 이름을 함께 적는다.</summary>
+        private static string GetDebugName(StatusEffect statusEffect)
+        {
+            string typeName = statusEffect.GetType().Name;
+            return statusEffect.Definition != null ? $"{typeName}({statusEffect.Definition.DisplayName})" : typeName;
         }
 
         /// <summary>IsExpired == true인 SE를 일괄 RemoveImmediate한다.</summary>

@@ -12,6 +12,7 @@ using Scenes.Battle.Feature.WaitingAreas;
 using Tatica.Battle.Units.Application;
 using Tatica.Battle.Units.Application.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Content.Units;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Units
@@ -69,6 +70,24 @@ namespace Scenes.Battle.Feature.Units
         public void TakeDamage(float amount)
         {
             StatSheet.TakeDamage(amount);
+        }
+
+        /// <summary>최대 체력을 넘지 않게 체력을 회복한다.</summary>
+        public void Heal(float amount)
+        {
+            StatSheet.Heal(amount);
+        }
+
+        /// <summary>능력치를 수정한다. 같은 출처가 같은 능력치에 다시 주면 이전 값을 대신한다.</summary>
+        public void SetStatModifier(UnitStatKind kind, StatModifierSource source, StatModifierType type, float value)
+        {
+            StatSheet.SetModifier(kind, source, type, value);
+        }
+
+        /// <summary>한 출처가 준 수정을 모두 걷는다.</summary>
+        public void RemoveStatModifiers(StatModifierSource source)
+        {
+            StatSheet.RemoveModifiers(source);
         }
 
         private void OnHealthRateChanged(float _)

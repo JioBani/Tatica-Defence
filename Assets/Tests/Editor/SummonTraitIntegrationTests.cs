@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Text.RegularExpressions;
-using Common.Data.StatusEffects;
 using Common.Data.Summoners.SummonerDefinitions;
 using Common.Data.Summoners.SummonerFormations;
 using Common.Data.Summoners.SummonerLoadOuts;
@@ -17,9 +16,11 @@ using Scenes.Battle.Feature.Events.RoundEvents;
 using Scenes.Battle.Feature.Rounds;
 using Scenes.Battle.Feature.SummonTrait;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Synergy.SynergyControllers;
 using Scenes.Battle.Feature.Unit.Defenders;
 using Scenes.Battle.Feature.Unit.Summoners;
+using Scenes.Battle.Feature.Units;
+using Tatica.Battle.Synergies.Application;
+using Tatica.Battle.Synergies.Application.Contracts;
 using Tatica.Shared.Infrastructure;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -207,8 +208,15 @@ namespace Tests.Editor
             var go = new GameObject("TestSynergyControllerFactory");
             _createdGameObjects.Add(go);
             var factory = go.AddComponent<SynergyControllerFactory>();
+            SetPrivateField(factory, "unitGenerator", go.AddComponent<UnitGenerator>());
             SetSceneSingletonInstance(factory);
             return factory;
+        }
+
+        /// <summary>컨트롤러가 쓰는 시너지별 구현을 읽는다.</summary>
+        private static ISynergyBehavior GetBehavior(SynergyController controller)
+        {
+            return GetPrivateField<ISynergyBehavior>(controller, "_behavior");
         }
 
         /// <summary>SynergyCoordinator 인스턴스 생성 (registry 주입 옵션). Start 자동 발화 안 됨.</summary>
@@ -346,7 +354,7 @@ namespace Tests.Editor
         }
 
         [Test]
-        public void Test_TC004_Start_Creates_SummonTraitSynergyController_Per_Trait()
+        public void Test_TC004_Start_Creates_CountOnlyController_Per_Trait()
         {
             var (synergyCoordinator, _, _, _) = SetupStandardIntegration();
 
@@ -358,8 +366,8 @@ namespace Tests.Editor
             {
                 if (kv.Key.SynergyType == SynergyType.SummonTrait)
                 {
-                    Assert.That(kv.Value, Is.InstanceOf<SummonTraitSynergyController>(),
-                        $"SummonTrait '{kv.Key.DisplayName}' 의 컨트롤러는 SummonTraitSynergyController 여야 함");
+                    Assert.That(GetBehavior(kv.Value), Is.InstanceOf<CountOnlySynergy>(),
+                        $"SummonTrait '{kv.Key.DisplayName}' 의 동작은 CountOnlySynergy 여야 함");
                     summonTraitControllerCount++;
                 }
             }
@@ -598,7 +606,7 @@ namespace Tests.Editor
         // ── DoD-S7: Factory routing ──
 
         [Test]
-        public void Test_TC501_Factory_Routes_SummonTraitType_To_SummonTraitSynergyController()
+        public void Test_TC501_Factory_Routes_SummonTraitType_To_CountOnlySynergy()
         {
             CreateFactoryInScene();
             var trait = CreateTrait();
@@ -606,11 +614,11 @@ namespace Tests.Editor
 
             SynergyController controller = SynergyControllerFactory.Instance.Create(activation);
 
-            Assert.That(controller, Is.InstanceOf<SummonTraitSynergyController>());
+            Assert.That(GetBehavior(controller), Is.InstanceOf<CountOnlySynergy>());
         }
 
         [Test]
-        public void Test_TC502_Factory_Routes_SummonerEffect_To_Existing_Branch_NotSummonTraitController()
+        public void Test_TC502_Factory_Routes_SummonerEffect_To_Own_Behavior()
         {
             CreateFactoryInScene();
             var effect = CreateSummonerEffect(SynergyId.Bruiser);
@@ -618,27 +626,21 @@ namespace Tests.Editor
 
             SynergyController controller = SynergyControllerFactory.Instance.Create(activation);
 
-            Assert.That(controller, Is.Not.InstanceOf<SummonTraitSynergyController>());
-            Assert.That(controller, Is.InstanceOf<BruiserSynergyController>(),
-                "동작 키 Bruiser → BruiserSynergyController");
+            Assert.That(GetBehavior(controller).GetType().Name, Is.EqualTo("BruiserSynergy"),
+                "동작 키 Bruiser → BruiserSynergy");
         }
 
-        // ── DoD-S7: NoOpSynergyStatusEffect ──
+        // ── DoD-S7: 특성은 효과를 걸지 않는다 ──
 
         [Test]
-        public void Test_TC601_SummonTraitSynergyController_CreateSynergyStatusEffect_Returns_NoOp()
+        public void Test_TC601_SummonTrait_Creates_No_Effect()
         {
-            CreateFactoryInScene();
-            var trait = CreateTrait();
-            var seDefinition = ScriptableObject.CreateInstance<StatusEffectAsset>();
-            _createdAssets.Add(seDefinition);
-            SetPrivateField(trait, "statusEffectDefinition", seDefinition);
-            var activation = new SynergyActivation(trait);
+            var behavior = SynergyTestExtensions.CreateBehavior("SummonTrait");
 
-            var controller = new SummonTraitSynergyController(activation);
-            var sse = InvokeNonPublic(controller, "CreateSynergyStatusEffect");
-
-            Assert.That(sse, Is.InstanceOf<NoOpSynergyStatusEffect>());
+            Assert.That(behavior.TryCreateEffect(null, isHolder: true, out var holderEffect), Is.False);
+            Assert.That(behavior.TryCreateEffect(null, isHolder: false, out var otherEffect), Is.False);
+            Assert.That(holderEffect, Is.Null);
+            Assert.That(otherEffect, Is.Null);
         }
 
         /// <summary>테스트용 Defender stub.</summary>

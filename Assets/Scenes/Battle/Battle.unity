@@ -5562,7 +5562,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _dontDestroyOnLoad: 0
   summonedUnitRoster: {fileID: 1890914476}
-  arcanistSpellPowerDefinition: {fileID: 11400000, guid: ecf931608657bd3468db97a902cb6176, type: 2}
+  unitGenerator: {fileID: 1387143021}
 --- !u!1 &513231045
 GameObject:
   m_ObjectHideFlags: 0

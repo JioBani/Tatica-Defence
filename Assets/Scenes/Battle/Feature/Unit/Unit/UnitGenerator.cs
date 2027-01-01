@@ -10,6 +10,7 @@ using Tatica.Battle.Effects.Application;
 using Tatica.Battle.Effects.Infrastructure;
 using Tatica.Battle.Skills.Infrastructure;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Units
@@ -32,6 +33,9 @@ namespace Scenes.Battle.Feature.Units
 
         private EffectReactionQueue _reactions;
         private long _lastSpawnNumber;
+
+        /// <summary>이 생성기가 꺼낸 유닛을 생성 번호로 찾는 곳.</summary>
+        public SpawnedUnits SpawnedUnits { get; } = new SpawnedUnits();
 
         /// <summary>스폰할 수 있는 유닛의 스킬 설정과 실행 구현을 미리 확인한다. 잘못된 스킬이 있으면 예외를 던진다.</summary>
         public void ValidateSkills(IReadOnlyList<UnitLoadoutAsset> loadouts)
@@ -75,7 +79,9 @@ namespace Scenes.Battle.Feature.Units
             }
 
             _lastSpawnNumber++;
-            unitComponent.SetSpawn(new UnitSpawnId(_lastSpawnNumber), data, star);
+            var spawnId = new UnitSpawnId(_lastSpawnNumber);
+            SpawnedUnits.Add(spawnId, unitComponent);
+            unitComponent.SetSpawn(spawnId, data, star);
 
             return unitComponent;
         }

@@ -1,13 +1,6 @@
-// ─────────────────────────────────────────────
-// IStatusEffectHook: SE 훅 인터페이스의 마커.
-// 새 훅 인터페이스를 정의할 때 이 인터페이스를 상속한다.
-// ─────────────────────────────────────────────
 namespace Common.Scripts.StatusEffect.HookProvider
 {
-    /// <summary>
-    /// SE 훅 인터페이스의 마커. 새 훅 인터페이스를 정의할 때 상속한다.
-    /// StatusEffectHookProvider의 제네릭 제약으로 사용된다.
-    /// </summary>
+    /// <summary>SE가 사건에 반응할 수 있음을 나타내는 마커. SE에 붙일 새 훅 인터페이스를 정의할 때 상속한다.</summary>
     public interface IStatusEffectHook
     {
     }

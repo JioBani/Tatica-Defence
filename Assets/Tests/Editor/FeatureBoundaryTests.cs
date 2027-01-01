@@ -18,7 +18,8 @@ namespace Tatica.Tests.Editor
     public class FeatureBoundaryTests
     {
         private const string BattleRoot = "Tatica.Battle";
-        private const string SkillRoot = "Tatica.Skills";
+        private const string ComponentNamespace = "Tatica.Battle.Effects.Components";
+        private const string ComponentAssembly = "Tatica.Battle.Abilities";
         private const string SampleRoot = "Tatica.Tests.Editor.BoundarySamples";
         private const string DefaultAssembly = "Assembly-CSharp";
         private const string TestAssembly = "Assembly-CSharp-Editor";
@@ -31,9 +32,9 @@ namespace Tatica.Tests.Editor
             ["Tatica.Battle.Application"] = "Application",
         };
 
-        private static readonly Dictionary<string, string> SkillAssemblyLayers = new Dictionary<string, string>
+        private static readonly Dictionary<string, string> AbilityAssemblyLayers = new Dictionary<string, string>
         {
-            ["Tatica.Battle.Abilities"] = "Domain|Application",
+            [ComponentAssembly] = "Domain|Application",
             ["Tatica.Battle.Abilities.Unity"] = "Infrastructure|Presentation",
         };
 
@@ -128,33 +129,48 @@ namespace Tatica.Tests.Editor
         }
 
         /// <summary>
-        /// 스킬마다 자기 정의·실행·연출만 알고, 정의는 실행과 시전 계약을 모르는지 확인한다.
-        /// 여러 스킬을 함께 아는 곳은 등록 목록을 가진 Tatica.Bootstrap뿐이므로 그 어셈블리는 검사하지 않는다.
+        /// 스킬과 시너지마다 자기 정의·실행·연출만 알고, 정의는 실행과 계약을 모르는지 확인한다.
+        /// 공용 구성 요소는 항목을 몰라야 하므로 어느 항목에도 속하지 않는 것으로 보고 같은 규칙을 적용한다.
+        /// 여러 항목을 함께 아는 곳은 등록 목록을 가진 Tatica.Bootstrap뿐이므로 그 어셈블리는 검사하지 않는다.
         /// </summary>
         [Test]
-        public void CompiledCode_Skills_StayInOwnSkillAndLayer()
+        public void CompiledCode_Abilities_StayInOwnItemAndLayer()
         {
             var violations = new List<string>();
-            var skills = new HashSet<string>();
-            foreach (KeyValuePair<string, string> assembly in SkillAssemblyLayers)
+            var items = new HashSet<string>();
+            foreach (KeyValuePair<string, string> assembly in AbilityAssemblyLayers)
             {
-                var layer = new Regex($@"^{Regex.Escape(SkillRoot)}\.\w+\.({assembly.Value})$");
+                var layer = new Regex($@"^\.({assembly.Value})$");
                 using (ModuleDefinition module = ReadModule(assembly.Key))
                 {
                     foreach (TypeDefinition type in module.Types.Where(type => !IsCompilerType(type)))
                     {
-                        if (!layer.IsMatch(type.Namespace))
+                        string item = FindAbility(type.Namespace);
+                        bool isComponent = type.Namespace == ComponentNamespace && assembly.Key == ComponentAssembly;
+                        bool isItem = item != null && layer.IsMatch(type.Namespace.Substring(item.Length));
+                        if (!isComponent && !isItem)
                         {
                             violations.Add($"{assembly.Key}: {type.FullName}");
                             continue;
                         }
 
-                        skills.Add(FindFeature(type.Namespace, SkillRoot));
-                        violations.AddRange(FindViolations(type, SkillRoot));
+                        (string Member, TypeReference Type)[] uses = FindUsedTypes(type)
+                            .SelectMany(use => Flatten(use.Type).Select(used => (use.Member, Type: FindOutermost(used))))
+                            .ToArray();
+                        violations.AddRange(uses
+                            .Where(use => FindAbility(use.Type.Namespace) is string target && target != item)
+                            .Select(use => $"{use.Member} → {use.Type.FullName}"));
+                        if (isComponent)
+                        {
+                            violations.AddRange(FindViolations(type, BattleRoot));
+                        }
+                        else
+                        {
+                            items.Add(item);
+                        }
                         if (type.Namespace.EndsWith(".Domain", StringComparison.Ordinal))
                         {
-                            violations.AddRange(FindUsedTypes(type)
-                                .SelectMany(use => Flatten(use.Type).Select(used => (use.Member, Type: FindOutermost(used))))
+                            violations.AddRange(uses
                                 .Where(use => Regex.IsMatch(use.Type.Namespace, @"^Tatica\..*\.Application(\.|$)"))
                                 .Select(use => $"{use.Member} → {use.Type.FullName}"));
                         }
@@ -162,8 +178,28 @@ namespace Tatica.Tests.Editor
                 }
             }
 
-            Assert.That(skills, Does.Contain("FireArrow"), "검사한 스킬");
+            Assert.That(items, Is.SupersetOf(new[]
+            {
+                "Tatica.Skills.FireArrow", "Tatica.Synergies.Bruiser", "Tatica.Summoners.Demacia.Synergy",
+            }), "검사한 항목");
             Assert.That(violations, Is.Empty, string.Join(Environment.NewLine, violations));
+        }
+
+        [TestCase("Tatica.Skills.FireArrow.Domain", "Tatica.Skills.FireArrow")]
+        [TestCase("Tatica.Synergies.Bruiser.Application", "Tatica.Synergies.Bruiser")]
+        [TestCase("Tatica.Summoners.Noxus.Synergy.Presentation", "Tatica.Summoners.Noxus.Synergy")]
+        [TestCase("Tatica.Battle.Effects.Components", null)]
+        [TestCase("Tatica.Battle.Synergies.Application", null)]
+        public void FindAbility_Namespace_ReturnsOwnerItem(string typeNamespace, string expected)
+        {
+            Assert.That(FindAbility(typeNamespace), Is.EqualTo(expected));
+        }
+
+        /// <summary>전용 구현을 가진 항목의 네임스페이스. 항목에 속하지 않으면 null이다.</summary>
+        private static string FindAbility(string typeNamespace)
+        {
+            Match item = Regex.Match(typeNamespace, @"^Tatica\.(?:(?:Skills|Synergies)\.\w+|Summoners\.\w+\.Synergy)(?=\.|$)");
+            return item.Success ? item.Value : null;
         }
 
         /// <summary>참조 방식마다 위반 시료를 두어 검사기가 실제로 찾아내는지 확인한다.</summary>

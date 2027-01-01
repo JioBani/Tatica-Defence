@@ -39,7 +39,6 @@ using Common.Scripts.StatusEffect;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Synergy.SynergyControllers;
 using Scenes.Battle.Feature.Ui.SynergyInfo;
 using Scenes.Battle.Feature.Unit.Defenders;
 using Scenes.Battle.Feature.Units;
@@ -275,7 +274,7 @@ namespace Tests.Editor
             _nonSynergyDefender = CreateDefenderWithSynergy(_goNonSynergy, synergy: null, unitId: 3);
             _nonSynergyDefender.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, 100f)));
 
-            _binder = new SynergyBinder(new[] { new BruiserSynergyController(_activation) });
+            _binder = new SynergyBinder(new[] { _activation.CreateController("Bruiser") });
 
             _receivedEvents.Clear();
             GlobalEventBus.Subscribe<OnSynergyRecalculatedEventDto>(RecordEvent);

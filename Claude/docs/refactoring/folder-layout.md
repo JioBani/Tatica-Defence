@@ -6,6 +6,8 @@
 
 2027-01-02에 소환술사와 소환수, 공뇽의 자료를 옮겼다. 예를 들어 녹서스의 출전 구성은 [녹서스 출전구성.asset](../../../Assets/Game/Summoners/녹서스/Definition/녹서스%20출전구성.asset)에서 시작한다. [녹서스 소환술사.asset](../../../Assets/Game/Summoners/녹서스/Definition/녹서스%20소환술사.asset)에서 [전쟁기계 심상](../../../Assets/Game/Summoners/녹서스/Synergy/녹서스.asset)과 소환수 8종을 찾을 수 있다.
 
+시너지 전용 효과도 [항목별 폴더](../system/시너지.md#항목별-구현)에 모았다. 초기 조사에서 프렐요드 상태효과 하나를 가리키던 다섯 정의는 각자의 효과 에셋을 사용한다. 실제 동작은 [Bootstrap 등록 목록](../../../Assets/Game/Battle/Bootstrap/BattleSynergies.cs)에서 확인한다.
+
 ## 1. 소환술사 한 명의 연결을 따라가기
 
 예를 들어 `Assets/Common/Data/Summoners/녹서스/`의 세 에셋은 역할이 다르다. 표시명은 미야모토 무사시다.

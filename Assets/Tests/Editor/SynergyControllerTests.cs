@@ -8,7 +8,6 @@ using Common.Scripts.StatusEffect;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Synergy.SynergyControllers;
 using Scenes.Battle.Feature.Unit.Defenders;
 using Scenes.Battle.Feature.Units;
 using Tatica.Battle.Synergies.Infrastructure;
@@ -21,7 +20,7 @@ namespace Tests.Editor
 {
     /// <summary>
     /// SynergyController 기본 동작을 검증한다.
-    /// BruiserSynergyController(단순형)로 진입/퇴장/판매 시나리오를 테스트한다.
+    /// 효과가 단순한 난동꾼으로 진입/퇴장/판매 시나리오를 테스트한다.
     /// </summary>
     public class SynergyControllerTests
     {
@@ -63,7 +62,7 @@ namespace Tests.Editor
             _defender2 = CreateDefenderWithSynergy(_go2, _definition, unitId: 2);
             _defender2.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, BaseMaxHealth)));
 
-            _binder = new SynergyBinder(new[] { new BruiserSynergyController(_activation) });
+            _binder = new SynergyBinder(new[] { _activation.CreateController("Bruiser") });
         }
 
         [TearDown]

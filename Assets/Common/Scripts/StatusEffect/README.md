@@ -115,11 +115,12 @@ statusEffectController.RemoveImmediate(effect);
 
 ### StatusEffectHookProvider\<T\>
 
-`IStatusEffectHookProvider`의 추상 기본 클래스. `IStatusEffectHook`을 구현한 SE를 자동 캐싱한다.
+`IStatusEffectHookProvider`의 추상 기본 클래스. SE에서 찾은 훅을 자동 캐싱한다.
 
 | 멤버 | 설명 |
 |------|------|
-| `StatusEffects` | 훅 인터페이스를 구현한 SE 목록 (protected) |
+| `StatusEffects` | 걸려 있는 SE의 훅 목록 (protected) |
+| `FindHook(se)` | SE에서 훅을 찾는다. 기본은 SE가 직접 구현한 훅이며, SE가 훅을 따로 담고 있으면 재정의한다 (protected virtual) |
 
 ## HookProvider 확장
 
@@ -237,10 +238,12 @@ Unit
 
 ### 기존 훅 구현 목록
 
-| 파일 | 훅 인터페이스 | 이벤트 소스 | 용도 |
+전투 반응은 SE가 `IEffectReactionSource`로 내준 순수 효과 `IEffectReaction<T>`에 값만 전달한다.
+
+| 파일 | 전달하는 값 | 이벤트 소스 | 용도 |
 |------|--------------|------------|------|
-| `AttackHitHookBinder.cs` | `IOnAttackHitHook` | `Attacker.OnAttackHitEvent` | 공격 적중 시 반응 (프렐요드 둔화 등) |
-| `ActionStateHookBinder.cs` | `IOnActionStateChangedHook` | `ActionStateController` (IStateListener) | 상태 전환 시 반응 (전쟁기계 사망 회복 등) |
+| `AttackHitHookBinder.cs` | `AttackHit` | `AttackSource.OnAttackHitEvent` | 공격 적중 시 반응 (프렐요드 둔화 등) |
+| `ActionStateHookBinder.cs` | `UnitStateChange` | `ActionStateController` (IStateListener) | 상태 전환 시 반응 (전쟁기계 사망 회복 등) |
 
 ## 제거 메커니즘
 

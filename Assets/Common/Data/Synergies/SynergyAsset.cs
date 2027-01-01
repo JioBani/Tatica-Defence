@@ -49,6 +49,12 @@ namespace Common.Data.Synergies
         /// <summary>이 시너지가 부여하는 SSE의 정의 데이터</summary>
         public StatusEffectAsset StatusEffectDefinition => statusEffectDefinition;
 
+        [Tooltip("시너지가 없는 소환수에게 거는 부수 효과의 정의 데이터. 부수 효과가 없는 시너지는 비워 둔다.")]
+        [SerializeField] private StatusEffectAsset otherStatusEffectDefinition;
+
+        /// <summary>시너지가 없는 소환수에게 거는 부수 효과의 정의 데이터. 부수 효과가 없으면 null이다.</summary>
+        public StatusEffectAsset OtherStatusEffectDefinition => otherStatusEffectDefinition;
+
         [Header("시너지 설정")]
         [Tooltip("시너지 종류 (소환술사 효과 / 소환수 특성)")]
         [SerializeField] private SynergyType synergyType;
