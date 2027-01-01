@@ -1,7 +1,6 @@
 using System;
-using System.Linq;
 using Common.Data.Units.UnitLoadOuts;
-using Scenes.Battle.Feature.Unit.Defenders;
+using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Tatica.Battle.SummonTerminal.Application.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
 
@@ -23,51 +22,41 @@ namespace Tatica.Battle.SummonTerminal.Infrastructure
 
         public IPreparedSummon Prepare(int unitDefinitionId, int star)
         {
-            return new PreparedSummon(_roster, _roster.CreateDefender(_getLoadout(unitDefinitionId), star));
+            return new PreparedSummon(_roster, _roster.CreateSummonedUnit(_getLoadout(unitDefinitionId), star));
         }
 
         public RefundableUnit FindRefundable(UnitSpawnId unitId)
         {
-            Defender defender = Find(unitId);
-            return defender != null
-                ? new RefundableUnit(defender.Loadout.CreatePrices(), defender.Star, defender.Reinforcement)
+            SummonedUnit unit = _roster.Find(unitId);
+            return unit != null
+                ? new RefundableUnit(unit.Loadout.CreatePrices(), unit.Star, unit.Reinforcement)
                 : null;
         }
 
         public Action Release(UnitSpawnId unitId)
         {
-            Defender defender = Find(unitId);
-            if (defender == null)
-            {
-                throw new InvalidOperationException($"보유하지 않은 소환수를 돌려보낼 수 없다: {unitId}");
-            }
-            return _roster.Release(defender);
-        }
-
-        private Defender Find(UnitSpawnId unitId)
-        {
-            return unitId.IsValid ? _roster.Defenders.FirstOrDefault(defender => defender.SpawnId.Equals(unitId)) : null;
+            return _roster.Release(_roster.Get(unitId));
         }
 
         private sealed class PreparedSummon : IPreparedSummon
         {
             private readonly SummonedUnitRoster _roster;
-            private readonly Defender _defender;
+            private readonly SummonedUnit _unit;
 
-            public PreparedSummon(SummonedUnitRoster roster, Defender defender)
+            public PreparedSummon(SummonedUnitRoster roster, SummonedUnit unit)
             {
                 _roster = roster;
-                _defender = defender;
+                _unit = unit;
             }
 
             public Action Commit()
             {
-                return _roster.AddToBench(_defender);
+                return _roster.AddToBench(_unit);
             }
 
             public void Discard()
             {
-                _roster.Discard(_defender);
+                _roster.Discard(_unit);
             }
         }
     }

@@ -8,8 +8,9 @@ using Common.Scripts.StatusEffect;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Unit.Defenders;
+using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Scenes.Battle.Feature.Units;
+using Tatica.Battle.Deployment.Domain.Contracts;
 using Tatica.Battle.Synergies.Infrastructure;
 using Tatica.Content.Units;
 using Tatica.Shared.Infrastructure;
@@ -28,8 +29,8 @@ namespace Tests.Editor
         private SynergyActivation _activation;
         private SynergyBinder _binder;
 
-        private Defender _defender1;
-        private Defender _defender2;
+        private SummonedUnit _summonedUnit1;
+        private SummonedUnit _summonedUnit2;
         private GameObject _go1;
         private GameObject _go2;
 
@@ -55,12 +56,12 @@ namespace Tests.Editor
             _activation = new SynergyActivation(_definition);
 
             _go1 = new GameObject("BruiserUnit1");
-            _defender1 = CreateDefenderWithSynergy(_go1, _definition, unitId: 1);
-            _defender1.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, BaseMaxHealth)));
+            _summonedUnit1 = CreateSummonedUnitWithSynergy(_go1, _definition, unitId: 1);
+            _summonedUnit1.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, BaseMaxHealth)));
 
             _go2 = new GameObject("BruiserUnit2");
-            _defender2 = CreateDefenderWithSynergy(_go2, _definition, unitId: 2);
-            _defender2.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, BaseMaxHealth)));
+            _summonedUnit2 = CreateSummonedUnitWithSynergy(_go2, _definition, unitId: 2);
+            _summonedUnit2.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, BaseMaxHealth)));
 
             _binder = new SynergyBinder(new[] { _activation.CreateController("Bruiser") });
         }
@@ -82,27 +83,27 @@ namespace Tests.Editor
         // ── 시너지 활성화: 2유닛 진입 시 SSE가 부여된다 ──
 
         [Test]
-        public void TwoDefendersEnter_TierActivates_SSEApplied()
+        public void TwoSummonedUnitsEnter_TierActivates_SSEApplied()
         {
-            PublishPlacement(_defender1, Placement.BattleArea);
-            PublishPlacement(_defender2, Placement.BattleArea);
+            PublishPlacement(_summonedUnit1, Placement.Battlefield);
+            PublishPlacement(_summonedUnit2, Placement.Battlefield);
 
             float expected = BaseMaxHealth * (1f + Tier1HealthPercent);
-            Assert.AreEqual(expected, _defender1.StatSheet.MaxHealth.CurrentValue, 0.01f);
-            Assert.AreEqual(expected, _defender2.StatSheet.MaxHealth.CurrentValue, 0.01f);
+            Assert.AreEqual(expected, _summonedUnit1.StatSheet.MaxHealth.CurrentValue, 0.01f);
+            Assert.AreEqual(expected, _summonedUnit2.StatSheet.MaxHealth.CurrentValue, 0.01f);
         }
 
         // ── 시너지 활성 상태에서 유닛 퇴장 시 SSE가 해제된다 ──
 
         [Test]
-        public void DefenderLeavesWhileActive_SSERemoved_StatRestored()
+        public void SummonedUnitLeavesWhileActive_SSERemoved_StatRestored()
         {
-            PublishPlacement(_defender1, Placement.BattleArea);
-            PublishPlacement(_defender2, Placement.BattleArea);
+            PublishPlacement(_summonedUnit1, Placement.Battlefield);
+            PublishPlacement(_summonedUnit2, Placement.Battlefield);
 
-            PublishPlacement(_defender1, Placement.WaitingArea);
+            PublishPlacement(_summonedUnit1, Placement.Bench);
 
-            Assert.AreEqual(BaseMaxHealth, _defender1.StatSheet.MaxHealth.CurrentValue, 0.01f);
+            Assert.AreEqual(BaseMaxHealth, _summonedUnit1.StatSheet.MaxHealth.CurrentValue, 0.01f);
         }
 
         // ── 남은 유닛으로 티어가 유지되어도 나간 유닛의 SSE만 해제된다 ──
@@ -111,16 +112,16 @@ namespace Tests.Editor
         public void OneOfThreeLeaves_TierStaysActive_RemovesOnlyLeavingEffect()
         {
             var go3 = new GameObject("BruiserUnit3");
-            Defender defender3 = CreateDefenderWithSynergy(go3, _definition, unitId: 3);
-            defender3.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, BaseMaxHealth)));
-            PublishPlacement(_defender1, Placement.BattleArea);
-            PublishPlacement(_defender2, Placement.BattleArea);
-            PublishPlacement(defender3, Placement.BattleArea);
+            SummonedUnit summonedUnit3 = CreateSummonedUnitWithSynergy(go3, _definition, unitId: 3);
+            summonedUnit3.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, BaseMaxHealth)));
+            PublishPlacement(_summonedUnit1, Placement.Battlefield);
+            PublishPlacement(_summonedUnit2, Placement.Battlefield);
+            PublishPlacement(summonedUnit3, Placement.Battlefield);
 
-            PublishPlacement(_defender1, Placement.WaitingArea);
+            PublishPlacement(_summonedUnit1, Placement.Bench);
 
-            Assert.AreEqual(BaseMaxHealth, _defender1.StatSheet.MaxHealth.CurrentValue, 0.01f);
-            Assert.AreEqual(BaseMaxHealth * (1f + Tier1HealthPercent), _defender2.StatSheet.MaxHealth.CurrentValue, 0.01f);
+            Assert.AreEqual(BaseMaxHealth, _summonedUnit1.StatSheet.MaxHealth.CurrentValue, 0.01f);
+            Assert.AreEqual(BaseMaxHealth * (1f + Tier1HealthPercent), _summonedUnit2.StatSheet.MaxHealth.CurrentValue, 0.01f);
 
             Object.DestroyImmediate(go3);
         }
@@ -128,35 +129,35 @@ namespace Tests.Editor
         // ── 판매(Despawn) 시 SSE가 해제된다 ──
 
         [Test]
-        public void DefenderDespawned_SSERemoved_StatRestored()
+        public void SummonedUnitDespawned_SSERemoved_StatRestored()
         {
-            PublishPlacement(_defender1, Placement.BattleArea);
-            PublishPlacement(_defender2, Placement.BattleArea);
+            PublishPlacement(_summonedUnit1, Placement.Battlefield);
+            PublishPlacement(_summonedUnit2, Placement.Battlefield);
 
-            GlobalEventBus.Publish(new OnDefenderChangedEventDto(_defender1, DefenderChanges.Despawn));
+            GlobalEventBus.Publish(new OnSummonedUnitChangedEventDto(_summonedUnit1, SummonedUnitChanges.Despawn));
 
-            Assert.AreEqual(BaseMaxHealth, _defender1.StatSheet.MaxHealth.CurrentValue, 0.01f);
+            Assert.AreEqual(BaseMaxHealth, _summonedUnit1.StatSheet.MaxHealth.CurrentValue, 0.01f);
         }
 
         // ── 시너지 활성 상태에서 새 유닛 진입 시 SSE가 부여된다 ──
 
         [Test]
-        public void NewDefenderEntersWhileActive_SSEApplied()
+        public void NewSummonedUnitEntersWhileActive_SSEApplied()
         {
-            // 3번째 Defender 생성
+            // 3번째 SummonedUnit 생성
             var go3 = new GameObject("BruiserUnit3");
-            Defender defender3 = CreateDefenderWithSynergy(go3, _definition, unitId: 3);
-            defender3.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, BaseMaxHealth)));
+            SummonedUnit summonedUnit3 = CreateSummonedUnitWithSynergy(go3, _definition, unitId: 3);
+            summonedUnit3.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, BaseMaxHealth)));
 
             // 2유닛으로 티어 활성화
-            PublishPlacement(_defender1, Placement.BattleArea);
-            PublishPlacement(_defender2, Placement.BattleArea);
+            PublishPlacement(_summonedUnit1, Placement.Battlefield);
+            PublishPlacement(_summonedUnit2, Placement.Battlefield);
 
             // 시너지 활성 상태에서 3번째 유닛 진입
-            PublishPlacement(defender3, Placement.BattleArea);
+            PublishPlacement(summonedUnit3, Placement.Battlefield);
 
             float expected = BaseMaxHealth * (1f + Tier1HealthPercent);
-            Assert.AreEqual(expected, defender3.StatSheet.MaxHealth.CurrentValue, 0.01f);
+            Assert.AreEqual(expected, summonedUnit3.StatSheet.MaxHealth.CurrentValue, 0.01f);
 
             Object.DestroyImmediate(go3);
         }
@@ -164,56 +165,56 @@ namespace Tests.Editor
         // ── 퇴장 후 재진입 시 SSE가 다시 부여된다 ──
 
         [Test]
-        public void DefenderLeavesAndReenters_SSEReapplied()
+        public void SummonedUnitLeavesAndReenters_SSEReapplied()
         {
-            PublishPlacement(_defender1, Placement.BattleArea);
-            PublishPlacement(_defender2, Placement.BattleArea);
+            PublishPlacement(_summonedUnit1, Placement.Battlefield);
+            PublishPlacement(_summonedUnit2, Placement.Battlefield);
 
             // 퇴장
-            PublishPlacement(_defender1, Placement.WaitingArea);
-            Assert.AreEqual(BaseMaxHealth, _defender1.StatSheet.MaxHealth.CurrentValue, 0.01f);
+            PublishPlacement(_summonedUnit1, Placement.Bench);
+            Assert.AreEqual(BaseMaxHealth, _summonedUnit1.StatSheet.MaxHealth.CurrentValue, 0.01f);
 
             // 재진입
-            PublishPlacement(_defender1, Placement.BattleArea);
+            PublishPlacement(_summonedUnit1, Placement.Battlefield);
 
             float expected = BaseMaxHealth * (1f + Tier1HealthPercent);
-            Assert.AreEqual(expected, _defender1.StatSheet.MaxHealth.CurrentValue, 0.01f);
+            Assert.AreEqual(expected, _summonedUnit1.StatSheet.MaxHealth.CurrentValue, 0.01f);
         }
 
         // ── 헬퍼 ──
 
-        private static void PublishPlacement(Defender defender, Placement placement)
+        private static void PublishPlacement(SummonedUnit summonedUnit, Placement placement)
         {
-            GlobalEventBus.Publish(new OnDefenderPlacementChangedEventDto(defender, placement));
+            GlobalEventBus.Publish(new OnSummonedUnitPlacementChangedEventDto((summonedUnit, placement)));
         }
 
-        /// <summary>Defender에 StatusEffectController와 UnitLoadoutAsset를 설정한다.</summary>
-        private Defender CreateDefenderWithSynergy(GameObject go, SynergyAsset synergy, int unitId)
+        /// <summary>SummonedUnit에 StatusEffectController와 UnitLoadoutAsset를 설정한다.</summary>
+        private SummonedUnit CreateSummonedUnitWithSynergy(GameObject go, SynergyAsset synergy, int unitId)
         {
             var sec = go.AddComponent<StatusEffectController>();
-            var defender = go.AddComponent<StubDefender>();
+            var summonedUnit = go.AddComponent<StubSummonedUnit>();
 
             var secField = typeof(Unit)
                 .GetField("statusEffectController", BindingFlags.NonPublic | BindingFlags.Instance);
-            secField.SetValue(defender, sec);
+            secField.SetValue(summonedUnit, sec);
 
             var unitDef = ScriptableObject.CreateInstance<UnitAsset>();
             _createdAssets.Add(unitDef);
             SetPrivateField(unitDef, "id", unitId);
-            defender.AssignSpawnId(unitId);
+            summonedUnit.AssignSpawnId(unitId);
             if (synergy != null)
             {
                 // 전장에서는 소환할 때 편성에서 정한 시너지를 이렇게 넣는다.
-                defender.SetSynergies(new[] { synergy });
+                summonedUnit.SetSynergies(new[] { synergy });
             }
 
             var loadOut = ScriptableObject.CreateInstance<UnitLoadoutAsset>();
             _createdAssets.Add(loadOut);
             SetPrivateField(loadOut, "unit", unitDef);
 
-            defender.Loadout = loadOut;
+            summonedUnit.Loadout = loadOut;
 
-            return defender;
+            return summonedUnit;
         }
 
         private static void SetPrivateField(object target, string fieldName, object value)
@@ -223,8 +224,8 @@ namespace Tests.Editor
             field.SetValue(target, value);
         }
 
-        /// <summary>테스트용 Defender stub.</summary>
-        private class StubDefender : Defender { }
+        /// <summary>테스트용 SummonedUnit stub.</summary>
+        private class StubSummonedUnit : SummonedUnit { }
 
         private static SynergyTier CreateTier(int tierLevel, int requiredCount, SerializableDictionary<string, float> constants)
         {

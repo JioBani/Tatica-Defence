@@ -91,5 +91,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   requiredTag: 
   snapToCenter: 1
-  occupant: {fileID: 0}
   memo: "\uC774 \uCEF4\uD3EC\uB10C\uD2B8\uAC00 \uD558\uB294 \uC77C\uC744 \uC694\uC57D\uD569\uB2C8\uB2E4."

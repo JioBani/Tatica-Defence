@@ -81,13 +81,13 @@
 | `RoundCoordinator.ConfirmExtraClearAndExit()` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/RoundCoordinator.cs` | 플레이어 '클리어 확정 후 퇴장' 확인 시 BattleWin 전이 트리거 |
 | `ISummonTerminal` / `ISummonOffers` | 소환 터미널 | `Assets/Game/Battle/SummonTerminal/Application/Contracts/` | 구매·스캔·잠금·배치 한도·환원과 판매 가능 목록 변경 |
 | `IEconomy` | 전장 경제 | `Assets/Game/Battle/Economy/Application/Contracts/` | 마나·다음 수입·소환 비용·환원액 조회 |
-| `SummonedUnitRoster` | 소환수 | `Assets/Scenes/Battle/Feature/Unit/Defender/SummonedUnitRoster.cs` | 전장 소환수 조회/생성/제거(`Defenders`·`GetBattleAreaDefenders`·`GetPlacementCount`·`GenerateDefender`·`IsAllDefenderDowned`) |
-| `Defender.AddSynergy/HasSynergy/Synergies` | 소환수 | `Assets/Scenes/Battle/Feature/Unit/Defender/Defender.cs` | 개별 소환수 시너지 부여·조회 |
-| `WaitingAreaReferences.Instance.waitingAreas` | 대기석 | `Assets/Scenes/Battle/Feature/WaitingArea/Scripts/WaitingAreaReferences.cs` | 대기석 슬롯 순회·빈 슬롯 탐색 |
-| `DeploymentCell.WouldIncreaseBattleCount` | 배치 드롭존 | `Assets/Game/Battle/Deployment/Presentation/DeploymentCell.cs` | 배치가 전장 인원을 늘리는지(신규 vs 이동) 판별 |
+| `SummonedUnitRoster` | 소환수 | `Assets/Scenes/Battle/Feature/Unit/Defender/SummonedUnitRoster.cs` | 생성 건별 소환수 조회, 전장 배치 목록과 반환 |
+| `SummonedUnit` | 소환수 | `Assets/Scenes/Battle/Feature/Unit/Defender/SummonedUnit.cs` | 스폰에 부여한 시너지 목록 조회 |
+| `IDeployment` | 대기석과 배치 | `Assets/Game/Battle/Deployment/Application/Contracts/IDeployment.cs` | 칸 점유, 대기석 조회, 배치·교환 요청 |
+| `DeploymentBoard` | 배치 | `Assets/Game/Battle/Deployment/Domain/DeploymentBoard.cs` | 논리 칸과 생성 ID별 위치 관리 |
 | `InvaderGrid.FindEmptyCell` | 배치 드롭존 | `Assets/Scenes/Battle/Feature/Sell/Scripts/InvaderGrid.cs` | 침략자 측 빈 배치 칸 조회 |
-| `FusionCoordinator` | 합성 | `Assets/Scenes/Battle/Feature/Fusion/Scripts/FusionCoordinator.cs` | 강화 합성 시도·강화량 조회(`TryEnhanceFusion`·`GetReinforcementAmount`) |
-| `FusionGroupDetector` / `EnhancementFusionDetector` | 합성 | `Assets/Scenes/Battle/Feature/Fusion/Scripts/` | Unity 의존 없이 합성/강화 그룹 판정(테스트 용이) |
+| `FusionFlow` | 합성 | `Assets/Game/Battle/Fusion/Application/FusionFlow.cs` | 연쇄 승급과 강화, 재료 회수·통지 |
+| `BasicFusionRule` / `EnhancementRule` | 합성 | `Assets/Game/Battle/Fusion/Domain/` | 그룹 선택, 강화 가능 여부와 강화량 |
 | `Attacker` (`OnAttackHitEvent`·`OnTargetEnter/Exit`) | 공격과 타겟팅 | `Assets/Game/Battle/Combat/Infrastructure/Attacker.cs` | 공격 적중/타겟 획득 구독 |
 | `CombatResolver.FindNearestTarget` | 공격과 타겟팅 | `Assets/Game/Battle/Combat/Application/CombatResolver.cs` | 후보 좌표에서 가장 가까운 항목의 위치 번호 조회 |
 | `Victim.Hit` | 공격과 타겟팅 | `Assets/Game/Battle/Combat/Infrastructure/Victim.cs` | 피해 적용 + 적중 통지 |

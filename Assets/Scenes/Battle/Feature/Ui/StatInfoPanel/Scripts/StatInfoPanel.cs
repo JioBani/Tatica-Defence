@@ -78,7 +78,7 @@ namespace Scenes.Battle.Feature.Ui.StatInfoPanel
 
             closeButton.onClick.AddListener(Hide);
             GlobalEventBus.Subscribe<OnObjectSelectedEvent>(OnObjectSelected);
-            GlobalEventBus.Subscribe<OnDefenderFusedEventDto>(OnDefenderFused);
+            GlobalEventBus.Subscribe<OnSummonedUnitFusedEventDto>(OnSummonedUnitFused);
             gameObject.SetActive(false);
         }
 
@@ -86,7 +86,7 @@ namespace Scenes.Battle.Feature.Ui.StatInfoPanel
         {
             closeButton.onClick.RemoveListener(Hide);
             GlobalEventBus.Unsubscribe<OnObjectSelectedEvent>(OnObjectSelected);
-            GlobalEventBus.Unsubscribe<OnDefenderFusedEventDto>(OnDefenderFused);
+            GlobalEventBus.Unsubscribe<OnSummonedUnitFusedEventDto>(OnSummonedUnitFused);
         }
 
         private void OnObjectSelected(OnObjectSelectedEvent evt)
@@ -153,7 +153,7 @@ namespace Scenes.Battle.Feature.Ui.StatInfoPanel
             }
         }
 
-        private void OnDefenderFused(OnDefenderFusedEventDto evt)
+        private void OnSummonedUnitFused(OnSummonedUnitFusedEventDto evt)
         {
             if (_currentUnit == null || !gameObject.activeSelf) return;
             if ((Units.Unit)evt.Survivor != _currentUnit) return;

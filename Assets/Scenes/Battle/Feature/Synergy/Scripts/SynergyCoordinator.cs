@@ -15,7 +15,7 @@ using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Events.RoundEvents;
 using Scenes.Battle.Feature.Rounds;
 using Scenes.Battle.Feature.SummonTrait;
-using Scenes.Battle.Feature.Unit.Defenders;
+using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Scenes.Battle.Feature.Unit.Summoners;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using Tatica.Battle.Synergies.Infrastructure;
@@ -105,14 +105,14 @@ namespace Scenes.Battle.Feature.Synergy
 
         private void OnEnable()
         {
-            GlobalEventBus.Subscribe<OnDefenderChangedEventDto>(HandleDefenderChanged);
+            GlobalEventBus.Subscribe<OnSummonedUnitChangedEventDto>(HandleSummonedUnitChanged);
             GlobalEventBus.Subscribe<OnBattleWinEventDto>(OnBattleWin);
             GlobalEventBus.Subscribe<OnBattleLoseEventDto>(OnBattleLose);
         }
 
         private void OnDisable()
         {
-            GlobalEventBus.Unsubscribe<OnDefenderChangedEventDto>(HandleDefenderChanged);
+            GlobalEventBus.Unsubscribe<OnSummonedUnitChangedEventDto>(HandleSummonedUnitChanged);
             GlobalEventBus.Unsubscribe<OnBattleWinEventDto>(OnBattleWin);
             GlobalEventBus.Unsubscribe<OnBattleLoseEventDto>(OnBattleLose);
 
@@ -271,14 +271,14 @@ namespace Scenes.Battle.Feature.Synergy
             }
         }
 
-        // ── Defender Spawn 처리 ──
+        // ── SummonedUnit Spawn 처리 ──
 
-        /// <summary>Defender 스폰 시 역방향 맵에서 소환술사 효과와 SummonTrait를 조회하여 둘 다 주입한다.</summary>
-        private void HandleDefenderChanged(OnDefenderChangedEventDto dto)
+        /// <summary>SummonedUnit 스폰 시 역방향 맵에서 소환술사 효과와 SummonTrait를 조회하여 둘 다 주입한다.</summary>
+        private void HandleSummonedUnitChanged(OnSummonedUnitChangedEventDto dto)
         {
-            if (dto.Change == DefenderChanges.Spawn)
+            if (dto.Change == SummonedUnitChanges.Spawn)
             {
-                UnitLoadoutAsset unit = dto.Defender.Loadout;
+                UnitLoadoutAsset unit = dto.SummonedUnit.Loadout;
                 var synergies = new List<SynergyAsset>();
 
                 if (_unitSummonerEffectMap.TryGetValue(unit, out SynergyAsset summonerEffect))
@@ -291,7 +291,7 @@ namespace Scenes.Battle.Feature.Synergy
                     synergies.Add(summonTrait);
                 }
 
-                dto.Defender.SetSynergies(synergies);
+                dto.SummonedUnit.SetSynergies(synergies);
             }
         }
 

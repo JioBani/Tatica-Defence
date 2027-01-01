@@ -3,46 +3,34 @@ using UnityEngine;
 
 namespace Common.Scripts.Draggable
 {
+    /// <summary>포인터를 따라 움직이고, 놓은 자리의 DropZone2D에 자신을 넘긴다. 받아 주지 않으면 원래 자리로 돌아간다.</summary>
     public class Draggable2D : MonoBehaviour
     {
-        private bool _isDragging = false;
+        private bool _isDragging;
+
+        /// <summary>놓는 처리를 이어도 되는지 여부. 놓는 도중 비활성화되면 꺼지고, 풀에서 다시 켜져도 돌아오지 않는다.</summary>
+        private bool _isDropPending;
 
         private Camera _camera;
         private Vector2 _startPosition;
-        public DropZone2D thisDropZone;
 
-        /// <summary>
-        /// oldZone => newZone
-        /// </summary>
-        public Action<DropZone2D,DropZone2D> OnDrop;
         public Action OnDragStart;
         public Action OnDragEnd;
-    
-        void Awake()
+
+        /// <summary>놓기 전에 비활성화되어 드래그가 끊겼을 때 호출한다.</summary>
+        public Action OnDragCancel;
+
+        private void Awake()
         {
             _camera = Camera.main;
         }
 
-        public void BeginDrag()
+        private void OnDisable()
         {
-            _startPosition = transform.position;
-            _isDragging = true;
-            OnDragStart?.Invoke();
+            CancelDrag();
         }
 
-        public void EndDrag()
-        {
-            _isDragging = false;
-            OnDragEnd?.Invoke();
-
-            // 드래그를 놓는 순간 환원되어 풀로 돌아갔으면 놓을 칸을 찾지 않는다.
-            if (gameObject.activeInHierarchy)
-            {
-                TryDrop();
-            }
-        }
-
-        void Update()
+        private void Update()
         {
             if (_isDragging)
             {
@@ -50,83 +38,58 @@ namespace Common.Scripts.Draggable
             }
         }
 
-        private void TryDrop()
+        /// <summary>유닛 프리팹의 EventTrigger가 호출한다.</summary>
+        public void BeginDrag()
+        {
+            _startPosition = transform.position;
+            _isDragging = true;
+            OnDragStart?.Invoke();
+        }
+
+        /// <summary>유닛 프리팹의 EventTrigger가 호출한다. 이미 끊긴 드래그의 늦은 입력은 처리하지 않는다.</summary>
+        public void EndDrag()
+        {
+            if (_isDragging)
+            {
+                _isDragging = false;
+                _isDropPending = true;
+                OnDragEnd?.Invoke();
+
+                // 드래그를 놓는 순간 환원되어 풀로 돌아갔으면 놓을 칸을 찾지 않는다.
+                if (_isDropPending)
+                {
+                    _isDropPending = false;
+                    Drop();
+                }
+            }
+        }
+
+        /// <summary>진행 중인 드래그를 놓지 않고 끝낸다.</summary>
+        public void CancelDrag()
+        {
+            _isDropPending = false;
+            if (_isDragging)
+            {
+                _isDragging = false;
+                OnDragCancel?.Invoke();
+            }
+        }
+
+        /// <summary>깊이는 그대로 두고 옮긴다. 끄는 중에 옮기면 드래그가 거절될 때 돌아갈 자리도 바뀐다.</summary>
+        public void MoveTo(Vector3 position)
+        {
+            transform.position = new Vector3(position.x, position.y, transform.position.z);
+            _startPosition = transform.position;
+        }
+
+        private void Drop()
         {
             Collider2D hit = Physics2D.OverlapPoint(transform.position, LayerMask.GetMask("DropZone"));
-            
-            if (hit == null)
+            bool isAccepted = hit != null && hit.TryGetComponent(out DropZone2D zone) && zone.TryDrop(this);
+            if (!isAccepted)
             {
                 transform.position = _startPosition;
-                return;
             }
-        
-            DropZone2D zone = null;
-            zone = hit.GetComponent<DropZone2D>();
-
-            if (zone == null)
-            {
-                transform.position = _startPosition;
-                return; 
-            }
-
-            if (!zone.CanAccept(this,thisDropZone))
-            {
-                transform.position = _startPosition;
-                return; 
-            }
-            
-            MoveToDropZone(zone);
-        }
-
-        public void MoveToDropZone(DropZone2D newZone)
-        {
-            transform.position = new Vector3(
-                newZone.transform.position.x, 
-                newZone.transform.position.y,
-                transform.position.z
-            );
-            
-            _startPosition = transform.position;
-            
-            if (thisDropZone != null)
-            {
-                thisDropZone.OnDragOut(this);
-            }
-            
-            DropZone2D oldZone = thisDropZone;
-            
-            thisDropZone = newZone;
-            
-            newZone.OnDrop(this, oldZone);
-            OnDrop?.Invoke(oldZone, newZone);
-        }
-
-        /// <summary>빈 칸에 바로 놓는다. 칸의 규칙을 실행하지 않으므로 허용 여부 확인과 알림은 호출자가 맡는다.</summary>
-        public void PlaceIn(ExclusiveDropZone2D zone)
-        {
-            if (zone.occupant != null)
-            {
-                throw new InvalidOperationException($"'{zone.name}'에 이미 '{zone.occupant.name}'이 있다.");
-            }
-
-            LeaveDropZone();
-            Vector3 center = zone.transform.position;
-            transform.position = new Vector3(center.x, center.y, transform.position.z);
-            _startPosition = transform.position;
-            thisDropZone = zone;
-            zone.occupant = this;
-        }
-
-        /// <summary>놓인 칸을 비운다. 풀로 돌아간 뒤에도 칸의 점유자로 남지 않게 할 때 쓴다.</summary>
-        public void LeaveDropZone()
-        {
-            if (thisDropZone != null)
-            {
-                thisDropZone.OnDragOut(this);
-            }
-            thisDropZone = null;
         }
     }
 }
-
-

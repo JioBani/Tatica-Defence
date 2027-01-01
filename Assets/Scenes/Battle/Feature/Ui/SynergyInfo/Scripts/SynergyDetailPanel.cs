@@ -1,5 +1,5 @@
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Unit.Defenders;
+using Scenes.Battle.Feature.Unit.SummonedUnits;
 using UnityEngine;
 using UnityEngine.UIElements;
 

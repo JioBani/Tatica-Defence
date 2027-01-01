@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Common.Data.StatusEffects;
 using Common.Data.Synergies;
-using Scenes.Battle.Feature.Unit.Defenders;
+using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Scenes.Battle.Feature.Units;
 using Tatica.Battle.Effects.Application.Contracts;
 using Tatica.Battle.Effects.Domain.Contracts;
@@ -61,9 +61,9 @@ namespace Tatica.Battle.Synergies.Infrastructure
                 throw new InvalidOperationException($"시너지 '{_synergy.DisplayName}'의 보유 소환수를 찾을 명단이 없다.");
             }
 
-            return _roster.GetBattleAreaDefenders()
-                .Where(defender => !ReferenceEquals(defender, _unit) && defender.HasSynergy(_synergy))
-                .Select(defender => new Holder(defender))
+            return _roster.GetDeployedUnits()
+                .Where(unit => !ReferenceEquals(unit, _unit) && unit.HasSynergy(_synergy))
+                .Select(unit => new Holder(unit))
                 .ToArray();
         }
 

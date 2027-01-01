@@ -5,7 +5,7 @@ using Common.Data.Units.UnitLoadOuts;
 using Common.Scripts.SceneSingleton;
 using Common.Scripts.StateBase;
 using Scenes.Battle.Feature.Rounds;
-using Scenes.Battle.Feature.Unit.Defenders;
+using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Tatica.Battle.Economy.Application.Contracts;
 using Tatica.Battle.Economy.Infrastructure.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
@@ -43,12 +43,6 @@ namespace Tatica.Battle.SummonTerminal.Infrastructure.Contracts
         public UnitLoadoutAsset GetLoadout(int unitDefinitionId)
         {
             return _loadouts[unitDefinitionId];
-        }
-
-        /// <summary>전장에 소환수를 더 놓을 수 없으면 true.</summary>
-        public bool IsDeploymentLimitReached()
-        {
-            return summonedUnitRoster.GetPlacementCount(Placement.BattleArea) >= Terminal.DeploymentLimit;
         }
 
         protected override void OnAwakeSingleton()

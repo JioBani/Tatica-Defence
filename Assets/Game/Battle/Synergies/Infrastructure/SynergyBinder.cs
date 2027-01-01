@@ -5,7 +5,8 @@ using Common.Data.Synergies;
 using Common.Scripts.GlobalEventBus;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Unit.Defenders;
+using Scenes.Battle.Feature.Unit.SummonedUnits;
+using Tatica.Battle.Deployment.Domain.Contracts;
 using Tatica.Battle.Synergies.Application;
 using Tatica.Battle.Synergies.Application.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
@@ -19,7 +20,7 @@ namespace Tatica.Battle.Synergies.Infrastructure
     {
         private readonly Dictionary<SynergyAsset, SynergyDefinition> _definitions = new();
         private readonly Dictionary<SynergyDefinition, SynergyController> _controllers = new();
-        private readonly Dictionary<UnitSpawnId, Defender> _deployed = new();
+        private readonly Dictionary<UnitSpawnId, SummonedUnit> _deployed = new();
         private readonly SynergySession _session;
         private readonly IDisposable _placementSubscription;
         private readonly IDisposable _unitSubscription;
@@ -34,8 +35,8 @@ namespace Tatica.Battle.Synergies.Infrastructure
             }
 
             _session = new SynergySession(_controllers.Keys, this);
-            _placementSubscription = GlobalEventBus.Subscribe<OnDefenderPlacementChangedEventDto>(HandlePlacementChanged);
-            _unitSubscription = GlobalEventBus.Subscribe<OnDefenderChangedEventDto>(HandleDefenderChanged);
+            _placementSubscription = GlobalEventBus.Subscribe<OnSummonedUnitPlacementChangedEventDto>(HandlePlacementChanged);
+            _unitSubscription = GlobalEventBus.Subscribe<OnSummonedUnitChangedEventDto>(HandleSummonedUnitChanged);
         }
 
         public void Dispose()
@@ -77,46 +78,46 @@ namespace Tatica.Battle.Synergies.Infrastructure
                 changed.Select(synergy => _controllers[synergy].Activation).ToArray()));
         }
 
-        private void HandlePlacementChanged(OnDefenderPlacementChangedEventDto dto)
+        private void HandlePlacementChanged(OnSummonedUnitPlacementChangedEventDto dto)
         {
-            if (dto.placement == Placement.BattleArea)
+            foreach ((SummonedUnit unit, Placement placement) in dto.Changes)
             {
-                Deploy(dto.defender);
-            }
-            else
-            {
-                Withdraw(dto.defender);
+                if (placement == Placement.Battlefield)
+                {
+                    Deploy(unit);
+                }
+                else
+                {
+                    Withdraw(unit);
+                }
             }
 
-            // 교환은 상대의 이동까지 끝나야 한 번의 변경이다. 중간 구성으로 티어가 꺼졌다 켜지지 않게 한다.
-            if (!dto.isSwapPending)
+            // 교환은 두 소환수를 모두 반영한 뒤 한 번만 계산한다. 중간 구성으로 티어가 꺼졌다 켜지지 않게 한다.
+            _session.ApplyChanges();
+        }
+
+        private void HandleSummonedUnitChanged(OnSummonedUnitChangedEventDto dto)
+        {
+            if (dto.Change == SummonedUnitChanges.Despawn)
             {
+                Withdraw(dto.SummonedUnit);
                 _session.ApplyChanges();
             }
         }
 
-        private void HandleDefenderChanged(OnDefenderChangedEventDto dto)
+        private void Deploy(SummonedUnit summonedUnit)
         {
-            if (dto.Change == DefenderChanges.Despawn)
-            {
-                Withdraw(dto.Defender);
-                _session.ApplyChanges();
-            }
+            WarnIfInCombat(summonedUnit, "배치");
+            _session.Deploy(summonedUnit.SpawnId, summonedUnit.Loadout.Unit.ID, summonedUnit.Synergies.Select(GetDefinition));
+            _deployed[summonedUnit.SpawnId] = summonedUnit;
         }
 
-        private void Deploy(Defender defender)
+        private void Withdraw(SummonedUnit summonedUnit)
         {
-            WarnIfInCombat(defender, "배치");
-            _session.Deploy(defender.SpawnId, defender.Loadout.Unit.ID, defender.Synergies.Select(GetDefinition));
-            _deployed[defender.SpawnId] = defender;
-        }
-
-        private void Withdraw(Defender defender)
-        {
-            if (_deployed.Remove(defender.SpawnId))
+            if (_deployed.Remove(summonedUnit.SpawnId))
             {
-                WarnIfInCombat(defender, "제거");
-                _session.Withdraw(defender.SpawnId);
+                WarnIfInCombat(summonedUnit, "제거");
+                _session.Withdraw(summonedUnit.SpawnId);
             }
         }
 
@@ -130,11 +131,11 @@ namespace Tatica.Battle.Synergies.Infrastructure
         }
 
         /// <summary>전투 중에는 배치를 바꿀 수 없다. 그래도 바뀌면 시너지는 전투 시작 구성을 유지하고 원인을 찾을 수 있게 알린다.</summary>
-        private void WarnIfInCombat(Defender defender, string change)
+        private void WarnIfInCombat(SummonedUnit summonedUnit, string change)
         {
             if (_session.IsInCombat)
             {
-                Debug.LogError($"[SynergyBinder] 전투 중에 '{defender.name}'의 전장 {change}가 일어났다. 시너지는 전투가 끝난 뒤 다시 계산한다.");
+                Debug.LogError($"[SynergyBinder] 전투 중에 '{summonedUnit.name}'의 전장 {change}가 일어났다. 시너지는 전투가 끝난 뒤 다시 계산한다.");
             }
         }
     }

@@ -9,7 +9,8 @@ using NUnit.Framework;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Synergy;
 using Scenes.Battle.Feature.Ui.SynergyInfo;
-using Scenes.Battle.Feature.Unit.Defenders;
+using Scenes.Battle.Feature.Unit.SummonedUnits;
+using Tatica.Battle.Deployment.Domain.Contracts;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -27,7 +28,7 @@ namespace Tests.Editor
     /// - SynergyCoordinator: 비활성 GameObject 에 AddComponent 후, SceneSingleton 정적 _instance 와
     ///   인스턴스 _synergyMembersPublic 을 리플렉션 주입하여 라이프사이클(Awake/Start)을 우회.
     /// - SummonedUnitRoster: 비활성 GameObject 에 AddComponent + units 리플렉션 주입.
-    /// - Defender: 비활성 GameObject + StubDefender (Placement 백킹 필드 리플렉션 주입).
+    /// - SummonedUnit: 비활성 GameObject + StubSummonedUnit (Placement 백킹 필드 리플렉션 주입).
     /// </summary>
     public class SynergyDetailMemberListTests
     {
@@ -43,9 +44,9 @@ namespace Tests.Editor
 
         private GameObject _summonedUnitRosterGo;
         private SummonedUnitRoster _summonedUnitRoster;
-        private List<Defender> _defendersUnitsField;
+        private List<SummonedUnit> _ownedUnits;
 
-        private readonly List<GameObject> _defenderGos = new();
+        private readonly List<GameObject> _summonedUnitGos = new();
         private readonly List<ScriptableObject> _createdAssets = new();
 
         [SetUp]
@@ -67,8 +68,8 @@ namespace Tests.Editor
             _summonedUnitRosterGo = new GameObject("SummonedUnitRoster(Test)");
             _summonedUnitRosterGo.SetActive(false);
             _summonedUnitRoster = _summonedUnitRosterGo.AddComponent<SummonedUnitRoster>();
-            _defendersUnitsField = new List<Defender>();
-            SetInstanceField(_summonedUnitRoster, "units", _defendersUnitsField);
+            _ownedUnits = new List<SummonedUnit>();
+            SetInstanceField(_summonedUnitRoster, "units", _ownedUnits);
         }
 
         [TearDown]
@@ -79,11 +80,11 @@ namespace Tests.Editor
             if (_synergyCoordinatorGo != null) Object.DestroyImmediate(_synergyCoordinatorGo);
             if (_summonedUnitRosterGo != null) Object.DestroyImmediate(_summonedUnitRosterGo);
 
-            foreach (GameObject go in _defenderGos)
+            foreach (GameObject go in _summonedUnitGos)
             {
                 if (go != null) Object.DestroyImmediate(go);
             }
-            _defenderGos.Clear();
+            _summonedUnitGos.Clear();
 
             foreach (ScriptableObject asset in _createdAssets)
             {
@@ -180,27 +181,27 @@ namespace Tests.Editor
 
         // ── DoD-S13: 배치 상태 시각 ──
 
-        [TestCase(true, Placement.BattleArea, true, ExpectedResult = true,
-            TestName = "TC-1401_DefenderInBattleArea_NotDowned_HasActiveClass")]
-        [TestCase(true, Placement.WaitingArea, false, ExpectedResult = false,
-            TestName = "TC-1402_DefenderInWaitingArea_NoActiveClass")]
-        [TestCase(false, Placement.BattleArea, false, ExpectedResult = false,
-            TestName = "TC-1403_NoMatchingDefender_NoActiveClass")]
-        [TestCase(true, Placement.BattleArea, true, ExpectedResult = true,
-            TestName = "TC-1404_DefenderInBattleArea_Downed_StillActive")]
+        [TestCase(true, Placement.Battlefield, true, ExpectedResult = true,
+            TestName = "TC-1401_SummonedUnitInBattlefield_NotDowned_HasActiveClass")]
+        [TestCase(true, Placement.Bench, false, ExpectedResult = false,
+            TestName = "TC-1402_SummonedUnitInBench_NoActiveClass")]
+        [TestCase(false, Placement.Battlefield, false, ExpectedResult = false,
+            TestName = "TC-1403_NoMatchingSummonedUnit_NoActiveClass")]
+        [TestCase(true, Placement.Battlefield, true, ExpectedResult = true,
+            TestName = "TC-1404_SummonedUnitInBattlefield_Downed_StillActive")]
         public bool Test_Placement_DecisionTable_ReturnsActiveAsExpected(
-            bool hasMatchingDefender, Placement placement, bool _isDowned)
+            bool hasMatchingSummonedUnit, Placement placement, bool _isDowned)
         {
             SynergyAsset def = MakeDefinition();
             UnitLoadoutAsset u1 = MakeUnit("u1");
             _synergyMembers[def] = new List<UnitLoadoutAsset> { u1 };
 
-            if (hasMatchingDefender)
+            if (hasMatchingSummonedUnit)
             {
                 // 다운 여부는 본 판정에 무관 (DoD-S13). 다운 상태 시뮬레이션은 ActionStateController
                 // 접근이 필요해 본 단위 픽스처 범위 밖이므로, 다운 케이스는 Placement 만으로 활성 판정되는지
                 // 만 검증 — _isDowned 인자는 케이스 라벨링용으로만 사용 (실제 다운 상태 주입 없음).
-                AddDefender(u1, placement);
+                AddSummonedUnit(u1, placement);
             }
 
             var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
@@ -210,20 +211,20 @@ namespace Tests.Editor
         }
 
         [Test]
-        public void Test_TC1405_MultipleDefenders_OneInBattleArea_ResultsInActive()
+        public void Test_TC1405_MultipleSummonedUnits_OneInBattlefield_ResultsInActive()
         {
             SynergyAsset def = MakeDefinition();
             UnitLoadoutAsset u1 = MakeUnit("u1");
             _synergyMembers[def] = new List<UnitLoadoutAsset> { u1 };
 
-            AddDefender(u1, Placement.WaitingArea);
-            AddDefender(u1, Placement.BattleArea);
+            AddSummonedUnit(u1, Placement.Bench);
+            AddSummonedUnit(u1, Placement.Battlefield);
 
             var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
             memberList.Bind(new SynergyActivation(def));
 
             Assert.That(_listContainer.ElementAt(0).ClassListContains(MemberItemActiveClass), Is.True,
-                "동일 unit 의 디펜더 중 하나라도 BattleArea 에 있으면 활성으로 판정되어야 한다.");
+                "동일 unit 의 소환수 중 하나라도 Battlefield 에 있으면 활성으로 판정되어야 한다.");
         }
 
         // ── DoD-S14: 알림 구독으로 갱신 ──
@@ -235,39 +236,39 @@ namespace Tests.Editor
             UnitLoadoutAsset u1 = MakeUnit("u1");
             _synergyMembers[def] = new List<UnitLoadoutAsset> { u1 };
 
-            Defender defender = AddDefender(u1, Placement.WaitingArea);
+            SummonedUnit summonedUnit = AddSummonedUnit(u1, Placement.Bench);
 
             var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
             memberList.Bind(new SynergyActivation(def));
             Assume.That(_listContainer.ElementAt(0).ClassListContains(MemberItemActiveClass), Is.False);
 
-            // BattleArea 로 이동 → defender.Placement 갱신 + 이벤트 publish.
-            SetDefenderPlacement(defender, Placement.BattleArea);
-            GlobalEventBus.Publish(new OnDefenderPlacementChangedEventDto(defender, Placement.BattleArea));
+            // Battlefield 로 이동 → summonedUnit.Placement 갱신 + 이벤트 publish.
+            SetSummonedUnitPlacement(summonedUnit, Placement.Battlefield);
+            GlobalEventBus.Publish(new OnSummonedUnitPlacementChangedEventDto((summonedUnit, Placement.Battlefield)));
 
             Assert.That(_listContainer.ElementAt(0).ClassListContains(MemberItemActiveClass), Is.True,
-                "OnDefenderPlacementChangedEventDto publish 후 해당 unit 항목의 시각이 활성으로 갱신되어야 한다.");
+                "OnSummonedUnitPlacementChangedEventDto publish 후 해당 unit 항목의 시각이 활성으로 갱신되어야 한다.");
         }
 
         [Test]
-        public void Test_TC1502_DefenderChangedEvent_UpdatesItemActiveState()
+        public void Test_TC1502_SummonedUnitChangedEvent_UpdatesItemActiveState()
         {
             SynergyAsset def = MakeDefinition();
             UnitLoadoutAsset u1 = MakeUnit("u1");
             _synergyMembers[def] = new List<UnitLoadoutAsset> { u1 };
 
-            Defender defender = AddDefender(u1, Placement.BattleArea);
+            SummonedUnit summonedUnit = AddSummonedUnit(u1, Placement.Battlefield);
 
             var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
             memberList.Bind(new SynergyActivation(def));
             Assume.That(_listContainer.ElementAt(0).ClassListContains(MemberItemActiveClass), Is.True);
 
-            // 디스폰 — defender 를 roster 목록에서 제거 + 이벤트 publish.
-            _defendersUnitsField.Remove(defender);
-            GlobalEventBus.Publish(new OnDefenderChangedEventDto(defender, DefenderChanges.Despawn));
+            // 디스폰 — summonedUnit 를 roster 목록에서 제거 + 이벤트 publish.
+            _ownedUnits.Remove(summonedUnit);
+            GlobalEventBus.Publish(new OnSummonedUnitChangedEventDto(summonedUnit, SummonedUnitChanges.Despawn));
 
             Assert.That(_listContainer.ElementAt(0).ClassListContains(MemberItemActiveClass), Is.False,
-                "OnDefenderChangedEventDto(Despawn) publish 후 해당 unit 항목이 비활성으로 갱신되어야 한다.");
+                "OnSummonedUnitChangedEventDto(Despawn) publish 후 해당 unit 항목이 비활성으로 갱신되어야 한다.");
         }
 
         [Test]
@@ -276,7 +277,7 @@ namespace Tests.Editor
             SynergyAsset def = MakeDefinition();
             UnitLoadoutAsset u1 = MakeUnit("u1");
             _synergyMembers[def] = new List<UnitLoadoutAsset> { u1 };
-            Defender defender = AddDefender(u1, Placement.WaitingArea);
+            SummonedUnit summonedUnit = AddSummonedUnit(u1, Placement.Bench);
 
             var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
             memberList.Bind(new SynergyActivation(def));
@@ -285,9 +286,9 @@ namespace Tests.Editor
             // Unbind 후 컨테이너가 비었으므로 직접 검증 대상은 *예외 미발생* + *재 publish 무영향* .
             Assert.DoesNotThrow(() =>
             {
-                SetDefenderPlacement(defender, Placement.BattleArea);
-                GlobalEventBus.Publish(new OnDefenderPlacementChangedEventDto(defender, Placement.BattleArea));
-                GlobalEventBus.Publish(new OnDefenderChangedEventDto(defender, DefenderChanges.Spawn));
+                SetSummonedUnitPlacement(summonedUnit, Placement.Battlefield);
+                GlobalEventBus.Publish(new OnSummonedUnitPlacementChangedEventDto((summonedUnit, Placement.Battlefield)));
+                GlobalEventBus.Publish(new OnSummonedUnitChangedEventDto(summonedUnit, SummonedUnitChanges.Spawn));
             },
             "Unbind 후 두 종 알림이 도착해도 핸들러는 호출되지 않아야 한다 (구독 해제).");
 
@@ -375,27 +376,27 @@ namespace Tests.Editor
             return loadOut;
         }
 
-        private Defender AddDefender(UnitLoadoutAsset unit, Placement placement)
+        private SummonedUnit AddSummonedUnit(UnitLoadoutAsset unit, Placement placement)
         {
-            var go = new GameObject("Defender(Test)");
+            var go = new GameObject("SummonedUnit(Test)");
             go.SetActive(false);
-            _defenderGos.Add(go);
-            var defender = go.AddComponent<StubDefender>();
-            defender.Loadout = unit;
-            SetDefenderPlacement(defender, placement);
-            _defendersUnitsField.Add(defender);
-            return defender;
+            _summonedUnitGos.Add(go);
+            var summonedUnit = go.AddComponent<StubSummonedUnit>();
+            summonedUnit.Loadout = unit;
+            SetSummonedUnitPlacement(summonedUnit, placement);
+            _ownedUnits.Add(summonedUnit);
+            return summonedUnit;
         }
 
-        private static void SetDefenderPlacement(Defender defender, Placement placement)
+        private static void SetSummonedUnitPlacement(SummonedUnit summonedUnit, Placement placement)
         {
             // 자동 프로퍼티의 컴파일러 생성 백킹 필드 명: "<Placement>k__BackingField"
-            FieldInfo backing = typeof(Defender).GetField(
+            FieldInfo backing = typeof(SummonedUnit).GetField(
                 "<Placement>k__BackingField",
                 BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.That(backing, Is.Not.Null,
-                "Defender.Placement 의 자동 프로퍼티 백킹 필드를 찾지 못했다.");
-            backing.SetValue(defender, placement);
+                "SummonedUnit.Placement 의 자동 프로퍼티 백킹 필드를 찾지 못했다.");
+            backing.SetValue(summonedUnit, placement);
         }
 
         private static void SetSceneSingletonInstance<T>(T value) where T : Component
@@ -416,7 +417,7 @@ namespace Tests.Editor
             field.SetValue(target, value);
         }
 
-        /// <summary>SynergyControllerTests 와 동일한 패턴의 Defender stub.</summary>
-        private class StubDefender : Defender { }
+        /// <summary>SynergyControllerTests 와 동일한 패턴의 SummonedUnit stub.</summary>
+        private class StubSummonedUnit : SummonedUnit { }
     }
 }

@@ -1,6 +1,6 @@
+using System;
 using System.IO;
 using System.Text.RegularExpressions;
-using Common.Scripts.Draggable;
 using NUnit.Framework;
 using Tatica.Battle.Deployment.Presentation;
 using UnityEditor;
@@ -8,106 +8,59 @@ using UnityEngine;
 
 namespace Tatica.Tests.Editor.Battle.Deployment
 {
+    /// <summary>이관한 칸의 프리팹과 씬 연결이 유지되는지 검사한다.</summary>
     public class DeploymentCellTests
     {
         private const string ScriptGuid = "5f703d7802b5024489f4779094b49bf7";
         private const string PrefabGuid = "f3d23af669e0a8940a90a61a92697b67";
-        private const string ScriptPath = "Assets/Game/Battle/Deployment/Presentation/DeploymentCell.cs";
-        private const string PrefabPath = "Assets/Game/Battle/Deployment/Presentation/Prefabs/DeploymentCell.prefab";
+        private const string BenchScriptGuid = "8b02fb6bb503c1f4d8ea09aa6f338349";
+        private const string BenchPrefabGuid = "6967831589a0c9f469b2d9511edb572b";
+        private const string Folder = "Assets/Game/Battle/Deployment/Presentation/";
         private const string BattleScenePath = "Assets/Scenes/Battle/Battle.unity";
-
-        private GameObject _waitingZoneGo;
-        private GameObject _battleCellGo;
-        private GameObject _draggableGo;
-
-        private ExclusiveDropZone2D _waitingZone;
-        private DeploymentCell _battleCell;
-        private Draggable2D _draggable;
-
-        [SetUp]
-        public void SetUp()
-        {
-            _waitingZoneGo = new GameObject("WaitingZone");
-            _waitingZoneGo.AddComponent<BoxCollider2D>();
-            _waitingZone = _waitingZoneGo.AddComponent<ExclusiveDropZone2D>();
-
-            _battleCellGo = new GameObject("BattleCell");
-            _battleCellGo.AddComponent<BoxCollider2D>();
-            _battleCell = _battleCellGo.AddComponent<DeploymentCell>();
-
-            _draggableGo = new GameObject("Draggable");
-            _draggable = _draggableGo.AddComponent<Draggable2D>();
-        }
-
-        [TearDown]
-        public void TearDown()
-        {
-            Object.DestroyImmediate(_waitingZoneGo);
-            Object.DestroyImmediate(_battleCellGo);
-            Object.DestroyImmediate(_draggableGo);
-        }
-
-        // ── WouldIncreaseBattleCount ──
-
-        [Test]
-        public void WouldIncrease_FromWaitingArea_ToEmptyCell_ReturnsTrue()
-        {
-            bool result = DeploymentCell.WouldIncreaseBattleCount(_waitingZone, null);
-            Assert.IsTrue(result);
-        }
-
-        [Test]
-        public void WouldIncrease_FromWaitingArea_ToOccupiedCell_ReturnsFalse()
-        {
-            bool result = DeploymentCell.WouldIncreaseBattleCount(_waitingZone, _draggable);
-            Assert.IsFalse(result);
-        }
-
-        [Test]
-        public void WouldIncrease_FromBattleArea_ToEmptyCell_ReturnsFalse()
-        {
-            bool result = DeploymentCell.WouldIncreaseBattleCount(_battleCell, null);
-            Assert.IsFalse(result);
-        }
-
-        [Test]
-        public void WouldIncrease_FromBattleArea_ToOccupiedCell_ReturnsFalse()
-        {
-            bool result = DeploymentCell.WouldIncreaseBattleCount(_battleCell, _draggable);
-            Assert.IsFalse(result);
-        }
-
-        // ── 이관한 프리팹과 씬 연결 ──
 
         [Test]
         public void Prefab_AfterMove_KeepsGuidScriptAndSerializedValues()
         {
-            Assert.That(AssetDatabase.AssetPathToGUID(ScriptPath), Is.EqualTo(ScriptGuid));
-            Assert.That(AssetDatabase.AssetPathToGUID(PrefabPath), Is.EqualTo(PrefabGuid));
-
-            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
-            Assert.That(prefab, Is.Not.Null);
-            Assert.That(GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(prefab), Is.Zero);
-            DeploymentCell cell = prefab.GetComponent<DeploymentCell>();
-            Assert.That(cell, Is.Not.Null);
-            Assert.That(AssetDatabase.GetAssetPath(MonoScript.FromMonoBehaviour(cell)), Is.EqualTo(ScriptPath));
-
-            using (var serialized = new SerializedObject(cell))
-            {
-                Assert.That(serialized.FindProperty("snapToCenter").boolValue, Is.True);
-                Assert.That(serialized.FindProperty("requiredTag").stringValue, Is.Empty);
-                Assert.That(serialized.FindProperty("occupant").objectReferenceValue, Is.Null);
-            }
+            CheckPrefab(typeof(DeploymentCell), ScriptGuid, PrefabGuid);
         }
 
         [Test]
-        public void BattleScene_AfterMove_KeepsAllCellPrefabInstances()
+        public void BenchPrefab_AfterMove_KeepsGuidScriptAndSerializedValues()
+        {
+            CheckPrefab(typeof(BenchSlot), BenchScriptGuid, BenchPrefabGuid);
+        }
+
+        [TestCase(PrefabGuid, 32, TestName = "BattleScene_AfterMove_KeepsAllCellPrefabInstances")]
+        [TestCase(BenchPrefabGuid, 8, TestName = "BattleScene_AfterMove_KeepsAllBenchPrefabInstances")]
+        public void BattleScene_AfterMove_KeepsPrefabInstances(string prefabGuid, int expected)
         {
             // 씬을 열면 전장 객체가 초기화되므로 저장된 연결만 센다.
             int instanceCount = Regex.Matches(
-                File.ReadAllText(BattleScenePath), $"m_SourcePrefab: .*guid: {PrefabGuid}").Count;
+                File.ReadAllText(BattleScenePath), $"m_SourcePrefab: .*guid: {prefabGuid}").Count;
 
-            Assert.That(instanceCount, Is.EqualTo(32), "4개 레인과 8개 열의 배치 칸");
+            Assert.That(instanceCount, Is.EqualTo(expected));
+        }
+
+        private static void CheckPrefab(Type type, string scriptGuid, string prefabGuid)
+        {
+            string scriptPath = $"{Folder}{type.Name}.cs";
+            string prefabPath = $"{Folder}Prefabs/{type.Name}.prefab";
+            Assert.That(AssetDatabase.AssetPathToGUID(scriptPath), Is.EqualTo(scriptGuid));
+            Assert.That(AssetDatabase.AssetPathToGUID(prefabPath), Is.EqualTo(prefabGuid));
+
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+            Assert.That(prefab, Is.Not.Null);
+            Assert.That(GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(prefab), Is.Zero);
+            UnitCell[] cells = prefab.GetComponents<UnitCell>();
+            Assert.That(cells, Has.Length.EqualTo(1), "한 객체에 칸이 둘이면 어느 쪽에 놓이는지 알 수 없다.");
+            Assert.That(cells[0], Is.TypeOf(type));
+            Assert.That(AssetDatabase.GetAssetPath(MonoScript.FromMonoBehaviour(cells[0])), Is.EqualTo(scriptPath));
+
+            using (var serialized = new SerializedObject(cells[0]))
+            {
+                Assert.That(serialized.FindProperty("snapToCenter").boolValue, Is.True);
+                Assert.That(serialized.FindProperty("requiredTag").stringValue, Is.Empty);
+            }
         }
     }
 }

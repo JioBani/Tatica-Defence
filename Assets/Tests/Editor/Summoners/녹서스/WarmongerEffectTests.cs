@@ -4,8 +4,9 @@ using Common.Data.Synergies;
 using Common.Scripts.StatusEffect;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Unit.Defenders;
+using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Scenes.Battle.Feature.Units;
+using Tatica.Battle.Deployment.Domain.Contracts;
 using Tatica.Battle.Effects.Application;
 using Tatica.Battle.Effects.Application.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
@@ -174,17 +175,17 @@ namespace Tatica.Tests.Editor.Summoners.Noxus
         public void OnDowned_HealsOtherDeployedHoldersOnly()
         {
             SummonedUnitRoster roster = _gameObject.AddComponent<SummonedUnitRoster>();
-            Defender downed = CreateDefender(1, Placement.BattleArea, isHolder: true);
-            Defender ally = CreateDefender(2, Placement.BattleArea, isHolder: true);
-            Defender other = CreateDefender(3, Placement.BattleArea, isHolder: false);
-            Defender benched = CreateDefender(4, Placement.WaitingArea, isHolder: true);
+            SummonedUnit downed = CreateSummonedUnit(1, Placement.Battlefield, isHolder: true);
+            SummonedUnit ally = CreateSummonedUnit(2, Placement.Battlefield, isHolder: true);
+            SummonedUnit other = CreateSummonedUnit(3, Placement.Battlefield, isHolder: false);
+            SummonedUnit benched = CreateSummonedUnit(4, Placement.Bench, isHolder: true);
             typeof(SummonedUnitRoster).GetField("units", BindingFlags.NonPublic | BindingFlags.Instance)
-                .SetValue(roster, new List<Defender> { downed, ally, other, benched });
+                .SetValue(roster, new List<SummonedUnit> { downed, ally, other, benched });
             _activation.Recalculate(2);
             var units = new SpawnedUnits();
-            foreach (Defender defender in new[] { downed, ally, other, benched })
+            foreach (SummonedUnit summonedUnit in new[] { downed, ally, other, benched })
             {
-                units.Add(defender.SpawnId, defender);
+                units.Add(summonedUnit.SpawnId, summonedUnit);
             }
             SynergyStatusEffect effect = _activation.CreateEffect("Warmonger", downed, units: units, roster: roster);
             effect.OnApply(new StatusEffectContext());
@@ -213,16 +214,16 @@ namespace Tatica.Tests.Editor.Summoners.Noxus
         public void OnDowned_EffectRemovedWhileHealing_HealsRemainingHolders()
         {
             SummonedUnitRoster roster = _gameObject.AddComponent<SummonedUnitRoster>();
-            Defender downed = CreateDefender(1, Placement.BattleArea, isHolder: true);
-            Defender first = CreateDefender(2, Placement.BattleArea, isHolder: true);
-            Defender second = CreateDefender(3, Placement.BattleArea, isHolder: true);
+            SummonedUnit downed = CreateSummonedUnit(1, Placement.Battlefield, isHolder: true);
+            SummonedUnit first = CreateSummonedUnit(2, Placement.Battlefield, isHolder: true);
+            SummonedUnit second = CreateSummonedUnit(3, Placement.Battlefield, isHolder: true);
             typeof(SummonedUnitRoster).GetField("units", BindingFlags.NonPublic | BindingFlags.Instance)
-                .SetValue(roster, new List<Defender> { downed, first, second });
+                .SetValue(roster, new List<SummonedUnit> { downed, first, second });
             _activation.Recalculate(2);
             var units = new SpawnedUnits();
-            foreach (Defender defender in new[] { downed, first, second })
+            foreach (SummonedUnit summonedUnit in new[] { downed, first, second })
             {
-                units.Add(defender.SpawnId, defender);
+                units.Add(summonedUnit.SpawnId, summonedUnit);
             }
             SynergyStatusEffect effect = _activation.CreateEffect("Warmonger", downed, units: units, roster: roster);
             effect.OnApply(new StatusEffectContext());
@@ -278,17 +279,17 @@ namespace Tatica.Tests.Editor.Summoners.Noxus
         // ── 헬퍼 ──
 
         /// <summary>체력이 절반인 소환수를 만든다. _gameObject의 자식이므로 함께 정리된다.</summary>
-        private Defender CreateDefender(long spawnId, Placement placement, bool isHolder)
+        private SummonedUnit CreateSummonedUnit(long spawnId, Placement placement, bool isHolder)
         {
-            var root = new GameObject($"Defender({spawnId})");
+            var root = new GameObject($"SummonedUnit({spawnId})");
             root.transform.SetParent(_gameObject.transform);
-            Defender defender = root.AddComponent<Defender>();
-            defender.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, BaseMaxHealth)));
-            defender.StatSheet.TakeDamage(BaseMaxHealth / 2);
-            defender.AssignSpawnId(spawnId);
-            typeof(Defender).GetProperty(nameof(Defender.Placement)).SetValue(defender, placement);
-            defender.SetSynergies(isHolder ? new[] { _definition } : new SynergyAsset[0]);
-            return defender;
+            SummonedUnit summonedUnit = root.AddComponent<SummonedUnit>();
+            summonedUnit.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, BaseMaxHealth)));
+            summonedUnit.StatSheet.TakeDamage(BaseMaxHealth / 2);
+            summonedUnit.AssignSpawnId(spawnId);
+            typeof(SummonedUnit).GetProperty(nameof(SummonedUnit.Placement)).SetValue(summonedUnit, placement);
+            summonedUnit.SetSynergies(isHolder ? new[] { _definition } : new SynergyAsset[0]);
+            return summonedUnit;
         }
 
         /// <summary>방어력만 시험할 때 쓴다. 소환수 명단이 없어 다운 회복은 시험할 수 없다.</summary>

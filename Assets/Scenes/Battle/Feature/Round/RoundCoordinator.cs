@@ -8,7 +8,7 @@ using Common.Scripts.StateBase;
 using Cysharp.Threading.Tasks;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Events.RoundEvents;
-using Scenes.Battle.Feature.Unit.Defenders;
+using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Tatica.Battle.Rounds.Application;
 using Tatica.Battle.Rounds.Application.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;

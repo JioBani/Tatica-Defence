@@ -16,7 +16,8 @@
 | 환원 | DefenderSellZone, Sell | RefundDropZone, TryRefund | 소환수를 반납하고 마나를 돌려받는다. |
 | 전장 배치 칸 | DefenderSideSell | DeploymentCell | 점유와 교환을 담당한다. |
 | 침략자 측 칸 | AggressorSideSell, GetEmptySell | InvaderCell, FindEmptyCell | 빈 칸이 없을 수 있다. |
-| 대기석 | WaitingArea, WaitingAreaReferences | BenchSlot, Bench | 개별 칸과 칸 전체를 구분한다. |
+| 대기석 | WaitingArea, WaitingAreaReferences | BenchSlot, DeploymentCoordinator | 대기석과 전장 칸은 같은 점유표를 쓴다. |
+| 배치 영역 | WaitingArea, BattleArea | Placement.Bench, Placement.Battlefield | QA 외부 문자열은 명세와 호출자를 함께 이관할 때 바꾼다. |
 | 웨이브 미리보기 | RoundInfoViewer | NextWaveView | 화면이 읽는 구성은 `WavePlan`이다. |
 | 라운드 단계 | PhaseType | RoundPhase | 유닛 행동 상태와 구별한다. |
 | 출전 구성 | UnitLoadOutData, SummonerLoadOutData | UnitLoadoutAsset, SummonerLoadoutAsset | 제작 원본이다. 순수 값은 `UnitLoadout`, `SummonerLoadout`이다. |

@@ -16,7 +16,7 @@ using Scenes.Battle.Feature.Events.RoundEvents;
 using Scenes.Battle.Feature.Rounds;
 using Scenes.Battle.Feature.SummonTrait;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Unit.Defenders;
+using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Scenes.Battle.Feature.Unit.Summoners;
 using Scenes.Battle.Feature.Units;
 using Tatica.Battle.Synergies.Application;
@@ -238,14 +238,14 @@ namespace Tests.Editor
             return synergyCoordinator;
         }
 
-        /// <summary>StubDefender + UnitLoadoutAsset 주입.</summary>
-        private Defender CreateStubDefender(UnitLoadoutAsset unit)
+        /// <summary>StubSummonedUnit + UnitLoadoutAsset 주입.</summary>
+        private SummonedUnit CreateStubSummonedUnit(UnitLoadoutAsset unit)
         {
-            var go = new GameObject("TestStubDefender");
+            var go = new GameObject("TestStubSummonedUnit");
             _createdGameObjects.Add(go);
-            var defender = go.AddComponent<StubDefender>();
-            defender.Loadout = unit;
-            return defender;
+            var summonedUnit = go.AddComponent<StubSummonedUnit>();
+            summonedUnit.Loadout = unit;
+            return summonedUnit;
         }
 
         /// <summary>summonTraitMap 필드(SerializableDictionary) 반환.</summary>
@@ -456,7 +456,7 @@ namespace Tests.Editor
                 "OnDisable 후에는 Battle 이벤트가 SummonTraitMap 을 비우지 않아야 함");
         }
 
-        // ── DoD-S7: HandleDefenderChanged Spawn 결정 테이블 ──
+        // ── DoD-S7: HandleSummonedUnitChanged Spawn 결정 테이블 ──
 
         private SynergyCoordinator SetupSynergiesWithSummonedUnits(
             Dictionary<UnitLoadoutAsset, SynergyAsset> summonerEffectMap,
@@ -471,7 +471,7 @@ namespace Tests.Editor
         }
 
         [Test]
-        public void Test_TC301_DefenderSpawn_BothMaps_Adds_Both_Synergies()
+        public void Test_TC301_SummonedUnitSpawn_BothMaps_Adds_Both_Synergies()
         {
             var effect = CreateSummonerEffect();
             var trait = CreateTrait();
@@ -479,19 +479,19 @@ namespace Tests.Editor
             var synergyCoordinator = SetupSynergiesWithSummonedUnits(
                 new Dictionary<UnitLoadoutAsset, SynergyAsset> { { unit, effect } },
                 new Dictionary<UnitLoadoutAsset, SynergyAsset> { { unit, trait } });
-            var defender = CreateStubDefender(unit);
+            var summonedUnit = CreateStubSummonedUnit(unit);
 
-            InvokeNonPublic(synergyCoordinator, "HandleDefenderChanged",
-                new OnDefenderChangedEventDto(defender, DefenderChanges.Spawn));
+            InvokeNonPublic(synergyCoordinator, "HandleSummonedUnitChanged",
+                new OnSummonedUnitChangedEventDto(summonedUnit, SummonedUnitChanges.Spawn));
 
-            Assert.That(defender.HasSynergy(effect), Is.True);
-            Assert.That(defender.HasSynergy(trait), Is.True);
-            Assert.That(defender.Synergies.Count, Is.EqualTo(2));
+            Assert.That(summonedUnit.HasSynergy(effect), Is.True);
+            Assert.That(summonedUnit.HasSynergy(trait), Is.True);
+            Assert.That(summonedUnit.Synergies.Count, Is.EqualTo(2));
         }
 
         /// <summary>구매 직후 합성 재료가 된 소환수는 반환된 뒤에도 같은 Spawn 통지를 받는다.</summary>
         [Test]
-        public void DefenderSpawn_ReusedAfterLateNotice_KeepsOnlyNewSynergies()
+        public void SummonedUnitSpawn_ReusedAfterLateNotice_KeepsOnlyNewSynergies()
         {
             var oldEffect = CreateSummonerEffect();
             var newEffect = CreateSummonerEffect();
@@ -500,68 +500,68 @@ namespace Tests.Editor
             var synergyCoordinator = SetupSynergiesWithSummonedUnits(
                 new Dictionary<UnitLoadoutAsset, SynergyAsset> { { oldUnit, oldEffect }, { newUnit, newEffect } },
                 new Dictionary<UnitLoadoutAsset, SynergyAsset>());
-            var defender = CreateStubDefender(oldUnit);
-            InvokeNonPublic(synergyCoordinator, "HandleDefenderChanged",
-                new OnDefenderChangedEventDto(defender, DefenderChanges.Spawn));
+            var summonedUnit = CreateStubSummonedUnit(oldUnit);
+            InvokeNonPublic(synergyCoordinator, "HandleSummonedUnitChanged",
+                new OnSummonedUnitChangedEventDto(summonedUnit, SummonedUnitChanges.Spawn));
 
-            defender.Loadout = newUnit;
-            InvokeNonPublic(synergyCoordinator, "HandleDefenderChanged",
-                new OnDefenderChangedEventDto(defender, DefenderChanges.Spawn));
+            summonedUnit.Loadout = newUnit;
+            InvokeNonPublic(synergyCoordinator, "HandleSummonedUnitChanged",
+                new OnSummonedUnitChangedEventDto(summonedUnit, SummonedUnitChanges.Spawn));
 
-            Assert.That(defender.Synergies, Is.EqualTo(new[] { newEffect }));
+            Assert.That(summonedUnit.Synergies, Is.EqualTo(new[] { newEffect }));
         }
 
         [Test]
-        public void Test_TC302_DefenderSpawn_OnlySummonerEffect_Adds_Only_That()
+        public void Test_TC302_SummonedUnitSpawn_OnlySummonerEffect_Adds_Only_That()
         {
             var effect = CreateSummonerEffect();
             var unit = CreateUnit(1);
             var synergyCoordinator = SetupSynergiesWithSummonedUnits(
                 new Dictionary<UnitLoadoutAsset, SynergyAsset> { { unit, effect } },
                 new Dictionary<UnitLoadoutAsset, SynergyAsset>());
-            var defender = CreateStubDefender(unit);
+            var summonedUnit = CreateStubSummonedUnit(unit);
 
-            InvokeNonPublic(synergyCoordinator, "HandleDefenderChanged",
-                new OnDefenderChangedEventDto(defender, DefenderChanges.Spawn));
+            InvokeNonPublic(synergyCoordinator, "HandleSummonedUnitChanged",
+                new OnSummonedUnitChangedEventDto(summonedUnit, SummonedUnitChanges.Spawn));
 
-            Assert.That(defender.HasSynergy(effect), Is.True);
-            Assert.That(defender.Synergies.Count, Is.EqualTo(1));
+            Assert.That(summonedUnit.HasSynergy(effect), Is.True);
+            Assert.That(summonedUnit.Synergies.Count, Is.EqualTo(1));
         }
 
         [Test]
-        public void Test_TC303_DefenderSpawn_OnlySummonTrait_Adds_Only_That()
+        public void Test_TC303_SummonedUnitSpawn_OnlySummonTrait_Adds_Only_That()
         {
             var trait = CreateTrait();
             var unit = CreateUnit(1);
             var synergyCoordinator = SetupSynergiesWithSummonedUnits(
                 new Dictionary<UnitLoadoutAsset, SynergyAsset>(),
                 new Dictionary<UnitLoadoutAsset, SynergyAsset> { { unit, trait } });
-            var defender = CreateStubDefender(unit);
+            var summonedUnit = CreateStubSummonedUnit(unit);
 
-            InvokeNonPublic(synergyCoordinator, "HandleDefenderChanged",
-                new OnDefenderChangedEventDto(defender, DefenderChanges.Spawn));
+            InvokeNonPublic(synergyCoordinator, "HandleSummonedUnitChanged",
+                new OnSummonedUnitChangedEventDto(summonedUnit, SummonedUnitChanges.Spawn));
 
-            Assert.That(defender.HasSynergy(trait), Is.True);
-            Assert.That(defender.Synergies.Count, Is.EqualTo(1));
+            Assert.That(summonedUnit.HasSynergy(trait), Is.True);
+            Assert.That(summonedUnit.Synergies.Count, Is.EqualTo(1));
         }
 
         [Test]
-        public void Test_TC304_DefenderSpawn_NoMaps_AddNoSynergies()
+        public void Test_TC304_SummonedUnitSpawn_NoMaps_AddNoSynergies()
         {
             var unit = CreateUnit(1);
             var synergyCoordinator = SetupSynergiesWithSummonedUnits(
                 new Dictionary<UnitLoadoutAsset, SynergyAsset>(),
                 new Dictionary<UnitLoadoutAsset, SynergyAsset>());
-            var defender = CreateStubDefender(unit);
+            var summonedUnit = CreateStubSummonedUnit(unit);
 
-            InvokeNonPublic(synergyCoordinator, "HandleDefenderChanged",
-                new OnDefenderChangedEventDto(defender, DefenderChanges.Spawn));
+            InvokeNonPublic(synergyCoordinator, "HandleSummonedUnitChanged",
+                new OnSummonedUnitChangedEventDto(summonedUnit, SummonedUnitChanges.Spawn));
 
-            Assert.That(defender.Synergies.Count, Is.EqualTo(0));
+            Assert.That(summonedUnit.Synergies.Count, Is.EqualTo(0));
         }
 
         [Test]
-        public void Test_TC305_DefenderDespawn_HandlerIsNoOp()
+        public void Test_TC305_SummonedUnitDespawn_HandlerIsNoOp()
         {
             var effect = CreateSummonerEffect();
             var trait = CreateTrait();
@@ -569,12 +569,12 @@ namespace Tests.Editor
             var synergyCoordinator = SetupSynergiesWithSummonedUnits(
                 new Dictionary<UnitLoadoutAsset, SynergyAsset> { { unit, effect } },
                 new Dictionary<UnitLoadoutAsset, SynergyAsset> { { unit, trait } });
-            var defender = CreateStubDefender(unit);
+            var summonedUnit = CreateStubSummonedUnit(unit);
 
-            InvokeNonPublic(synergyCoordinator, "HandleDefenderChanged",
-                new OnDefenderChangedEventDto(defender, DefenderChanges.Despawn));
+            InvokeNonPublic(synergyCoordinator, "HandleSummonedUnitChanged",
+                new OnSummonedUnitChangedEventDto(summonedUnit, SummonedUnitChanges.Despawn));
 
-            Assert.That(defender.Synergies.Count, Is.EqualTo(0),
+            Assert.That(summonedUnit.Synergies.Count, Is.EqualTo(0),
                 "본 핸들러는 Spawn 만 처리, Despawn 은 SynergyBinder 책임");
         }
 
@@ -643,7 +643,7 @@ namespace Tests.Editor
             Assert.That(otherEffect, Is.Null);
         }
 
-        /// <summary>테스트용 Defender stub.</summary>
-        private class StubDefender : Defender { }
+        /// <summary>테스트용 SummonedUnit stub.</summary>
+        private class StubSummonedUnit : SummonedUnit { }
     }
 }

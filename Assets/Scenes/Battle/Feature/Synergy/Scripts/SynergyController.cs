@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Common.Data.StatusEffects;
 using Common.Data.Synergies;
 using Common.Scripts.StatusEffect;
-using Scenes.Battle.Feature.Unit.Defenders;
+using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Tatica.Battle.Synergies.Application.Contracts;
 using Tatica.Battle.Synergies.Infrastructure;
 using Tatica.Battle.Units.Domain.Contracts;
@@ -37,16 +37,16 @@ namespace Scenes.Battle.Feature.Synergy
 
         /// <summary>시너지가 켜져 있는 동안 전장의 소환수에게 효과를 건다. 그 소환수에게 줄 효과가 없으면 아무것도 하지 않는다.</summary>
         /// <param name="isHolder">이 시너지를 가진 소환수인지 여부.</param>
-        public void Apply(Defender defender, bool isHolder)
+        public void Apply(SummonedUnit summonedUnit, bool isHolder)
         {
             SynergyAsset synergy = Activation.Definition;
             StatusEffectAsset definition = isHolder ? synergy.StatusEffectDefinition : synergy.OtherStatusEffectDefinition;
-            var host = new SynergyEffectHost(synergy, definition, defender, _units, _roster);
+            var host = new SynergyEffectHost(synergy, definition, summonedUnit, _units, _roster);
             if (_behavior.TryCreateEffect(host, isHolder, out ISynergyEffect effect))
             {
                 var statusEffect = new SynergyStatusEffect(definition, Activation, effect);
-                defender.StatusEffectController.Apply(statusEffect, new StatusEffectContext());
-                _applied.Add(defender.SpawnId, new AppliedEffect(defender.StatusEffectController, statusEffect));
+                summonedUnit.StatusEffectController.Apply(statusEffect, new StatusEffectContext());
+                _applied.Add(summonedUnit.SpawnId, new AppliedEffect(summonedUnit.StatusEffectController, statusEffect));
             }
         }
 

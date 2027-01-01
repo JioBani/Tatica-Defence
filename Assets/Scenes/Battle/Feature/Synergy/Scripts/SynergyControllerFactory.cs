@@ -1,6 +1,6 @@
 using Common.Data.Synergies;
 using Common.Scripts.SceneSingleton;
-using Scenes.Battle.Feature.Unit.Defenders;
+using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Scenes.Battle.Feature.Units;
 using Tatica.Battle.Bootstrap;
 using UnityEngine;

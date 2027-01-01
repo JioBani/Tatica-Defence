@@ -4,6 +4,9 @@
     {
         DragStart,
         Dragging,
-        DragEnd
+        DragEnd,
+
+        /// <summary>놓기 전에 객체가 사라져 드래그가 끊겼다.</summary>
+        DragCancel,
     }
 }

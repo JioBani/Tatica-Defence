@@ -3,7 +3,8 @@ using Common.Data.Units.UnitLoadOuts;
 using Common.Scripts.GlobalEventBus;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Unit.Defenders;
+using Scenes.Battle.Feature.Unit.SummonedUnits;
+using Tatica.Battle.Deployment.Domain.Contracts;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -12,7 +13,7 @@ namespace Scenes.Battle.Feature.Ui.SynergyInfo
     /// <summary>
     /// 시너지 상세 패널의 보유 소환수 목록 섹션 뷰.
     /// SynergyCoordinator 가 노출하는 시너지 → 보유 소환수 역참조 통로에서 목록을 조회하여 항목을 생성하고,
-    /// 각 소환수의 전장(BattleArea) 배치 여부를 시각 상태로 적용한다.
+    /// 각 소환수의 전장(Battlefield) 배치 여부를 시각 상태로 적용한다.
     /// 표시 상태 동안 SummonedUnitRoster가 발행하는 배치/제거 변경 알림(GlobalEventBus)을 구독하여
     /// 영향받는 항목 1개의 시각만 재판정한다.
     /// 시너지 종류(소환술사 효과 / 소환수 특성) 무관 일반 책임 — 역참조에 보유 정보가 누적되지 않은 시너지는
@@ -53,7 +54,7 @@ namespace Scenes.Battle.Feature.Ui.SynergyInfo
             _activation = activation;
             CreateItems();
             RefreshAllPlacementStates();
-            SubscribeDefenderEvents();
+            SubscribeSummonedUnitEvents();
         }
 
         /// <summary>표시 상태 유지 교체 — 이전 구독 해제 + 항목 재생성·구독.</summary>
@@ -66,7 +67,7 @@ namespace Scenes.Battle.Feature.Ui.SynergyInfo
         /// <summary>알림 구독 해제 + 항목 정리.</summary>
         public void Unbind()
         {
-            UnsubscribeDefenderEvents();
+            UnsubscribeSummonedUnitEvents();
             ClearItems();
             _activation = null;
         }
@@ -149,7 +150,7 @@ namespace Scenes.Battle.Feature.Ui.SynergyInfo
             item.RemoveFromClassList(UnitPlacedClass);
             item.RemoveFromClassList(UnitBenchClass);
 
-            if (IsUnitPlacedInBattleArea(unit))
+            if (IsUnitPlacedInBattlefield(unit))
             {
                 item.AddToClassList(UnitPlacedClass);
             }
@@ -160,10 +161,10 @@ namespace Scenes.Battle.Feature.Ui.SynergyInfo
         }
 
         /// <summary>
-        /// 동일 UnitLoadoutAsset 의 디펜더가 하나라도 BattleArea 에 배치되어 있으면 활성으로 판정.
+        /// 동일 UnitLoadoutAsset 의 소환수가 하나라도 Battlefield 에 배치되어 있으면 활성으로 판정.
         /// 다운 여부(ActionStateController.CurrentState == Downed)는 본 판정에 영향을 주지 않는다 (DoD-S13).
         /// </summary>
-        private bool IsUnitPlacedInBattleArea(UnitLoadoutAsset unit)
+        private bool IsUnitPlacedInBattlefield(UnitLoadoutAsset unit)
         {
             if (_summonedUnitRoster == null)
             {
@@ -175,11 +176,11 @@ namespace Scenes.Battle.Feature.Ui.SynergyInfo
                 return false;
             }
 
-            foreach (Defender defender in _summonedUnitRoster.Defenders)
+            foreach (SummonedUnit summonedUnit in _summonedUnitRoster.SummonedUnits)
             {
-                if (defender != null
-                    && defender.Loadout == unit
-                    && defender.Placement == Placement.BattleArea)
+                if (summonedUnit != null
+                    && summonedUnit.Loadout == unit
+                    && summonedUnit.Placement == Placement.Battlefield)
                 {
                     return true;
                 }
@@ -189,38 +190,34 @@ namespace Scenes.Battle.Feature.Ui.SynergyInfo
 
         // ── 알림 구독 ──
 
-        private void SubscribeDefenderEvents()
+        private void SubscribeSummonedUnitEvents()
         {
-            GlobalEventBus.Subscribe<OnDefenderChangedEventDto>(HandleDefenderChanged);
-            GlobalEventBus.Subscribe<OnDefenderPlacementChangedEventDto>(HandlePlacementChanged);
+            GlobalEventBus.Subscribe<OnSummonedUnitChangedEventDto>(HandleSummonedUnitChanged);
+            GlobalEventBus.Subscribe<OnSummonedUnitPlacementChangedEventDto>(HandlePlacementChanged);
         }
 
-        private void UnsubscribeDefenderEvents()
+        private void UnsubscribeSummonedUnitEvents()
         {
-            GlobalEventBus.Unsubscribe<OnDefenderChangedEventDto>(HandleDefenderChanged);
-            GlobalEventBus.Unsubscribe<OnDefenderPlacementChangedEventDto>(HandlePlacementChanged);
+            GlobalEventBus.Unsubscribe<OnSummonedUnitChangedEventDto>(HandleSummonedUnitChanged);
+            GlobalEventBus.Unsubscribe<OnSummonedUnitPlacementChangedEventDto>(HandlePlacementChanged);
         }
 
-        private void HandleDefenderChanged(OnDefenderChangedEventDto dto)
+        private void HandleSummonedUnitChanged(OnSummonedUnitChangedEventDto dto)
         {
-            if (dto.Defender == null)
+            RefreshItemOf(dto.SummonedUnit);
+        }
+
+        private void HandlePlacementChanged(OnSummonedUnitPlacementChangedEventDto dto)
+        {
+            foreach ((SummonedUnit summonedUnit, _) in dto.Changes)
             {
-                return;
-            }
-            UnitLoadoutAsset unit = dto.Defender.Loadout;
-            if (unit != null && _itemsByUnit.TryGetValue(unit, out VisualElement item))
-            {
-                RefreshItemPlacement(unit, item);
+                RefreshItemOf(summonedUnit);
             }
         }
 
-        private void HandlePlacementChanged(OnDefenderPlacementChangedEventDto dto)
+        private void RefreshItemOf(SummonedUnit summonedUnit)
         {
-            if (dto.defender == null)
-            {
-                return;
-            }
-            UnitLoadoutAsset unit = dto.defender.Loadout;
+            UnitLoadoutAsset unit = summonedUnit != null ? summonedUnit.Loadout : null;
             if (unit != null && _itemsByUnit.TryGetValue(unit, out VisualElement item))
             {
                 RefreshItemPlacement(unit, item);

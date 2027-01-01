@@ -6,7 +6,7 @@ using Common.Data.Units.RoleGroups;
 using Common.Data.Units.UnitDefinitions;
 using Common.Data.Units.UnitLoadOuts;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Unit.Defenders;
+using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Scenes.Battle.Feature.Units;
 using UnityEditor;
 using UnityEngine;
@@ -78,13 +78,13 @@ namespace Tests.Editor
                 "전장 소환수가 로드아웃→종류 데이터 경로로 도달한 역할군은 종류의 역할군과 같아야 한다.");
         }
 
-        // DoD-S4: 런타임(Unit·Defender)은 역할군 전용 상태를 들지 않는다 →
+        // DoD-S4: 런타임(Unit·SummonedUnit)은 역할군 전용 상태를 들지 않는다 →
         //         합성·성급 상승·추가 소환에도 역할군이 종류에 묶여 불변임을 구조적으로 보장.
         [Test]
         public void RoleGroup_RuntimeUnitCarriesNoOwnRoleGroupState()
         {
             List<string> runtimeRoleGroupMembers = CollectRoleGroupMemberNames(typeof(Unit))
-                .Concat(CollectRoleGroupMemberNames(typeof(Defender)))
+                .Concat(CollectRoleGroupMemberNames(typeof(SummonedUnit)))
                 .ToList();
 
             Assert.IsEmpty(

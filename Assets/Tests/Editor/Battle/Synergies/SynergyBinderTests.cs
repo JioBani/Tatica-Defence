@@ -11,9 +11,10 @@ using Common.Scripts.StatusEffect;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Unit.Defenders;
+using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Scenes.Battle.Feature.Units;
 using Scenes.Battle.Feature.Units.ActionStates;
+using Tatica.Battle.Deployment.Domain.Contracts;
 using Tatica.Battle.Synergies.Infrastructure;
 using Tests.Editor;
 using UnityEngine;
@@ -59,18 +60,17 @@ namespace Tatica.Tests.Editor.Battle.Synergies
         [Test]
         public void PlacementChanged_Swap_KeepsTierAndNotifiesOnce()
         {
-            Defender staying = CreateDefender(1, unitId: 1);
-            Defender leaving = CreateDefender(2, unitId: 2);
-            Defender entering = CreateDefender(3, unitId: 3);
-            Move(staying, Placement.BattleArea);
-            Move(leaving, Placement.BattleArea);
+            SummonedUnit staying = CreateSummonedUnit(1, unitId: 1);
+            SummonedUnit leaving = CreateSummonedUnit(2, unitId: 2);
+            SummonedUnit entering = CreateSummonedUnit(3, unitId: 3);
+            Move(staying, Placement.Battlefield);
+            Move(leaving, Placement.Battlefield);
             int tierChanges = 0;
             _activation.ActiveTier.OnChange += _ => tierChanges++;
             _notices = 0;
 
-            Move(leaving, Placement.WaitingArea, isSwapPending: true);
-            Assert.That(_notices, Is.Zero);
-            Move(entering, Placement.BattleArea);
+            GlobalEventBus.Publish(new OnSummonedUnitPlacementChangedEventDto(
+                (leaving, Placement.Bench), (entering, Placement.Battlefield)));
 
             Assert.That(_activation.Count, Is.EqualTo(2));
             Assert.That(_notices, Is.EqualTo(1));
@@ -78,61 +78,44 @@ namespace Tatica.Tests.Editor.Battle.Synergies
         }
 
         [Test]
-        public void PlacementChanged_MoveInsideBattleArea_DoesNotNotify()
+        public void PlacementChanged_MoveInsideBattlefield_DoesNotNotify()
         {
-            Defender defender = CreateDefender(1, unitId: 1);
-            Move(defender, Placement.BattleArea);
+            SummonedUnit summonedUnit = CreateSummonedUnit(1, unitId: 1);
+            Move(summonedUnit, Placement.Battlefield);
             _notices = 0;
 
-            Move(defender, Placement.BattleArea);
+            Move(summonedUnit, Placement.Battlefield);
 
             Assert.That(_notices, Is.Zero);
         }
 
         [Test]
-        public void Despawn_ReusedDefender_CountsNewSpawnOnly()
+        public void Despawn_ReusedSummonedUnit_CountsNewSpawnOnly()
         {
-            Defender defender = CreateDefender(1, unitId: 1);
-            Move(defender, Placement.BattleArea);
-            GlobalEventBus.Publish(new OnDefenderChangedEventDto(defender, DefenderChanges.Despawn));
+            SummonedUnit summonedUnit = CreateSummonedUnit(1, unitId: 1);
+            Move(summonedUnit, Placement.Battlefield);
+            GlobalEventBus.Publish(new OnSummonedUnitChangedEventDto(summonedUnit, SummonedUnitChanges.Despawn));
             Assert.That(_activation.Count, Is.Zero);
 
-            Invoke(defender, "OnDisable");
-            defender.AssignSpawnId(2);
-            defender.SetSynergies(new[] { _synergy });
-            Move(defender, Placement.BattleArea);
+            Invoke(summonedUnit, "OnDisable");
+            summonedUnit.AssignSpawnId(2);
+            summonedUnit.SetSynergies(new[] { _synergy });
+            Move(summonedUnit, Placement.Battlefield);
 
             Assert.That(_activation.Count, Is.EqualTo(1));
         }
 
         [Test]
-        public void Disable_ReturnedDefender_LeavesDropZone()
-        {
-            var root = new GameObject("DropZone(Test)", typeof(BoxCollider2D));
-            _created.Add(root);
-            ExclusiveDropZone2D zone = root.AddComponent<ExclusiveDropZone2D>();
-            Defender defender = CreateDefender(1, unitId: 1);
-            Draggable2D draggable = defender.GetComponent<Draggable2D>();
-            draggable.MoveToDropZone(zone);
-            Assert.That(zone.occupant, Is.SameAs(draggable));
-
-            Invoke(defender, "OnDisable");
-
-            Assert.That(zone.occupant, Is.Null, "반환한 소환수와 교환하려 하면 안 된다.");
-            Assert.That(draggable.thisDropZone, Is.Null);
-        }
-
-        [Test]
         public void CombatRemoval_LogsErrorAndAppliesAfterCombat()
         {
-            Defender first = CreateDefender(1, unitId: 1);
-            Move(first, Placement.BattleArea);
-            Move(CreateDefender(2, unitId: 2), Placement.BattleArea);
+            SummonedUnit first = CreateSummonedUnit(1, unitId: 1);
+            Move(first, Placement.Battlefield);
+            Move(CreateSummonedUnit(2, unitId: 2), Placement.Battlefield);
             _binder.BeginCombat();
             _notices = 0;
 
             LogAssert.Expect(LogType.Error, new Regex("전투 중에.*제거"));
-            GlobalEventBus.Publish(new OnDefenderChangedEventDto(first, DefenderChanges.Despawn));
+            GlobalEventBus.Publish(new OnSummonedUnitChangedEventDto(first, SummonedUnitChanges.Despawn));
             Assert.That(_activation.Count, Is.EqualTo(2));
             Assert.That(_notices, Is.Zero);
 
@@ -145,10 +128,10 @@ namespace Tatica.Tests.Editor.Battle.Synergies
         [Test]
         public void Dispose_LaterPlacement_IsIgnored()
         {
-            Defender defender = CreateDefender(1, unitId: 1);
+            SummonedUnit summonedUnit = CreateSummonedUnit(1, unitId: 1);
 
             _binder.Dispose();
-            Move(defender, Placement.BattleArea);
+            Move(summonedUnit, Placement.Battlefield);
 
             Assert.That(_activation.Count, Is.Zero);
         }
@@ -158,29 +141,29 @@ namespace Tatica.Tests.Editor.Battle.Synergies
             _notices++;
         }
 
-        private static void Move(Defender defender, Placement placement, bool isSwapPending = false)
+        private static void Move(SummonedUnit summonedUnit, Placement placement)
         {
-            GlobalEventBus.Publish(new OnDefenderPlacementChangedEventDto(defender, placement, isSwapPending));
+            GlobalEventBus.Publish(new OnSummonedUnitPlacementChangedEventDto((summonedUnit, placement)));
         }
 
-        private Defender CreateDefender(long spawnId, int unitId)
+        private SummonedUnit CreateSummonedUnit(long spawnId, int unitId)
         {
             UnitAsset unit = Create<UnitAsset>();
             SetField(unit, "id", unitId);
             UnitLoadoutAsset loadout = Create<UnitLoadoutAsset>();
             SetField(loadout, "unit", unit);
 
-            var root = new GameObject("Defender(Test)");
+            var root = new GameObject("SummonedUnit(Test)");
             _created.Add(root);
             StatusEffectController effects = root.AddComponent<StatusEffectController>();
-            Defender defender = root.AddComponent<Defender>();
-            SetUnitField(defender, "statusEffectController", effects);
-            SetUnitField(defender, "actionStateController", root.AddComponent<ActionStateController>());
-            SetField(defender, "draggable", root.AddComponent<Draggable2D>());
-            defender.Loadout = loadout;
-            defender.AssignSpawnId(spawnId);
-            defender.SetSynergies(new[] { _synergy });
-            return defender;
+            SummonedUnit summonedUnit = root.AddComponent<SummonedUnit>();
+            SetUnitField(summonedUnit, "statusEffectController", effects);
+            SetUnitField(summonedUnit, "actionStateController", root.AddComponent<ActionStateController>());
+            SetField(summonedUnit, "draggable", root.AddComponent<Draggable2D>());
+            summonedUnit.Loadout = loadout;
+            summonedUnit.AssignSpawnId(spawnId);
+            summonedUnit.SetSynergies(new[] { _synergy });
+            return summonedUnit;
         }
 
         private T Create<T>() where T : ScriptableObject

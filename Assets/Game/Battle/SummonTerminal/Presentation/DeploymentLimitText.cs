@@ -2,7 +2,9 @@ using Common.Scripts.GlobalEventBus;
 using Common.Scripts.StateBase;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Rounds;
-using Scenes.Battle.Feature.Unit.Defenders;
+using Tatica.Battle.Deployment.Application.Contracts;
+using Tatica.Battle.Deployment.Domain.Contracts;
+using Tatica.Battle.Deployment.Infrastructure.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using Tatica.Battle.SummonTerminal.Application.Contracts;
 using Tatica.Battle.SummonTerminal.Infrastructure.Contracts;
@@ -14,14 +16,14 @@ namespace Tatica.Battle.SummonTerminal.Presentation
     /// <summary>전장에 놓은 소환수 수와 배치 상한을 표시한다.</summary>
     public class DeploymentLimitText : MonoBehaviour, IStateListener<RoundPhase>
     {
-        [SerializeField] private SummonedUnitRoster summonedUnitRoster;
-
         private TextMeshProUGUI _text;
+        private IDeployment _deployment;
         private ISummonTerminal _terminal;
 
         private void Awake()
         {
             _text = GetComponent<TextMeshProUGUI>();
+            _deployment = DeploymentCoordinator.Instance.Deployment;
             _terminal = SummonCoordinator.Instance.Terminal;
             RoundCoordinator.Instance.RegisterListener(this);
         }
@@ -29,15 +31,15 @@ namespace Tatica.Battle.SummonTerminal.Presentation
         private void OnEnable()
         {
             _terminal.DeploymentLimitChanged += Refresh;
-            GlobalEventBus.Subscribe<OnDefenderPlacementChangedEventDto>(HandlePlacementChanged);
-            GlobalEventBus.Subscribe<OnDefenderChangedEventDto>(HandleDefenderChanged);
+            GlobalEventBus.Subscribe<OnSummonedUnitPlacementChangedEventDto>(HandlePlacementChanged);
+            GlobalEventBus.Subscribe<OnSummonedUnitChangedEventDto>(HandleSummonedUnitChanged);
         }
 
         private void OnDisable()
         {
             _terminal.DeploymentLimitChanged -= Refresh;
-            GlobalEventBus.Unsubscribe<OnDefenderPlacementChangedEventDto>(HandlePlacementChanged);
-            GlobalEventBus.Unsubscribe<OnDefenderChangedEventDto>(HandleDefenderChanged);
+            GlobalEventBus.Unsubscribe<OnSummonedUnitPlacementChangedEventDto>(HandlePlacementChanged);
+            GlobalEventBus.Unsubscribe<OnSummonedUnitChangedEventDto>(HandleSummonedUnitChanged);
         }
 
         private void OnDestroy()
@@ -61,19 +63,19 @@ namespace Tatica.Battle.SummonTerminal.Presentation
 
         void IStateListener<RoundPhase>.OnStateExit(RoundPhase phaseType) { }
 
-        private void HandlePlacementChanged(OnDefenderPlacementChangedEventDto dto)
+        private void HandlePlacementChanged(OnSummonedUnitPlacementChangedEventDto dto)
         {
             Refresh();
         }
 
-        private void HandleDefenderChanged(OnDefenderChangedEventDto dto)
+        private void HandleSummonedUnitChanged(OnSummonedUnitChangedEventDto dto)
         {
             Refresh();
         }
 
         private void Refresh()
         {
-            _text.text = $"{summonedUnitRoster.GetPlacementCount(Placement.BattleArea)}/{_terminal.DeploymentLimit}";
+            _text.text = $"{_deployment.GetCount(Placement.Battlefield)}/{_terminal.DeploymentLimit}";
         }
     }
 }

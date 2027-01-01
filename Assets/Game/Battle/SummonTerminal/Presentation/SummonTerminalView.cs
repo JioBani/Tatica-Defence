@@ -66,7 +66,7 @@ namespace Tatica.Battle.SummonTerminal.Presentation
             _terminal.DeploymentLimitChanged += HandleDeploymentLimitChanged;
             _terminal.ScanLockChanged += HandleScanLockChanged;
             _terminal.AvailabilityChanged += HandleAvailabilityChanged;
-            GlobalEventBus.Subscribe<OnDefenderDragEventDto>(HandleDefenderDragged);
+            GlobalEventBus.Subscribe<OnSummonedUnitDragEventDto>(HandleSummonedUnitDragged);
 
             // 구독할 때 현재 값을 알려주지 않으므로 한 번 직접 표시한다.
             HandleDeploymentLimitChanged();
@@ -80,7 +80,7 @@ namespace Tatica.Battle.SummonTerminal.Presentation
             _terminal.DeploymentLimitChanged -= HandleDeploymentLimitChanged;
             _terminal.ScanLockChanged -= HandleScanLockChanged;
             _terminal.AvailabilityChanged -= HandleAvailabilityChanged;
-            GlobalEventBus.Unsubscribe<OnDefenderDragEventDto>(HandleDefenderDragged);
+            GlobalEventBus.Unsubscribe<OnSummonedUnitDragEventDto>(HandleSummonedUnitDragged);
         }
 
         /// <summary>배치 상한 증가 버튼이 호출한다.</summary>
@@ -147,23 +147,29 @@ namespace Tatica.Battle.SummonTerminal.Presentation
             toggleButton.interactable = isAvailable;
         }
 
-        private void HandleDefenderDragged(OnDefenderDragEventDto dto)
+        private void HandleSummonedUnitDragged(OnSummonedUnitDragEventDto dto)
         {
-            if (dto.state == DragState.DragStart)
+            if (dto.State == DragState.DragStart)
             {
                 terminalRoot.SetActive(false);
                 refundDropZone.gameObject.SetActive(_terminal.IsAvailable);
             }
-            else if (dto.state == DragState.DragEnd)
+            else if (dto.State == DragState.DragEnd)
             {
                 terminalRoot.SetActive(true);
 
                 // 끄는 동안 정비가 끝났으면 터미널이 거절하고 이유를 보여준다.
                 if (refundDropZone.gameObject.activeSelf)
                 {
-                    refundDropZone.TryRefund(dto.defender);
+                    refundDropZone.TryRefund(dto.SummonedUnit);
                     refundDropZone.gameObject.SetActive(false);
                 }
+            }
+            else if (dto.State == DragState.DragCancel)
+            {
+                // 끌던 소환수가 합성 재료로 사라지면 놓는 입력이 오지 않으므로 숨긴 터미널을 여기서 되돌린다.
+                terminalRoot.SetActive(true);
+                refundDropZone.gameObject.SetActive(false);
             }
         }
 

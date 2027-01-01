@@ -17,10 +17,10 @@
 //   A-11. [경계] count=0, 단일 티어 → 비율 0
 //
 // B. SynergyController 이벤트 발행 (CD-1)
-//   B-1. [정상] Defender 전장 진입 → OnSynergyRecalculatedEventDto 발행
-//   B-2. [정상] Defender 전장 퇴장 → OnSynergyRecalculatedEventDto 발행
-//   B-3. [정상] Defender 판매(Despawn) → OnSynergyRecalculatedEventDto 발행
-//   B-4. [상태] 시너지 비보유 Defender 진입 → 이벤트 미발행
+//   B-1. [정상] SummonedUnit 전장 진입 → OnSynergyRecalculatedEventDto 발행
+//   B-2. [정상] SummonedUnit 전장 퇴장 → OnSynergyRecalculatedEventDto 발행
+//   B-3. [정상] SummonedUnit 판매(Despawn) → OnSynergyRecalculatedEventDto 발행
+//   B-4. [상태] 시너지 비보유 SummonedUnit 진입 → 이벤트 미발행
 //
 // C. MonoBehaviour 의존 테스트 (Ignore)
 //   C-1. [스킵] SynergyIndicator 아이콘 바인딩 (CD-2)
@@ -40,8 +40,9 @@ using NUnit.Framework;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Synergy;
 using Scenes.Battle.Feature.Ui.SynergyInfo;
-using Scenes.Battle.Feature.Unit.Defenders;
+using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Scenes.Battle.Feature.Units;
+using Tatica.Battle.Deployment.Domain.Contracts;
 using Tatica.Battle.Synergies.Infrastructure;
 using Tatica.Content.Units;
 using Tatica.Shared.Infrastructure;
@@ -234,9 +235,9 @@ namespace Tests.Editor
         private SynergyActivation _activation;
         private SynergyBinder _binder;
 
-        private Defender _defender1;
-        private Defender _defender2;
-        private Defender _nonSynergyDefender;
+        private SummonedUnit _summonedUnit1;
+        private SummonedUnit _summonedUnit2;
+        private SummonedUnit _nonSynergySummonedUnit;
         private GameObject _go1;
         private GameObject _go2;
         private GameObject _goNonSynergy;
@@ -263,16 +264,16 @@ namespace Tests.Editor
             _activation = new SynergyActivation(_definition);
 
             _go1 = new GameObject("Unit1");
-            _defender1 = CreateDefenderWithSynergy(_go1, _definition, unitId: 1);
-            _defender1.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, 100f)));
+            _summonedUnit1 = CreateSummonedUnitWithSynergy(_go1, _definition, unitId: 1);
+            _summonedUnit1.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, 100f)));
 
             _go2 = new GameObject("Unit2");
-            _defender2 = CreateDefenderWithSynergy(_go2, _definition, unitId: 2);
-            _defender2.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, 100f)));
+            _summonedUnit2 = CreateSummonedUnitWithSynergy(_go2, _definition, unitId: 2);
+            _summonedUnit2.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, 100f)));
 
             _goNonSynergy = new GameObject("NonSynergyUnit");
-            _nonSynergyDefender = CreateDefenderWithSynergy(_goNonSynergy, synergy: null, unitId: 3);
-            _nonSynergyDefender.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, 100f)));
+            _nonSynergySummonedUnit = CreateSummonedUnitWithSynergy(_goNonSynergy, synergy: null, unitId: 3);
+            _nonSynergySummonedUnit.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, 100f)));
 
             _binder = new SynergyBinder(new[] { _activation.CreateController("Bruiser") });
 
@@ -296,47 +297,47 @@ namespace Tests.Editor
             _createdAssets.Clear();
         }
 
-        // B-1: Defender 전장 진입 시 이벤트가 발행된다
+        // B-1: SummonedUnit 전장 진입 시 이벤트가 발행된다
         [Test]
-        public void PlacementChanged_BattleArea_PublishesRecalculatedEvent()
+        public void PlacementChanged_Battlefield_PublishesRecalculatedEvent()
         {
-            PublishPlacement(_defender1, Placement.BattleArea);
+            PublishPlacement(_summonedUnit1, Placement.Battlefield);
 
             Assert.AreEqual(1, _receivedEvents.Count);
             Assert.AreEqual(new[] { _activation }, _receivedEvents[0].Changed);
         }
 
-        // B-2: Defender 전장 퇴장 시 이벤트가 발행된다
+        // B-2: SummonedUnit 전장 퇴장 시 이벤트가 발행된다
         [Test]
-        public void PlacementChanged_WaitingArea_PublishesRecalculatedEvent()
+        public void PlacementChanged_Bench_PublishesRecalculatedEvent()
         {
-            PublishPlacement(_defender1, Placement.BattleArea);
+            PublishPlacement(_summonedUnit1, Placement.Battlefield);
             _receivedEvents.Clear();
 
-            PublishPlacement(_defender1, Placement.WaitingArea);
+            PublishPlacement(_summonedUnit1, Placement.Bench);
 
             Assert.AreEqual(1, _receivedEvents.Count);
             Assert.AreEqual(new[] { _activation }, _receivedEvents[0].Changed);
         }
 
-        // B-3: Defender 판매(Despawn) 시 이벤트가 발행된다
+        // B-3: SummonedUnit 판매(Despawn) 시 이벤트가 발행된다
         [Test]
-        public void DefenderDespawned_PublishesRecalculatedEvent()
+        public void SummonedUnitDespawned_PublishesRecalculatedEvent()
         {
-            PublishPlacement(_defender1, Placement.BattleArea);
+            PublishPlacement(_summonedUnit1, Placement.Battlefield);
             _receivedEvents.Clear();
 
-            GlobalEventBus.Publish(new OnDefenderChangedEventDto(_defender1, DefenderChanges.Despawn));
+            GlobalEventBus.Publish(new OnSummonedUnitChangedEventDto(_summonedUnit1, SummonedUnitChanges.Despawn));
 
             Assert.AreEqual(1, _receivedEvents.Count);
             Assert.AreEqual(new[] { _activation }, _receivedEvents[0].Changed);
         }
 
-        // B-4: 시너지 비보유 Defender 진입 시 이벤트가 발행되지 않는다
+        // B-4: 시너지 비보유 SummonedUnit 진입 시 이벤트가 발행되지 않는다
         [Test]
-        public void PlacementChanged_NonSynergyDefender_NoEventPublished()
+        public void PlacementChanged_NonSynergySummonedUnit_NoEventPublished()
         {
-            PublishPlacement(_nonSynergyDefender, Placement.BattleArea);
+            PublishPlacement(_nonSynergySummonedUnit, Placement.Battlefield);
 
             Assert.AreEqual(0, _receivedEvents.Count);
         }
@@ -346,19 +347,19 @@ namespace Tests.Editor
         [Test]
         public void PlacementChanged_EnterAndLeave_TwoEventsPublished()
         {
-            PublishPlacement(_defender1, Placement.BattleArea);
-            PublishPlacement(_defender1, Placement.WaitingArea);
+            PublishPlacement(_summonedUnit1, Placement.Battlefield);
+            PublishPlacement(_summonedUnit1, Placement.Bench);
 
             Assert.AreEqual(2, _receivedEvents.Count);
         }
 
-        // ── B 추가: 복수 Defender 진입 시 이벤트가 각각 발행된다 ──
+        // ── B 추가: 복수 SummonedUnit 진입 시 이벤트가 각각 발행된다 ──
 
         [Test]
-        public void PlacementChanged_TwoDefendersEnter_TwoEventsPublished()
+        public void PlacementChanged_TwoSummonedUnitsEnter_TwoEventsPublished()
         {
-            PublishPlacement(_defender1, Placement.BattleArea);
-            PublishPlacement(_defender2, Placement.BattleArea);
+            PublishPlacement(_summonedUnit1, Placement.Battlefield);
+            PublishPlacement(_summonedUnit2, Placement.Battlefield);
 
             Assert.AreEqual(2, _receivedEvents.Count);
             Assert.AreEqual(new[] { _activation }, _receivedEvents[0].Changed);
@@ -413,38 +414,38 @@ namespace Tests.Editor
             _receivedEvents.Add(dto);
         }
 
-        private static void PublishPlacement(Defender defender, Placement placement)
+        private static void PublishPlacement(SummonedUnit summonedUnit, Placement placement)
         {
-            GlobalEventBus.Publish(new OnDefenderPlacementChangedEventDto(defender, placement));
+            GlobalEventBus.Publish(new OnSummonedUnitPlacementChangedEventDto((summonedUnit, placement)));
         }
 
-        /// <summary>Defender에 StatusEffectController와 UnitLoadoutAsset를 설정한다.</summary>
-        private Defender CreateDefenderWithSynergy(GameObject go, SynergyAsset synergy, int unitId)
+        /// <summary>SummonedUnit에 StatusEffectController와 UnitLoadoutAsset를 설정한다.</summary>
+        private SummonedUnit CreateSummonedUnitWithSynergy(GameObject go, SynergyAsset synergy, int unitId)
         {
             var sec = go.AddComponent<StatusEffectController>();
-            var defender = go.AddComponent<StubDefender>();
+            var summonedUnit = go.AddComponent<StubSummonedUnit>();
 
             var secField = typeof(Unit)
                 .GetField("statusEffectController", BindingFlags.NonPublic | BindingFlags.Instance);
-            secField.SetValue(defender, sec);
+            secField.SetValue(summonedUnit, sec);
 
             var unitDef = ScriptableObject.CreateInstance<UnitAsset>();
             _createdAssets.Add(unitDef);
             SetPrivateField(unitDef, "id", unitId);
-            defender.AssignSpawnId(unitId);
+            summonedUnit.AssignSpawnId(unitId);
             if (synergy != null)
             {
                 // 전장에서는 소환할 때 편성에서 정한 시너지를 이렇게 넣는다.
-                defender.SetSynergies(new[] { synergy });
+                summonedUnit.SetSynergies(new[] { synergy });
             }
 
             var loadOut = ScriptableObject.CreateInstance<UnitLoadoutAsset>();
             _createdAssets.Add(loadOut);
             SetPrivateField(loadOut, "unit", unitDef);
 
-            defender.Loadout = loadOut;
+            summonedUnit.Loadout = loadOut;
 
-            return defender;
+            return summonedUnit;
         }
 
         private static void SetPrivateField(object target, string fieldName, object value)
@@ -454,8 +455,8 @@ namespace Tests.Editor
             field.SetValue(target, value);
         }
 
-        /// <summary>테스트용 Defender stub.</summary>
-        private class StubDefender : Defender { }
+        /// <summary>테스트용 SummonedUnit stub.</summary>
+        private class StubSummonedUnit : SummonedUnit { }
 
         private static SynergyTier CreateTier(int tierLevel, int requiredCount, SerializableDictionary<string, float> constants)
         {

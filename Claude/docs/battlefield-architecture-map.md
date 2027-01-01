@@ -105,30 +105,16 @@
 
 소환수(플레이어 유닛)의 라이프사이클, 합성(승급), 배치 관련 클래스.
 
-### 2.1 소환수 관리
+### 2.1 소환수 명단, [배치](system/배치드롭존.md)와 [합성](system/합성.md)
 
-| 클래스 | 역할 | 경로 |
-|--------|------|------|
-| Defender | 소환수 개별 개체. 드래그 기능 및 배치 상태 관리 | Unit/Defender/Defender.cs |
-| SummonedUnitRoster | 소환수 생성/제거/조회 및 배치 변경 감지. 싱글톤 | Unit/Defender/SummonedUnitRoster.cs |
-| Placement | 소환수 배치 위치 enum (WaitingArea/BattleArea) | Unit/Defender/Placement.cs |
-
-### 2.2 합성 (승급)
-
-| 클래스 | 역할 | 경로 |
-|--------|------|------|
-| FusionCoordinator | 기본 합성(3개 승급) 자동 연쇄 및 강화 합성(드래그) 실행 관리. 싱글톤 | Fusion/Scripts/FusionCoordinator.cs |
-| FusionGroupDetector | 동일 유닛 3개 이상의 기본 합성 그룹 탐지 (순수 로직) | Fusion/Scripts/FusionGroupDetector.cs |
-| EnhancementFusionDetector | 3성+ 타겟과 동일 종류 2성/3성 재료 쌍의 강화 합성 탐지 (순수 로직) | Fusion/Scripts/EnhancementFusionDetector.cs |
-| FusionCandidate | 합성 후보 데이터 (struct) | Fusion/Scripts/FusionCandidate.cs |
-| EnhancementFusionResult | 강화 합성 결과 (struct) | Fusion/Scripts/EnhancementFusionResult.cs |
-
-### 2.3 대기석 (배치 대기 영역)
-
-| 클래스 | 역할 | 경로 |
-|--------|------|------|
-| WaitingAreaReferences | 대기석 슬롯 목록 관리. 싱글톤 | WaitingArea/Scripts/WaitingAreaReferences.cs |
-| WaitingArea | 개별 대기석 슬롯. 드롭 규칙 (정비 페이즈만 이동 가능) | WaitingArea/Scripts/WaitingArea.cs |
+| 타입 | 역할 | 경로 |
+|---|---|---|
+| SummonedUnit, SummonedUnitRoster | 개체별 시너지, 생성 건과 보유 목록 | Unit/Defender/ |
+| Placement, CellId, DeploymentBoard | 대기석과 전장 칸 점유 | Assets/Game/Battle/Deployment/Domain/ |
+| DeploymentFlow | 이동·강화 시도·교환 순서 | Assets/Game/Battle/Deployment/Application/ |
+| DeploymentCell, BenchSlot | 전장 칸과 대기석 입력 | Assets/Game/Battle/Deployment/Presentation/ |
+| BasicFusionRule, EnhancementRule | 승급 후보와 강화량 | Assets/Game/Battle/Fusion/Domain/ |
+| FusionFlow | 승급과 강화 실행, 재료 소비와 통지 | Assets/Game/Battle/Fusion/Application/ |
 
 ---
 
@@ -257,9 +243,9 @@
 
 | 클래스 | 발행 시점 | 경로 |
 |--------|----------|------|
-| OnDefenderDragEventDto | 소환수 드래그 시작/종료 | Events/OnDefenderDragEventDto.cs |
-| OnDefenderPlacementChangedEventDto | 소환수 배치 위치 변경 (대기석/전장) | Events/OnDefenderPlacementChangedEventDto.cs |
-| OnDefenderFusedEventDto | 소환수 합성 완료 시 | Events/OnDefenderFusedEventDto.cs |
+| OnSummonedUnitDragEventDto | 소환수 드래그 시작/종료 | Events/OnSummonedUnitDragEventDto.cs |
+| OnSummonedUnitPlacementChangedEventDto | 소환수 배치 위치 변경 (대기석/전장) | Events/OnSummonedUnitPlacementChangedEventDto.cs |
+| OnSummonedUnitFusedEventDto | 소환수 합성 완료 시 | Events/OnSummonedUnitFusedEventDto.cs |
 | OnManaNotEnoughDto | 마나 부족 시 | Market/Scripts/OnManaNotEnoughDto.cs |
 | RoundAggressorCompletedEventDto | 라운드의 모든 침략자 처치 시 | Events/RoundAggressorCompletedEventDto.cs |
 | OnRoundLoseEventDto | 침략자 방어선 통과 (라운드 실패) | Events/OnRoundLoseEventDto.cs |

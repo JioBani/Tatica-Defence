@@ -1,33 +1,21 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Common.Scripts.Draggable
 {
+    /// <summary>끌어온 객체를 놓는 영역. 놓을 수 있는지와 놓은 결과는 파생 클래스가 정한다.</summary>
     [RequireComponent(typeof(Collider2D))]
-    public class DropZone2D : MonoBehaviour
+    public abstract class DropZone2D : MonoBehaviour
     {
         [Tooltip("이 존이 받는 태그. 비우면 아무나 수용.")]
         public string requiredTag = "";
         public bool snapToCenter = true;
 
-        private readonly List<IDropRule> rules = new();
-
-        public bool CanAccept(Draggable2D item, DropZone2D before)
+        /// <summary>끌어온 객체를 놓는다. 받지 않으면 아무것도 바꾸지 않고 false를 돌려준다.</summary>
+        public bool TryDrop(Draggable2D item)
         {
-            if (requiredTag != "" && !item.CompareTag(requiredTag)) return false;
-            return !rules.Exists(rule => !rule.CanAccept(item, before,this));
+            return (requiredTag == "" || item.CompareTag(requiredTag)) && Accept(item);
         }
 
-        public virtual void OnDrop(Draggable2D draggable, DropZone2D before)
-        {
-            rules.ForEach(rule => rule.OnDropped(draggable, before, this));
-        }
-
-        public virtual void OnDragOut(Draggable2D item)
-        {
-            rules.ForEach(rule => rule.OnDragOut(item, this));
-        }
-
-        public void AddRule(IDropRule rule) => rules.Add(rule);
+        protected abstract bool Accept(Draggable2D item);
     }
 }

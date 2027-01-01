@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
 using Scenes.Battle.Feature.Rounds;
-using Scenes.Battle.Feature.Unit.Defenders;
+using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Scenes.Battle.Feature.Unit.Summoners;
 using Scenes.Battle.Feature.Units;
 using Tatica.Battle.Units.Domain.Contracts;
@@ -41,7 +41,7 @@ namespace QA.Editor
                 case "summonerDowned":
                     return BuildDownedNew(DownedScope.Summoner);
                 case "defenderDowned":
-                    return BuildDownedNew(DownedScope.Defender);
+                    return BuildDownedNew(DownedScope.SummonedUnit);
                 default:
                     Debug.LogError($"[QA] 미지원 RunUntil 조건 type '{type}' — 조건 유니온에 등록되지 않았습니다.");
                     throw new NotSupportedException($"미지원 RunUntil 조건 type '{type}'.");
@@ -123,7 +123,7 @@ namespace QA.Editor
         // ── summonerDowned / defenderDowned ──
 
         /// <summary>Downed 검출 대상 범위(소환술사/전장 소환수).</summary>
-        private enum DownedScope { Summoner, Defender }
+        private enum DownedScope { Summoner, SummonedUnit }
 
         /// <summary>기준선에 없던 유닛이 새로 Downed 로 진입하는 순간을 검출하는 probe 를 만든다(재무장 시 기존 Downed 무시 — 원칙 3).</summary>
         private static Func<object> BuildDownedNew(DownedScope scope)
@@ -177,7 +177,7 @@ namespace QA.Editor
                     throw new InvalidOperationException("SummonedUnitRoster 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
                 }
                 // 죽음은 전장에서만 일어난다(대기석은 Waiting 무적). 전장 배치 소환수만 본다.
-                return () => summonedUnitRoster.GetBattleAreaDefenders();
+                return () => summonedUnitRoster.GetDeployedUnits();
             }
         }
 
