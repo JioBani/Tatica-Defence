@@ -111,7 +111,7 @@
 
 ## 7. 전장 화면 대기열
 
-배너와 승패 화면은 [BattleUiQueue](../../Assets/Game/Battle/Hud/Presentation/BattleUiQueue.cs)를 공유한다. 전장 HUD가 비활성화되면 이전 작업도 끝나야 하므로 대기열은 전장 소속이다. [수명과 취소 기준](refactoring/battle-lifetime.md)을 참고한다.
+배너와 승패 화면은 [BattleUiQueue](../../Assets/Game/Battle/Hud/Presentation/Contracts/BattleUiQueue.cs)를 공유한다. 전장 HUD가 비활성화되면 이전 작업도 끝나야 하므로 대기열은 전장 소속이다. [수명과 취소 기준](refactoring/battle-lifetime.md)을 참고한다.
 
 ---
 

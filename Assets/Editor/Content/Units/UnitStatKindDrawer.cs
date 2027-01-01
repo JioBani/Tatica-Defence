@@ -1,6 +1,6 @@
 using System;
 using System.Linq;
-using Scenes.Battle.Feature.Ui.StatInfoPanel;
+using Tatica.Battle.Units.Presentation.Stats;
 using Tatica.Content.Units;
 using UnityEditor;
 using UnityEngine;

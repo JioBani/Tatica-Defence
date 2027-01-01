@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using NUnit.Framework;
-using Tatica.Battle.Hud.Presentation;
+using Tatica.Battle.Hud.Presentation.Contracts;
 using UnityEngine;
 using UnityEngine.TestTools;
 

@@ -43,6 +43,11 @@ namespace Tatica.Tests.Editor
         // 연결하는 유닛·공격·능력치 타입이 이관될 때까지 기본 어셈블리에 둔다. 새 파일이 함께 허용되지 않도록 파일마다 적는다.
         private static readonly string[] DefaultAssemblyFiles =
         {
+            "Assets/Game/Battle/CameraControl/Presentation/AspectRatioPolicy.cs",
+            "Assets/Game/Battle/CameraControl/Presentation/BattleCameraController.cs",
+            "Assets/Game/Battle/CameraControl/Presentation/BattlePerspectiveView.cs",
+            "Assets/Game/Battle/CameraControl/Presentation/LetterboxCameraController.cs",
+            "Assets/Game/Battle/CameraControl/Presentation/LetterboxViewport.cs",
             "Assets/Game/Battle/Combat/Infrastructure/Attacker.cs",
             "Assets/Game/Battle/Combat/Infrastructure/AttackStrike.cs",
             "Assets/Game/Battle/Combat/Infrastructure/DamageInputReader.cs",
@@ -68,6 +73,15 @@ namespace Tatica.Tests.Editor
             "Assets/Game/Battle/Effects/Infrastructure/Contracts/UnitEffectAction.cs",
             "Assets/Game/Battle/Fusion/Infrastructure/RosterFusionUnits.cs",
             "Assets/Game/Battle/Fusion/Infrastructure/Contracts/FusionCoordinator.cs",
+            "Assets/Game/Battle/Rounds/Presentation/RoundCounterFormatter.cs",
+            "Assets/Game/Battle/Rounds/Presentation/RoundCounterView.cs",
+            "Assets/Game/Battle/Rounds/Presentation/RoundFailCountView.cs",
+            "Assets/Game/Battle/Rounds/Presentation/RoundPhaseView.cs",
+            "Assets/Game/Battle/Settlement/Presentation/BattleDefeatView.cs",
+            "Assets/Game/Battle/Settlement/Presentation/BattleSettlementAssembler.cs",
+            "Assets/Game/Battle/Settlement/Presentation/BattleSettlementResult.cs",
+            "Assets/Game/Battle/Settlement/Presentation/BattleVictoryView.cs",
+            "Assets/Game/Battle/Settlement/Presentation/ClearAndExitView.cs",
             "Assets/Game/Battle/Skills/Infrastructure/SkillCaster.cs",
             "Assets/Game/Battle/SummonTerminal/Infrastructure/RosterSummonedUnits.cs",
             "Assets/Game/Battle/SummonTerminal/Infrastructure/UnitySummonRandom.cs",
@@ -80,8 +94,19 @@ namespace Tatica.Tests.Editor
             "Assets/Game/Battle/SummonTerminal/Presentation/SummonTerminalView.cs",
             "Assets/Game/Battle/Synergies/Infrastructure/SynergyBinder.cs",
             "Assets/Game/Battle/Synergies/Infrastructure/SynergyEffectHost.cs",
+            "Assets/Game/Battle/Synergies/Presentation/SynergyDetailEffectSection.cs",
+            "Assets/Game/Battle/Synergies/Presentation/SynergyDetailMemberList.cs",
+            "Assets/Game/Battle/Synergies/Presentation/SynergyDetailPanel.cs",
+            "Assets/Game/Battle/Synergies/Presentation/SynergyIndicator.cs",
+            "Assets/Game/Battle/Synergies/Presentation/SynergyIndicatorRatioCalculator.cs",
+            "Assets/Game/Battle/Synergies/Presentation/SynergyInfoPanel.cs",
+            "Assets/Game/Battle/Synergies/Presentation/SynergyListPanel.cs",
             "Assets/Game/Battle/Units/Infrastructure/Mover.cs",
             "Assets/Game/Battle/Units/Infrastructure/Contracts/SpawnedUnits.cs",
+            "Assets/Game/Battle/Units/Presentation/Stats/StatCell.cs",
+            "Assets/Game/Battle/Units/Presentation/Stats/StatInfoPanel.cs",
+            "Assets/Game/Battle/Units/Presentation/Stats/UnitStatKindExtensions.cs",
+            "Assets/Game/Battle/Waves/Presentation/RemainingInvaderCountView.cs",
         };
 
         private static readonly string[] TestFrameworkAssemblies = { "UnityEngine.TestRunner", "UnityEditor.TestRunner" };

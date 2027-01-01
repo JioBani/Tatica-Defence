@@ -154,14 +154,7 @@
 
 ### 4.2 라운드 UI
 
-| 클래스 | 역할 | 경로 |
-|--------|------|------|
-| RoundPhaseView | 라운드/페이즈 전환 시 패널 애니메이션 표시 | Ui/Scripts/RoundPhaseView.cs |
-| NextWaveView | 정비 페이즈에서 다음 라운드 침략자 프리뷰 표시 | Round/NextWaveView.cs |
-| BattlePerspectiveView | 아군/적군 진영 전환 버튼과 라운드 정보 표시 관리 | Ui/Scripts/BattlePerspectiveView.cs |
-| RoundFailCountView | 남은 라운드 실패 횟수 표시 | Ui/Scripts/RoundFailCountView.cs |
-| BattleVictoryView | 전투 승리 패널 표시 및 씬 전환 | Ui/Scripts/BattleVictoryView.cs |
-| BattleDefeatView | 전투 패배 패널 표시 및 씬 전환 | Ui/Scripts/BattleDefeatView.cs |
+페이즈 배너, 카운터와 패배 횟수는 `Assets/Game/Battle/Rounds/Presentation`, 승패와 정산은 `Settlement/Presentation`이 소유한다. [전장 화면](system/전투UI.md)에서 화면별 코드와 표시 순서를 확인한다.
 
 ---
 
@@ -259,10 +252,9 @@
 
 | 클래스 | 역할 | 경로 |
 |--------|------|------|
-| BattleCameraController | 페이즈/뷰 전환 시 카메라 위치/줌 애니메이션 | CameraControl/Scripts/BattleCameraController.cs |
+| BattleCameraController | 페이즈/뷰 전환 시 카메라 위치/줌 애니메이션 | Assets/Game/Battle/CameraControl/Presentation/BattleCameraController.cs |
 | ObjectPoolingReferences | 풀링할 유닛 프리팹 참조. 싱글톤 | ObjectPool/Scripts/ObjectPoolingReferences.cs |
-| AlertLogger | 디버그 알림 메시지 출력. 싱글톤 | Ui/Scripts/AlertLogger.cs |
-| StatInfoPanel | 클릭된 유닛의 상세 스탯 패널 표시 | Ui/Scripts/StatInfoPanel.cs |
-| StatCell | 유닛 스탯 하나를 표시하는 그리드 셀 | Ui/Scripts/StatCell.cs |
-| UnitStatKindExtensions | 스탯 종류별 표시명과 포맷 규칙 확장 메서드 | Ui/Scripts/UnitStatKindExtensions.cs |
-| ButtonHandler | 적군 진영 표시 버튼의 카메라 애니메이션 처리 | Ui/Scripts/ButtonHandler.cs |
+| AlertLogger | 디버그 알림 메시지 출력. 싱글톤 | Assets/Game/Battle/Hud/Presentation/AlertLogger.cs |
+| StatInfoPanel | 클릭된 유닛의 상세 스탯 패널 표시 | Assets/Game/Battle/Units/Presentation/Stats/StatInfoPanel.cs |
+| StatCell | 유닛 스탯 하나를 표시하는 그리드 셀 | Assets/Game/Battle/Units/Presentation/Stats/StatCell.cs |
+| UnitStatKindExtensions | 스탯 종류별 표시명과 포맷 규칙 확장 메서드 | Assets/Game/Battle/Units/Presentation/Stats/UnitStatKindExtensions.cs |

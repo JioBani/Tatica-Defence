@@ -1,9 +1,12 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using Common.Data.Synergies;
+using Common.Scripts.GlobalEventBus;
 using NUnit.Framework;
+using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Ui.SynergyInfo;
+using Tatica.Battle.Synergies.Presentation;
 using Tatica.Shared.Infrastructure;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -21,12 +24,14 @@ namespace Tests.Editor
     /// - sectionRoot VisualElement 를 수동 구성 (synergy-name / synergy-description / tier-list 명명 자식).
     /// - SynergyAsset private 필드 리플렉션 주입.
     /// - SynergyTier struct private 필드 박싱 후 리플렉션 주입.
-    /// - SynergyActivation.Recalculate(int) 로 ActiveTier 를 자연스럽게 유도하여 RxValue OnChange 발화.
+    /// - SynergyActivation.Recalculate(int) 로 상태를 정하고, 표시 중의 변경은 실제 판정처럼 재계산 알림까지 발행.
     /// </summary>
     public class SynergyDetailEffectSectionTests
     {
-        private const string TierItemActiveClass = "tier-item--active";
-        private const string TierItemClass = "tier-item";
+        // 티어는 임계 수를 적은 노드로, 티어 사이는 연결선으로 표시한다.
+        private const string NodeClass = "progress-node";
+        private const string NodeActiveClass = "progress-node--active";
+        private const string ConnectorClass = "progress-connector";
 
         private VisualElement _sectionRoot;
         private Label _nameLabel;
@@ -53,6 +58,8 @@ namespace Tests.Editor
         [TearDown]
         public void TearDown()
         {
+            _section.Unbind();
+
             foreach (ScriptableObject so in _createdAssets)
             {
                 if (so != null) Object.DestroyImmediate(so);
@@ -104,8 +111,8 @@ namespace Tests.Editor
 
             _section.Bind(act);
 
-            Assert.That(_tierListContainer.childCount, Is.EqualTo(3),
-                "tier-list 자식 개수는 Definition.Tiers 의 수와 일치해야 한다.");
+            Assert.That(GetNodes().Count, Is.EqualTo(3),
+                "tier-list 의 티어 노드 수는 Definition.Tiers 의 수와 일치해야 한다.");
         }
 
         [Test]
@@ -121,11 +128,11 @@ namespace Tests.Editor
 
             _section.Bind(act);
 
-            foreach (VisualElement child in _tierListContainer.Children())
-            {
-                Assert.That(child.ClassListContains(TierItemClass), Is.True,
-                    "각 티어 항목은 tier-item USS 클래스를 가져야 한다.");
-            }
+            // 티어 노드 사이에만 연결선이 놓이고, 그 밖의 자식은 없다.
+            string[] classes = _tierListContainer.Children().Select(child => child.GetClasses()
+                .Single(name => name == NodeClass || name == ConnectorClass)).ToArray();
+            Assert.That(classes, Is.EqualTo(new[] { NodeClass, ConnectorClass, NodeClass }),
+                "각 티어 항목은 progress-node USS 클래스를 가지고 그 사이를 연결선이 이어야 한다.");
         }
 
         // ── DoD-S8: 플레이스홀더 원본 그대로 ──
@@ -174,7 +181,7 @@ namespace Tests.Editor
 
             _section.Bind(act);
 
-            AssertActiveStage(expectedActiveStage: 1, allStages: new[] { 1, 2 });
+            AssertActiveStage(expectedActiveStage: 1, stageCount: 2);
         }
 
         [Test]
@@ -193,11 +200,9 @@ namespace Tests.Editor
 
             _section.Bind(act);
 
-            foreach (VisualElement child in _tierListContainer.Children())
-            {
-                Assert.That(child.ClassListContains(TierItemActiveClass), Is.False,
-                    "비활성 상태에서는 어떤 티어 항목에도 강조 USS 클래스가 붙어선 안 된다.");
-            }
+            Assert.That(GetActiveStages(), Is.Empty,
+                "비활성 상태에서는 어떤 티어 항목에도 강조 USS 클래스가 붙어선 안 된다.");
+            Assert.That(GetNodes().Count, Is.EqualTo(2));
         }
 
         [Test]
@@ -214,18 +219,9 @@ namespace Tests.Editor
 
             _section.Bind(act);
 
-            // tier 단계 라벨의 텍스트를 추출하여 순서를 검증한다.
-            // CreateTierItem 의 첫 자식이 stage Label("{Tier}단계").
-            var stageOrder = new List<string>();
-            foreach (VisualElement item in _tierListContainer.Children())
-            {
-                var stageLabel = item.ElementAt(0) as Label;
-                Assert.That(stageLabel, Is.Not.Null);
-                stageOrder.Add(stageLabel.text);
-            }
-
-            Assert.That(stageOrder, Is.EqualTo(new List<string> { "1단계", "2단계", "3단계" }),
-                "tier-list 의 자식 순서는 Definition.Tiers 의 입력 순서(임계치 오름차순)와 동일해야 한다.");
+            // 비활성 노드는 그 티어의 임계 수를 표시하므로 이것으로 어느 티어인지 확인한다.
+            Assert.That(GetNodes().Select(node => node.text), Is.EqualTo(new[] { "2", "4", "6" }),
+                "티어 노드의 순서는 Definition.Tiers 의 입력 순서(임계치 오름차순)와 동일해야 한다.");
         }
 
         // ── DoD-S10: 활성 티어 변경 알림 갱신 ──
@@ -245,9 +241,45 @@ namespace Tests.Editor
             _section.Bind(act);
 
             // 변경: 2단계 임계치로 진입
-            act.Recalculate(4);
+            RecalculateAndNotify(act, 4);
 
-            AssertActiveStage(expectedActiveStage: 2, allStages: new[] { 1, 2 });
+            AssertActiveStage(expectedActiveStage: 2, stageCount: 2);
+        }
+
+        [Test]
+        public void RefreshCount_티어가_그대로인_재계산_현재_수를_표시()
+        {
+            SynergyActivation act = MakeActivation(
+                displayName: "X", description: "Y",
+                tiers: new[]
+                {
+                    (tier: 1, required: 2, consts: Empty()),
+                    (tier: 2, required: 4, consts: Empty()),
+                });
+
+            act.Recalculate(2);
+            _section.Bind(act);
+            Assert.That(GetNodes().Select(node => node.text), Is.EqualTo(new[] { "2/2", "4" }));
+
+            RecalculateAndNotify(act, 3); // 1단계 그대로
+
+            Assert.That(GetNodes().Select(node => node.text), Is.EqualTo(new[] { "3/2", "4" }));
+            AssertActiveStage(expectedActiveStage: 1, stageCount: 2);
+        }
+
+        [Test]
+        public void Rebind_교체한_뒤_이전_시너지의_재계산_알림을_무시()
+        {
+            SynergyActivation previous = MakeActivation("이전", "", new[] { (tier: 1, required: 2, consts: Empty()) });
+            SynergyActivation current = MakeActivation("현재", "", new[] { (tier: 1, required: 3, consts: Empty()) });
+            previous.Recalculate(2);
+            current.Recalculate(3);
+            _section.Bind(previous);
+            _section.Rebind(current);
+
+            RecalculateAndNotify(previous, 5);
+
+            Assert.That(GetNodes().Select(node => node.text), Is.EqualTo(new[] { "3/3" }));
         }
 
         [Test]
@@ -265,13 +297,11 @@ namespace Tests.Editor
             _section.Bind(act);
 
             // 변경: 카운트 0 → ActiveTier null
-            act.Recalculate(0);
+            RecalculateAndNotify(act, 0);
 
-            foreach (VisualElement child in _tierListContainer.Children())
-            {
-                Assert.That(child.ClassListContains(TierItemActiveClass), Is.False,
-                    "ActiveTier 가 null 로 변경되면 모든 항목에서 강조가 제거되어야 한다.");
-            }
+            Assert.That(GetActiveStages(), Is.Empty,
+                "ActiveTier 가 null 로 변경되면 모든 항목에서 강조가 제거되어야 한다.");
+            Assert.That(GetNodes().Count, Is.EqualTo(2));
         }
 
         [Test]
@@ -291,7 +321,7 @@ namespace Tests.Editor
 
             // Unbind 후 tier-list 가 비었으므로 강조 검증 대신 *구독 해제 결과* 를
             // "재 Bind 없이 ActiveTier 가 변해도 어떤 측의 부작용도 없음" 으로 확인.
-            Assert.DoesNotThrow(() => act.Recalculate(4),
+            Assert.DoesNotThrow(() => RecalculateAndNotify(act, 4),
                 "Unbind 후 ActiveTier 변경이 섹션 측 핸들러를 통해 예외를 일으켜선 안 된다.");
             Assert.That(_tierListContainer.childCount, Is.EqualTo(0),
                 "Unbind 후 tier-list 컨테이너는 비어 있어야 한다.");
@@ -331,15 +361,13 @@ namespace Tests.Editor
             _section.Rebind(actB);  // 이제 actB 의 tier-list 로 교체됨
 
             // actA 측의 카운트 변경
-            actA.Recalculate(4);
+            RecalculateAndNotify(actA, 4);
 
             // actB 의 tier-list 강조 상태는 actA 의 영향을 받지 않아야 한다.
             // actB 는 Recalculate 호출 없이 Bind 되었으므로 ActiveTier == null → 강조 항목 없음.
-            foreach (VisualElement child in _tierListContainer.Children())
-            {
-                Assert.That(child.ClassListContains(TierItemActiveClass), Is.False,
-                    "Rebind 후 이전 시너지의 ActiveTier 변경은 현 시너지의 강조에 영향을 줘선 안 된다.");
-            }
+            Assert.That(GetActiveStages(), Is.Empty,
+                "Rebind 후 이전 시너지의 ActiveTier 변경은 현 시너지의 강조에 영향을 줘선 안 된다.");
+            Assert.That(GetNodes().Count, Is.EqualTo(2));
             Assert.That(_nameLabel.text, Is.EqualTo("B"),
                 "Rebind 후 라벨은 새 시너지의 정보를 표시해야 한다.");
         }
@@ -363,33 +391,33 @@ namespace Tests.Editor
 
         // ── helpers ──
 
-        private void AssertActiveStage(int expectedActiveStage, int[] allStages)
+        /// <summary>시너지 판정과 같은 순서로 상태를 바꾼 뒤 재계산을 알린다.</summary>
+        private static void RecalculateAndNotify(SynergyActivation activation, int count)
         {
-            // tier-list 자식의 stage 라벨에서 단계 추출 후 active 클래스 보유 여부 확인.
-            foreach (VisualElement item in _tierListContainer.Children())
-            {
-                var stageLabel = item.ElementAt(0) as Label;
-                Assert.That(stageLabel, Is.Not.Null);
-                int stage = ParseStage(stageLabel.text);
-                bool hasActive = item.ClassListContains(TierItemActiveClass);
-                if (stage == expectedActiveStage)
-                {
-                    Assert.That(hasActive, Is.True,
-                        $"{stage} 단계 항목은 활성 강조 클래스를 가져야 한다.");
-                }
-                else
-                {
-                    Assert.That(hasActive, Is.False,
-                        $"{stage} 단계 항목은 활성 강조 클래스를 가져선 안 된다.");
-                }
-            }
+            activation.Recalculate(count);
+            GlobalEventBus.Publish(new OnSynergyRecalculatedEventDto(activation));
         }
 
-        private static int ParseStage(string stageText)
+        private void AssertActiveStage(int expectedActiveStage, int stageCount)
         {
-            // "{N}단계" 에서 N 추출
-            int idx = stageText.IndexOf('단');
-            return int.Parse(stageText.Substring(0, idx));
+            Assert.That(GetNodes().Count, Is.EqualTo(stageCount));
+            Assert.That(GetActiveStages(), Is.EqualTo(new[] { expectedActiveStage }),
+                $"{expectedActiveStage} 단계 항목만 활성 강조 클래스를 가져야 한다.");
+        }
+
+        /// <summary>연결선을 뺀 티어 노드를 표시 순서대로 돌려준다.</summary>
+        private List<Label> GetNodes()
+        {
+            return _tierListContainer.Children()
+                .Where(child => child.ClassListContains(NodeClass)).Cast<Label>().ToList();
+        }
+
+        /// <summary>강조된 단계. 시험의 티어는 1단계부터 차례로 정의하므로 노드 순서가 단계다.</summary>
+        private int[] GetActiveStages()
+        {
+            return GetNodes()
+                .Select((node, index) => (stage: index + 1, isActive: node.ClassListContains(NodeActiveClass)))
+                .Where(node => node.isActive).Select(node => node.stage).ToArray();
         }
 
         private SynergyActivation MakeActivation(

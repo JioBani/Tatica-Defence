@@ -8,7 +8,7 @@ using Common.Scripts.SceneSingleton;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Ui.SynergyInfo;
+using Tatica.Battle.Synergies.Presentation;
 using Tests.Editor;
 using UnityEngine;
 using UnityEngine.UI;

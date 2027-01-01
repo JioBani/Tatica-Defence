@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Ui.StatInfoPanel;
+using Tatica.Battle.Units.Presentation.Stats;
 using Tatica.Content.Units;
 using Tatica.Content.Units.Infrastructure;
 using UnityEditor;

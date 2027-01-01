@@ -104,7 +104,7 @@
 | `SummonTraitDistributor.Distribute` | 소환수 특성 | `Assets/Scenes/Battle/Feature/SummonTrait/SummonTraitDistributor.cs` | 소환수 풀에 특성 균등 랜덤 배정 |
 | `SummonerRoster` | 소환술사 | `Assets/Scenes/Battle/Feature/Unit/Summoner/SummonerRoster.cs` | 편성 주입·소환술사 목록 조회(`SetFormation`·`Summoners`) |
 | `AggressorPreview` / `AggressorSample` | 침략자 | `Assets/Scenes/Battle/Feature/Unit/Aggressor/Scripts/` | 웨이브 프리뷰 정지·등장 수 표시 |
-| `SynergyIndicatorRatioCalculator` / `StatInfoPanel` / `SynergyDetailPanel` | 전투 UI | `Assets/Scenes/Battle/Feature/Ui/` | 시너지 도트 비율 계산·스탯/시너지 패널 표시 |
+| `SynergyIndicatorRatioCalculator` / `StatInfoPanel` / `SynergyDetailPanel` | 전투 UI | `Assets/Game/Battle/Synergies/Presentation/`과 `Units/Presentation/Stats/` | 시너지 도트 비율 계산·스탯/시너지 패널 표시 |
 
 ### 인프라
 
@@ -119,5 +119,5 @@
 | `SceneSingleton<T>` (`Instance`·`OnAwakeSingleton`) / `SceneTransferSlot<T>` | 씬 수명과 접근 | `Assets/Common/Scripts/SceneSingleton/`, `.../SceneTransfer/` | 씬 단일 매니저 작성·전역 접근·씬 간 데이터 전달 |
 | `Draggable2D` / `DropZone2D` / `ExclusiveDropZone2D` / `IDropRule` | Draggable | `Assets/Common/Scripts/Draggable/` | 드래그 이동·드롭존·단일 점유 슬롯·수용 규칙 주입 |
 | `TimerScheduler` / `DynamicRepeater` / `RepeatX` / `CallbackLifetimeBinder` | 비동기와 타이밍 | `Assets/Common/Scripts/{Timer,DynamicRepeater,RepeatX,CallbackLifetimeBinder}/` | 타이머와 주기·횟수 반복, 활성화 수명 관리 |
-| `BattleUiQueue` | 전투 UI | `Assets/Game/Battle/Hud/Presentation/BattleUiQueue.cs` | 한 HUD 안에서 배너와 승패 화면을 순서대로 표시하고 종료 시 취소 |
+| `BattleUiQueue` | 전투 UI | `Assets/Game/Battle/Hud/Presentation/Contracts/BattleUiQueue.cs` | 한 HUD 안에서 배너와 승패 화면을 순서대로 표시하고 종료 시 취소 |
 | `SafeIterationList<T>` / `SerializableDictionary` / `BubbleMessageSpawner` / `Selectable2D` / `Fraction` 외 | 공용 유틸리티 | `Assets/Common/Scripts/` | 순회 중 수정 안전 리스트·직렬화·말풍선·선택·진영 enum 등 (전체는 문서 참조) |

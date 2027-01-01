@@ -1,7 +1,7 @@
 using NUnit.Framework;
-using Scenes.Battle.Feature.Ui.StatInfoPanel;
 using Tatica.Battle.Units.Application;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Battle.Units.Presentation.Stats;
 using Tatica.Content.Units;
 
 namespace Tests.Editor

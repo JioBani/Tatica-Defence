@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Scenes.Battle.Feature.Ui.RoundInfos;
+using Tatica.Battle.Rounds.Presentation;
 
 namespace Tests.Editor
 {

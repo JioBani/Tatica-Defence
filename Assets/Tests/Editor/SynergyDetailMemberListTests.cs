@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using Common.Data.Synergies;
 using Common.Data.Units.UnitDefinitions;
@@ -8,9 +9,9 @@ using Common.Scripts.SceneSingleton;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Ui.SynergyInfo;
 using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Tatica.Battle.Deployment.Domain.Contracts;
+using Tatica.Battle.Synergies.Presentation;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -32,8 +33,9 @@ namespace Tests.Editor
     /// </summary>
     public class SynergyDetailMemberListTests
     {
-        private const string MemberItemClass = "member-item";
-        private const string MemberItemActiveClass = "member-item--active";
+        // 전장 배치 여부는 서로 배타적인 두 클래스로 나타낸다.
+        private const string PlacedClass = "unit--placed";
+        private const string BenchClass = "unit--bench";
 
         private VisualElement _sectionRoot;
         private VisualElement _listContainer;
@@ -47,7 +49,7 @@ namespace Tests.Editor
         private List<SummonedUnit> _ownedUnits;
 
         private readonly List<GameObject> _summonedUnitGos = new();
-        private readonly List<ScriptableObject> _createdAssets = new();
+        private readonly List<Object> _createdAssets = new();
 
         [SetUp]
         public void SetUp()
@@ -86,7 +88,7 @@ namespace Tests.Editor
             }
             _summonedUnitGos.Clear();
 
-            foreach (ScriptableObject asset in _createdAssets)
+            foreach (Object asset in _createdAssets)
             {
                 if (asset != null) Object.DestroyImmediate(asset);
             }
@@ -136,29 +138,20 @@ namespace Tests.Editor
             Assert.That(_listContainer.childCount, Is.EqualTo(0));
         }
 
-        // ── DoD-S12: 아이콘 + 이름 ──
+        // ── DoD-S12: 소환수 식별 — 현재 시안은 이름 없이 초상화로만 구별한다 ──
 
         [Test]
-        public void Test_TC1301_EachItem_DisplaysUnitName()
+        public void Test_TC1301_EachItem_IdentifiesUnitByPortrait()
         {
             SynergyAsset def = MakeDefinition();
-            UnitLoadoutAsset u1 = MakeUnit("케일", icon: Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 1, 1), Vector2.zero));
-            UnitLoadoutAsset u2 = MakeUnit("애쉬");
+            UnitLoadoutAsset u1 = MakeUnit("케일", MakeIcon());
+            UnitLoadoutAsset u2 = MakeUnit("애쉬", MakeIcon());
             _synergyMembers[def] = new List<UnitLoadoutAsset> { u1, u2 };
 
             var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
             memberList.Bind(new SynergyActivation(def));
 
-            var names = new List<string>();
-            foreach (VisualElement item in _listContainer.Children())
-            {
-                // member-item: 첫 자식이 icon (VisualElement), 두 번째가 name Label.
-                var nameLabel = item.ElementAt(1) as Label;
-                Assert.That(nameLabel, Is.Not.Null);
-                names.Add(nameLabel.text);
-            }
-
-            Assert.That(names, Is.EqualTo(new List<string> { "케일", "애쉬" }));
+            Assert.That(ReadPortraits(), Is.EqualTo(new[] { u1.Unit.Icon, u2.Unit.Icon }));
         }
 
         [Test]
@@ -207,7 +200,7 @@ namespace Tests.Editor
             var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
             memberList.Bind(new SynergyActivation(def));
 
-            return _listContainer.ElementAt(0).ClassListContains(MemberItemActiveClass);
+            return IsShownAsPlaced();
         }
 
         [Test]
@@ -223,7 +216,7 @@ namespace Tests.Editor
             var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
             memberList.Bind(new SynergyActivation(def));
 
-            Assert.That(_listContainer.ElementAt(0).ClassListContains(MemberItemActiveClass), Is.True,
+            Assert.That(IsShownAsPlaced(), Is.True,
                 "동일 unit 의 소환수 중 하나라도 Battlefield 에 있으면 활성으로 판정되어야 한다.");
         }
 
@@ -240,13 +233,13 @@ namespace Tests.Editor
 
             var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
             memberList.Bind(new SynergyActivation(def));
-            Assume.That(_listContainer.ElementAt(0).ClassListContains(MemberItemActiveClass), Is.False);
+            Assume.That(IsShownAsPlaced(), Is.False);
 
             // Battlefield 로 이동 → summonedUnit.Placement 갱신 + 이벤트 publish.
             SetSummonedUnitPlacement(summonedUnit, Placement.Battlefield);
             GlobalEventBus.Publish(new OnSummonedUnitPlacementChangedEventDto((summonedUnit, Placement.Battlefield)));
 
-            Assert.That(_listContainer.ElementAt(0).ClassListContains(MemberItemActiveClass), Is.True,
+            Assert.That(IsShownAsPlaced(), Is.True,
                 "OnSummonedUnitPlacementChangedEventDto publish 후 해당 unit 항목의 시각이 활성으로 갱신되어야 한다.");
         }
 
@@ -261,13 +254,13 @@ namespace Tests.Editor
 
             var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
             memberList.Bind(new SynergyActivation(def));
-            Assume.That(_listContainer.ElementAt(0).ClassListContains(MemberItemActiveClass), Is.True);
+            Assume.That(IsShownAsPlaced(), Is.True);
 
             // 디스폰 — summonedUnit 를 roster 목록에서 제거 + 이벤트 publish.
             _ownedUnits.Remove(summonedUnit);
             GlobalEventBus.Publish(new OnSummonedUnitChangedEventDto(summonedUnit, SummonedUnitChanges.Despawn));
 
-            Assert.That(_listContainer.ElementAt(0).ClassListContains(MemberItemActiveClass), Is.False,
+            Assert.That(IsShownAsPlaced(), Is.False,
                 "OnSummonedUnitChangedEventDto(Despawn) publish 후 해당 unit 항목이 비활성으로 갱신되어야 한다.");
         }
 
@@ -312,9 +305,9 @@ namespace Tests.Editor
         {
             SynergyAsset defA = MakeDefinition();
             SynergyAsset defB = MakeDefinition();
-            UnitLoadoutAsset uA = MakeUnit("A1");
-            UnitLoadoutAsset uB1 = MakeUnit("B1");
-            UnitLoadoutAsset uB2 = MakeUnit("B2");
+            UnitLoadoutAsset uA = MakeUnit("A1", MakeIcon());
+            UnitLoadoutAsset uB1 = MakeUnit("B1", MakeIcon());
+            UnitLoadoutAsset uB2 = MakeUnit("B2", MakeIcon());
             _synergyMembers[defA] = new List<UnitLoadoutAsset> { uA };
             _synergyMembers[defB] = new List<UnitLoadoutAsset> { uB1, uB2 };
 
@@ -327,12 +320,7 @@ namespace Tests.Editor
             Assert.That(_listContainer.childCount, Is.EqualTo(2),
                 "Rebind 후 member-list 는 새 시너지의 unit 으로 교체되어야 한다.");
 
-            var names = new List<string>();
-            foreach (VisualElement item in _listContainer.Children())
-            {
-                names.Add((item.ElementAt(1) as Label).text);
-            }
-            Assert.That(names, Is.EqualTo(new List<string> { "B1", "B2" }));
+            Assert.That(ReadPortraits(), Is.EqualTo(new[] { uB1.Unit.Icon, uB2.Unit.Icon }));
         }
 
         [Test]
@@ -352,6 +340,28 @@ namespace Tests.Editor
         }
 
         // ── helpers ──
+
+        /// <summary>첫 항목이 전장에 배치된 모습인지 읽는다. 배치와 대기 표시는 항상 하나만 붙어야 한다.</summary>
+        private bool IsShownAsPlaced()
+        {
+            VisualElement item = _listContainer.ElementAt(0);
+            bool isPlaced = item.ClassListContains(PlacedClass);
+            Assert.That(item.ClassListContains(BenchClass), Is.EqualTo(!isPlaced), "배치와 대기 표시는 서로 배타적이다.");
+            return isPlaced;
+        }
+
+        private List<Sprite> ReadPortraits()
+        {
+            return _listContainer.Children()
+                .Select(item => item.Q(className: "unit__portrait").style.backgroundImage.value.sprite).ToList();
+        }
+
+        private Sprite MakeIcon()
+        {
+            Sprite icon = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 1, 1), Vector2.zero);
+            _createdAssets.Add(icon);
+            return icon;
+        }
 
         private SynergyAsset MakeDefinition()
         {

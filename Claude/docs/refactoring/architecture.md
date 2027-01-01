@@ -60,7 +60,7 @@ Assets/
 
 ### 수명에 따라 위치를 정하는 경우
 
-여러 화면이 공유하는 기능도 그 화면을 모두 포함하는 소유자가 한 곳이면 그곳에 둔다. 라운드 배너와 승패 창은 `BattleHud`가 함께 관리하므로 연출 대기열은 `Assets/Game/Battle/Hud/Presentation/`에 둔다. 화면을 다시 열면 이전 화면의 대기 작업이 없어야 한다.
+여러 화면이 공유하는 기능도 그 화면을 모두 포함하는 소유자가 한 곳이면 그곳에 둔다. 라운드 배너와 승패 창은 `BattleHud`가 함께 관리하므로 연출 대기열은 `Assets/Game/Battle/Hud/Presentation/`에 둔다. 화면을 다시 열면 이전 화면의 대기 작업이 없어야 한다. 카메라 연출은 `Battle/CameraControl/Presentation/`에 둔다. 네임스페이스 마지막 이름에 `CameraControl`을 사용해 `UnityEngine.Camera`와 구분한다. [전장 화면별 위치](../system/전투UI.md)를 참고한다.
 
 기존 공용 상태효과 컨트롤러에 연결하더라도 전장의 공격자나 행동 상태 타입을 읽으면 `Assets/Game/Battle/Effects/Infrastructure/`가 소유한다. `Common`에는 게임 타입을 모르는 공급자 기반과 공용 인터페이스만 남긴다. `AttackContext`는 연결부에서만 읽는다. 전용 효과에는 `AttackHit`과 생성 ID를 전달하고 실제 유닛을 찾는 일은 전장 연결부가 맡는다.
 
@@ -134,7 +134,7 @@ Game/Battle/
 │   └── Components/      콘텐츠끼리 재사용하는 조건과 수정자 구현
 ├── Synergies/           활성 단계 계산과 적용 절차
 ├── Settlement/          결과 확정과 정산 화면
-├── Camera/              시점
+├── CameraControl/       시점, 진영 전환과 화면 비율
 └── Hud/                 여러 기능을 함께 보여 주는 화면
 ```
 

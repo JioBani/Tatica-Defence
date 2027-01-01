@@ -2272,7 +2272,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 238958326}
-  - component: {fileID: 238958328}
   m_Layer: 5
   m_Name: UiEventHandler
   m_TagString: Untagged
@@ -2299,18 +2298,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &238958328
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 238958325}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46afcec70478b0b45ae284917f02635a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1001 &265250636
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5782,7 +5769,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 629689425}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.RoundInfos.ClearAndExitView,
+        m_TargetAssemblyTypeName: Tatica.Battle.Settlement.Presentation.ClearAndExitView,
           Assembly-CSharp
         m_MethodName: OnClickClearAndExit
         m_Mode: 0
@@ -7108,7 +7095,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b3287f160eec6304da95a5ef005208cc, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Scenes.Battle.Feature.Ui.RoundInfos.ClearAndExitView
+  m_EditorClassIdentifier: Assembly-CSharp::Tatica.Battle.Settlement.Presentation.ClearAndExitView
   exitButtonRoot: {fileID: 526018245}
   confirmDialogPanel: {fileID: 1495006132}
 --- !u!114 &629689426
@@ -7122,7 +7109,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b38eac28c5b7be14b8ef26d7a34b1134, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Scenes.Battle.Feature.Ui.RoundInfos.RemainingInvaderCountView
+  m_EditorClassIdentifier: Assembly-CSharp::Tatica.Battle.Waves.Presentation.RemainingInvaderCountView
   waveSpawner: {fileID: 581890152}
   displayRoot: {fileID: 1842919629}
   remainingCountText: {fileID: 83076590}
@@ -7137,7 +7124,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7c1e5b9a42d84f0e9b36a8d2f05c71e4, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Tatica.Battle.Hud.Presentation.BattleUiQueue
+  m_EditorClassIdentifier: Assembly-CSharp::Tatica.Battle.Hud.Presentation.Contracts.BattleUiQueue
 --- !u!1001 &632908706
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10329,7 +10316,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4be7444e2b911c3409225919be90adef, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Scenes.Battle.Feature.CameraControl.Letterbox.LetterboxCameraController
+  m_EditorClassIdentifier: Assembly-CSharp::Tatica.Battle.CameraControl.Presentation.LetterboxCameraController
 --- !u!1 &1008637179
 GameObject:
   m_ObjectHideFlags: 0
@@ -10674,7 +10661,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4cf0c633b6f8d314b8d6fa7408bde328, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Scenes.Battle.Feature.Ui.RoundInfos.RoundCounterView
+  m_EditorClassIdentifier: Assembly-CSharp::Tatica.Battle.Rounds.Presentation.RoundCounterView
   counterRoot: {fileID: 2036628894}
   counterText: {fileID: 419491124}
 --- !u!1 &1041871072
@@ -11961,7 +11948,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 629689425}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.RoundInfos.ClearAndExitView,
+        m_TargetAssemblyTypeName: Tatica.Battle.Settlement.Presentation.ClearAndExitView,
           Assembly-CSharp
         m_MethodName: OnClickCancelExit
         m_Mode: 0
@@ -13894,7 +13881,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1031017537}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Rounds.Ui.BattlePerspectiveView, Assembly-CSharp
+        m_TargetAssemblyTypeName: Tatica.Battle.CameraControl.Presentation.BattlePerspectiveView, Assembly-CSharp
         m_MethodName: SwitchView
         m_Mode: 1
         m_Arguments:
@@ -15299,7 +15286,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1031017537}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Rounds.Ui.BattlePerspectiveView,
+        m_TargetAssemblyTypeName: Tatica.Battle.CameraControl.Presentation.BattlePerspectiveView,
           Assembly-CSharp
         m_MethodName: SwitchView
         m_Mode: 1
@@ -15697,7 +15684,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 629689425}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.RoundInfos.ClearAndExitView,
+        m_TargetAssemblyTypeName: Tatica.Battle.Settlement.Presentation.ClearAndExitView,
           Assembly-CSharp
         m_MethodName: OnClickConfirmExit
         m_Mode: 0
@@ -16933,7 +16920,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 629689423}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.RoundInfos.BattleVictoryView,
+        m_TargetAssemblyTypeName: Tatica.Battle.Settlement.Presentation.BattleVictoryView,
           Assembly-CSharp
         m_MethodName: OnConfirmButtonClick
         m_Mode: 1
@@ -17133,7 +17120,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 629689421}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.RoundInfos.BattleDefeatView,
+        m_TargetAssemblyTypeName: Tatica.Battle.Settlement.Presentation.BattleDefeatView,
           Assembly-CSharp
         m_MethodName: OnLobbyButtonClick
         m_Mode: 0
@@ -17479,7 +17466,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 629689421}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.RoundInfos.BattleDefeatView,
+        m_TargetAssemblyTypeName: Tatica.Battle.Settlement.Presentation.BattleDefeatView,
           Assembly-CSharp
         m_MethodName: OnRetryButtonClick
         m_Mode: 0

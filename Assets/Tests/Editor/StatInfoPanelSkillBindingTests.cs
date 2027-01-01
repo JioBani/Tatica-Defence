@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Ui.StatInfoPanel;
+using Tatica.Battle.Units.Presentation.Stats;
 using Tatica.Content.Skills;
 using Tatica.Content.Skills.Infrastructure;
 using TMPro;

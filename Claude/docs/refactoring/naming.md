@@ -133,7 +133,7 @@
 ### 사용처를 확인할 기존 타입
 
 - `LifeCrystalManager`, `WaveManager`는 비어 있고 `UnitManager`는 생성기 필드만 보유한다. 세 타입 모두 기준 커밋의 조사 범위에서 직접 연결된 에셋을 찾지 못했다. 각각 `LifeCrystalMarker`, WaveMarker, UnitGeneratorBinding으로 개명했다. 기능 이관 시 남길지 결정한다. 소환술사 패배 이벤트와 과거 생명 크리스탈 이벤트는 각각 추적한다.
-- `ShopUiEventHandler`는 이전 전장의 임시 구매 경로였다. 현재 구매는 `SummonOfferView`에서 `ISummonTerminal.TrySummon`으로 연결한다. `ButtonHandler`의 카메라 전환은 화면 이관 때 확인한다.
+- `ShopUiEventHandler`는 이전 전장의 임시 구매 경로였다. 현재 구매는 `SummonOfferView`에서 `ISummonTerminal.TrySummon`으로 연결한다. 진영 전환은 `BattlePerspectiveView`와 `BattleCameraController`가 맡는다. 기존 `ButtonHandler`는 보관했다.
 - `QaDispatch.cs`에는 명세·라우터·도구가 함께 있다. 독립적으로 변경되는 부분을 기준으로 파일 분리를 판단한다. 파일명과 같은 타입이 없다는 이유만으로 오류로 분류하지 않는다.
 
 ## 정적 조사와 이관 검증

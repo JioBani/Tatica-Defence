@@ -3,8 +3,8 @@ using System.Reflection;
 using Common.Scripts.StateBase;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Rounds;
-using Scenes.Battle.Feature.Ui.RoundInfos;
 using Tatica.Battle.Rounds.Domain.Contracts;
+using Tatica.Battle.Waves.Presentation;
 using TMPro;
 using UnityEngine;
 
