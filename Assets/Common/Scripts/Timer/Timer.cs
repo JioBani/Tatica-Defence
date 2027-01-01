@@ -72,8 +72,10 @@ namespace Common.Scripts.Timers
             }
         }
 
+        /// <summary>알리지 않고 멈춘 뒤 콜백을 모두 뗀다.</summary>
         public void Dispose()
         {
+            IsRunning = false;
             OnTimeOutChange = null;
         }
 

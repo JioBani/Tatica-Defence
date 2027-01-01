@@ -11,9 +11,9 @@ namespace Scenes.Battle.Feature.Ui.SynergyInfo
 {
     /// <summary>
     /// 시너지 상세 패널의 보유 소환수 목록 섹션 뷰.
-    /// SynergyManager 가 노출하는 시너지 → 보유 소환수 역참조 통로에서 목록을 조회하여 항목을 생성하고,
+    /// SynergyCoordinator 가 노출하는 시너지 → 보유 소환수 역참조 통로에서 목록을 조회하여 항목을 생성하고,
     /// 각 소환수의 전장(BattleArea) 배치 여부를 시각 상태로 적용한다.
-    /// 표시 상태 동안 DefenderManager 가 발행하는 배치/제거 변경 알림(GlobalEventBus)을 구독하여
+    /// 표시 상태 동안 SummonedUnitRoster가 발행하는 배치/제거 변경 알림(GlobalEventBus)을 구독하여
     /// 영향받는 항목 1개의 시각만 재판정한다.
     /// 시너지 종류(소환술사 효과 / 소환수 특성) 무관 일반 책임 — 역참조에 보유 정보가 누적되지 않은 시너지는
     /// 자연스럽게 빈 목록으로 표시된다 (분기 / 배제 로직 없음).
@@ -27,19 +27,19 @@ namespace Scenes.Battle.Feature.Ui.SynergyInfo
 
         private readonly VisualElement _sectionRoot;
         private readonly VisualElement _listContainer;
-        private readonly DefenderManager _defenderManager;
-        private readonly Dictionary<UnitLoadOutData, VisualElement> _itemsByUnit = new();
+        private readonly SummonedUnitRoster _summonedUnitRoster;
+        private readonly Dictionary<UnitLoadoutAsset, VisualElement> _itemsByUnit = new();
 
         private SynergyActivation _activation;
         private bool _loggedListContainerMissing;
-        private bool _loggedSynergyManagerMissing;
-        private bool _loggedDefenderManagerMissing;
+        private bool _loggedSynergyCoordinatorMissing;
+        private bool _loggedSummonedUnitRosterMissing;
 
-        public SynergyDetailMemberList(VisualElement sectionRoot, DefenderManager defenderManager = null)
+        public SynergyDetailMemberList(VisualElement sectionRoot, SummonedUnitRoster summonedUnitRoster = null)
         {
             _sectionRoot = sectionRoot;
             _listContainer = sectionRoot?.Q<VisualElement>("member-list");
-            _defenderManager = defenderManager;
+            _summonedUnitRoster = summonedUnitRoster;
         }
 
         /// <summary>표시 대상 설정 + 항목 생성 + 배치 상태 시각 적용 + 알림 구독 개시.</summary>
@@ -85,25 +85,25 @@ namespace Scenes.Battle.Feature.Ui.SynergyInfo
                 return;
             }
 
-            SynergyManager manager = SynergyManager.Instance;
-            if (manager == null)
+            SynergyCoordinator synergyCoordinator = SynergyCoordinator.Instance;
+            if (synergyCoordinator == null)
             {
-                if (!_loggedSynergyManagerMissing)
+                if (!_loggedSynergyCoordinatorMissing)
                 {
-                    Debug.LogError("[SynergyDetailMemberList] SynergyManager 인스턴스를 찾을 수 없습니다. 씬에 SynergyManager 가 배치되어 있는지 확인하세요.");
-                    _loggedSynergyManagerMissing = true;
+                    Debug.LogError("[SynergyDetailMemberList] SynergyCoordinator 인스턴스를 찾을 수 없습니다. 씬에 SynergyCoordinator 가 배치되어 있는지 확인하세요.");
+                    _loggedSynergyCoordinatorMissing = true;
                 }
                 return;
             }
 
             // 키 부재 시 자연스럽게 빈 목록 — 시너지 종류 분기 없음.
             // 이 분기는 *정상 흐름* (소환수 특성 시너지의 자연 상태) 이므로 로그 없음.
-            if (!manager.SynergyMembers.TryGetValue(_activation.Definition, out IReadOnlyList<UnitLoadOutData> units))
+            if (!synergyCoordinator.SynergyMembers.TryGetValue(_activation.Definition, out IReadOnlyList<UnitLoadoutAsset> units))
             {
                 return;
             }
 
-            foreach (UnitLoadOutData unit in units)
+            foreach (UnitLoadoutAsset unit in units)
             {
                 if (unit == null)
                 {
@@ -116,7 +116,7 @@ namespace Scenes.Battle.Feature.Ui.SynergyInfo
             }
         }
 
-        private VisualElement CreateItem(UnitLoadOutData unit)
+        private VisualElement CreateItem(UnitLoadoutAsset unit)
         {
             // 시안 구조: unit 박스(32x32) 안에 portrait 색면(18x18). 이름 라벨은 표시하지 않는다.
             var item = new VisualElement();
@@ -137,13 +137,13 @@ namespace Scenes.Battle.Feature.Ui.SynergyInfo
 
         private void RefreshAllPlacementStates()
         {
-            foreach (KeyValuePair<UnitLoadOutData, VisualElement> kv in _itemsByUnit)
+            foreach (KeyValuePair<UnitLoadoutAsset, VisualElement> kv in _itemsByUnit)
             {
                 RefreshItemPlacement(kv.Key, kv.Value);
             }
         }
 
-        private void RefreshItemPlacement(UnitLoadOutData unit, VisualElement item)
+        private void RefreshItemPlacement(UnitLoadoutAsset unit, VisualElement item)
         {
             // placed / bench 클래스는 상호 배타적으로 유지한다 — 변경 시 양쪽 다 정리한 뒤 하나만 부여.
             item.RemoveFromClassList(UnitPlacedClass);
@@ -160,25 +160,25 @@ namespace Scenes.Battle.Feature.Ui.SynergyInfo
         }
 
         /// <summary>
-        /// 동일 UnitLoadOutData 의 디펜더가 하나라도 BattleArea 에 배치되어 있으면 활성으로 판정.
+        /// 동일 UnitLoadoutAsset 의 디펜더가 하나라도 BattleArea 에 배치되어 있으면 활성으로 판정.
         /// 다운 여부(ActionStateController.CurrentState == Downed)는 본 판정에 영향을 주지 않는다 (DoD-S13).
         /// </summary>
-        private bool IsUnitPlacedInBattleArea(UnitLoadOutData unit)
+        private bool IsUnitPlacedInBattleArea(UnitLoadoutAsset unit)
         {
-            if (_defenderManager == null)
+            if (_summonedUnitRoster == null)
             {
-                if (!_loggedDefenderManagerMissing)
+                if (!_loggedSummonedUnitRosterMissing)
                 {
-                    Debug.LogError("[SynergyDetailMemberList] DefenderManager 가 주입되지 않았습니다 — 모든 항목이 비활성으로 표시됩니다. SynergyDetailPanel Inspector 의 'Defender Manager' [SerializeField] 를 연결하세요.");
-                    _loggedDefenderManagerMissing = true;
+                    Debug.LogError("[SynergyDetailMemberList] SummonedUnitRoster 가 주입되지 않았습니다 — 모든 항목이 비활성으로 표시됩니다. SynergyDetailPanel Inspector 의 'Summoned Unit Roster' [SerializeField] 를 연결하세요.");
+                    _loggedSummonedUnitRosterMissing = true;
                 }
                 return false;
             }
 
-            foreach (Defender defender in _defenderManager.Defenders)
+            foreach (Defender defender in _summonedUnitRoster.Defenders)
             {
                 if (defender != null
-                    && defender.UnitLoadOutData == unit
+                    && defender.Loadout == unit
                     && defender.Placement == Placement.BattleArea)
                 {
                     return true;
@@ -207,7 +207,7 @@ namespace Scenes.Battle.Feature.Ui.SynergyInfo
             {
                 return;
             }
-            UnitLoadOutData unit = dto.Defender.UnitLoadOutData;
+            UnitLoadoutAsset unit = dto.Defender.Loadout;
             if (unit != null && _itemsByUnit.TryGetValue(unit, out VisualElement item))
             {
                 RefreshItemPlacement(unit, item);
@@ -220,7 +220,7 @@ namespace Scenes.Battle.Feature.Ui.SynergyInfo
             {
                 return;
             }
-            UnitLoadOutData unit = dto.defender.UnitLoadOutData;
+            UnitLoadoutAsset unit = dto.defender.Loadout;
             if (unit != null && _itemsByUnit.TryGetValue(unit, out VisualElement item))
             {
                 RefreshItemPlacement(unit, item);

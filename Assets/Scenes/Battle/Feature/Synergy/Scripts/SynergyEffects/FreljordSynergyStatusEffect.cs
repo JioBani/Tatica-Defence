@@ -6,9 +6,9 @@
 using System.Collections.Generic;
 using Common.Data.StatusEffects;
 using Common.Data.Synergies;
-using Common.Scripts.StatusEffect.HookProvider;
 using Scenes.Battle.Feature.Units;
 using Scenes.Battle.Feature.Units.Attackables;
+using Tatica.Battle.Effects.Infrastructure;
 using UnitType = Scenes.Battle.Feature.Units.Unit;
 
 namespace Scenes.Battle.Feature.Synergy.SynergyEffects
@@ -28,7 +28,7 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
         /// <summary>피해자별 활성 둔화 효과 추적. 재적중 시 Refresh, 비활성화 시 일괄 제거.</summary>
         private readonly Dictionary<UnitType, FreljordFrostEffect> _activeFrostEffects = new();
 
-        public FreljordSynergyStatusEffect(StatusEffectDefinitionData definition) : base(definition) { }
+        public FreljordSynergyStatusEffect(StatusEffectAsset definition) : base(definition) { }
 
         protected override void OnSynergyActivated(SynergyTier tier)
         {

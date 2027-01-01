@@ -11,12 +11,12 @@ namespace Scenes.Battle.Feature.Synergy
     /// </summary>
     public class SynergyActivation
     {
-        private readonly SynergyDefinitionData _definition;
+        private readonly SynergyAsset _definition;
         private int _count;
         private readonly RxValue<SynergyTier?> _activeTier = new(null);
 
         /// <summary>이 시너지의 정의 데이터.</summary>
-        public SynergyDefinitionData Definition => _definition;
+        public SynergyAsset Definition => _definition;
 
         /// <summary>현재 유니크 유닛 카운트.</summary>
         public int Count => _count;
@@ -33,7 +33,7 @@ namespace Scenes.Battle.Feature.Synergy
         /// <summary>시너지가 활성에서 비활성으로 전환될 때 발행된다. tier → null</summary>
         public event Action OnTierDeactivated;
 
-        public SynergyActivation(SynergyDefinitionData definition)
+        public SynergyActivation(SynergyAsset definition)
         {
             _definition = definition;
         }
@@ -42,7 +42,7 @@ namespace Scenes.Battle.Feature.Synergy
         /// 유니크 카운트를 받아 임계치를 갱신한다.
         /// RxValue.OnChange로 SSE에 알린 뒤, 티어 변경 이벤트를 발행한다.
         /// </summary>
-        /// <param name="uniqueCount">UnitDefinitionData.ID 기준 중복 제거된 유닛 수.</param>
+        /// <param name="uniqueCount">UnitAsset.ID 기준 중복 제거된 유닛 수.</param>
         public void Recalculate(int uniqueCount)
         {
             _count = uniqueCount;

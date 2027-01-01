@@ -1,0 +1,16 @@
+{
+    "name": "Tatica.Battle.Domain",
+    "rootNamespace": "",
+    "references": [
+        "GUID:7c1e94b2d05f4a38b6e27f9143ad58c0"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

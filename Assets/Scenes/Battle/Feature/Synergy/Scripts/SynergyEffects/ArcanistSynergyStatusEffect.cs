@@ -14,7 +14,7 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
     /// </summary>
     public class ArcanistSynergyStatusEffect : SynergyStatusEffect<SynergyStatusEffectContext>
     {
-        public ArcanistSynergyStatusEffect(StatusEffectDefinitionData definition) : base(definition) { }
+        public ArcanistSynergyStatusEffect(StatusEffectAsset definition) : base(definition) { }
         private const string ArcanistSpellPowerKey = "arcanistSpellPower";
 
         protected override void OnSynergyActivated(SynergyTier tier)

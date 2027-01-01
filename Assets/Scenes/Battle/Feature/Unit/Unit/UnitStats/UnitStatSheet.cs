@@ -21,7 +21,7 @@ namespace Scenes.Battle.Feature.Units.UnitStats.UnitStatSheets
 
     public class UnitStatSheet
     {
-        private UnitStatsByLevelData _data;
+        private UnitStatTableAsset _data;
 
         /// <summary>현재 성급. 합성(승급) 시 증가한다.</summary>
         public int Star { get; private set; } = 1;
@@ -73,7 +73,7 @@ namespace Scenes.Battle.Feature.Units.UnitStats.UnitStatSheets
         /// <summary>성급 또는 강화 단계가 변경되었을 때 발생한다.</summary>
         public event Action<GradeChangedInfo> OnGradeChanged;
 
-        public void Init(UnitStatsByLevelData data, int star = 1, int reinforcement = 0)
+        public void Init(UnitStatTableAsset data, int star = 1, int reinforcement = 0)
         {
             _data = data;
             Star = star;
@@ -168,7 +168,7 @@ namespace Scenes.Battle.Feature.Units.UnitStats.UnitStatSheets
         }
 
         /// <summary>성급 기준값을 조회하되, 자산에 미입력이면 메타데이터 기본값으로 대체한다.</summary>
-        private float ResolveBaseValue(UnitStatsByLevelData data, UnitStatKind kind, int effectiveStar)
+        private float ResolveBaseValue(UnitStatTableAsset data, UnitStatKind kind, int effectiveStar)
         {
             // 미입력(빈 record)을 0으로 떨어뜨리지 않고 단위 정의의 기본값을 쓴다(무력화 방지 — 예: 치명타 배수 0 → 데미지 0).
             return data.HasStat(kind)

@@ -34,31 +34,31 @@ namespace Tests.Editor
             _toDestroy.Clear();
         }
 
-        private UnitLoadOutData CreateAggressor(int unitDefId)
+        private UnitLoadoutAsset CreateAggressor(int unitDefId)
         {
-            var unitDef = ScriptableObject.CreateInstance<UnitDefinitionData>();
+            var unitDef = ScriptableObject.CreateInstance<UnitAsset>();
             _toDestroy.Add(unitDef);
-            typeof(UnitDefinitionData)
+            typeof(UnitAsset)
                 .GetField("id", BindingFlags.NonPublic | BindingFlags.Instance)
                 .SetValue(unitDef, unitDefId);
 
-            var loadOut = ScriptableObject.CreateInstance<UnitLoadOutData>();
+            var loadOut = ScriptableObject.CreateInstance<UnitLoadoutAsset>();
             _toDestroy.Add(loadOut);
-            typeof(UnitLoadOutData)
+            typeof(UnitLoadoutAsset)
                 .GetField("unit", BindingFlags.NonPublic | BindingFlags.Instance)
                 .SetValue(loadOut, unitDef);
 
             return loadOut;
         }
 
-        private static SpawnEntry CreateEntry(UnitLoadOutData aggressor, int star, int count)
+        private static SpawnEntry CreateEntry(UnitLoadoutAsset aggressor, int star, int count)
         {
             return new SpawnEntry { aggressor = aggressor, star = star, count = count };
         }
 
-        private static RoundData CreateRound(params SpawnEntry[] entries)
+        private static RoundDefinition CreateRound(params SpawnEntry[] entries)
         {
-            var round = new RoundData();
+            var round = new RoundDefinition();
             round.spawnEntries.AddRange(entries);
             return round;
         }
@@ -67,7 +67,7 @@ namespace Tests.Editor
         [Test]
         public void Test_TC001_EmptySpawnEntries_ReturnsEmptyGroupsAndZeroTotalCount()
         {
-            RoundData emptyRound = new RoundData();
+            RoundDefinition emptyRound = new RoundDefinition();
 
             NextWaveComposition result = _assembler.Assemble(emptyRound);
 
@@ -79,10 +79,10 @@ namespace Tests.Editor
         [Test]
         public void Test_TC002_SingleEntry_ProducesOneGroupWithCorrectFieldsAndTotalCount()
         {
-            UnitLoadOutData aggressor = CreateAggressor(1);
+            UnitLoadoutAsset aggressor = CreateAggressor(1);
             int spawnStar = 2;
             int spawnCount = 3;
-            RoundData round = CreateRound(CreateEntry(aggressor, spawnStar, spawnCount));
+            RoundDefinition round = CreateRound(CreateEntry(aggressor, spawnStar, spawnCount));
 
             NextWaveComposition result = _assembler.Assemble(round);
 
@@ -97,10 +97,10 @@ namespace Tests.Editor
         [Test]
         public void Test_TC003_SameKindAndStar_GroupsIntoOneAndSumsCounts()
         {
-            UnitLoadOutData aggressor = CreateAggressor(1);
+            UnitLoadoutAsset aggressor = CreateAggressor(1);
             int countA = 2;
             int countB = 3;
-            RoundData round = CreateRound(
+            RoundDefinition round = CreateRound(
                 CreateEntry(aggressor, 1, countA),
                 CreateEntry(aggressor, 1, countB));
 
@@ -115,8 +115,8 @@ namespace Tests.Editor
         [Test]
         public void Test_TC004_SameKindDifferentStar_SeparatesIntoTwoGroups()
         {
-            UnitLoadOutData aggressor = CreateAggressor(1);
-            RoundData round = CreateRound(
+            UnitLoadoutAsset aggressor = CreateAggressor(1);
+            RoundDefinition round = CreateRound(
                 CreateEntry(aggressor, 1, 2),
                 CreateEntry(aggressor, 2, 3));
 
@@ -129,9 +129,9 @@ namespace Tests.Editor
         [Test]
         public void Test_TC005_DifferentKindSameStar_SeparatesIntoTwoGroups()
         {
-            UnitLoadOutData aggressorA = CreateAggressor(1);
-            UnitLoadOutData aggressorB = CreateAggressor(2);
-            RoundData round = CreateRound(
+            UnitLoadoutAsset aggressorA = CreateAggressor(1);
+            UnitLoadoutAsset aggressorB = CreateAggressor(2);
+            RoundDefinition round = CreateRound(
                 CreateEntry(aggressorA, 1, 2),
                 CreateEntry(aggressorB, 1, 3));
 
@@ -144,10 +144,10 @@ namespace Tests.Editor
         [Test]
         public void Test_TC006_MixedKindsAndStars_TotalCountMatchesAllSpawnCounts()
         {
-            UnitLoadOutData aggressorA = CreateAggressor(1);
-            UnitLoadOutData aggressorB = CreateAggressor(2);
+            UnitLoadoutAsset aggressorA = CreateAggressor(1);
+            UnitLoadoutAsset aggressorB = CreateAggressor(2);
             int totalExpected = 2 + 3 + 4 + 1;
-            RoundData round = CreateRound(
+            RoundDefinition round = CreateRound(
                 CreateEntry(aggressorA, 1, 2),
                 CreateEntry(aggressorA, 2, 3),
                 CreateEntry(aggressorB, 1, 4),
@@ -160,7 +160,7 @@ namespace Tests.Editor
 
         // TC-007: nextWaveRound=null → ArgumentNullException
         [Test]
-        public void Test_TC007_NullRoundData_ThrowsArgumentNullException()
+        public void Test_TC007_NullRoundDefinition_ThrowsArgumentNullException()
         {
             Assert.Throws<ArgumentNullException>(() => _assembler.Assemble(null));
         }
@@ -169,7 +169,7 @@ namespace Tests.Editor
         [Test]
         public void Test_TC008_NullSpawnEntries_ThrowsArgumentException()
         {
-            var round = new RoundData { spawnEntries = null };
+            var round = new RoundDefinition { spawnEntries = null };
 
             Assert.Throws<ArgumentException>(() => _assembler.Assemble(round));
         }
@@ -178,7 +178,7 @@ namespace Tests.Editor
         [Test]
         public void Test_TC009_NullAggressor_ThrowsArgumentException()
         {
-            RoundData round = CreateRound(new SpawnEntry { aggressor = null, star = 1, count = 1 });
+            RoundDefinition round = CreateRound(new SpawnEntry { aggressor = null, star = 1, count = 1 });
 
             Assert.Throws<ArgumentException>(() => _assembler.Assemble(round));
         }
@@ -187,9 +187,9 @@ namespace Tests.Editor
         [Test]
         public void Test_TC010_NullAggressorUnit_ThrowsArgumentException()
         {
-            var loadOutWithNullUnit = ScriptableObject.CreateInstance<UnitLoadOutData>();
+            var loadOutWithNullUnit = ScriptableObject.CreateInstance<UnitLoadoutAsset>();
             _toDestroy.Add(loadOutWithNullUnit);
-            RoundData round = CreateRound(new SpawnEntry { aggressor = loadOutWithNullUnit, star = 1, count = 1 });
+            RoundDefinition round = CreateRound(new SpawnEntry { aggressor = loadOutWithNullUnit, star = 1, count = 1 });
 
             Assert.Throws<ArgumentException>(() => _assembler.Assemble(round));
         }

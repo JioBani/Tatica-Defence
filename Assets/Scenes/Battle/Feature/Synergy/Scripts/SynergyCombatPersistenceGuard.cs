@@ -1,4 +1,4 @@
-using Scenes.Battle.Feature.Rounds.Phases;
+using Tatica.Battle.Rounds.Domain.Contracts;
 
 namespace Scenes.Battle.Feature.Synergy
 {
@@ -12,9 +12,9 @@ namespace Scenes.Battle.Feature.Synergy
     {
         /// <summary>주어진 현재 페이즈에서 시너지 재계산이 "전투 중 지속" 불변식 위반인지 판정한다.</summary>
         /// <param name="currentPhase">재계산이 유발된 시점의 라운드 페이즈.</param>
-        public bool IsRecalculationForbidden(PhaseType currentPhase)
+        public bool IsRecalculationForbidden(RoundPhase currentPhase)
         {
-            return currentPhase == PhaseType.Combat;
+            return currentPhase == RoundPhase.Combat;
         }
     }
 }

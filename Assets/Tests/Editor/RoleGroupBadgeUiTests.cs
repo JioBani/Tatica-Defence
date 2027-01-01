@@ -45,18 +45,18 @@ namespace Tests.Editor
             return Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f));
         }
 
-        private RoleGroupDefinitionData CreateRoleGroup(RoleGroup kind, Sprite icon)
+        private RoleGroupAsset CreateRoleGroup(RoleGroup kind, Sprite icon)
         {
-            var definition = ScriptableObject.CreateInstance<RoleGroupDefinitionData>();
+            var definition = ScriptableObject.CreateInstance<RoleGroupAsset>();
             SetPrivateField(definition, "roleGroup", kind);
             SetPrivateField(definition, "icon", icon);
             _spawned.Add(definition);
             return definition;
         }
 
-        private UnitDefinitionData CreateUnit(RoleGroupDefinitionData roleGroup)
+        private UnitAsset CreateUnit(RoleGroupAsset roleGroup)
         {
-            var unit = ScriptableObject.CreateInstance<UnitDefinitionData>();
+            var unit = ScriptableObject.CreateInstance<UnitAsset>();
             SetPrivateField(unit, "displayName", "테스트소환수");
             SetPrivateField(unit, "roleGroup", roleGroup);
             _spawned.Add(unit);
@@ -85,11 +85,11 @@ namespace Tests.Editor
             return slot;
         }
 
-        private static void InvokeSetRoleGroupIcon(DefenderSlot slot, UnitDefinitionData unit)
+        private static void InvokeSetRoleGroupIcon(DefenderSlot slot, UnitAsset unit)
         {
             MethodInfo method = typeof(DefenderSlot)
                 .GetMethod("SetRoleGroupIcon", BindingFlags.NonPublic | BindingFlags.Instance);
-            Assert.IsNotNull(method, "DefenderSlot.SetRoleGroupIcon(UnitDefinitionData) 를 찾지 못했습니다.");
+            Assert.IsNotNull(method, "DefenderSlot.SetRoleGroupIcon(UnitAsset) 를 찾지 못했습니다.");
             method.Invoke(slot, new object[] { unit });
         }
 
@@ -123,7 +123,7 @@ namespace Tests.Editor
         {
             DefenderSlot slot = CreateDefenderSlot(out Image iconSlot);
             Sprite icon = CreateSprite();
-            UnitDefinitionData unit = CreateUnit(CreateRoleGroup(RoleGroup.Tank, icon));
+            UnitAsset unit = CreateUnit(CreateRoleGroup(RoleGroup.Tank, icon));
 
             InvokeSetRoleGroupIcon(slot, unit);
 
@@ -136,7 +136,7 @@ namespace Tests.Editor
         public void RoleGroup_SummonCardLeavesIconSlotEmptyWhenRoleGroupIconMissing()
         {
             DefenderSlot slot = CreateDefenderSlot(out Image iconSlot);
-            UnitDefinitionData unit = CreateUnit(CreateRoleGroup(RoleGroup.Supporter, null));
+            UnitAsset unit = CreateUnit(CreateRoleGroup(RoleGroup.Supporter, null));
 
             InvokeSetRoleGroupIcon(slot, unit);
 
@@ -148,7 +148,7 @@ namespace Tests.Editor
         public void RoleGroup_SummonCardLeavesIconSlotEmptyWhenRoleGroupMissing()
         {
             DefenderSlot slot = CreateDefenderSlot(out Image iconSlot);
-            UnitDefinitionData unit = CreateUnit(null);
+            UnitAsset unit = CreateUnit(null);
 
             InvokeSetRoleGroupIcon(slot, unit);
 

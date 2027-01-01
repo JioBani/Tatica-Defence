@@ -20,7 +20,7 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
         private float _remainingTime;
         private UnitStat _moveSpeed;
 
-        public FreljordFrostEffect(StatusEffectDefinitionData definition, float slowPercent, float duration)
+        public FreljordFrostEffect(StatusEffectAsset definition, float slowPercent, float duration)
             : base(definition)
         {
             _slowPercent = slowPercent;

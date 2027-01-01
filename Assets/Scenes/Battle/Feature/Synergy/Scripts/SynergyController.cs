@@ -11,8 +11,8 @@ using Common.Scripts.GlobalEventBus;
 using Common.Scripts.StatusEffect;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Rounds;
-using Scenes.Battle.Feature.Rounds.Phases;
 using Scenes.Battle.Feature.Unit.Defenders;
+using Tatica.Battle.Rounds.Domain.Contracts;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Synergy
@@ -28,7 +28,7 @@ namespace Scenes.Battle.Feature.Synergy
         protected SynergyActivation Activation { get; }
 
         /// <summary>이 시너지의 정의 데이터.</summary>
-        protected SynergyDefinitionData Definition => Activation.Definition;
+        protected SynergyAsset Definition => Activation.Definition;
 
         /// <summary>이 시너지에 해당하는 전장 Defender 목록.</summary>
         private readonly List<Defender> _synergyDefenders = new();
@@ -48,7 +48,7 @@ namespace Scenes.Battle.Feature.Synergy
             GlobalEventBus.Subscribe<OnDefenderChangedEventDto>(HandleDefenderChanged);
         }
 
-        /// <summary>이벤트 구독을 해제한다. SynergyManager.OnDisable에서 호출한다.</summary>
+        /// <summary>이벤트 구독을 해제한다. SynergyCoordinator.OnDisable에서 호출한다.</summary>
         public void Dispose()
         {
             Activation.OnTierActivated -= HandleTierActivated;
@@ -129,7 +129,7 @@ namespace Scenes.Battle.Feature.Synergy
         private void CheckCombatPersistenceInvariant(string triggerName)
         {
             // 위반이더라도 기존 재계산 동작은 그대로 수행한다 — 본 가드는 회귀를 드러내기만 하고 런타임 동작을 바꾸지 않는다.
-            if (RoundManager.Instance == null)
+            if (RoundCoordinator.Instance == null)
             {
                 // 라운드 소유자 부재(씬 언로드 등)로 페이즈를 확정할 수 없다. 전투로 단정하면 오탐이므로
                 // 위반으로 처리하지 않되, 정상 재계산 흐름에서는 기대되지 않는 경로이므로 조용히 넘기지 않는다.
@@ -137,7 +137,7 @@ namespace Scenes.Battle.Feature.Synergy
             }
             else
             {
-                PhaseType currentPhase = RoundManager.Instance.CurrentState;
+                RoundPhase currentPhase = RoundCoordinator.Instance.CurrentState;
 
                 if (_combatPersistenceGuard.IsRecalculationForbidden(currentPhase))
                 {
@@ -191,7 +191,7 @@ namespace Scenes.Battle.Feature.Synergy
 
         // ── 유틸리티 ──
 
-        /// <summary>UnitDefinitionData.ID 기준으로 중복을 제거한 유니크 유닛 수를 반환한다.</summary>
+        /// <summary>UnitAsset.ID 기준으로 중복을 제거한 유니크 유닛 수를 반환한다.</summary>
         private int CountUnique(List<Defender> defenders)
         {
             if (defenders.Count == 0)
@@ -202,7 +202,7 @@ namespace Scenes.Battle.Feature.Synergy
             HashSet<int> uniqueIds = new HashSet<int>();
             foreach (Defender defender in defenders)
             {
-                uniqueIds.Add(defender.UnitLoadOutData.Unit.ID);
+                uniqueIds.Add(defender.Loadout.Unit.ID);
             }
             return uniqueIds.Count;
         }

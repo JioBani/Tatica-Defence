@@ -1,13 +1,15 @@
 using Common.Data.Summoners.SummonerLoadOuts;
 using Common.Data.Units.UnitLoadOuts;
 using Common.Scripts.ObjectPool;
+using Common.Scripts.Timers;
+using Scenes.Battle.Feature.Unit.Castables;
+using Scenes.Battle.Feature.Unit.Skills;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Units
 {
     public class UnitGenerator : MonoBehaviour
     {
-        private ObjectPooler _objectPooler;
         [SerializeField] private GameObject unitPrefab;
         [SerializeField] private GameObject defenderPrefab;
         [SerializeField] private GameObject aggressorPrefab;
@@ -15,20 +17,26 @@ namespace Scenes.Battle.Feature.Units
         [SerializeField] private GameObject summonerPrefab;
         
         [SerializeField] private Transform enemyField;
-        
-        private Unit Generate(UnitLoadOutData data, GameObject prefab, int star = 1)
-        {
-            if (_objectPooler == null)
-            {
-                _objectPooler = ObjectPooler.Instance;
-            }
 
-            GameObject newUnit = _objectPooler.Spawn(
+        [Header("씬 의존성")]
+        [SerializeField] private ObjectPooler objectPooler;
+        [SerializeField] private TimerScheduler timerScheduler;
+        [SerializeField] private SkillFactory skillFactory;
+
+        private Unit Generate(UnitLoadoutAsset data, GameObject prefab, int star = 1)
+        {
+            GameObject newUnit = objectPooler.Spawn(
                 prefab,
                 enemyField
             );
 
             var unitComponent = newUnit.GetComponent<Unit>();
+
+            // SetSpawn이 스킬을 만들므로 그 전에 전달한다. 침략자처럼 SkillCaster가 없는 유닛도 있다.
+            if (newUnit.TryGetComponent(out SkillCaster skillCaster))
+            {
+                skillCaster.SetDependencies(timerScheduler, skillFactory);
+            }
 
             unitComponent.SetSpawn(data, star);
 
@@ -40,7 +48,7 @@ namespace Scenes.Battle.Feature.Units
         /// </summary>
         /// <param name="data">유닛 설정 데이터.</param>
         /// <param name="star">초기 성급.</param>
-        public Unit GenerateDefender(UnitLoadOutData data, int star = 1)
+        public Unit GenerateDefender(UnitLoadoutAsset data, int star = 1)
         {
             return Generate(data, defenderPrefab, star);
         }
@@ -50,25 +58,25 @@ namespace Scenes.Battle.Feature.Units
         /// </summary>
         /// <param name="data">유닛 설정 데이터.</param>
         /// <param name="star">침략자 성급. SpawnEntry에서 전달받는다.</param>
-        public Unit GenerateAggressor(UnitLoadOutData data, int star = 1)
+        public Unit GenerateAggressor(UnitLoadoutAsset data, int star = 1)
         {
             return Generate(data, aggressorPrefab, star);
         }
 
         /// <summary>소환술사 프리팹을 스폰하고 초기화한다.</summary>
-        public Unit GenerateSummoner(SummonerLoadOutData data)
+        public Unit GenerateSummoner(SummonerLoadoutAsset data)
         {
             return Generate(data, summonerPrefab);
         }
 
-        public Unit GenerateAggressorSample(UnitLoadOutData data)
+        public Unit GenerateAggressorSample(UnitLoadoutAsset data)
         {
             return Generate(data, aggressorSamplePrefab);
         }
 
         public void RemoveUnit(Unit unit)
         {
-            _objectPooler.DeSpawn(unit.GetComponent<Poolable>());
+            objectPooler.DeSpawn(unit.GetComponent<Poolable>());
         }
     }
 }

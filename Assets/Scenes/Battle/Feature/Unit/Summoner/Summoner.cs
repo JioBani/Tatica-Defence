@@ -13,7 +13,7 @@ namespace Scenes.Battle.Feature.Unit.Summoners
     public class Summoner : Units.Unit, IStateListener<ActionStateType>
     {
         /// <summary>소환술사 정의 데이터. OnSpawn 이후 접근 가능.</summary>
-        public SummonerDefinitionData SummonerDefinition { get; private set; }
+        public SummonerAsset SummonerDefinition { get; private set; }
 
         protected override void Awake()
         {
@@ -27,16 +27,16 @@ namespace Scenes.Battle.Feature.Unit.Summoners
             ActionStateController.UnregisterListener(this);
         }
 
-        protected override void OnSpawn(UnitLoadOutData unitLoadOutData)
+        protected override void OnSpawn(UnitLoadoutAsset unitLoadout)
         {
-            // SummonerLoadOutData로 캐스팅하여 소환술사 고유 데이터를 보관한다.
-            if (unitLoadOutData is SummonerLoadOutData summonerLoadOutData)
+            // SummonerLoadoutAsset로 캐스팅하여 소환술사 고유 데이터를 보관한다.
+            if (unitLoadout is SummonerLoadoutAsset summonerLoadout)
             {
-                SummonerDefinition = summonerLoadOutData.Summoner;
+                SummonerDefinition = summonerLoadout.Summoner;
             }
             else
             {
-                Debug.LogError($"[Summoner] UnitLoadOutData가 SummonerLoadOutData 타입이 아닙니다: {unitLoadOutData.name}");
+                Debug.LogError($"[Summoner] UnitLoadoutAsset가 SummonerLoadoutAsset 타입이 아닙니다: {unitLoadout.name}");
             }
         }
 

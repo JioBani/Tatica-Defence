@@ -22,7 +22,7 @@ namespace Tests.Editor
     /// </summary>
     public class SynergyControllerTests
     {
-        private SynergyDefinitionData _definition;
+        private SynergyAsset _definition;
         private SynergyActivation _activation;
         private BruiserSynergyController _controller;
 
@@ -39,7 +39,7 @@ namespace Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            _definition = ScriptableObject.CreateInstance<SynergyDefinitionData>();
+            _definition = ScriptableObject.CreateInstance<SynergyAsset>();
             _createdAssets.Add(_definition);
 
             var constants1 = new SerializableDictionary<string, float>();
@@ -165,8 +165,8 @@ namespace Tests.Editor
             GlobalEventBus.Publish(new OnDefenderPlacementChangedEventDto(defender, placement));
         }
 
-        /// <summary>Defender에 StatusEffectController와 UnitLoadOutData를 설정한다.</summary>
-        private Defender CreateDefenderWithSynergy(GameObject go, SynergyDefinitionData synergy, int unitId)
+        /// <summary>Defender에 StatusEffectController와 UnitLoadoutAsset를 설정한다.</summary>
+        private Defender CreateDefenderWithSynergy(GameObject go, SynergyAsset synergy, int unitId)
         {
             var sec = go.AddComponent<StatusEffectController>();
             var defender = go.AddComponent<StubDefender>();
@@ -175,7 +175,7 @@ namespace Tests.Editor
                 .GetField("statusEffectController", BindingFlags.NonPublic | BindingFlags.Instance);
             secField.SetValue(defender, sec);
 
-            var unitDef = ScriptableObject.CreateInstance<UnitDefinitionData>();
+            var unitDef = ScriptableObject.CreateInstance<UnitAsset>();
             _createdAssets.Add(unitDef);
             SetPrivateField(unitDef, "id", unitId);
             if (synergy != null)
@@ -183,11 +183,11 @@ namespace Tests.Editor
                 SetPrivateField(unitDef, "summonerEffect", synergy);
             }
 
-            var loadOut = ScriptableObject.CreateInstance<UnitLoadOutData>();
+            var loadOut = ScriptableObject.CreateInstance<UnitLoadoutAsset>();
             _createdAssets.Add(loadOut);
             SetPrivateField(loadOut, "unit", unitDef);
 
-            defender.UnitLoadOutData = loadOut;
+            defender.Loadout = loadOut;
 
             return defender;
         }
@@ -213,9 +213,9 @@ namespace Tests.Editor
             return (SynergyTier)boxed;
         }
 
-        private static void SetTiers(SynergyDefinitionData definition, List<SynergyTier> tiers)
+        private static void SetTiers(SynergyAsset definition, List<SynergyTier> tiers)
         {
-            var tiersField = typeof(SynergyDefinitionData)
+            var tiersField = typeof(SynergyAsset)
                 .GetField("tiers", BindingFlags.NonPublic | BindingFlags.Instance);
             tiersField.SetValue(definition, tiers);
         }

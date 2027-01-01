@@ -38,22 +38,22 @@ LLM 에이전트가 게임을 **관측·제어·셋업**하도록 게임 내부�
 
 - **입력 = 실제 입력 이벤트**: 버튼은 핸들러/`onClick.Invoke`, 배치/이동은 `Draggable2D.MoveToDropZone`(좌표 X — D-4). 매니저 직접 호출로 가로지르지 않는다. 단 배치 규칙은 `DropZone2D.CanAccept` 로 먼저 검사(MoveToDropZone 자체는 규칙 미검사).
 - **관측 = 매니저 상태 직접 조회**, 패널 독립.
-- **전장 격자(lane,column)**: 코드에 1급 격자 타입은 없으나 씬은 4 레인×8 열(32 `DefenderSideSell`) 규칙 격자. QA 가 드롭존 월드좌표를 정렬해 매핑(lane=Y 오름차순, column=X 오름차순/왼쪽=0). 컨벤션 정본은 `qa-spec.json` 의 `GridPosition` 설명.
-- **식별자**: instanceId=정수(`GameObject.GetInstanceID()`, 살아있는 동안 유일) / definitionId=문자열(`UnitLoadOutData.ID.ToString()`).
+- **전장 격자(lane,column)**: 코드에 1급 격자 타입은 없으나 씬은 4 레인×8 열(32 `DeploymentCell`) 규칙 격자. QA 가 드롭존 월드좌표를 정렬해 매핑(lane=Y 오름차순, column=X 오름차순/왼쪽=0). 컨벤션 정본은 `qa-spec.json` 의 `GridPosition` 설명.
+- **식별자**: instanceId=정수(`GameObject.GetInstanceID()`, 살아있는 동안 유일) / definitionId=문자열(`UnitLoadoutAsset.ID.ToString()`).
 - **셋업/주입**: 일관된 QA 출처 키, 조용한 실패 금지(`Debug.LogWarning`/`LogError`).
 - **토큰 절약 반환**: 평탄 요약 우선, 거대 객체 통째 직렬화 지양. 스크린샷 등 큰 자원은 **경로만** 반환.
 
 ## 4. 어셈블리 / 빌드 배제
 
 - QA 코드·`qa-spec.json` 은 `Assets/QA/Editor/` 에 둔다 → **`Assembly-CSharp-Editor`(에디터 전용)** → 플레이어 빌드에서 **Unity 가 자동 제외**. `#if`·별도 asmdef 불필요. 게임은 QA 를 0 참조.
-- 관측용으로 게임 매니저에 더한 **public read-only 게터**(예: `RoundAggressorManager.Aggressors`, `MarketManager.CurrentSlots`, `MarketUiManager.IsOpen`, `DefenderSlot.Index`, `SummonerManager.SpawnedSummoners`)는 read 전용이라 게임 동작·빌드에 영향 없음(QA→게임 단방향 유지).
+- 관측용으로 게임 매니저에 더한 **public read-only 게터**(예: `WaveSpawner.Aggressors`, `SummonCoordinator.CurrentSlots`, `SummonTerminalView.IsOpen`, `DefenderSlot.Index`, `SummonerRoster.SpawnedSummoners`)는 read 전용이라 게임 동작·빌드에 영향 없음(QA→게임 단방향 유지).
 - (이행 메모) 장차 **빌드 통로 QA(AR-3)** 부활 시 파사드를 런타임 어셈블리 + `#if DEVELOPMENT_BUILD`/`QA_ENABLED` 로 이전(게임 asmdef 화 동반).
 
 ## 5. 런타임 카탈로그 (D-5 — 에이전트용)
 
 - **`qa_index`**(무인자): 사용 가능한 커맨드 압축 목록(`Name(p:type) [slice] — 설명`). **`qa_index{command}`**: 그 커맨드 풀 스키마(parameters·returns).
 - **`qa_call{command, args}`**: 인덱스의 이름으로 호출. `args` 는 인덱스/상세가 알려준 인자 맵.
-- 사용 흐름: `qa_index` 발견 → 관측 → 행동 → 재관측 → (필요 시)`Screenshot`. **전장 진입·Play 는 사람이 수동**(SceneData 셋업 필요). 전체 덤프보다 요약 스냅샷 우선, 도구로 없는 자유 디버깅만 `execute_code`/리플렉션.
+- 사용 흐름: `qa_index` 발견 → 관측 → 행동 → 재관측 → (필요 시)`Screenshot`. **전장 진입·Play 는 사람이 수동**(SceneTransferSlot 셋업 필요). 전체 덤프보다 요약 스냅샷 우선, 도구로 없는 자유 디버깅만 `execute_code`/리플렉션.
 
 ---
 

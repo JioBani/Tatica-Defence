@@ -139,7 +139,7 @@ MonoBehaviour:
   healthBar: {fileID: 8932456712345678901}
   actionStateController: {fileID: 7821345601234567890}
   statusEffectController: {fileID: 2043567823456789012}
-  UnitLoadOutData: {fileID: 0}
+  loadout: {fileID: 0}
   fraction: 0
 --- !u!114 &7821345601234567890 stripped
 MonoBehaviour:

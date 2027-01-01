@@ -7,7 +7,7 @@ namespace Scenes.Battle.Feature.Ui.Markets
 {
     /// <summary>
     /// 성급별 등장 확률을 표시하는 패널.
-    /// MarketManager.Level이 변경될 때마다 StarProbabilityConfig에서 확률을 조회하여 갱신한다.
+    /// SummonCoordinator.Level이 변경될 때마다 StarProbabilityConfig에서 확률을 조회하여 갱신한다.
     /// </summary>
     public class StarRatesPanel : MonoBehaviour
     {
@@ -24,17 +24,17 @@ namespace Scenes.Battle.Feature.Ui.Markets
 
         private void OnEnable()
         {
-            _config = MarketManager.Instance.StarProbabilityConfig;
-            MarketManager.Instance.Level.OnChange += UpdatePanel;
-            UpdatePanel(MarketManager.Instance.Level.Value);
+            _config = SummonCoordinator.Instance.StarProbabilityConfig;
+            SummonCoordinator.Instance.Level.OnChange += UpdatePanel;
+            UpdatePanel(SummonCoordinator.Instance.Level.Value);
         }
 
         private void OnDisable()
         {
-            // 씬 언로드(재도전 재로드 등) 시 MarketManager가 먼저 파괴될 수 있어 존재를 확인한다.
-            if (MarketManager.Instance != null)
+            // 씬 언로드(재도전 재로드 등) 시 SummonCoordinator가 먼저 파괴될 수 있어 존재를 확인한다.
+            if (SummonCoordinator.Instance != null)
             {
-                MarketManager.Instance.Level.OnChange -= UpdatePanel;
+                SummonCoordinator.Instance.Level.OnChange -= UpdatePanel;
             }
         }
 

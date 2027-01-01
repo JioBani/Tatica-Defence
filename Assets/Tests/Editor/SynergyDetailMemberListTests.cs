@@ -24,9 +24,9 @@ namespace Tests.Editor
     ///
     /// 픽스처 전략:
     /// - sectionRoot VisualElement 수동 구성 (member-list 명명 자식).
-    /// - SynergyManager: 비활성 GameObject 에 AddComponent 후, SceneSingleton 정적 _instance 와
+    /// - SynergyCoordinator: 비활성 GameObject 에 AddComponent 후, SceneSingleton 정적 _instance 와
     ///   인스턴스 _synergyMembersPublic 을 리플렉션 주입하여 라이프사이클(Awake/Start)을 우회.
-    /// - DefenderManager: 비활성 GameObject 에 AddComponent + units 리플렉션 주입.
+    /// - SummonedUnitRoster: 비활성 GameObject 에 AddComponent + units 리플렉션 주입.
     /// - Defender: 비활성 GameObject + StubDefender (Placement 백킹 필드 리플렉션 주입).
     /// </summary>
     public class SynergyDetailMemberListTests
@@ -37,12 +37,12 @@ namespace Tests.Editor
         private VisualElement _sectionRoot;
         private VisualElement _listContainer;
 
-        private GameObject _synergyManagerGo;
-        private SynergyManager _synergyManager;
-        private Dictionary<SynergyDefinitionData, IReadOnlyList<UnitLoadOutData>> _synergyMembers;
+        private GameObject _synergyCoordinatorGo;
+        private SynergyCoordinator _synergyCoordinator;
+        private Dictionary<SynergyAsset, IReadOnlyList<UnitLoadoutAsset>> _synergyMembers;
 
-        private GameObject _defenderManagerGo;
-        private DefenderManager _defenderManager;
+        private GameObject _summonedUnitRosterGo;
+        private SummonedUnitRoster _summonedUnitRoster;
         private List<Defender> _defendersUnitsField;
 
         private readonly List<GameObject> _defenderGos = new();
@@ -55,29 +55,29 @@ namespace Tests.Editor
             _listContainer = new VisualElement { name = "member-list" };
             _sectionRoot.Add(_listContainer);
 
-            // SynergyManager 픽스처
-            _synergyManagerGo = new GameObject("SynergyManager(Test)");
-            _synergyManagerGo.SetActive(false);
-            _synergyManager = _synergyManagerGo.AddComponent<SynergyManager>();
-            SetSceneSingletonInstance<SynergyManager>(_synergyManager);
-            _synergyMembers = new Dictionary<SynergyDefinitionData, IReadOnlyList<UnitLoadOutData>>();
-            SetInstanceField(_synergyManager, "_synergyMembersPublic", _synergyMembers);
+            // SynergyCoordinator 픽스처
+            _synergyCoordinatorGo = new GameObject("SynergyCoordinator(Test)");
+            _synergyCoordinatorGo.SetActive(false);
+            _synergyCoordinator = _synergyCoordinatorGo.AddComponent<SynergyCoordinator>();
+            SetSceneSingletonInstance<SynergyCoordinator>(_synergyCoordinator);
+            _synergyMembers = new Dictionary<SynergyAsset, IReadOnlyList<UnitLoadoutAsset>>();
+            SetInstanceField(_synergyCoordinator, "_synergyMembersPublic", _synergyMembers);
 
-            // DefenderManager 픽스처
-            _defenderManagerGo = new GameObject("DefenderManager(Test)");
-            _defenderManagerGo.SetActive(false);
-            _defenderManager = _defenderManagerGo.AddComponent<DefenderManager>();
+            // SummonedUnitRoster 픽스처
+            _summonedUnitRosterGo = new GameObject("SummonedUnitRoster(Test)");
+            _summonedUnitRosterGo.SetActive(false);
+            _summonedUnitRoster = _summonedUnitRosterGo.AddComponent<SummonedUnitRoster>();
             _defendersUnitsField = new List<Defender>();
-            SetInstanceField(_defenderManager, "units", _defendersUnitsField);
+            SetInstanceField(_summonedUnitRoster, "units", _defendersUnitsField);
         }
 
         [TearDown]
         public void TearDown()
         {
-            SetSceneSingletonInstance<SynergyManager>(null);
+            SetSceneSingletonInstance<SynergyCoordinator>(null);
 
-            if (_synergyManagerGo != null) Object.DestroyImmediate(_synergyManagerGo);
-            if (_defenderManagerGo != null) Object.DestroyImmediate(_defenderManagerGo);
+            if (_synergyCoordinatorGo != null) Object.DestroyImmediate(_synergyCoordinatorGo);
+            if (_summonedUnitRosterGo != null) Object.DestroyImmediate(_summonedUnitRosterGo);
 
             foreach (GameObject go in _defenderGos)
             {
@@ -97,13 +97,13 @@ namespace Tests.Editor
         [Test]
         public void Test_TC1201_Bind_ItemCount_MatchesSynergyMembers()
         {
-            SynergyDefinitionData def = MakeDefinition();
-            UnitLoadOutData u1 = MakeUnit("unit1");
-            UnitLoadOutData u2 = MakeUnit("unit2");
-            UnitLoadOutData u3 = MakeUnit("unit3");
-            _synergyMembers[def] = new List<UnitLoadOutData> { u1, u2, u3 };
+            SynergyAsset def = MakeDefinition();
+            UnitLoadoutAsset u1 = MakeUnit("unit1");
+            UnitLoadoutAsset u2 = MakeUnit("unit2");
+            UnitLoadoutAsset u3 = MakeUnit("unit3");
+            _synergyMembers[def] = new List<UnitLoadoutAsset> { u1, u2, u3 };
 
-            var memberList = new SynergyDetailMemberList(_sectionRoot, _defenderManager);
+            var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
             memberList.Bind(new SynergyActivation(def));
 
             Assert.That(_listContainer.childCount, Is.EqualTo(3),
@@ -113,10 +113,10 @@ namespace Tests.Editor
         [Test]
         public void Test_TC1202_Bind_KeyAbsent_RendersEmptyList()
         {
-            SynergyDefinitionData def = MakeDefinition();
+            SynergyAsset def = MakeDefinition();
             // 의도적으로 _synergyMembers 에 def 키를 넣지 않음.
 
-            var memberList = new SynergyDetailMemberList(_sectionRoot, _defenderManager);
+            var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
             memberList.Bind(new SynergyActivation(def));
 
             Assert.That(_listContainer.childCount, Is.EqualTo(0),
@@ -126,10 +126,10 @@ namespace Tests.Editor
         [Test]
         public void Test_TC1203_Bind_EmptyMemberList_RendersEmptyList()
         {
-            SynergyDefinitionData def = MakeDefinition();
-            _synergyMembers[def] = new List<UnitLoadOutData>();
+            SynergyAsset def = MakeDefinition();
+            _synergyMembers[def] = new List<UnitLoadoutAsset>();
 
-            var memberList = new SynergyDetailMemberList(_sectionRoot, _defenderManager);
+            var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
 
             Assert.DoesNotThrow(() => memberList.Bind(new SynergyActivation(def)));
             Assert.That(_listContainer.childCount, Is.EqualTo(0));
@@ -140,12 +140,12 @@ namespace Tests.Editor
         [Test]
         public void Test_TC1301_EachItem_DisplaysUnitName()
         {
-            SynergyDefinitionData def = MakeDefinition();
-            UnitLoadOutData u1 = MakeUnit("케일", icon: Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 1, 1), Vector2.zero));
-            UnitLoadOutData u2 = MakeUnit("애쉬");
-            _synergyMembers[def] = new List<UnitLoadOutData> { u1, u2 };
+            SynergyAsset def = MakeDefinition();
+            UnitLoadoutAsset u1 = MakeUnit("케일", icon: Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 1, 1), Vector2.zero));
+            UnitLoadoutAsset u2 = MakeUnit("애쉬");
+            _synergyMembers[def] = new List<UnitLoadoutAsset> { u1, u2 };
 
-            var memberList = new SynergyDetailMemberList(_sectionRoot, _defenderManager);
+            var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
             memberList.Bind(new SynergyActivation(def));
 
             var names = new List<string>();
@@ -163,12 +163,12 @@ namespace Tests.Editor
         [Test]
         public void Test_TC1302_EachItem_DisplaysUnitIcon()
         {
-            SynergyDefinitionData def = MakeDefinition();
+            SynergyAsset def = MakeDefinition();
             Sprite icon = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 1, 1), Vector2.zero);
-            UnitLoadOutData u1 = MakeUnit("u1", icon: icon);
-            _synergyMembers[def] = new List<UnitLoadOutData> { u1 };
+            UnitLoadoutAsset u1 = MakeUnit("u1", icon: icon);
+            _synergyMembers[def] = new List<UnitLoadoutAsset> { u1 };
 
-            var memberList = new SynergyDetailMemberList(_sectionRoot, _defenderManager);
+            var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
             memberList.Bind(new SynergyActivation(def));
 
             var item = _listContainer.ElementAt(0);
@@ -191,9 +191,9 @@ namespace Tests.Editor
         public bool Test_Placement_DecisionTable_ReturnsActiveAsExpected(
             bool hasMatchingDefender, Placement placement, bool _isDowned)
         {
-            SynergyDefinitionData def = MakeDefinition();
-            UnitLoadOutData u1 = MakeUnit("u1");
-            _synergyMembers[def] = new List<UnitLoadOutData> { u1 };
+            SynergyAsset def = MakeDefinition();
+            UnitLoadoutAsset u1 = MakeUnit("u1");
+            _synergyMembers[def] = new List<UnitLoadoutAsset> { u1 };
 
             if (hasMatchingDefender)
             {
@@ -203,7 +203,7 @@ namespace Tests.Editor
                 AddDefender(u1, placement);
             }
 
-            var memberList = new SynergyDetailMemberList(_sectionRoot, _defenderManager);
+            var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
             memberList.Bind(new SynergyActivation(def));
 
             return _listContainer.ElementAt(0).ClassListContains(MemberItemActiveClass);
@@ -212,14 +212,14 @@ namespace Tests.Editor
         [Test]
         public void Test_TC1405_MultipleDefenders_OneInBattleArea_ResultsInActive()
         {
-            SynergyDefinitionData def = MakeDefinition();
-            UnitLoadOutData u1 = MakeUnit("u1");
-            _synergyMembers[def] = new List<UnitLoadOutData> { u1 };
+            SynergyAsset def = MakeDefinition();
+            UnitLoadoutAsset u1 = MakeUnit("u1");
+            _synergyMembers[def] = new List<UnitLoadoutAsset> { u1 };
 
             AddDefender(u1, Placement.WaitingArea);
             AddDefender(u1, Placement.BattleArea);
 
-            var memberList = new SynergyDetailMemberList(_sectionRoot, _defenderManager);
+            var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
             memberList.Bind(new SynergyActivation(def));
 
             Assert.That(_listContainer.ElementAt(0).ClassListContains(MemberItemActiveClass), Is.True,
@@ -231,13 +231,13 @@ namespace Tests.Editor
         [Test]
         public void Test_TC1501_PlacementChangedEvent_UpdatesItemActiveState()
         {
-            SynergyDefinitionData def = MakeDefinition();
-            UnitLoadOutData u1 = MakeUnit("u1");
-            _synergyMembers[def] = new List<UnitLoadOutData> { u1 };
+            SynergyAsset def = MakeDefinition();
+            UnitLoadoutAsset u1 = MakeUnit("u1");
+            _synergyMembers[def] = new List<UnitLoadoutAsset> { u1 };
 
             Defender defender = AddDefender(u1, Placement.WaitingArea);
 
-            var memberList = new SynergyDetailMemberList(_sectionRoot, _defenderManager);
+            var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
             memberList.Bind(new SynergyActivation(def));
             Assume.That(_listContainer.ElementAt(0).ClassListContains(MemberItemActiveClass), Is.False);
 
@@ -252,17 +252,17 @@ namespace Tests.Editor
         [Test]
         public void Test_TC1502_DefenderChangedEvent_UpdatesItemActiveState()
         {
-            SynergyDefinitionData def = MakeDefinition();
-            UnitLoadOutData u1 = MakeUnit("u1");
-            _synergyMembers[def] = new List<UnitLoadOutData> { u1 };
+            SynergyAsset def = MakeDefinition();
+            UnitLoadoutAsset u1 = MakeUnit("u1");
+            _synergyMembers[def] = new List<UnitLoadoutAsset> { u1 };
 
             Defender defender = AddDefender(u1, Placement.BattleArea);
 
-            var memberList = new SynergyDetailMemberList(_sectionRoot, _defenderManager);
+            var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
             memberList.Bind(new SynergyActivation(def));
             Assume.That(_listContainer.ElementAt(0).ClassListContains(MemberItemActiveClass), Is.True);
 
-            // 디스폰 — defender 를 manager 목록에서 제거 + 이벤트 publish.
+            // 디스폰 — defender 를 roster 목록에서 제거 + 이벤트 publish.
             _defendersUnitsField.Remove(defender);
             GlobalEventBus.Publish(new OnDefenderChangedEventDto(defender, DefenderChanges.Despawn));
 
@@ -273,12 +273,12 @@ namespace Tests.Editor
         [Test]
         public void Test_TC1503_AfterUnbind_EventsDoNotUpdateItems()
         {
-            SynergyDefinitionData def = MakeDefinition();
-            UnitLoadOutData u1 = MakeUnit("u1");
-            _synergyMembers[def] = new List<UnitLoadOutData> { u1 };
+            SynergyAsset def = MakeDefinition();
+            UnitLoadoutAsset u1 = MakeUnit("u1");
+            _synergyMembers[def] = new List<UnitLoadoutAsset> { u1 };
             Defender defender = AddDefender(u1, Placement.WaitingArea);
 
-            var memberList = new SynergyDetailMemberList(_sectionRoot, _defenderManager);
+            var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
             memberList.Bind(new SynergyActivation(def));
             memberList.Unbind();
 
@@ -300,7 +300,7 @@ namespace Tests.Editor
         [Test]
         public void Test_TC1601_Bind_NullActivation_IsIgnored_NoThrow()
         {
-            var memberList = new SynergyDetailMemberList(_sectionRoot, _defenderManager);
+            var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
 
             Assert.DoesNotThrow(() => memberList.Bind(null));
             Assert.That(_listContainer.childCount, Is.EqualTo(0));
@@ -309,15 +309,15 @@ namespace Tests.Editor
         [Test]
         public void Test_TC1602_Rebind_ReplacesItemsWithNewSynergy()
         {
-            SynergyDefinitionData defA = MakeDefinition();
-            SynergyDefinitionData defB = MakeDefinition();
-            UnitLoadOutData uA = MakeUnit("A1");
-            UnitLoadOutData uB1 = MakeUnit("B1");
-            UnitLoadOutData uB2 = MakeUnit("B2");
-            _synergyMembers[defA] = new List<UnitLoadOutData> { uA };
-            _synergyMembers[defB] = new List<UnitLoadOutData> { uB1, uB2 };
+            SynergyAsset defA = MakeDefinition();
+            SynergyAsset defB = MakeDefinition();
+            UnitLoadoutAsset uA = MakeUnit("A1");
+            UnitLoadoutAsset uB1 = MakeUnit("B1");
+            UnitLoadoutAsset uB2 = MakeUnit("B2");
+            _synergyMembers[defA] = new List<UnitLoadoutAsset> { uA };
+            _synergyMembers[defB] = new List<UnitLoadoutAsset> { uB1, uB2 };
 
-            var memberList = new SynergyDetailMemberList(_sectionRoot, _defenderManager);
+            var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
             memberList.Bind(new SynergyActivation(defA));
             Assume.That(_listContainer.childCount, Is.EqualTo(1));
 
@@ -337,11 +337,11 @@ namespace Tests.Editor
         [Test]
         public void Test_TC1603_Unbind_ClearsListContainer()
         {
-            SynergyDefinitionData def = MakeDefinition();
-            UnitLoadOutData u1 = MakeUnit("u1");
-            _synergyMembers[def] = new List<UnitLoadOutData> { u1 };
+            SynergyAsset def = MakeDefinition();
+            UnitLoadoutAsset u1 = MakeUnit("u1");
+            _synergyMembers[def] = new List<UnitLoadoutAsset> { u1 };
 
-            var memberList = new SynergyDetailMemberList(_sectionRoot, _defenderManager);
+            var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
             memberList.Bind(new SynergyActivation(def));
             Assume.That(_listContainer.childCount, Is.EqualTo(1));
 
@@ -352,16 +352,16 @@ namespace Tests.Editor
 
         // ── helpers ──
 
-        private SynergyDefinitionData MakeDefinition()
+        private SynergyAsset MakeDefinition()
         {
-            SynergyDefinitionData def = ScriptableObject.CreateInstance<SynergyDefinitionData>();
+            SynergyAsset def = ScriptableObject.CreateInstance<SynergyAsset>();
             _createdAssets.Add(def);
             return def;
         }
 
-        private UnitLoadOutData MakeUnit(string displayName, Sprite icon = null)
+        private UnitLoadoutAsset MakeUnit(string displayName, Sprite icon = null)
         {
-            UnitDefinitionData unitDef = ScriptableObject.CreateInstance<UnitDefinitionData>();
+            UnitAsset unitDef = ScriptableObject.CreateInstance<UnitAsset>();
             _createdAssets.Add(unitDef);
             SetInstanceField(unitDef, "displayName", displayName);
             if (icon != null)
@@ -369,19 +369,19 @@ namespace Tests.Editor
                 SetInstanceField(unitDef, "icon", icon);
             }
 
-            UnitLoadOutData loadOut = ScriptableObject.CreateInstance<UnitLoadOutData>();
+            UnitLoadoutAsset loadOut = ScriptableObject.CreateInstance<UnitLoadoutAsset>();
             _createdAssets.Add(loadOut);
             SetInstanceField(loadOut, "unit", unitDef);
             return loadOut;
         }
 
-        private Defender AddDefender(UnitLoadOutData unit, Placement placement)
+        private Defender AddDefender(UnitLoadoutAsset unit, Placement placement)
         {
             var go = new GameObject("Defender(Test)");
             go.SetActive(false);
             _defenderGos.Add(go);
             var defender = go.AddComponent<StubDefender>();
-            defender.UnitLoadOutData = unit;
+            defender.Loadout = unit;
             SetDefenderPlacement(defender, placement);
             _defendersUnitsField.Add(defender);
             return defender;

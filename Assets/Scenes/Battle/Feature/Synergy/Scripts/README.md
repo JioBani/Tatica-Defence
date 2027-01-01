@@ -6,7 +6,7 @@
 
 ```
 Defender 배치 변경
-  -> SynergyManager.Recalculate()
+  -> SynergyCoordinator.Recalculate()
     -> 시너지별 유니크 카운트 산출
     -> SynergyActivation.Recalculate(count)  -> 티어 판정
     -> 티어 변경 시 SynergyController에 위임
@@ -18,7 +18,7 @@ Defender 배치 변경
 
 | 클래스 | 역할 |
 |--------|------|
-| **SynergyManager** | 트리거. Defender 배치 변경 감지 -> 카운트 산출 -> Controller 호출 |
+| **SynergyCoordinator** | 트리거. Defender 배치 변경 감지 -> 카운트 산출 -> Controller 호출 |
 | **SynergyActivation** | 카운트->티어 판정. `ActiveTier`(RxValue)로 구독 가능 |
 | **SynergyController** | Template Method. SSE 부여 보장 + 자식 확장점(`OnAfterActivated`) |
 | **SynergyControllerFactory** | SceneSingleton. SynergyId별 Controller 생성 + 의존성 주입 |
@@ -61,10 +61,10 @@ public virtual void OnDeactivated() { }
 ## 데이터 구조
 
 ```
-SynergyDefinitionData (SO)
+SynergyAsset (SO)
 +-- Id (SynergyId enum)
 +-- DisplayName, Icon
-+-- StatusEffectDefinition -> StatusEffectDefinitionData (SSE 메타데이터)
++-- StatusEffectDefinition -> StatusEffectAsset (SSE 메타데이터)
 +-- Tiers[]
     +-- RequiredCount (활성화 임계치)
     +-- Constants (Dictionary<string, float>)
@@ -74,7 +74,7 @@ SynergyDefinitionData (SO)
 
 ```
 Synergy/Scripts/
-+-- SynergyManager.cs                    # 트리거 + 그룹핑
++-- SynergyCoordinator.cs                    # 트리거 + 그룹핑
 +-- SynergyActivation.cs                 # 카운트->티어 판정
 +-- SynergyController.cs                 # Template Method 추상 클래스
 +-- SynergyControllerFactory.cs          # SceneSingleton, Controller 생성
@@ -109,7 +109,7 @@ Synergy/Scripts/
 ```csharp
 public class NewSynergyStatusEffect : SynergyStatusEffect<SynergyStatusEffectContext>
 {
-    public NewSynergyStatusEffect(StatusEffectDefinitionData definition) : base(definition) { }
+    public NewSynergyStatusEffect(StatusEffectAsset definition) : base(definition) { }
 
     private const string BuffKey = "buffValue"; // SynergyTier.Constants의 키
 
@@ -174,11 +174,11 @@ SynergyId.NewSynergy => new NewSynergyController(activation),
 #### 4. 데이터 에셋 생성
 
 1. `SynergyId` enum에 새 값 추가
-2. `Common/Data/StatusEffects/`에 StatusEffectDefinitionData SO 생성
-3. `Common/Data/Synergies/`에 SynergyDefinitionData SO 생성
+2. `Common/Data/StatusEffects/`에 StatusEffectAsset SO 생성
+3. `Common/Data/Synergies/`에 SynergyAsset SO 생성
    - `StatusEffectDefinition`에 위에서 만든 SE 에셋 할당
    - `Tiers`에 임계치와 상수(Constants) 설정
-4. `SynergyManager.allSynergies` 리스트에 추가
+4. `SynergyCoordinator.allSynergies` 리스트에 추가
 
 ---
 
@@ -194,7 +194,7 @@ SSE와 콜백 구조가 동일하되, 메서드명이 다르다.
 ```csharp
 public class NewSubEffect : TierLinkedStatusEffect<TierLinkedStatusEffectContext>
 {
-    public NewSubEffect(StatusEffectDefinitionData definition) : base(definition) { }
+    public NewSubEffect(StatusEffectAsset definition) : base(definition) { }
 
     private const string BuffKey = "subBuffValue";
 
@@ -237,17 +237,17 @@ public class NewSubEffect : TierLinkedStatusEffect<TierLinkedStatusEffectContext
 ```csharp
 public class NewComplexController : SynergyController
 {
-    private readonly DefenderManager _defenderManager;
-    private readonly StatusEffectDefinitionData _subEffectDefinition;
+    private readonly SummonedUnitRoster _summonedUnitRoster;
+    private readonly StatusEffectAsset _subEffectDefinition;
     private readonly HashSet<Defender> _appliedNonSynergyDefenders = new();
 
     public NewComplexController(
         SynergyActivation activation,
-        DefenderManager defenderManager,
-        StatusEffectDefinitionData subEffectDefinition)
+        SummonedUnitRoster summonedUnitRoster,
+        StatusEffectAsset subEffectDefinition)
         : base(activation)
     {
-        _defenderManager = defenderManager;
+        _summonedUnitRoster = summonedUnitRoster;
         _subEffectDefinition = subEffectDefinition;
     }
 
@@ -258,7 +258,7 @@ public class NewComplexController : SynergyController
 
     protected override void OnAfterActivated(List<Defender> synergyDefenders)
     {
-        List<Defender> allDefenders = _defenderManager.GetBattleAreaDefenders();
+        List<Defender> allDefenders = _summonedUnitRoster.GetBattleAreaDefenders();
         HashSet<Defender> synergySet = new(synergyDefenders);
 
         foreach (Defender defender in allDefenders)
@@ -282,16 +282,16 @@ public class NewComplexController : SynergyController
 
 #### 7. Factory에 의존성 주입
 
-부수 SE용 StatusEffectDefinitionData를 `SynergyControllerFactory`에 SerializeField로 추가하고,
+부수 SE용 StatusEffectAsset를 `SynergyControllerFactory`에 SerializeField로 추가하고,
 Controller 생성자에 전달한다.
 
 ```csharp
 // SynergyControllerFactory
-[SerializeField] private StatusEffectDefinitionData newSubEffectDefinition;
+[SerializeField] private StatusEffectAsset newSubEffectDefinition;
 
 // Create() switch 분기
 SynergyId.NewSynergy => new NewComplexController(
-    activation, defenderManager, newSubEffectDefinition),
+    activation, summonedUnitRoster, newSubEffectDefinition),
 ```
 
 인스펙터에서 `newSubEffectDefinition`에 SO 에셋을 할당한다.
@@ -319,7 +319,7 @@ SynergyId.NewSynergy => new NewComplexController(
 public class NewHookSynergyStatusEffect
     : SynergyStatusEffect<SynergyStatusEffectContext>, IOnAttackHitHook
 {
-    public NewHookSynergyStatusEffect(StatusEffectDefinitionData definition)
+    public NewHookSynergyStatusEffect(StatusEffectAsset definition)
         : base(definition) { }
 
     // ── 시너지 생명주기 ──
@@ -348,24 +348,24 @@ SSE가 훅 인터페이스를 구현하면, SEController에 등록된 HookProvid
 
 #### 2. 외부 의존성이 필요한 경우
 
-SSE가 DefenderManager 등 외부 참조가 필요하면 Controller에서 주입한다.
+SSE가 SummonedUnitRoster 등 외부 참조가 필요하면 Controller에서 주입한다.
 
 ```csharp
 // Controller
 public class NewHookController : SynergyController
 {
-    private readonly DefenderManager _defenderManager;
+    private readonly SummonedUnitRoster _summonedUnitRoster;
 
-    public NewHookController(SynergyActivation activation, DefenderManager defenderManager)
+    public NewHookController(SynergyActivation activation, SummonedUnitRoster summonedUnitRoster)
         : base(activation)
     {
-        _defenderManager = defenderManager;
+        _summonedUnitRoster = summonedUnitRoster;
     }
 
     protected override SynergyStatusEffect CreateSynergyStatusEffect()
     {
         return new NewHookSynergyStatusEffect(
-            Definition.StatusEffectDefinition, _defenderManager);
+            Definition.StatusEffectDefinition, _summonedUnitRoster);
     }
 }
 ```
@@ -375,4 +375,4 @@ public class NewHookController : SynergyController
 | 시너지 | 훅 | 동작 |
 |--------|-----|------|
 | 프렐요드 | `IOnAttackHitHook` | 공격 적중 시 대상에 `FreljordFrostEffect`(둔화 SE) 부여. 재적중 시 리프레시 |
-| 전쟁기계 | `IOnActionStateChangedHook` | Downed 진입 시 `DefenderManager`에서 전쟁기계 아군을 찾아 MaxHealth 5% 회복 |
+| 전쟁기계 | `IOnActionStateChangedHook` | Downed 진입 시 `SummonedUnitRoster`에서 전쟁기계 아군을 찾아 MaxHealth 5% 회복 |

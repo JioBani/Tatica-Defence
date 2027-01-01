@@ -10,10 +10,10 @@ namespace Scenes.Battle.Feature.Unit.Skills.Castables
     public class FireArrow : SkillCast
     {
         /// <summary>스킬 정의 데이터 (계수 등 SO에서 읽어온 데이터)</summary>
-        private readonly SkillDefinitionData _data;
+        private readonly SkillAsset _data;
         private readonly Attacker _attacker;
 
-        public FireArrow(SkillDefinitionData data, Attacker attacker)
+        public FireArrow(SkillAsset data, Attacker attacker)
         {
             _data = data;
             _attacker = attacker;

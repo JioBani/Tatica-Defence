@@ -60,7 +60,7 @@ namespace Tests.Editor
         }
 
         // TC-S1-104: 현재 라운드 > 정규 라운드 수(엑스트라 구간) → ArgumentOutOfRangeException.
-        // 엑스트라 구간 숨김은 호출자(RoundCounterUiManager) 책임이며,
+        // 엑스트라 구간 숨김은 호출자(RoundCounterView) 책임이며,
         // 조립기에 범위 초과 값이 오면 호출 계약 위반으로 예외를 던진다.
         [TestCase(7, 6, TestName = "엑스트라 라운드(7 > 6)")]
         [TestCase(2, 1, TestName = "전체 초과(2 > 1)")]

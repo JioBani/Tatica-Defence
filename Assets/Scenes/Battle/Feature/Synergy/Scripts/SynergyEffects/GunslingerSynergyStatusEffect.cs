@@ -5,9 +5,9 @@
 using Common.Data.StatusEffects;
 using Common.Data.Synergies;
 using Common.Scripts.BubbleMessage;
-using Common.Scripts.StatusEffect.HookProvider;
 using Scenes.Battle.Feature.Units.Attackables;
 using Scenes.Battle.Feature.Units.UnitStats;
+using Tatica.Battle.Effects.Infrastructure;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Synergy.SynergyEffects
@@ -28,7 +28,7 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
         private int _attackCount;
         private Units.Unit _unit;
 
-        public GunslingerSynergyStatusEffect(StatusEffectDefinitionData definition) : base(definition) { }
+        public GunslingerSynergyStatusEffect(StatusEffectAsset definition) : base(definition) { }
 
         protected override void OnSynergyActivated(SynergyTier tier)
         {

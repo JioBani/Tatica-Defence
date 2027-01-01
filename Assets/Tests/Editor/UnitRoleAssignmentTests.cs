@@ -27,9 +27,9 @@ namespace Tests.Editor
             field.SetValue(target, value);
         }
 
-        private RoleGroupDefinitionData CreateRoleGroup(RoleGroup kind, string displayName)
+        private RoleGroupAsset CreateRoleGroup(RoleGroup kind, string displayName)
         {
-            var definition = ScriptableObject.CreateInstance<RoleGroupDefinitionData>();
+            var definition = ScriptableObject.CreateInstance<RoleGroupAsset>();
             SetPrivateField(definition, "roleGroup", kind);
             SetPrivateField(definition, "displayName", displayName);
             return definition;
@@ -39,8 +39,8 @@ namespace Tests.Editor
         [Test]
         public void RoleGroup_UnitDefinitionHoldsAssignedRoleGroup()
         {
-            RoleGroupDefinitionData tank = CreateRoleGroup(RoleGroup.Tank, "탱커");
-            var unitDefinition = ScriptableObject.CreateInstance<UnitDefinitionData>();
+            RoleGroupAsset tank = CreateRoleGroup(RoleGroup.Tank, "탱커");
+            var unitDefinition = ScriptableObject.CreateInstance<UnitAsset>();
             SetPrivateField(unitDefinition, "roleGroup", tank);
 
             Assert.AreSame(tank, unitDefinition.RoleGroup, "종류 데이터는 할당된 역할군을 그대로 보유해야 한다.");
@@ -50,27 +50,27 @@ namespace Tests.Editor
         [Test]
         public void RoleGroup_UnitDefinitionRoleGroupHolderIsSingular()
         {
-            PropertyInfo roleGroupProperty = typeof(UnitDefinitionData)
-                .GetProperty(nameof(UnitDefinitionData.RoleGroup), BindingFlags.Public | BindingFlags.Instance);
+            PropertyInfo roleGroupProperty = typeof(UnitAsset)
+                .GetProperty(nameof(UnitAsset.RoleGroup), BindingFlags.Public | BindingFlags.Instance);
 
             Assert.IsNotNull(roleGroupProperty, "종류 데이터에 RoleGroup 프로퍼티가 있어야 한다.");
             Assert.AreEqual(
-                typeof(RoleGroupDefinitionData),
+                typeof(RoleGroupAsset),
                 roleGroupProperty.PropertyType,
-                "역할군 홀더는 단일 RoleGroupDefinitionData(컬렉션 아님)여야 한다 — 소환수는 역할군 하나.");
+                "역할군 홀더는 단일 RoleGroupAsset(컬렉션 아님)여야 한다 — 소환수는 역할군 하나.");
         }
 
         // DoD-S4: 전장 소환수는 자기 종류 데이터를 통해 역할군에 도달한다 — 종류와 동일 출처.
         [Test]
         public void RoleGroup_BattlefieldUnitResolvesRoleGroupFromKindDefinition()
         {
-            RoleGroupDefinitionData skillDealer = CreateRoleGroup(RoleGroup.SkillDealer, "스킬 딜러");
-            var kindDefinition = ScriptableObject.CreateInstance<UnitDefinitionData>();
+            RoleGroupAsset skillDealer = CreateRoleGroup(RoleGroup.SkillDealer, "스킬 딜러");
+            var kindDefinition = ScriptableObject.CreateInstance<UnitAsset>();
             SetPrivateField(kindDefinition, "roleGroup", skillDealer);
-            var loadOut = ScriptableObject.CreateInstance<UnitLoadOutData>();
+            var loadOut = ScriptableObject.CreateInstance<UnitLoadoutAsset>();
             SetPrivateField(loadOut, "unit", kindDefinition);
 
-            RoleGroupDefinitionData resolved = loadOut.Unit.RoleGroup;
+            RoleGroupAsset resolved = loadOut.Unit.RoleGroup;
 
             Assert.AreSame(
                 skillDealer,
@@ -93,11 +93,11 @@ namespace Tests.Editor
                 + $"발견: {string.Join(", ", runtimeRoleGroupMembers)}");
         }
 
-        // DoD-S5: 소환술사 종류(SummonerUnitDefinitionData)는 기본적으로 역할군 값을 갖지 않는다.
+        // DoD-S5: 소환술사 종류(SummonerUnitAsset)는 기본적으로 역할군 값을 갖지 않는다.
         [Test]
         public void RoleGroup_SummonerUnitDefinitionHasNoRoleGroupValueByDefault()
         {
-            var summonerDefinition = ScriptableObject.CreateInstance<SummonerUnitDefinitionData>();
+            var summonerDefinition = ScriptableObject.CreateInstance<SummonerUnitAsset>();
 
             Assert.IsNull(summonerDefinition.RoleGroup, "소환술사 종류는 역할군 값을 갖지 않아야 한다.");
         }
@@ -106,9 +106,9 @@ namespace Tests.Editor
         [Test]
         public void RoleGroup_ShippedSummonerUnitDefinitionsHaveNoRoleGroupValue()
         {
-            List<SummonerUnitDefinitionData> summoners = LoadAllAssets<SummonerUnitDefinitionData>();
+            List<SummonerUnitAsset> summoners = LoadAllAssets<SummonerUnitAsset>();
 
-            foreach (SummonerUnitDefinitionData summoner in summoners)
+            foreach (SummonerUnitAsset summoner in summoners)
             {
                 Assert.IsNull(
                     summoner.RoleGroup,

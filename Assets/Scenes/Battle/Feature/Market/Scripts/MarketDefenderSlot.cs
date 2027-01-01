@@ -5,14 +5,14 @@ namespace Scenes.Battle.Feature.Markets
     public class MarketDefenderSlot
     {
         public bool IsSold { get; private set; }
-        public UnitLoadOutData UnitLoadOutData { get; private set; }
+        public UnitLoadoutAsset Loadout { get; private set; }
 
         /// <summary>마켓에 등장한 소환수의 초기 성급.</summary>
         public int Star { get; private set; }
 
-        public MarketDefenderSlot(UnitLoadOutData unitLoadOutData, int star = 1)
+        public MarketDefenderSlot(UnitLoadoutAsset unitLoadout, int star = 1)
         {
-            UnitLoadOutData = unitLoadOutData;
+            Loadout = unitLoadout;
             Star = star;
             IsSold = false;
         }

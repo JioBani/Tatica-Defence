@@ -2,7 +2,7 @@
 // EnhancementFusionDetector: 강화 합성 쌍을 탐지하는 순수 로직 클래스.
 // 3성 이상 타겟과 동일 종류 2성 또는 3성 재료 쌍을 찾는다.
 // 2성 재료는 +1 강화, 3성 재료는 +2 강화를 부여한다.
-// Unity 의존 없이 테스트 가능하다. DefenderFusionManager에서 사용한다.
+// Unity 의존 없이 테스트 가능하다. FusionCoordinator에서 사용한다.
 // ─────────────────────────────────────────────
 using System.Collections.Generic;
 

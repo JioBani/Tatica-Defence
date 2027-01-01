@@ -24,9 +24,9 @@ namespace Tests.Editor
             _toDestroy.Clear();
         }
 
-        private UnitLoadOutData CreateMockAggressor()
+        private UnitLoadoutAsset CreateMockAggressor()
         {
-            var loadOut = ScriptableObject.CreateInstance<UnitLoadOutData>();
+            var loadOut = ScriptableObject.CreateInstance<UnitLoadoutAsset>();
             _toDestroy.Add(loadOut);
             return loadOut;
         }
@@ -54,7 +54,7 @@ namespace Tests.Editor
         [Test]
         public void Test_TC013_SingleGroup_TotalCountMatchesGroupCount()
         {
-            UnitLoadOutData aggressor = CreateMockAggressor();
+            UnitLoadoutAsset aggressor = CreateMockAggressor();
             int groupCount = 5;
             var groups = new List<NextWaveAggressorGroup>
             {
@@ -70,7 +70,7 @@ namespace Tests.Editor
         [Test]
         public void Test_TC014_MultipleGroups_TotalCountIsSumOfAllGroupCounts()
         {
-            UnitLoadOutData aggressor = CreateMockAggressor();
+            UnitLoadoutAsset aggressor = CreateMockAggressor();
             int countA = 3;
             int countB = 4;
             int countC = 2;
@@ -90,7 +90,7 @@ namespace Tests.Editor
         [Test]
         public void Test_TC015_ExternalListModification_DoesNotAffectGroups()
         {
-            UnitLoadOutData aggressor = CreateMockAggressor();
+            UnitLoadoutAsset aggressor = CreateMockAggressor();
             var groups = new List<NextWaveAggressorGroup>
             {
                 new NextWaveAggressorGroup(aggressor, 1, 3)

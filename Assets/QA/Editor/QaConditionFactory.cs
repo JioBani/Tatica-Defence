@@ -55,11 +55,11 @@ namespace QA.Editor
         /// <summary>지정 페이즈로의 진입(entering)·이탈(!entering) 전이를 기준선 이후 엣지로 검출하는 probe 를 만든다.</summary>
         private static Func<object> BuildPhaseTransition(JObject condition, bool entering)
         {
-            RoundManager round = RoundManager.Instance;
+            RoundCoordinator round = RoundCoordinator.Instance;
             if (round == null)
             {
-                Debug.LogError("[QA] RunUntil phase 조건 — RoundManager 가 없습니다.");
-                throw new InvalidOperationException("RoundManager 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
+                Debug.LogError("[QA] RunUntil phase 조건 — RoundCoordinator 가 없습니다.");
+                throw new InvalidOperationException("RoundCoordinator 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
             }
 
             string phase = QaSpec.Get(condition, "phase")?.ToString();
@@ -73,8 +73,8 @@ namespace QA.Editor
             Type phaseEnumType = round.CurrentState.GetType();
             if (!Enum.IsDefined(phaseEnumType, phase))
             {
-                Debug.LogError($"[QA] 미지 phase '{phase}' — 유효한 PhaseType 이 아닙니다.");
-                throw new ArgumentException($"미지 phase '{phase}' — 유효한 PhaseType 이 아닙니다.");
+                Debug.LogError($"[QA] 미지 phase '{phase}' — 유효한 RoundPhase 가 아닙니다.");
+                throw new ArgumentException($"미지 phase '{phase}' — 유효한 RoundPhase 가 아닙니다.");
             }
 
             string transitionType = entering ? "phaseEntered" : "phaseExited";
@@ -100,18 +100,18 @@ namespace QA.Editor
         /// <summary>침략자 잔존 수의 프레임 단위 감소(단일 죽음)를 검출하는 probe 를 만든다. 스폰 증가와 무관하게 감소 엣지만.</summary>
         private static Func<object> BuildAggressorDied()
         {
-            RoundAggressorManager manager = UnityEngine.Object.FindAnyObjectByType<RoundAggressorManager>();
-            if (manager == null)
+            WaveSpawner waveSpawner = UnityEngine.Object.FindAnyObjectByType<WaveSpawner>();
+            if (waveSpawner == null)
             {
-                Debug.LogError("[QA] aggressorDied 조건 — RoundAggressorManager 가 없습니다.");
-                throw new InvalidOperationException("RoundAggressorManager 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
+                Debug.LogError("[QA] aggressorDied 조건 — WaveSpawner 가 없습니다.");
+                throw new InvalidOperationException("WaveSpawner 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
             }
 
             // 직전 폴 값 추적 — 기준선=호출 시점 현재 잔존 수. 감소가 보이면 그 프레임에 죽음이 일어난 것.
-            int previous = manager.RemainingAggressorCount;
+            int previous = waveSpawner.RemainingAggressorCount;
             return () =>
             {
-                int now = manager.RemainingAggressorCount;
+                int now = waveSpawner.RemainingAggressorCount;
                 bool died = now < previous;
                 previous = now;
                 if (died)
@@ -162,24 +162,24 @@ namespace QA.Editor
         {
             if (scope == DownedScope.Summoner)
             {
-                SummonerManager manager = SummonerManager.Instance;
-                if (manager == null)
+                SummonerRoster summonerRoster = SummonerRoster.Instance;
+                if (summonerRoster == null)
                 {
-                    Debug.LogError("[QA] summonerDowned 조건 — SummonerManager 가 없습니다.");
-                    throw new InvalidOperationException("SummonerManager 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
+                    Debug.LogError("[QA] summonerDowned 조건 — SummonerRoster 가 없습니다.");
+                    throw new InvalidOperationException("SummonerRoster 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
                 }
-                return () => manager.SpawnedSummoners;
+                return () => summonerRoster.SpawnedSummoners;
             }
             else
             {
-                DefenderManager manager = UnityEngine.Object.FindAnyObjectByType<DefenderManager>();
-                if (manager == null)
+                SummonedUnitRoster summonedUnitRoster = UnityEngine.Object.FindAnyObjectByType<SummonedUnitRoster>();
+                if (summonedUnitRoster == null)
                 {
-                    Debug.LogError("[QA] defenderDowned 조건 — DefenderManager 가 없습니다.");
-                    throw new InvalidOperationException("DefenderManager 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
+                    Debug.LogError("[QA] defenderDowned 조건 — SummonedUnitRoster가 없습니다.");
+                    throw new InvalidOperationException("SummonedUnitRoster 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
                 }
                 // 죽음은 전장에서만 일어난다(대기석은 Waiting 무적). 전장 배치 소환수만 본다.
-                return () => manager.GetBattleAreaDefenders();
+                return () => summonedUnitRoster.GetBattleAreaDefenders();
             }
         }
 
@@ -204,7 +204,7 @@ namespace QA.Editor
         /// <summary>유닛 표시명(로드아웃 우선, 없으면 GameObject 이름) — matchedCondition 식별 보조.</summary>
         private static string UnitName(Unit unit)
         {
-            return unit.UnitLoadOutData != null ? unit.UnitLoadOutData.Unit.DisplayName : unit.name;
+            return unit.Loadout != null ? unit.Loadout.Unit.DisplayName : unit.name;
         }
     }
 }

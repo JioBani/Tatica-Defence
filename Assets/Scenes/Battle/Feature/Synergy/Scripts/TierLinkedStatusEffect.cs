@@ -17,9 +17,9 @@ namespace Scenes.Battle.Feature.Synergy
     public abstract class TierLinkedStatusEffect<TContext> : StatusEffect
         where TContext : TierLinkedStatusEffectContext
     {
-        protected TierLinkedStatusEffect(StatusEffectDefinitionData definition) : base(definition) { }
+        protected TierLinkedStatusEffect(StatusEffectAsset definition) : base(definition) { }
         /// <summary>이 효과가 속한 시너지 정의 데이터.</summary>
-        protected SynergyDefinitionData Definition { get; private set; }
+        protected SynergyAsset Definition { get; private set; }
 
         /// <summary>이 시너지의 카운트·티어 상태.</summary>
         protected SynergyActivation Activation { get; private set; }

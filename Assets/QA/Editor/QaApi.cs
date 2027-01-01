@@ -10,13 +10,13 @@ using Common.Data.Synergies;
 using Common.Scripts.Draggable;
 using Scenes.Battle.Feature.Markets;
 using Scenes.Battle.Feature.Rounds;
-using Scenes.Battle.Feature.Sells;
 using Scenes.Battle.Feature.Synergy;
 using Scenes.Battle.Feature.Ui.Markets;
 using Scenes.Battle.Feature.Unit.Defenders;
 using Scenes.Battle.Feature.Unit.Summoners;
 using Scenes.Battle.Feature.Units;
 using Scenes.Battle.Feature.WaitingAreas;
+using Tatica.Battle.Deployment.Presentation;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -43,16 +43,16 @@ namespace QA.Editor
         /// <summary>전장의 큰 흐름(페이즈·라운드·마나·목숨·배치상한)을 반환한다.</summary>
         public static object GetBattleState()
         {
-            RoundManager round = RoundManager.Instance;
-            MarketManager market = MarketManager.Instance;
+            RoundCoordinator round = RoundCoordinator.Instance;
+            SummonCoordinator market = SummonCoordinator.Instance;
             if (round == null || market == null)
             {
-                throw new InvalidOperationException("RoundManager/MarketManager 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
+                throw new InvalidOperationException("RoundCoordinator/SummonCoordinator 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
             }
 
             return new Dictionary<string, object>
             {
-                // 실제 게임 페이즈를 그대로 노출한다(스펙 phase enum = 7종 PhaseType).
+                // 실제 게임 페이즈를 그대로 노출한다(스펙 phase enum = 7종 RoundPhase).
                 ["phase"] = round.CurrentState.ToString(),
                 ["round"] = round.RoundIndex,
                 ["livesLeft"] = round.RemainingFailCount,
@@ -64,10 +64,10 @@ namespace QA.Editor
         /// <summary>소환 터미널(상점) 슬롯과 스캔 잠금 상태를 반환한다.</summary>
         public static object GetTerminalState()
         {
-            MarketManager market = MarketManager.Instance;
+            SummonCoordinator market = SummonCoordinator.Instance;
             if (market == null)
             {
-                throw new InvalidOperationException("MarketManager 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
+                throw new InvalidOperationException("SummonCoordinator 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
             }
 
             var slots = new List<object>();
@@ -78,9 +78,9 @@ namespace QA.Editor
                 slots.Add(new Dictionary<string, object>
                 {
                     ["index"] = index,
-                    ["definitionId"] = slot.UnitLoadOutData.ID.ToString(),
-                    ["name"] = slot.UnitLoadOutData.Unit.DisplayName,
-                    ["cost"] = slot.UnitLoadOutData.GetCostByStar(slot.Star),
+                    ["definitionId"] = slot.Loadout.ID.ToString(),
+                    ["name"] = slot.Loadout.Unit.DisplayName,
+                    ["cost"] = slot.Loadout.GetCostByStar(slot.Star),
                     ["empty"] = slot.IsSold,
                 });
             }
@@ -121,10 +121,10 @@ namespace QA.Editor
         /// <summary>전장 그리드에 배치된 소환수들과 총 배치 수를 반환한다.</summary>
         public static object GetGridState()
         {
-            DefenderManager manager = FindDefenderManager();
-            List<Defender> battle = manager.GetBattleAreaDefenders();
+            SummonedUnitRoster summonedUnitRoster = FindSummonedUnitRoster();
+            List<Defender> battle = summonedUnitRoster.GetBattleAreaDefenders();
 
-            DefenderSideSell[] zones = FindBattleZones();
+            DeploymentCell[] zones = FindBattleZones();
             (List<float> lanes, List<float> columns) axes = BuildGridAxes(zones);
 
             var units = new List<object>();
@@ -140,19 +140,19 @@ namespace QA.Editor
         /// <summary>전투 중 소환수·침략자 현황과 결과를 반환한다.</summary>
         public static object GetCombatState()
         {
-            DefenderManager defenderManager = FindDefenderManager();
-            RoundManager round = RoundManager.Instance;
-            RoundAggressorManager aggressorManager = UnityEngine.Object.FindAnyObjectByType<RoundAggressorManager>();
-            if (round == null || aggressorManager == null)
+            SummonedUnitRoster summonedUnitRoster = FindSummonedUnitRoster();
+            RoundCoordinator round = RoundCoordinator.Instance;
+            WaveSpawner waveSpawner = UnityEngine.Object.FindAnyObjectByType<WaveSpawner>();
+            if (round == null || waveSpawner == null)
             {
-                throw new InvalidOperationException("RoundManager/RoundAggressorManager 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
+                throw new InvalidOperationException("RoundCoordinator/WaveSpawner 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
             }
 
             // 소환수: 전장에 배치된 것(전투 참여) + 격자 위치.
-            DefenderSideSell[] zones = FindBattleZones();
+            DeploymentCell[] zones = FindBattleZones();
             (List<float> lanes, List<float> columns) axes = BuildGridAxes(zones);
             var defenders = new List<object>();
-            foreach (Defender defender in defenderManager.GetBattleAreaDefenders())
+            foreach (Defender defender in summonedUnitRoster.GetBattleAreaDefenders())
             {
                 object position = BuildBattleCellPosition(defender, zones, axes.lanes, axes.columns);
                 defenders.Add(BuildDefenderDto(defender, position));
@@ -160,7 +160,7 @@ namespace QA.Editor
 
             // 침략자: 살아있는(활성) 유닛만 통일 Unit 베이스로 조회.
             var aggressors = new List<object>();
-            foreach (Scenes.Battle.Feature.Units.Unit aggressor in aggressorManager.Aggressors)
+            foreach (Scenes.Battle.Feature.Units.Unit aggressor in waveSpawner.Aggressors)
             {
                 if (aggressor != null && aggressor.gameObject.activeInHierarchy)
                 {
@@ -172,7 +172,7 @@ namespace QA.Editor
             {
                 ["defenders"] = defenders,
                 ["aggressors"] = aggressors,
-                ["remaining"] = aggressorManager.RemainingAggressorCount,
+                ["remaining"] = waveSpawner.RemainingAggressorCount,
                 ["result"] = MapResult(round.CurrentState.ToString()),
             };
         }
@@ -180,18 +180,18 @@ namespace QA.Editor
         /// <summary>각 레인 끝을 지키는 소환술사들의 상태를 반환한다.</summary>
         public static object GetSummonerState()
         {
-            SummonerManager manager = SummonerManager.Instance;
-            if (manager == null)
+            SummonerRoster summonerRoster = SummonerRoster.Instance;
+            if (summonerRoster == null)
             {
-                throw new InvalidOperationException("SummonerManager 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
+                throw new InvalidOperationException("SummonerRoster 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
             }
 
             // 소환술사 레인은 전장 격자 레인 축(월드 Y 오름차순)에 매핑한다 — 소환수 위치 모델과 동일 컨벤션.
-            DefenderSideSell[] zones = FindBattleZones();
+            DeploymentCell[] zones = FindBattleZones();
             (List<float> lanes, List<float> columns) axes = BuildGridAxes(zones);
 
             var summoners = new List<object>();
-            foreach (Summoner summoner in manager.SpawnedSummoners)
+            foreach (Summoner summoner in summonerRoster.SpawnedSummoners)
             {
                 if (summoner != null)
                 {
@@ -205,14 +205,14 @@ namespace QA.Editor
         /// <summary>시너지(심상 효과) 현황을 반환한다.</summary>
         public static object GetSynergyState()
         {
-            SynergyManager manager = SynergyManager.Instance;
-            if (manager == null)
+            SynergyCoordinator synergyCoordinator = SynergyCoordinator.Instance;
+            if (synergyCoordinator == null)
             {
-                throw new InvalidOperationException("SynergyManager 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
+                throw new InvalidOperationException("SynergyCoordinator 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
             }
 
             var synergies = new List<object>();
-            foreach (KeyValuePair<SynergyDefinitionData, SynergyActivation> entry in manager.SynergyActivations)
+            foreach (KeyValuePair<SynergyAsset, SynergyActivation> entry in synergyCoordinator.SynergyActivations)
             {
                 synergies.Add(BuildSynergyDto(entry.Key, entry.Value));
             }
@@ -247,10 +247,10 @@ namespace QA.Editor
             }
 
             // 소환 성공 여부는 구매로 대기석에 소환수가 추가되었는지(Defenders 수 증가)로 판정한다.
-            DefenderManager manager = FindDefenderManager();
-            int before = manager.Defenders.Count;
+            SummonedUnitRoster summonedUnitRoster = FindSummonedUnitRoster();
+            int before = summonedUnitRoster.Defenders.Count;
             slot.OnClick(); // 슬롯 카드 버튼의 클릭 핸들러(실제 입력 경로)를 발동한다.
-            bool summoned = manager.Defenders.Count > before;
+            bool summoned = summonedUnitRoster.Defenders.Count > before;
 
             return new Dictionary<string, object> { ["summoned"] = summoned };
         }
@@ -263,15 +263,15 @@ namespace QA.Editor
                 throw new ArgumentException("position(lane,column) 인자가 필요합니다.");
             }
 
-            DefenderManager manager = FindDefenderManager();
-            Defender defender = manager.Defenders.FirstOrDefault(d => InstanceIdOf(d.gameObject) == unitInstanceId);
+            SummonedUnitRoster summonedUnitRoster = FindSummonedUnitRoster();
+            Defender defender = summonedUnitRoster.Defenders.FirstOrDefault(d => InstanceIdOf(d.gameObject) == unitInstanceId);
             if (defender == null)
             {
                 throw new InvalidOperationException($"instanceId {unitInstanceId} 에 해당하는 소환수가 없습니다.");
             }
 
-            DefenderSideSell[] zones = FindBattleZones();
-            DefenderSideSell target = FindZoneAtCell(zones, position.lane, position.column);
+            DeploymentCell[] zones = FindBattleZones();
+            DeploymentCell target = FindZoneAtCell(zones, position.lane, position.column);
             if (target == null)
             {
                 throw new InvalidOperationException($"전장 격자 칸 (lane={position.lane}, column={position.column}) 이 없습니다.");
@@ -296,10 +296,10 @@ namespace QA.Editor
         /// <summary>전투 시작 버튼을 눌러 정비 페이즈를 끝낸다.</summary>
         public static object StartCombat()
         {
-            RoundManager round = RoundManager.Instance;
+            RoundCoordinator round = RoundCoordinator.Instance;
             if (round == null)
             {
-                throw new InvalidOperationException("RoundManager 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
+                throw new InvalidOperationException("RoundCoordinator 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
             }
 
             Button startButton = FindButtonByPersistentMethod("SetReady");
@@ -330,12 +330,12 @@ namespace QA.Editor
         /// <summary>재스캔(상점 새로고침) 버튼을 눌러 소환 후보를 다시 뽑는다.</summary>
         public static object Reroll()
         {
-            MarketManager market = MarketManager.Instance;
+            SummonCoordinator market = SummonCoordinator.Instance;
             if (market == null)
             {
-                throw new InvalidOperationException("MarketManager 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
+                throw new InvalidOperationException("SummonCoordinator 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
             }
-            MarketUiManager ui = FindMarketUi();
+            SummonTerminalView ui = FindMarketUi();
 
             // 재스캔은 마나를 소모하므로 마나 감소를 성공 신호로 본다(실제 입력 경로: 재스캔 버튼 핸들러).
             int manaBefore = market.Mana.Value;
@@ -353,12 +353,12 @@ namespace QA.Editor
         /// <summary>스캔 잠금 버튼을 눌러 자동 재스캔 잠금을 토글한다.</summary>
         public static object ToggleScanLock()
         {
-            MarketManager market = MarketManager.Instance;
+            SummonCoordinator market = SummonCoordinator.Instance;
             if (market == null)
             {
-                throw new InvalidOperationException("MarketManager 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
+                throw new InvalidOperationException("SummonCoordinator 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
             }
-            MarketUiManager ui = FindMarketUi();
+            SummonTerminalView ui = FindMarketUi();
 
             bool before = market.IsScanLocked.Value;
             ui.OnClickScanLock();
@@ -376,12 +376,12 @@ namespace QA.Editor
         /// <summary>배치 상한 증가(레벨업) 버튼을 눌러 배치 가능 수를 1 늘린다.</summary>
         public static object IncreasePlacementLimit()
         {
-            MarketManager market = MarketManager.Instance;
+            SummonCoordinator market = SummonCoordinator.Instance;
             if (market == null)
             {
-                throw new InvalidOperationException("MarketManager 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
+                throw new InvalidOperationException("SummonCoordinator 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
             }
-            MarketUiManager ui = FindMarketUi();
+            SummonTerminalView ui = FindMarketUi();
 
             int limitBefore = market.DefenderPlacementLimit.Value;
             ui.OnClickLevelUp();
@@ -404,9 +404,9 @@ namespace QA.Editor
                 throw new ArgumentException("from/to(lane,column) 인자가 모두 필요합니다.");
             }
 
-            DefenderSideSell[] zones = FindBattleZones();
-            DefenderSideSell sourceZone = FindZoneAtCell(zones, from.lane, from.column);
-            DefenderSideSell targetZone = FindZoneAtCell(zones, to.lane, to.column);
+            DeploymentCell[] zones = FindBattleZones();
+            DeploymentCell sourceZone = FindZoneAtCell(zones, from.lane, from.column);
+            DeploymentCell targetZone = FindZoneAtCell(zones, to.lane, to.column);
             if (sourceZone == null)
             {
                 throw new InvalidOperationException($"출발 격자 칸 (lane={from.lane}, column={from.column}) 이 없습니다.");
@@ -445,24 +445,24 @@ namespace QA.Editor
         /// <summary>소환수를 환원(판매)하여 성급·강화에 따른 마나를 돌려받는다(원래 상점 드래그 동작).</summary>
         public static object SellUnit(int unitInstanceId)
         {
-            DefenderManager manager = FindDefenderManager();
-            MarketManager market = MarketManager.Instance;
+            SummonedUnitRoster summonedUnitRoster = FindSummonedUnitRoster();
+            SummonCoordinator market = SummonCoordinator.Instance;
             if (market == null)
             {
-                throw new InvalidOperationException("MarketManager 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
+                throw new InvalidOperationException("SummonCoordinator 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
             }
 
-            Defender defender = manager.Defenders.FirstOrDefault(d => InstanceIdOf(d.gameObject) == unitInstanceId);
+            Defender defender = summonedUnitRoster.Defenders.FirstOrDefault(d => InstanceIdOf(d.gameObject) == unitInstanceId);
             if (defender == null)
             {
                 throw new InvalidOperationException($"instanceId {unitInstanceId} 에 해당하는 소환수가 없습니다.");
             }
 
-            // 판매 입력의 종착점은 MarketManager.Sell 이다. 판매존(DefenderSellZone)은 드래그 위치가 화면 rect 안인지의
+            // 판매 입력의 종착점은 SummonCoordinator.Sell 이다. 판매존(DefenderSellZone)은 드래그 위치가 화면 rect 안인지의
             // 히트테스트 게이트라 헤드리스로 재현 불가하므로, 드래그가 도달하는 동일 동작(Sell)을 직접 호출한다.
             int manaBefore = market.Mana.Value;
             market.Sell(defender);
-            bool sold = !manager.Defenders.Contains(defender);
+            bool sold = !summonedUnitRoster.Defenders.Contains(defender);
             int refund = market.Mana.Value - manaBefore;
 
             return new Dictionary<string, object> { ["sold"] = sold, ["refund"] = refund };
@@ -544,7 +544,7 @@ namespace QA.Editor
         /// <summary>터미널을 원하는 열림 상태로 만든다(현재와 다를 때만 토글 버튼 핸들러 발동).</summary>
         private static object SetTerminalOpen(bool open)
         {
-            MarketUiManager ui = FindMarketUi();
+            SummonTerminalView ui = FindMarketUi();
 
             // 토글은 정비 페이즈(상점 이용 가능)에서만 동작한다. 현재 상태와 다를 때만 실제 입력 경로(OnClickToggle)를 탄다.
             if (ui.IsOpen != open)
@@ -564,8 +564,8 @@ namespace QA.Editor
             {
                 ["instanceId"] = InstanceIdOf(unit.gameObject),
                 ["kind"] = kind,
-                ["name"] = unit.UnitLoadOutData != null ? unit.UnitLoadOutData.Unit.DisplayName : unit.name,
-                ["definitionId"] = unit.UnitLoadOutData != null ? unit.UnitLoadOutData.ID.ToString() : null,
+                ["name"] = unit.Loadout != null ? unit.Loadout.Unit.DisplayName : unit.name,
+                ["definitionId"] = unit.Loadout != null ? unit.Loadout.ID.ToString() : null,
                 ["faction"] = unit.fraction.ToString(),
                 ["star"] = unit.StatSheet.Star,
                 ["reinforcement"] = unit.StatSheet.Reinforcement,
@@ -598,7 +598,7 @@ namespace QA.Editor
         {
             Dictionary<string, object> dto = BuildUnitBaseDto(summoner, "summoner");
 
-            SummonerDefinitionData definition = summoner.SummonerDefinition;
+            SummonerAsset definition = summoner.SummonerDefinition;
             if (definition != null)
             {
                 dto["summonerDefinition"] = new Dictionary<string, object>
@@ -619,7 +619,7 @@ namespace QA.Editor
         }
 
         /// <summary>시너지 1종의 현황 DTO(식별자·이름·카운트·현재/다음 임계치)를 만든다.</summary>
-        private static Dictionary<string, object> BuildSynergyDto(SynergyDefinitionData definition, SynergyActivation activation)
+        private static Dictionary<string, object> BuildSynergyDto(SynergyAsset definition, SynergyActivation activation)
         {
             int count = activation.Count;
 
@@ -654,14 +654,14 @@ namespace QA.Editor
 
         // ── 전장 격자(4 레인 x 8 열) ──
 
-        /// <summary>전장 배치 드롭존(DefenderSideSell)을 씬에서 수집한다(중앙 수집자 부재 → QA 에디터 한정 Find).</summary>
-        private static DefenderSideSell[] FindBattleZones()
+        /// <summary>전장 배치 드롭존(DeploymentCell)을 씬에서 수집한다(중앙 수집자 부재 → QA 에디터 한정 Find).</summary>
+        private static DeploymentCell[] FindBattleZones()
         {
-            return UnityEngine.Object.FindObjectsByType<DefenderSideSell>(FindObjectsInactive.Include);
+            return UnityEngine.Object.FindObjectsByType<DeploymentCell>(FindObjectsInactive.Include);
         }
 
         /// <summary>드롭존들의 월드 좌표에서 레인(Y 오름차순)·열(X 오름차순) 축 값을 만든다.</summary>
-        private static (List<float> lanes, List<float> columns) BuildGridAxes(DefenderSideSell[] zones)
+        private static (List<float> lanes, List<float> columns) BuildGridAxes(DeploymentCell[] zones)
         {
             List<float> lanes = zones.Select(z => RoundCoord(z.transform.position.y)).Distinct().OrderBy(v => v).ToList();
             List<float> columns = zones.Select(z => RoundCoord(z.transform.position.x)).Distinct().OrderBy(v => v).ToList();
@@ -669,7 +669,7 @@ namespace QA.Editor
         }
 
         /// <summary>(lane,column) 칸에 해당하는 드롭존을 찾는다(없으면 null).</summary>
-        private static DefenderSideSell FindZoneAtCell(DefenderSideSell[] zones, int lane, int column)
+        private static DeploymentCell FindZoneAtCell(DeploymentCell[] zones, int lane, int column)
         {
             (List<float> lanes, List<float> columns) = BuildGridAxes(zones);
             if (lane < 0 || lane >= lanes.Count || column < 0 || column >= columns.Count)
@@ -684,10 +684,10 @@ namespace QA.Editor
         }
 
         /// <summary>배치된 소환수가 점유한 드롭존의 (lane,column) 위치 DTO를 만든다(미발견 시 빈 객체).</summary>
-        private static object BuildBattleCellPosition(Defender defender, DefenderSideSell[] zones, List<float> lanes, List<float> columns)
+        private static object BuildBattleCellPosition(Defender defender, DeploymentCell[] zones, List<float> lanes, List<float> columns)
         {
             Draggable2D draggable = defender.GetComponent<Draggable2D>();
-            DefenderSideSell zone = zones.FirstOrDefault(z => z.occupant == draggable);
+            DeploymentCell zone = zones.FirstOrDefault(z => z.occupant == draggable);
             var position = new Dictionary<string, object>();
             if (zone != null)
             {
@@ -735,24 +735,24 @@ namespace QA.Editor
 #pragma warning restore CS0618
         }
 
-        /// <summary>씬의 DefenderManager 를 찾는다(SceneSingleton 아님 → Find). 없으면 예외.</summary>
-        private static DefenderManager FindDefenderManager()
+        /// <summary>씬의 SummonedUnitRoster 를 찾는다(SceneSingleton 아님 → Find). 없으면 예외.</summary>
+        private static SummonedUnitRoster FindSummonedUnitRoster()
         {
-            DefenderManager manager = UnityEngine.Object.FindAnyObjectByType<DefenderManager>();
-            if (manager == null)
+            SummonedUnitRoster summonedUnitRoster = UnityEngine.Object.FindAnyObjectByType<SummonedUnitRoster>();
+            if (summonedUnitRoster == null)
             {
-                throw new InvalidOperationException("DefenderManager 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
+                throw new InvalidOperationException("SummonedUnitRoster가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
             }
-            return manager;
+            return summonedUnitRoster;
         }
 
-        /// <summary>씬의 MarketUiManager 를 찾는다(패널 비종속 입력 핸들러 호출용). 없으면 예외.</summary>
-        private static MarketUiManager FindMarketUi()
+        /// <summary>씬의 SummonTerminalView 를 찾는다(패널 비종속 입력 핸들러 호출용). 없으면 예외.</summary>
+        private static SummonTerminalView FindMarketUi()
         {
-            MarketUiManager ui = UnityEngine.Object.FindAnyObjectByType<MarketUiManager>();
+            SummonTerminalView ui = UnityEngine.Object.FindAnyObjectByType<SummonTerminalView>();
             if (ui == null)
             {
-                throw new InvalidOperationException("MarketUiManager 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
+                throw new InvalidOperationException("SummonTerminalView 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
             }
             return ui;
         }

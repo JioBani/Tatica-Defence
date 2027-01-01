@@ -23,7 +23,7 @@ namespace Tests.Editor
             int baseMana = 100;
             int baseExperience = 50;
 
-            BattleSettlementData result = _assembler.Assemble(roundIndex, currentExtraOrdinal, baseMana, baseExperience, null);
+            BattleSettlementResult result = _assembler.Assemble(roundIndex, currentExtraOrdinal, baseMana, baseExperience, null);
 
             Assert.That(result.TotalClearedRounds, Is.EqualTo(roundIndex));
             Assert.That(result.ExtraOrdinalReached, Is.EqualTo(currentExtraOrdinal));
@@ -42,7 +42,7 @@ namespace Tests.Editor
             int baseExperience = 50;
             var finalReward = new ExtraFinalReward(1.5f, 150, 75);
 
-            BattleSettlementData result = _assembler.Assemble(roundIndex, currentExtraOrdinal, baseMana, baseExperience, finalReward);
+            BattleSettlementResult result = _assembler.Assemble(roundIndex, currentExtraOrdinal, baseMana, baseExperience, finalReward);
 
             Assert.That(result.TotalClearedRounds, Is.EqualTo(roundIndex));
             Assert.That(result.ExtraOrdinalReached, Is.EqualTo(currentExtraOrdinal));
@@ -59,7 +59,7 @@ namespace Tests.Editor
             int roundIndex = 2;
             int noExtraOrdinal = -1;
 
-            BattleSettlementData result = _assembler.Assemble(roundIndex, noExtraOrdinal, 100, 50, null);
+            BattleSettlementResult result = _assembler.Assemble(roundIndex, noExtraOrdinal, 100, 50, null);
 
             Assert.That(result.ExtraOrdinalReached, Is.LessThan(0));
             Assert.That(result.HasFinalReward, Is.False);

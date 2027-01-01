@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c2257c55eafbc4c419c37ec2a58f3a28, type: 3}
   m_Name: "\uB9F9\uC2B5 SE"
-  m_EditorClassIdentifier: Assembly-CSharp::Common.Data.StatusEffects.StatusEffectDefinitionData
+  m_EditorClassIdentifier: Assembly-CSharp::Common.Data.StatusEffects.StatusEffectAsset
   id: 7
   displayName: "\uB9F9\uC2B5"
   icon: {fileID: 0}

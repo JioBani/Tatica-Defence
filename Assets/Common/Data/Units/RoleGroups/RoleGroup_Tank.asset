@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e0b3f233fb2a8a547863836cb931b56d, type: 3}
   m_Name: RoleGroup_Tank
-  m_EditorClassIdentifier: Assembly-CSharp::Common.Data.Units.RoleGroups.RoleGroupDefinitionData
+  m_EditorClassIdentifier: Assembly-CSharp::Common.Data.Units.RoleGroups.RoleGroupAsset
   roleGroup: 1
   displayName: "\uD0F1\uCEE4"
   icon: {fileID: 21300000, guid: 9bb35a7f278808945a8bd4e04a374af8, type: 3}

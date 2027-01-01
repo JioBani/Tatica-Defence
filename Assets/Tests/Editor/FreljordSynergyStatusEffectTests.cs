@@ -3,7 +3,6 @@ using System.Reflection;
 using Common.Data.Synergies;
 using Common.Scripts.SerializableDictionary;
 using Common.Scripts.StatusEffect;
-using Common.Scripts.StatusEffect.HookProvider;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Synergy;
 using Scenes.Battle.Feature.Synergy.SynergyEffects;
@@ -19,7 +18,7 @@ namespace Tests.Editor
     /// </summary>
     public class FreljordSynergyStatusEffectTests
     {
-        private SynergyDefinitionData _definition;
+        private SynergyAsset _definition;
         private SynergyActivation _activation;
 
         private Unit _attackerUnit;
@@ -38,7 +37,7 @@ namespace Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            _definition = ScriptableObject.CreateInstance<SynergyDefinitionData>();
+            _definition = ScriptableObject.CreateInstance<SynergyAsset>();
 
             var constants1 = new SerializableDictionary<string, float>();
             constants1["slowPercent"] = Tier1SlowPercent;
@@ -224,10 +223,10 @@ namespace Tests.Editor
             return (SynergyTier)boxed;
         }
 
-        /// <summary>리플렉션으로 SynergyDefinitionData의 tiers 필드를 설정한다.</summary>
-        private static void SetTiers(SynergyDefinitionData definition, List<SynergyTier> tiers)
+        /// <summary>리플렉션으로 SynergyAsset의 tiers 필드를 설정한다.</summary>
+        private static void SetTiers(SynergyAsset definition, List<SynergyTier> tiers)
         {
-            var tiersField = typeof(SynergyDefinitionData)
+            var tiersField = typeof(SynergyAsset)
                 .GetField("tiers", BindingFlags.NonPublic | BindingFlags.Instance);
             tiersField.SetValue(definition, tiers);
         }

@@ -3,77 +3,77 @@ using Common.Scripts.StateBase;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Markets;
 using Scenes.Battle.Feature.Rounds;
-using Scenes.Battle.Feature.Rounds.Phases;
 using Scenes.Battle.Feature.Unit.Defenders;
+using Tatica.Battle.Rounds.Domain.Contracts;
 using TMPro;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Ui.Markets
 {
-    public class DefenderPlacementLimitText : MonoBehaviour, IStateListener<PhaseType>
+    public class DefenderPlacementLimitText : MonoBehaviour, IStateListener<RoundPhase>
     {
         TextMeshProUGUI _text;
-        [SerializeField] DefenderManager defenderManager;
+        [SerializeField] SummonedUnitRoster summonedUnitRoster;
 
         private void Awake()
         {
             _text = GetComponent<TextMeshProUGUI>();
 
             // IStateListener 등록
-            RoundManager.Instance.RegisterListener(this);
+            RoundCoordinator.Instance.RegisterListener(this);
         }
 
         private void OnEnable()
         {
-            MarketManager.Instance.DefenderPlacementLimit.OnChange += OnDefenderPlacementLimitChanged;
+            SummonCoordinator.Instance.DefenderPlacementLimit.OnChange += OnDefenderPlacementLimitChanged;
             GlobalEventBus.Subscribe<OnDefenderPlacementChangedEventDto>(OnDefenderPlacementChanged);
             GlobalEventBus.Subscribe<OnDefenderChangedEventDto>(OnDefenderChange);
         }
 
         private void OnDisable()
         {
-            // 씬 언로드(재도전 재로드 등) 시 MarketManager가 먼저 파괴될 수 있어 존재를 확인한다.
-            if (MarketManager.Instance != null)
+            // 씬 언로드(재도전 재로드 등) 시 SummonCoordinator가 먼저 파괴될 수 있어 존재를 확인한다.
+            if (SummonCoordinator.Instance != null)
             {
-                MarketManager.Instance.DefenderPlacementLimit.OnChange -= OnDefenderPlacementLimitChanged;
+                SummonCoordinator.Instance.DefenderPlacementLimit.OnChange -= OnDefenderPlacementLimitChanged;
             }
             GlobalEventBus.Unsubscribe<OnDefenderPlacementChangedEventDto>(OnDefenderPlacementChanged);
             GlobalEventBus.Unsubscribe<OnDefenderChangedEventDto>(OnDefenderChange);
         }
 
         // IStateListener 명시적 구현
-        void IStateListener<PhaseType>.OnStateEnter(PhaseType phaseType)
+        void IStateListener<RoundPhase>.OnStateEnter(RoundPhase phaseType)
         {
-            if (phaseType == PhaseType.Maintenance)
+            if (phaseType == RoundPhase.Maintenance)
             {
                 OnRoundStart();
             }
         }
 
-        void IStateListener<PhaseType>.OnStateRun(PhaseType phaseType)
+        void IStateListener<RoundPhase>.OnStateRun(RoundPhase phaseType)
         {
             // Run 단계에서는 특별한 동작 없음
         }
 
-        void IStateListener<PhaseType>.OnStateExit(PhaseType phaseType)
+        void IStateListener<RoundPhase>.OnStateExit(RoundPhase phaseType)
         {
             // Exit 단계에서는 특별한 동작 없음
         }
 
         private void OnDestroy()
         {
-            // 씬 언로드(재도전 재로드 등) 시 RoundManager가 먼저 파괴될 수 있어 존재를 확인한다.
-            if (RoundManager.Instance != null)
+            // 씬 언로드(재도전 재로드 등) 시 RoundCoordinator가 먼저 파괴될 수 있어 존재를 확인한다.
+            if (RoundCoordinator.Instance != null)
             {
-                RoundManager.Instance.UnregisterListener(this);
+                RoundCoordinator.Instance.UnregisterListener(this);
             }
         }
 
         private void OnRoundStart()
         {
             RefreshText(
-                defenderManager.GetPlacementCount(Placement.BattleArea),
-                MarketManager.Instance.DefenderPlacementLimit.Value
+                summonedUnitRoster.GetPlacementCount(Placement.BattleArea),
+                SummonCoordinator.Instance.DefenderPlacementLimit.Value
             );
         }
 
@@ -81,8 +81,8 @@ namespace Scenes.Battle.Feature.Ui.Markets
         private void OnDefenderPlacementChanged(OnDefenderPlacementChangedEventDto dto)
         {
             RefreshText(
-                defenderManager.GetPlacementCount(Placement.BattleArea),
-                MarketManager.Instance.DefenderPlacementLimit.Value
+                summonedUnitRoster.GetPlacementCount(Placement.BattleArea),
+                SummonCoordinator.Instance.DefenderPlacementLimit.Value
             );
         }
 
@@ -90,7 +90,7 @@ namespace Scenes.Battle.Feature.Ui.Markets
         private void OnDefenderPlacementLimitChanged(int limit)
         {
             RefreshText(
-                defenderManager.GetPlacementCount(Placement.BattleArea),
+                summonedUnitRoster.GetPlacementCount(Placement.BattleArea),
                 limit
             );
         }
@@ -99,8 +99,8 @@ namespace Scenes.Battle.Feature.Ui.Markets
         private void OnDefenderChange(OnDefenderChangedEventDto dto)
         {
             RefreshText(
-                defenderManager.GetPlacementCount(Placement.BattleArea),
-                MarketManager.Instance.DefenderPlacementLimit.Value
+                summonedUnitRoster.GetPlacementCount(Placement.BattleArea),
+                SummonCoordinator.Instance.DefenderPlacementLimit.Value
             );
         }
 

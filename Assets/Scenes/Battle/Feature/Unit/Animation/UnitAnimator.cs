@@ -27,7 +27,7 @@ namespace Scenes.Battle.Feature.Units
         /// <summary>유닛 소환 시 호출된다.</summary>
         private void OnSpawn(Unit spawnedUnit)
         {
-            var controller = spawnedUnit.UnitLoadOutData.Unit.GetAnimatorByStar(spawnedUnit.StatSheet.Star);
+            var controller = spawnedUnit.Loadout.Unit.GetAnimatorByStar(spawnedUnit.StatSheet.Star);
             Initialize(controller);
 
             _attackSpeed = spawnedUnit.StatSheet.AttackSpeed.CurrentValue;

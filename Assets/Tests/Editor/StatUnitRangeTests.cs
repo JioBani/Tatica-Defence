@@ -66,14 +66,14 @@ namespace Tests.Editor
         [TestCase(UnitStatKind.CriticalChance, 0f)]
         public void Test_S8_MissingAssetValueFallsBackToRequirementDefault(UnitStatKind kind, float expectedDefault)
         {
-            var emptyData = ScriptableObject.CreateInstance<UnitStatsByLevelData>();
+            var emptyStatTable = ScriptableObject.CreateInstance<UnitStatTableAsset>();
             var sheet = new UnitStatSheet();
 
-            sheet.Init(emptyData);
+            sheet.Init(emptyStatTable);
 
             Assert.That(sheet.Get(kind).CurrentValue, Is.EqualTo(expectedDefault).Within(0.001f));
 
-            Object.DestroyImmediate(emptyData);
+            Object.DestroyImmediate(emptyStatTable);
         }
 
         // ── DoD-S9: 최종값이 범위 상한을 넘지 않는다 (경계값) ──

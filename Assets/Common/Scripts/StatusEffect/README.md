@@ -7,7 +7,7 @@
 | 이름 | 설명 |
 |------|------|
 | **SE** (StatusEffect) | 유닛에 부여되는 효과 인스턴스. 순수 C# 클래스 |
-| **SED** (StatusEffectDefinitionData) | SE의 정적 속성을 정의하는 ScriptableObject |
+| **SED** (StatusEffectAsset) | SE의 정적 속성을 정의하는 ScriptableObject |
 | **SEController** (StatusEffectController) | MonoBehaviour. SE 컬렉션 관리 + 생명주기 실행 |
 | **HookProvider** (IStatusEffectHookProvider) | SEController에 붙는 플러그인. SE에 새로운 생명주기 훅을 추가 |
 | **IStatusEffectHook** | 훅 인터페이스의 마커. 새 훅 정의 시 상속 |
@@ -16,11 +16,11 @@
 
 ### 1. SED 정의
 
-`StatusEffectDefinitionData`를 상속하여 SE의 정적 데이터와 팩토리를 정의한다.
+`StatusEffectAsset`를 상속하여 SE의 정적 데이터와 팩토리를 정의한다.
 
 ```csharp
 [CreateAssetMenu(menuName = "Data/StatusEffects/AttackBuff")]
-public class AttackBuffDefinitionData : StatusEffectDefinitionData
+public class AttackBuffAsset : StatusEffectAsset
 {
     public float attackMultiplier = 1.5f;
     public float duration = 5f;
@@ -39,12 +39,12 @@ public class AttackBuffDefinitionData : StatusEffectDefinitionData
 ```csharp
 public class AttackBuffEffect : StatusEffect
 {
-    private readonly AttackBuffDefinitionData _data;
+    private readonly AttackBuffAsset _asset;
     private float _elapsed;
 
-    public AttackBuffEffect(AttackBuffDefinitionData data)
+    public AttackBuffEffect(AttackBuffAsset asset)
     {
-        _data = data;
+        _asset = asset;
     }
 
     public override void OnApply(StatusEffectContext context)
@@ -55,7 +55,7 @@ public class AttackBuffEffect : StatusEffect
     public override void OnUpdate()
     {
         _elapsed += Time.deltaTime;
-        if (_elapsed >= _data.duration)
+        if (_elapsed >= _asset.duration)
             RequestRemove();
     }
 
@@ -69,7 +69,7 @@ public class AttackBuffEffect : StatusEffect
 ### 3. SEController에 Apply
 
 ```csharp
-StatusEffect effect = definitionData.CreateEffect();
+StatusEffect effect = effectAsset.CreateEffect();
 statusEffectController.Apply(effect, new StatusEffectContext());
 ```
 

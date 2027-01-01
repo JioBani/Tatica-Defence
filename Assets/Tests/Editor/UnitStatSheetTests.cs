@@ -11,7 +11,7 @@ namespace Tests.Editor
     public class UnitStatSheetTests
     {
         private UnitStatSheet _sheet;
-        private UnitStatsByLevelData _data;
+        private UnitStatTableAsset _data;
 
         // 테스트용 스탯 기대값 (star 1) — 10종 단일화 기준
         private static readonly Dictionary<string, float> TestValues = new()
@@ -32,7 +32,7 @@ namespace Tests.Editor
         public void SetUp()
         {
             _sheet = new UnitStatSheet();
-            _data = ScriptableObject.CreateInstance<UnitStatsByLevelData>();
+            _data = ScriptableObject.CreateInstance<UnitStatTableAsset>();
 
             var so = new SerializedObject(_data);
             foreach (var (field, value) in TestValues)

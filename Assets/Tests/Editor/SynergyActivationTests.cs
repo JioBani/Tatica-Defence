@@ -13,13 +13,13 @@ namespace Tests.Editor
     /// </summary>
     public class SynergyActivationTests
     {
-        private SynergyDefinitionData _definition;
+        private SynergyAsset _definition;
         private SynergyActivation _activation;
 
         [SetUp]
         public void SetUp()
         {
-            _definition = ScriptableObject.CreateInstance<SynergyDefinitionData>();
+            _definition = ScriptableObject.CreateInstance<SynergyAsset>();
 
             // 리플렉션으로 tiers 설정: 1티어(requiredCount 2), 2티어(requiredCount 4)
             var tiers = new List<SynergyTier>
@@ -114,7 +114,7 @@ namespace Tests.Editor
         [Test]
         public void FindActiveTier_TiersNull_ReturnsNull()
         {
-            var emptyDefinition = ScriptableObject.CreateInstance<SynergyDefinitionData>();
+            var emptyDefinition = ScriptableObject.CreateInstance<SynergyAsset>();
             // tiers 필드를 설정하지 않으면 null
             var state = new SynergyActivation(emptyDefinition);
 
@@ -130,7 +130,7 @@ namespace Tests.Editor
         [Test]
         public void FindActiveTier_TiersEmpty_ReturnsNull()
         {
-            var emptyDefinition = ScriptableObject.CreateInstance<SynergyDefinitionData>();
+            var emptyDefinition = ScriptableObject.CreateInstance<SynergyAsset>();
             SetTiers(emptyDefinition, new List<SynergyTier>());
             var state = new SynergyActivation(emptyDefinition);
 
@@ -194,10 +194,10 @@ namespace Tests.Editor
             return (SynergyTier)boxed;
         }
 
-        /// <summary>리플렉션으로 SynergyDefinitionData의 tiers 필드를 설정한다.</summary>
-        private static void SetTiers(SynergyDefinitionData definition, List<SynergyTier> tiers)
+        /// <summary>리플렉션으로 SynergyAsset의 tiers 필드를 설정한다.</summary>
+        private static void SetTiers(SynergyAsset definition, List<SynergyTier> tiers)
         {
-            var tiersField = typeof(SynergyDefinitionData)
+            var tiersField = typeof(SynergyAsset)
                 .GetField("tiers", BindingFlags.NonPublic | BindingFlags.Instance);
             tiersField.SetValue(definition, tiers);
         }

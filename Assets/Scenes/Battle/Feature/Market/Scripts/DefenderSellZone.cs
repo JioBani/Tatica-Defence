@@ -24,7 +24,7 @@ namespace Scenes.Battle.Feature.Markets
             
             if (isOverSellArea)
             {
-                MarketManager.Instance.Sell(defender);
+                SummonCoordinator.Instance.Sell(defender);
             }
         }
     }

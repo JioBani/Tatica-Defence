@@ -154,7 +154,7 @@ MonoBehaviour:
       m_PersistentCalls:
         m_Calls:
         - m_Target: {fileID: 4375643860260506283}
-          m_TargetAssemblyTypeName: Common.Draggable.Draggable2D, Assembly-CSharp
+          m_TargetAssemblyTypeName: Common.Scripts.Draggable.Draggable2D, Assembly-CSharp
           m_MethodName: BeginDrag
           m_Mode: 1
           m_Arguments:
@@ -170,7 +170,7 @@ MonoBehaviour:
       m_PersistentCalls:
         m_Calls:
         - m_Target: {fileID: 4375643860260506283}
-          m_TargetAssemblyTypeName: Common.Draggable.Draggable2D, Assembly-CSharp
+          m_TargetAssemblyTypeName: Common.Scripts.Draggable.Draggable2D, Assembly-CSharp
           m_MethodName: EndDrag
           m_Mode: 1
           m_Arguments:
@@ -221,7 +221,7 @@ MonoBehaviour:
   healthBar: {fileID: 2705233270346214916}
   actionStateController: {fileID: 1071765619771846872}
   statusEffectController: {fileID: 1136793850907438746}
-  UnitLoadOutData: {fileID: 0}
+  loadout: {fileID: 0}
   fraction: 0
 --- !u!114 &1071765619771846872
 MonoBehaviour:

@@ -7,11 +7,11 @@ namespace Scenes.Battle.Feature.Unit.Skills
 {
     public class SkillCreateContext
     {
-        public readonly SkillDefinitionData Data;
+        public readonly SkillAsset Data;
         public readonly SkillCaster Caster;
         [CanBeNull] public readonly Attacker Attacker;
 
-        public SkillCreateContext(SkillDefinitionData data,SkillCaster caster, [CanBeNull] Attacker attacker)
+        public SkillCreateContext(SkillAsset data,SkillCaster caster, [CanBeNull] Attacker attacker)
         {
             Data = data;
             Attacker = attacker;

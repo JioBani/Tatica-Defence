@@ -467,7 +467,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4733c41022f2da1429f7a8f0ab0d2d97, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  defenderManager: {fileID: 0}
+  summonedUnitRoster: {fileID: 0}
   image: {fileID: 8150180754579054275}
   purchasedText: {fileID: 7945972535523266191}
   starText: {fileID: 785135339907235729}

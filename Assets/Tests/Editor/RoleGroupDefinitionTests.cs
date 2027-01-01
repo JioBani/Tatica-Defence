@@ -28,14 +28,14 @@ namespace Tests.Editor
         // 정의가 노출해야 하는 공개 인스턴스 프로퍼티(전투 수치 없음 검증용 기준 집합)
         private static readonly HashSet<string> AllowedPublicProperties = new HashSet<string>
         {
-            nameof(RoleGroupDefinitionData.RoleGroup),
-            nameof(RoleGroupDefinitionData.DisplayName),
-            nameof(RoleGroupDefinitionData.Icon),
+            nameof(RoleGroupAsset.RoleGroup),
+            nameof(RoleGroupAsset.DisplayName),
+            nameof(RoleGroupAsset.Icon),
         };
 
-        private RoleGroupDefinitionData CreateDefinition(RoleGroup kind, string displayName, Sprite icon = null)
+        private RoleGroupAsset CreateDefinition(RoleGroup kind, string displayName, Sprite icon = null)
         {
-            var definition = ScriptableObject.CreateInstance<RoleGroupDefinitionData>();
+            var definition = ScriptableObject.CreateInstance<RoleGroupAsset>();
             SetPrivateField(definition, "roleGroup", kind);
             SetPrivateField(definition, "displayName", displayName);
             SetPrivateField(definition, "icon", icon);
@@ -87,7 +87,7 @@ namespace Tests.Editor
         [Test]
         public void RoleGroupDefinition_ExposesAssignedRoleGroupKind()
         {
-            RoleGroupDefinitionData definition = CreateDefinition(RoleGroup.Tank, "탱커");
+            RoleGroupAsset definition = CreateDefinition(RoleGroup.Tank, "탱커");
 
             Assert.AreEqual(RoleGroup.Tank, definition.RoleGroup);
         }
@@ -97,7 +97,7 @@ namespace Tests.Editor
         public void RoleGroupDefinition_ExposesAssignedDisplayName()
         {
             const string expectedDisplayName = "서포터";
-            RoleGroupDefinitionData definition = CreateDefinition(RoleGroup.Supporter, expectedDisplayName);
+            RoleGroupAsset definition = CreateDefinition(RoleGroup.Supporter, expectedDisplayName);
 
             Assert.AreEqual(expectedDisplayName, definition.DisplayName);
         }
@@ -110,7 +110,7 @@ namespace Tests.Editor
                 Texture2D.whiteTexture,
                 new Rect(0, 0, 1, 1),
                 new Vector2(0.5f, 0.5f));
-            RoleGroupDefinitionData definition = CreateDefinition(RoleGroup.SkillDealer, "스킬 딜러", sprite);
+            RoleGroupAsset definition = CreateDefinition(RoleGroup.SkillDealer, "스킬 딜러", sprite);
 
             Assert.AreSame(sprite, definition.Icon, "정의는 할당된 아이콘을 그대로 노출해야 한다.");
         }
@@ -119,7 +119,7 @@ namespace Tests.Editor
         [Test]
         public void RoleGroupDefinition_CarriesNoCombatStats()
         {
-            IEnumerable<string> publicProps = typeof(RoleGroupDefinitionData)
+            IEnumerable<string> publicProps = typeof(RoleGroupAsset)
                 .GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
                 .Select(p => p.Name);
 
@@ -137,11 +137,11 @@ namespace Tests.Editor
         public void RoleGroupDefinition_IsSeparateTypeFromSynergyDefinition()
         {
             Assert.AreNotEqual(
-                typeof(SynergyDefinitionData),
-                typeof(RoleGroupDefinitionData),
+                typeof(SynergyAsset),
+                typeof(RoleGroupAsset),
                 "역할군 정의는 시너지 정의와 같은 타입이면 안 된다.");
             Assert.IsFalse(
-                typeof(SynergyDefinitionData).IsAssignableFrom(typeof(RoleGroupDefinitionData)),
+                typeof(SynergyAsset).IsAssignableFrom(typeof(RoleGroupAsset)),
                 "역할군 정의는 시너지 정의를 상속/대체하면 안 된다(독립축).");
         }
 
@@ -149,7 +149,7 @@ namespace Tests.Editor
         [Test]
         public void RoleGroupAssets_OneAssetPerRoleGroupKind()
         {
-            List<RoleGroupDefinitionData> assets = LoadAllRoleGroupAssets();
+            List<RoleGroupAsset> assets = LoadAllRoleGroupAssets();
 
             List<RoleGroup> kinds = assets.Select(a => a.RoleGroup).ToList();
 
@@ -163,9 +163,9 @@ namespace Tests.Editor
         [Test]
         public void RoleGroupAssets_EachHasNonEmptyDisplayName()
         {
-            List<RoleGroupDefinitionData> assets = LoadAllRoleGroupAssets();
+            List<RoleGroupAsset> assets = LoadAllRoleGroupAssets();
 
-            foreach (RoleGroupDefinitionData asset in assets)
+            foreach (RoleGroupAsset asset in assets)
             {
                 Assert.IsFalse(
                     string.IsNullOrWhiteSpace(asset.DisplayName),
@@ -173,12 +173,12 @@ namespace Tests.Editor
             }
         }
 
-        private static List<RoleGroupDefinitionData> LoadAllRoleGroupAssets()
+        private static List<RoleGroupAsset> LoadAllRoleGroupAssets()
         {
-            string[] guids = AssetDatabase.FindAssets($"t:{nameof(RoleGroupDefinitionData)}");
-            List<RoleGroupDefinitionData> assets = guids
+            string[] guids = AssetDatabase.FindAssets($"t:{nameof(RoleGroupAsset)}");
+            List<RoleGroupAsset> assets = guids
                 .Select(AssetDatabase.GUIDToAssetPath)
-                .Select(AssetDatabase.LoadAssetAtPath<RoleGroupDefinitionData>)
+                .Select(AssetDatabase.LoadAssetAtPath<RoleGroupAsset>)
                 .Where(asset => asset != null)
                 .ToList();
 

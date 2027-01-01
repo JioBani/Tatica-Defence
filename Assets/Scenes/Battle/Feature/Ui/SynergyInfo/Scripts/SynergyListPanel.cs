@@ -20,24 +20,28 @@ namespace Scenes.Battle.Feature.Ui.SynergyInfo
         /// <summary>인디케이터 클릭 시 해당 SynergyActivation을 전달한다.</summary>
         public event Action<SynergyActivation> OnIndicatorClicked;
 
+        /// <summary>인디케이터가 시너지에 연결되었는지 여부. Start 전에는 표시할 대상이 없다.</summary>
+        private bool _isBound;
+
+        /// <summary>다시 켜진 뒤 복원이 남았는지 여부. 부모가 켜지는 중에는 자식 순서를 바꿀 수 없어 같은 프레임의 LateUpdate로 미룬다.</summary>
+        private bool _needsRestore;
+
+        private IDisposable _recalculatedSubscription;
+
         private void Start()
         {
-            // SynergyManager.Start()에서 초기화된 시너지 목록을 읽는다
-            IReadOnlyDictionary<Common.Data.Synergies.SynergyDefinitionData, SynergyActivation> activations =
-                SynergyManager.Instance.SynergyActivations;
+            // SynergyCoordinator.Start()에서 초기화된 시너지 목록을 읽는다
+            IReadOnlyDictionary<Common.Data.Synergies.SynergyAsset, SynergyActivation> activations =
+                SynergyCoordinator.Instance.SynergyActivations;
+
+            ValidateIndicators(activations.Count);
 
             // 시너지 수만큼 인디케이터를 바인딩한다
             int index = 0;
             foreach (SynergyActivation activation in activations.Values)
             {
-                if (index < indicators.Length)
-                {
-                    indicators[index].Bind(activation);
-                    // 카운트가 1 이상인 시너지만 표시한다
-                    indicators[index].gameObject.SetActive(activation.Count > 0);
-                    indicators[index].OnClicked += HandleIndicatorClicked;
-                    index++;
-                }
+                indicators[index].Bind(activation);
+                index++;
             }
 
             // 사용하지 않는 인디케이터는 비활성화한다
@@ -46,29 +50,126 @@ namespace Scenes.Battle.Feature.Ui.SynergyInfo
                 indicators[i].gameObject.SetActive(false);
             }
 
-            // 초기 정렬 (정렬 로직은 TACD-297에서 구현)
-            SortIndicators();
+            _isBound = true;
+            ConnectClicks();
+            RefreshVisibility();
         }
 
         private void OnEnable()
         {
-            GlobalEventBus.Subscribe<OnSynergyRecalculatedEventDto>(HandleSynergyRecalculated);
+            _recalculatedSubscription = GlobalEventBus.Subscribe<OnSynergyRecalculatedEventDto>(HandleSynergyRecalculated);
+
+            // 첫 활성화는 Start가 처리한다.
+            if (_isBound)
+            {
+                ConnectClicks();
+                _needsRestore = true;
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (_needsRestore)
+            {
+                _needsRestore = false;
+                RestoreIndicators();
+            }
+        }
+
+        /// <summary>꺼져 있는 동안 놓친 재계산을 현재 값으로 복원한다.</summary>
+        private void RestoreIndicators()
+        {
+            foreach (SynergyIndicator indicator in indicators)
+            {
+                if (indicator.BoundActivation != null)
+                {
+                    indicator.Refresh();
+                }
+            }
+
+            RefreshVisibility();
         }
 
         private void OnDisable()
         {
-            GlobalEventBus.Unsubscribe<OnSynergyRecalculatedEventDto>(HandleSynergyRecalculated);
+            _recalculatedSubscription?.Dispose();
+            _recalculatedSubscription = null;
+
+            if (_isBound)
+            {
+                DisconnectClicks();
+            }
         }
 
-        /// <summary>시너지 재계산 이벤트 수신 시 가시성을 갱신하고 정렬을 실행한다.</summary>
-        private void HandleSynergyRecalculated(OnSynergyRecalculatedEventDto dto)
+        /// <summary>배선이 잘못되면 시너지가 빠지거나 겹쳐 보이므로 아무것도 연결하기 전에 중단한다.</summary>
+        private void ValidateIndicators(int requiredCount)
         {
-            // 카운트에 따라 인디케이터 활성/비활성을 토글한다
+            var positions = new Dictionary<SynergyIndicator, int>();
             for (int i = 0; i < indicators.Length; i++)
             {
-                if (indicators[i].BoundActivation != null)
+                if (indicators[i] == null)
                 {
-                    indicators[i].gameObject.SetActive(indicators[i].BoundActivation.Count > 0);
+                    throw new InvalidOperationException($"[SynergyListPanel] indicators[{i}]가 비어 있다.");
+                }
+                if (positions.TryGetValue(indicators[i], out int first))
+                {
+                    throw new InvalidOperationException(
+                        $"[SynergyListPanel] indicators[{first}]와 indicators[{i}]가 같은 인디케이터 '{indicators[i].name}'을 참조한다.");
+                }
+                positions.Add(indicators[i], i);
+            }
+
+            if (indicators.Length < requiredCount)
+            {
+                throw new InvalidOperationException(
+                    $"[SynergyListPanel] 인디케이터가 부족하다(시너지 {requiredCount}개, 인디케이터 {indicators.Length}개).");
+            }
+        }
+
+        private void ConnectClicks()
+        {
+            foreach (SynergyIndicator indicator in indicators)
+            {
+                indicator.OnClicked += HandleIndicatorClicked;
+            }
+        }
+
+        private void DisconnectClicks()
+        {
+            foreach (SynergyIndicator indicator in indicators)
+            {
+                indicator.OnClicked -= HandleIndicatorClicked;
+            }
+        }
+
+        /// <summary>시너지 재계산 이벤트 수신 시 해당 인디케이터와 가시성, 정렬을 갱신한다.</summary>
+        private void HandleSynergyRecalculated(OnSynergyRecalculatedEventDto dto)
+        {
+            // Start 전의 재계산은 Start가 현재 값을 읽어 반영한다.
+            if (!_isBound)
+            {
+                return;
+            }
+
+            foreach (SynergyIndicator indicator in indicators)
+            {
+                if (indicator.BoundActivation != null && indicator.BoundActivation == dto.Activation)
+                {
+                    indicator.Refresh();
+                }
+            }
+
+            RefreshVisibility();
+        }
+
+        /// <summary>카운트가 1 이상인 시너지만 표시하고 정렬한다.</summary>
+        private void RefreshVisibility()
+        {
+            foreach (SynergyIndicator indicator in indicators)
+            {
+                if (indicator.BoundActivation != null)
+                {
+                    indicator.gameObject.SetActive(indicator.BoundActivation.Count > 0);
                 }
             }
 

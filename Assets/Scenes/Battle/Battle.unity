@@ -649,7 +649,7 @@ PrefabInstance:
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 2224071446855053469, guid: e48a55b99d9ef0a4ab0cb6a226a44fdd, type: 3}
-      propertyPath: defenderManager
+      propertyPath: summonedUnitRoster
       value: 
       objectReference: {fileID: 1890914476}
     - target: {fileID: 2311946610920002949, guid: e48a55b99d9ef0a4ab0cb6a226a44fdd, type: 3}
@@ -701,7 +701,7 @@ GameObject:
   - component: {fileID: 74425182}
   - component: {fileID: 74425181}
   m_Layer: 0
-  m_Name: SceneDataManager
+  m_Name: SceneTransferStore
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -718,7 +718,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cc98c0c5b695bfb499fbf298903f684f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Common.Scripts.SceneDataManager.SceneDataManager
+  m_EditorClassIdentifier: Assembly-CSharp::Common.Scripts.SceneTransfer.SceneTransferStore
   _dontDestroyOnLoad: 1
   selectedBattlefield:
     _data: {fileID: 11400000, guid: 64c2b50c05358b1429482307a00b02f7, type: 2}
@@ -2056,7 +2056,7 @@ GameObject:
   - component: {fileID: 169685560}
   - component: {fileID: 169685561}
   m_Layer: 0
-  m_Name: RoundInfoViewer
+  m_Name: NextWaveView
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2318,8 +2318,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   battleField: {fileID: 111035655}
   unitGenerator: {fileID: 1387143021}
-  tempUnitLoadOutData: {fileID: 11400000, guid: 88c99cd1d964d5349b40b45c03623977, type: 2}
-  defenderManager: {fileID: 1890914476}
+  tempUnitLoadout: {fileID: 11400000, guid: 88c99cd1d964d5349b40b45c03623977, type: 2}
+  summonedUnitRoster: {fileID: 1890914476}
 --- !u!114 &238958328
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4447,7 +4447,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1041871075}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.Markets.MarketUiManager,
+        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.Markets.SummonTerminalView,
           Assembly-CSharp
         m_MethodName: OnClickReroll
         m_Mode: 1
@@ -4645,7 +4645,7 @@ GameObject:
   - component: {fileID: 466652025}
   - component: {fileID: 466652026}
   m_Layer: 0
-  m_Name: SummonerManager
+  m_Name: SummonerRoster
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5451,9 +5451,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 278b3b2c3f5b45fdb78192b561e8f991, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _dontDestroyOnLoad: 0
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!4 &502835343
 Transform:
   m_ObjectHideFlags: 0
@@ -5482,8 +5481,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   showState: 0
-  roundAggressorManager: {fileID: 581890152}
-  defenderManager: {fileID: 1890914476}
+  waveSpawner: {fileID: 581890152}
+  summonedUnitRoster: {fileID: 1890914476}
   readyPhaseDuration: 3
   endPhaseDuration: 3
 --- !u!114 &502835345
@@ -5496,9 +5495,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ca0bc148afc5b2d40bd88a70ebfd29ee, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _dontDestroyOnLoad: 0
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!114 &502835347
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5529,7 +5527,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _dontDestroyOnLoad: 0
-  defenderManager: {fileID: 1890914476}
+  summonedUnitRoster: {fileID: 1890914476}
 --- !u!114 &502835349
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5563,7 +5561,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _dontDestroyOnLoad: 0
-  defenderManager: {fileID: 1890914476}
+  summonedUnitRoster: {fileID: 1890914476}
   arcanistSpellPowerDefinition: {fileID: 11400000, guid: ecf931608657bd3468db97a902cb6176, type: 2}
 --- !u!1 &513231045
 GameObject:
@@ -5805,7 +5803,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 629689425}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.RoundInfos.ClearAndExitUiManager,
+        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.RoundInfos.ClearAndExitView,
           Assembly-CSharp
         m_MethodName: OnClickClearAndExit
         m_Mode: 0
@@ -6434,7 +6432,7 @@ GameObject:
   - component: {fileID: 581890151}
   - component: {fileID: 581890152}
   m_Layer: 0
-  m_Name: RoundAggressorManager
+  m_Name: WaveSpawner
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7031,8 +7029,9 @@ GameObject:
   - component: {fileID: 629689424}
   - component: {fileID: 629689425}
   - component: {fileID: 629689426}
+  - component: {fileID: 629689427}
   m_Layer: 0
-  m_Name: UiManager
+  m_Name: BattleHud
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7066,6 +7065,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   gameOverPanel: {fileID: 720305580}
+  uiQueue: {fileID: 629689427}
 --- !u!114 &629689422
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7080,6 +7080,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   roundPanel: {fileID: 583301412}
   phaseText: {fileID: 2126939974}
+  roundCoordinator: {fileID: 502835344}
+  uiQueue: {fileID: 629689427}
 --- !u!114 &629689423
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7093,6 +7095,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   battleWinPanel: {fileID: 513231045}
+  uiQueue: {fileID: 629689427}
   totalRoundsText: {fileID: 1703228845}
   extraOrdinalRow: {fileID: 538579218}
   extraOrdinalText: {fileID: 538579219}
@@ -7124,7 +7127,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b3287f160eec6304da95a5ef005208cc, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Scenes.Battle.Feature.Ui.RoundInfos.ClearAndExitUiManager
+  m_EditorClassIdentifier: Assembly-CSharp::Scenes.Battle.Feature.Ui.RoundInfos.ClearAndExitView
   exitButtonRoot: {fileID: 526018245}
   confirmDialogPanel: {fileID: 1495006132}
 --- !u!114 &629689426
@@ -7138,10 +7141,22 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b38eac28c5b7be14b8ef26d7a34b1134, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Scenes.Battle.Feature.Ui.RoundInfos.RemainingAggressorCountUiManager
-  aggressorManager: {fileID: 581890152}
+  m_EditorClassIdentifier: Assembly-CSharp::Scenes.Battle.Feature.Ui.RoundInfos.RemainingInvaderCountView
+  waveSpawner: {fileID: 581890152}
   displayRoot: {fileID: 1842919629}
   remainingCountText: {fileID: 83076590}
+--- !u!114 &629689427
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 629689419}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c1e5b9a42d84f0e9b36a8d2f05c71e4, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Tatica.Battle.Hud.Presentation.BattleUiQueue
 --- !u!1001 &632908706
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9026,7 +9041,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1041871075}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.Markets.MarketUiManager,
+        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.Markets.SummonTerminalView,
           Assembly-CSharp
         m_MethodName: OnClickScanLock
         m_Mode: 1
@@ -9518,7 +9533,7 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2224071446855053469, guid: e48a55b99d9ef0a4ab0cb6a226a44fdd, type: 3}
-      propertyPath: defenderManager
+      propertyPath: summonedUnitRoster
       value: 
       objectReference: {fileID: 1890914476}
     - target: {fileID: 2311946610920002949, guid: e48a55b99d9ef0a4ab0cb6a226a44fdd, type: 3}
@@ -9940,7 +9955,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 502835344}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Rounds.RoundManager, Assembly-CSharp
+        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Rounds.RoundCoordinator, Assembly-CSharp
         m_MethodName: SetReady
         m_Mode: 1
         m_Arguments:
@@ -10645,7 +10660,7 @@ MonoBehaviour:
   buttonText: {fileID: 2037510597}
   roundPanel: {fileID: 2123597468}
   roundInfoText: {fileID: 719593140}
-  cameraControlManager: {fileID: 1382895712}
+  battleCameraController: {fileID: 1382895712}
   cameraToggleButton: {fileID: 1656381656}
 --- !u!4 &1031017538
 Transform:
@@ -10682,7 +10697,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4cf0c633b6f8d314b8d6fa7408bde328, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Scenes.Battle.Feature.Ui.RoundInfos.RoundCounterUiManager
+  m_EditorClassIdentifier: Assembly-CSharp::Scenes.Battle.Feature.Ui.RoundInfos.RoundCounterView
   counterRoot: {fileID: 2036628894}
   counterText: {fileID: 419491124}
 --- !u!1 &1041871072
@@ -10697,7 +10712,7 @@ GameObject:
   - component: {fileID: 1041871074}
   - component: {fileID: 1041871075}
   m_Layer: 0
-  m_Name: MarketManager
+  m_Name: SummonCoordinator
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10733,7 +10748,7 @@ MonoBehaviour:
   _dontDestroyOnLoad: 0
   market: {fileID: 2073980387}
   sellZone: {fileID: 1484167290}
-  defenderManager: {fileID: 1890914476}
+  summonedUnitRoster: {fileID: 1890914476}
   appearUnits:
   - {fileID: 11400000, guid: fd8b2d2954adecb42aa02bd0de0d8ce0, type: 2}
   - {fileID: 11400000, guid: 1ee05083858a38c4ba4dddc58f6876df, type: 2}
@@ -10782,7 +10797,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a3e1c3d57d7d7a5408828d157169820d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  marketManager: {fileID: 1041871074}
+  summonCoordinator: {fileID: 1041871074}
   manaText: {fileID: 534867291}
   incomeEstimateText: {fileID: 1522951276}
   levelUpCostText: {fileID: 1440850142}
@@ -11215,7 +11230,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   document: {fileID: 1178205387}
-  defenderManager: {fileID: 1890914476}
+  summonedUnitRoster: {fileID: 1890914476}
 --- !u!114 &1178205387
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11871,7 +11886,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9ea3f3f8090b5b048951d643b62322bd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  defenderManager: {fileID: 1890914476}
+  summonedUnitRoster: {fileID: 1890914476}
 --- !u!1 &1239879262
 GameObject:
   m_ObjectHideFlags: 0
@@ -11956,7 +11971,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 629689425}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.RoundInfos.ClearAndExitUiManager,
+        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.RoundInfos.ClearAndExitView,
           Assembly-CSharp
         m_MethodName: OnClickCancelExit
         m_Mode: 0
@@ -12549,7 +12564,7 @@ GameObject:
   - component: {fileID: 1382895711}
   - component: {fileID: 1382895712}
   m_Layer: 0
-  m_Name: CameraControlManager
+  m_Name: BattleCameraController
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12632,6 +12647,9 @@ MonoBehaviour:
   aggressorSamplePrefab: {fileID: 106699602015114965, guid: 3486ace55eae16244906f9f022e4ccd4, type: 3}
   summonerPrefab: {fileID: 5950751746414718305, guid: 0a78977b968b35a40b932c82df7546fb, type: 3}
   enemyField: {fileID: 111035655}
+  objectPooler: {fileID: 379441943}
+  timerScheduler: {fileID: 502835345}
+  skillFactory: {fileID: 502835342}
 --- !u!1001 &1395122079
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -13883,7 +13901,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1031017537}
-        m_TargetAssemblyTypeName: Scenes.Battle.Scripts.Ui.SwitchViewManager, Assembly-CSharp
+        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Rounds.Ui.BattlePerspectiveView, Assembly-CSharp
         m_MethodName: SwitchView
         m_Mode: 1
         m_Arguments:
@@ -14715,7 +14733,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1041871075}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.Markets.MarketUiManager,
+        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.Markets.SummonTerminalView,
           Assembly-CSharp
         m_MethodName: OnClickLevelUp
         m_Mode: 1
@@ -14858,7 +14876,7 @@ PrefabInstance:
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 2224071446855053469, guid: e48a55b99d9ef0a4ab0cb6a226a44fdd, type: 3}
-      propertyPath: defenderManager
+      propertyPath: summonedUnitRoster
       value: 
       objectReference: {fileID: 1890914476}
     - target: {fileID: 2311946610920002949, guid: e48a55b99d9ef0a4ab0cb6a226a44fdd, type: 3}
@@ -15292,7 +15310,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1031017537}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Rounds.Ui.SwitchViewManager,
+        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Rounds.Ui.BattlePerspectiveView,
           Assembly-CSharp
         m_MethodName: SwitchView
         m_Mode: 1
@@ -15690,7 +15708,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 629689425}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.RoundInfos.ClearAndExitUiManager,
+        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.RoundInfos.ClearAndExitView,
           Assembly-CSharp
         m_MethodName: OnClickConfirmExit
         m_Mode: 0
@@ -15824,7 +15842,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1041871075}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.Markets.MarketUiManager,
+        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.Markets.SummonTerminalView,
           Assembly-CSharp
         m_MethodName: OnClickToggle
         m_Mode: 1
@@ -16926,7 +16944,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 629689423}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.RoundInfos.BattleWinUiManager,
+        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.RoundInfos.BattleVictoryView,
           Assembly-CSharp
         m_MethodName: OnConfirmButtonClick
         m_Mode: 1
@@ -17126,7 +17144,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 629689421}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.RoundInfos.BattleLoseUiManager,
+        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.RoundInfos.BattleDefeatView,
           Assembly-CSharp
         m_MethodName: OnLobbyButtonClick
         m_Mode: 0
@@ -17472,7 +17490,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 629689421}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.RoundInfos.BattleLoseUiManager,
+        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.RoundInfos.BattleDefeatView,
           Assembly-CSharp
         m_MethodName: OnRetryButtonClick
         m_Mode: 0
@@ -18015,7 +18033,7 @@ GameObject:
   - component: {fileID: 1890914475}
   - component: {fileID: 1890914476}
   m_Layer: 0
-  m_Name: DefenderManager
+  m_Name: SummonedUnitRoster
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18269,7 +18287,7 @@ GameObject:
   - component: {fileID: 1915809062}
   - component: {fileID: 1915809063}
   m_Layer: 0
-  m_Name: AlertManager
+  m_Name: AlertLogger
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18774,7 +18792,7 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2224071446855053469, guid: e48a55b99d9ef0a4ab0cb6a226a44fdd, type: 3}
-      propertyPath: defenderManager
+      propertyPath: summonedUnitRoster
       value: 
       objectReference: {fileID: 1890914476}
     - target: {fileID: 2311946610920002949, guid: e48a55b99d9ef0a4ab0cb6a226a44fdd, type: 3}
@@ -19065,7 +19083,6 @@ MonoBehaviour:
   - {fileID: 1919114621}
   - {fileID: 712505658}
   - {fileID: 1848951397}
-  - {fileID: 1518213935}
   - {fileID: 1518213935}
   - {fileID: 1730674034}
   - {fileID: 980034351}

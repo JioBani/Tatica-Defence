@@ -78,49 +78,58 @@ public static class AnimationFrameworkSetup
         Debug.Log($"Base AnimatorController 생성 완료: {controllerPath}");
     }
 
+    private const string SummonRoot = "Assets/Game/Summons";
+    private const string MigratedSpriteFolderSuffix = "/Visuals/Sprites";
+
+    private static readonly string[] LegacySpriteFolders =
+    {
+        "Assets/Common/Sprites/Temp/Units/summons/Blue",
+        "Assets/Common/Sprites/Temp/Units/summons/Red",
+        "Assets/Common/Sprites/Temp/Units/summons/Green",
+        "Assets/Common/Sprites/Temp/Units/summons/Yellow"
+    };
+
+    /// <summary>
+    /// 시트를 찾을 실제 폴더. 이관한 소환수는 SummonRoot 바로 아래에서 찾으므로 소환수를 추가해도 이 코드를 고치지 않는다.
+    /// 초상화가 섞이지 않도록 Visuals/Sprites만 포함한다.
+    /// </summary>
+    internal static IEnumerable<string> SpriteFolders => LegacySpriteFolders
+        .Concat(AssetDatabase.GetSubFolders(SummonRoot).Select(folder => folder + MigratedSpriteFolderSuffix))
+        .Where(AssetDatabase.IsValidFolder);
+
+    /// <summary>폴더에서 슬라이스와 클립 생성에 쓸 PNG 시트를 찾는다. 이관 전 폴더의 Profiles 초상화는 제외한다.</summary>
+    internal static string[] FindSpriteSheets(string spriteFolder)
+    {
+        return AssetDatabase.FindAssets("t:Texture2D", new[] { spriteFolder })
+            .Select(AssetDatabase.GUIDToAssetPath)
+            .Where(path => Path.GetExtension(path).ToLower() == ".png" && !path.Contains("/Profiles/"))
+            .ToArray();
+    }
+
+    /// <summary>클립과 오버라이드를 만들 폴더. 이관한 소환수는 Visuals/Animation, 나머지는 시트와 같은 폴더다.</summary>
+    internal static string GetAnimationFolder(string sheetPath)
+    {
+        string sheetFolder = Path.GetDirectoryName(sheetPath).Replace("\\", "/");
+        return sheetFolder.EndsWith(MigratedSpriteFolderSuffix)
+            ? sheetFolder.Substring(0, sheetFolder.Length - MigratedSpriteFolderSuffix.Length) + "/Visuals/Animation"
+            : sheetFolder;
+    }
+
     [MenuItem("Tools/Animation Framework/Slice All Sprite Sheets (64x64)")]
     public static void SliceAllSpriteSheets()
     {
-        string[] spriteFolders =
+        foreach (string spriteFolder in SpriteFolders)
         {
-            "Assets/Common/Sprites/Temp/Units/summons/Blue",
-            "Assets/Common/Sprites/Temp/Units/summons/Red",
-            "Assets/Common/Sprites/Temp/Units/summons/Green",
-            "Assets/Common/Sprites/Temp/Units/summons/Yellow"
-        };
-
-        foreach (string spriteFolder in spriteFolders)
-        {
-            if (!AssetDatabase.IsValidFolder(spriteFolder))
-            {
-                continue;
-            }
-
             SliceSpriteFolder(spriteFolder);
         }
     }
 
     private static void SliceSpriteFolder(string spriteFolder)
     {
-        string[] pngGuids = AssetDatabase.FindAssets("t:Texture2D", new[] { spriteFolder });
-
         int processedCount = 0;
 
-        foreach (string guid in pngGuids)
+        foreach (string assetPath in FindSpriteSheets(spriteFolder))
         {
-            string assetPath = AssetDatabase.GUIDToAssetPath(guid);
-
-            // .png 파일만 처리, Profiles 폴더는 제외
-            if (Path.GetExtension(assetPath).ToLower() != ".png")
-            {
-                continue;
-            }
-
-            if (assetPath.Contains("/Profiles/"))
-            {
-                continue;
-            }
-
             TextureImporter importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
             if (importer == null)
             {
@@ -181,29 +190,14 @@ public static class AnimationFrameworkSetup
     [MenuItem("Tools/Animation Framework/Generate All Unit Animations")]
     public static void GenerateAllUnitAnimations()
     {
-        string[] spriteFolders =
+        foreach (string spriteFolder in SpriteFolders)
         {
-            "Assets/Common/Sprites/Temp/Units/summons/Blue",
-            "Assets/Common/Sprites/Temp/Units/summons/Red",
-            "Assets/Common/Sprites/Temp/Units/summons/Green",
-            "Assets/Common/Sprites/Temp/Units/summons/Yellow"
-        };
-
-        foreach (string spriteFolder in spriteFolders)
-        {
-            if (!AssetDatabase.IsValidFolder(spriteFolder))
-            {
-                continue;
-            }
-
             GenerateAnimationsForFolder(spriteFolder);
         }
     }
 
     private static void GenerateAnimationsForFolder(string spriteFolder)
     {
-        string[] pngGuids = AssetDatabase.FindAssets("t:Texture2D", new[] { spriteFolder });
-
         AnimatorController baseController =
             AssetDatabase.LoadAssetAtPath<AnimatorController>(BaseControllerPath);
 
@@ -215,21 +209,20 @@ public static class AnimationFrameworkSetup
 
         int unitCount = 0;
 
-        foreach (string guid in pngGuids)
+        foreach (string assetPath in FindSpriteSheets(spriteFolder))
         {
-            string assetPath = AssetDatabase.GUIDToAssetPath(guid);
-
-            if (Path.GetExtension(assetPath).ToLower() != ".png")
+            string folderPath = GetAnimationFolder(assetPath);
+            if (!AssetDatabase.IsValidFolder(folderPath))
             {
-                continue;
+                // 새 소환수는 시트만 먼저 넣을 수 있으므로 출력 폴더를 만든다.
+                string parentFolder = Path.GetDirectoryName(folderPath).Replace("\\", "/");
+                if (string.IsNullOrEmpty(AssetDatabase.CreateFolder(parentFolder, Path.GetFileName(folderPath))))
+                {
+                    Debug.LogError($"애니메이션 출력 폴더를 만들 수 없습니다: {folderPath} (시트: {assetPath})");
+                    continue;
+                }
             }
 
-            if (assetPath.Contains("/Profiles/"))
-            {
-                continue;
-            }
-
-            string folderPath = Path.GetDirectoryName(assetPath).Replace("\\", "/");
             string baseName = Path.GetFileNameWithoutExtension(assetPath);
 
             // 텍스처를 읽기 가능하게 설정

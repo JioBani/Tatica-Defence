@@ -6,7 +6,7 @@ namespace Scenes.Battle.Feature.Synergy
 {
     /// <summary>
     /// 시너지 SE Apply 시 전달되는 Context.
-    /// SynergyActivation, SynergyDefinitionData, 대상 Unit을 SSE에 주입한다.
+    /// SynergyActivation, SynergyAsset, 대상 Unit을 SSE에 주입한다.
     /// </summary>
     public class SynergyStatusEffectContext : StatusEffectContext
     {
@@ -14,14 +14,14 @@ namespace Scenes.Battle.Feature.Synergy
         public SynergyActivation Activation { get; }
 
         /// <summary>이 시너지의 정의 데이터.</summary>
-        public SynergyDefinitionData Definition { get; }
+        public SynergyAsset Definition { get; }
 
         /// <summary>SSE가 적용된 대상 유닛. StatSheet 접근 등에 사용.</summary>
         public Units.Unit Unit { get; }
 
         public SynergyStatusEffectContext(
             SynergyActivation activation,
-            SynergyDefinitionData definition,
+            SynergyAsset definition,
             Units.Unit unit)
         {
             Activation = activation;

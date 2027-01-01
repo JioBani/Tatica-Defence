@@ -1,14 +1,15 @@
-﻿using Common.Data.Skills.SkillDefinitions;
+﻿using System;
+using Common.Data.Skills.SkillDefinitions;
 using Common.Scripts.StateBase;
 using Common.Scripts.Timers;
 using Scenes.Battle.Feature.Rounds;
-using Scenes.Battle.Feature.Rounds.Phases;
 using Scenes.Battle.Feature.Unit.Skills;
 using Scenes.Battle.Feature.Unit.Skills.Castables;
 using Scenes.Battle.Feature.Unit.Skills.Executables;
 using Scenes.Battle.Feature.Unit.Skills.Skills;
 using Scenes.Battle.Feature.Units.ActionStates;
 using Scenes.Battle.Feature.Units.Attackers;
+using Tatica.Battle.Rounds.Domain.Contracts;
 using UnityEngine;
 
 // ─────────────────────────────────────────────
@@ -16,17 +17,37 @@ using UnityEngine;
 // ─────────────────────────────────────────────
 namespace Scenes.Battle.Feature.Unit.Castables
 {
-    public class SkillCaster : MonoBehaviour, IStateListener<PhaseType>, IStateListener<ActionStateType>
+    public class SkillCaster : MonoBehaviour, IStateListener<RoundPhase>, IStateListener<ActionStateType>
     {
         [SerializeField] private Units.Unit unit; // 이 스킬 실행기를 가진 유닛 참조
         [SerializeField] private Attacker attacker; // 공격자(타겟을 가진 컴포넌트)
         /// <summary>다운 상태 진입 시 스킬 차단을 위한 상태 머신 참조</summary>
         [SerializeField] private Units.ActionStates.ActionStateController actionStateController;
-        private SkillDefinitionData _skillData; // 스킬 정의 데이터
+        private SkillAsset _skillAsset; // 스킬 정의 데이터
         private float _coolTime; // 스킬의 쿨타임(초)
         private Timer _skillTimer; // 쿨타임 타이머
+        private TimerScheduler _timerOwner; // _skillTimer를 만든 스케줄러. 해제도 이 객체에 요청한다.
         private bool _isSkillReady = false; // 스킬 사용 가능 여부
         private SkillCast _skill;
+        private TimerScheduler _timerScheduler;
+        private SkillFactory _skillFactory;
+        private RoundCoordinator _roundCoordinator; // 리스너를 등록한 라운드. 해제도 이 객체에 요청한다.
+
+        /// <summary>스폰할 때마다 Unit.SetSpawn보다 먼저 호출한다.</summary>
+        public void SetDependencies(TimerScheduler timerScheduler, SkillFactory skillFactory)
+        {
+            if (timerScheduler == null)
+            {
+                throw new ArgumentNullException(nameof(timerScheduler));
+            }
+            if (skillFactory == null)
+            {
+                throw new ArgumentNullException(nameof(skillFactory));
+            }
+
+            _timerScheduler = timerScheduler;
+            _skillFactory = skillFactory;
+        }
 
         private void Awake()
         {
@@ -34,7 +55,8 @@ namespace Scenes.Battle.Feature.Unit.Castables
             unit = GetComponent<Units.Unit>();
 
             // IStateListener 등록
-            RoundManager.Instance.RegisterListener(this);
+            _roundCoordinator = RoundCoordinator.Instance;
+            _roundCoordinator.RegisterListener(this);
             actionStateController.RegisterListener(this);
         }
 
@@ -48,26 +70,26 @@ namespace Scenes.Battle.Feature.Unit.Castables
         {
             // 이벤트 해제 정리
             unit.OnSpawnEvent -= OnSpawn;
-            unit.StatSheet.CooldownReduction.OnChange -= OnCooldownReductionChanged;
+            ReleaseSkill();
         }
 
         // IStateListener 명시적 구현
-        void IStateListener<PhaseType>.OnStateEnter(PhaseType phaseType)
+        void IStateListener<RoundPhase>.OnStateEnter(RoundPhase phaseType)
         {
-            if (phaseType == PhaseType.Combat)
+            if (phaseType == RoundPhase.Combat)
             {
                 OnEnterCombat();
             }
         }
 
-        void IStateListener<PhaseType>.OnStateRun(PhaseType phaseType)
+        void IStateListener<RoundPhase>.OnStateRun(RoundPhase phaseType)
         {
             // Run 단계에서는 특별한 동작 없음
         }
 
-        void IStateListener<PhaseType>.OnStateExit(PhaseType phaseType)
+        void IStateListener<RoundPhase>.OnStateExit(RoundPhase phaseType)
         {
-            if (phaseType == PhaseType.Combat)
+            if (phaseType == RoundPhase.Combat)
             {
                 OnExitCombat();
             }
@@ -76,9 +98,9 @@ namespace Scenes.Battle.Feature.Unit.Castables
         private void OnDestroy()
         {
             // 씬 언로드(재도전 재로드 등) 시 참조 대상이 먼저 파괴될 수 있어 존재를 확인한다.
-            if (RoundManager.Instance != null)
+            if (_roundCoordinator != null)
             {
-                RoundManager.Instance.UnregisterListener(this);
+                _roundCoordinator.UnregisterListener(this);
             }
             if (actionStateController != null)
             {
@@ -119,26 +141,53 @@ namespace Scenes.Battle.Feature.Unit.Castables
 
         private void Initialize()
         {
-            _skillData = unit.UnitLoadOutData.Skill;
+            // 반환 없이 다시 스폰되어도 이전 스폰의 스킬과 타이머가 남지 않게 한다.
+            ReleaseSkill();
 
             // 스킬 데이터가 없으면 초기화를 건너뛴다 (스킬 미사용 유닛).
-            if (_skillData != null)
+            SkillAsset skillAsset = unit.Loadout.Skill;
+            if (skillAsset != null)
             {
-                _coolTime = _skillData.CoolTime * (1f - Mathf.Clamp01(unit.StatSheet.CooldownReduction.CurrentValue));
-
-                _skillTimer = TimerManager.Instance.Make(_coolTime, SetSkillReady);
-
-                unit.StatSheet.CooldownReduction.OnChange += OnCooldownReductionChanged;
-
-                _skill = SkillFactory.Instance.CreateSkill(new SkillCreateContext(
-                    data: unit.UnitLoadOutData.Skill,
+                // 지원하지 않는 스킬이면 여기서 예외가 나므로 타이머와 구독보다 먼저 만든다.
+                _skill = _skillFactory.CreateSkill(new SkillCreateContext(
+                    data: skillAsset,
                     caster: this,
                     attacker: attacker
                 ));
+                _skillAsset = skillAsset;
+                _coolTime = _skillAsset.CoolTime * (1f - Mathf.Clamp01(unit.StatSheet.CooldownReduction.CurrentValue));
 
+                _timerOwner = _timerScheduler;
+                _skillTimer = _timerOwner.Make(_coolTime, SetSkillReady);
+
+                unit.StatSheet.CooldownReduction.OnChange += OnCooldownReductionChanged;
                 _skill.OnCastEvent += OnCast;
                 _skill.OnExecuteEndEvent += OnExecuteEnd;
             }
+        }
+
+        /// <summary>이번 스폰이 가진 스킬, 쿨타임 구독과 타이머를 함께 해제한다. 해제할 것이 없으면 아무 일도 하지 않는다.</summary>
+        private void ReleaseSkill()
+        {
+            _isSkillReady = false;
+
+            if (_skill != null)
+            {
+                // 날아가던 투사체가 늦게 끝나도 다음 스폰의 타이머를 재개하지 않게 한다.
+                _skill.OnCastEvent -= OnCast;
+                _skill.OnExecuteEndEvent -= OnExecuteEnd;
+                _skill = null;
+            }
+
+            if (_skillTimer != null)
+            {
+                unit.StatSheet.CooldownReduction.OnChange -= OnCooldownReductionChanged;
+                _timerOwner.Delete(_skillTimer);
+                _skillTimer = null;
+                _timerOwner = null;
+            }
+
+            _skillAsset = null;
         }
 
         private void OnEnterCombat()
@@ -177,7 +226,7 @@ namespace Scenes.Battle.Feature.Unit.Castables
         /// </summary>
         private void OnCooldownReductionChanged(float newReduction)
         {
-            _coolTime = _skillData.CoolTime * (1f - Mathf.Clamp01(newReduction));
+            _coolTime = _skillAsset.CoolTime * (1f - Mathf.Clamp01(newReduction));
             _skillTimer.SetMaxTime(_coolTime);
         }
 

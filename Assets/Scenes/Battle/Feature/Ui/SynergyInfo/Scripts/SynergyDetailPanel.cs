@@ -24,7 +24,7 @@ namespace Scenes.Battle.Feature.Ui.SynergyInfo
         private const string SynergyIconName = "synergy-icon";
 
         [SerializeField] private UIDocument document;
-        [SerializeField] private DefenderManager defenderManager;
+        [SerializeField] private SummonedUnitRoster summonedUnitRoster;
 
         private VisualElement _root;
         private VisualElement _synergyIcon;
@@ -97,7 +97,7 @@ namespace Scenes.Battle.Feature.Ui.SynergyInfo
             }
 
             _effectSection = new SynergyDetailEffectSection(effectRoot);
-            _memberList = new SynergyDetailMemberList(memberRoot, defenderManager);
+            _memberList = new SynergyDetailMemberList(memberRoot, summonedUnitRoster);
 
             if (_closeButton != null)
             {
@@ -116,7 +116,14 @@ namespace Scenes.Battle.Feature.Ui.SynergyInfo
             }
 
             UnregisterOutsideClickCallback();
-            _current = null;
+
+            // 열린 채로 씬이 바뀌면 여기서 섹션 구독을 끊는다. ExitVisible 을 거쳤으면 이미 비어 있다.
+            if (_current != null)
+            {
+                _effectSection.Unbind();
+                _memberList.Unbind();
+                _current = null;
+            }
 
             // UIDocument 는 OnDisable 시 visualTree 를 panel 에서 detach 하고, 다음 OnEnable 시
             // visualTreeAsset 을 새로 clone 하여 attach 한다. 캐시한 _root / _closeButton /

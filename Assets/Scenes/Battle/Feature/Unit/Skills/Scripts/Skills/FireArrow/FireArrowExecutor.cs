@@ -9,11 +9,11 @@ namespace Scenes.Battle.Feature.Unit.Skills.Executables
     public class FireArrowExecutor : Executable
     {
         /// <summary>스킬 정의 데이터 (계수 조회용)</summary>
-        private readonly SkillDefinitionData _data;
+        private readonly SkillAsset _data;
         private readonly Attacker _attacker;
         private readonly Victim _victim;
 
-        public FireArrowExecutor(Castable castable, SkillDefinitionData data, Attacker attacker, Victim victim)
+        public FireArrowExecutor(Castable castable, SkillAsset data, Attacker attacker, Victim victim)
             : base(castable)
         {
             _data = data;

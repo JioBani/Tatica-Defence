@@ -6,10 +6,10 @@ using System.Linq;
 using Common.Data.StatusEffects;
 using Common.Data.Synergies;
 using Common.Scripts.BubbleMessage;
-using Common.Scripts.StatusEffect.HookProvider;
 using Scenes.Battle.Feature.Unit.Defenders;
 using Scenes.Battle.Feature.Units.ActionStates;
 using Scenes.Battle.Feature.Units.UnitStats;
+using Tatica.Battle.Effects.Infrastructure;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Synergy.SynergyEffects
@@ -26,7 +26,7 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
         private const string HealPercentKey = "healPercent";
         private const float HealthThreshold = 0.5f;
 
-        private readonly DefenderManager _defenderManager;
+        private readonly SummonedUnitRoster _summonedUnitRoster;
 
         private float _lowReduction;
         private float _highReduction;
@@ -35,10 +35,10 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
         private Units.Unit _unit;
 
         public WarmongerSynergyStatusEffect(
-            StatusEffectDefinitionData definition,
-            DefenderManager defenderManager) : base(definition)
+            StatusEffectAsset definition,
+            SummonedUnitRoster summonedUnitRoster) : base(definition)
         {
-            _defenderManager = defenderManager;
+            _summonedUnitRoster = summonedUnitRoster;
         }
 
         protected override void OnSynergyActivated(SynergyTier tier)
@@ -120,9 +120,9 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
         /// <summary>다른 전쟁기계 Defender를 최대 체력의 healPercent만큼 회복시킨다.</summary>
         private void HealOtherWarmongers()
         {
-            if (_defenderManager == null) return;
+            if (_summonedUnitRoster == null) return;
 
-            var defenders = _defenderManager.GetBattleAreaDefenders();
+            var defenders = _summonedUnitRoster.GetBattleAreaDefenders();
             foreach (var defender in defenders)
             {
                 if ((Units.Unit)defender == _unit) continue;
@@ -142,7 +142,7 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
         /// <summary>Defender가 전쟁기계 시너지를 보유하고 있는지 확인한다.</summary>
         private static bool HasWarmongerSynergy(Defender defender)
         {
-            return defender.UnitLoadOutData.Unit.Synergies
+            return defender.Loadout.Unit.Synergies
                 .Any(s => s.Id == SynergyId.Warmonger);
         }
 

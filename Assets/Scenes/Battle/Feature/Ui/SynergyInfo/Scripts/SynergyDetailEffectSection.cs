@@ -79,7 +79,7 @@ namespace Scenes.Battle.Feature.Ui.SynergyInfo
 
         private void RenderStatic()
         {
-            SynergyDefinitionData definition = _activation.Definition;
+            SynergyAsset definition = _activation.Definition;
 
             if (_nameLabel != null)
             {

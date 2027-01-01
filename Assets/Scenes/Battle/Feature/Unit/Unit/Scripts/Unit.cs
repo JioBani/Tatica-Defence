@@ -29,7 +29,12 @@ namespace Scenes.Battle.Feature.Units
 
         protected Draggable2D Draggable;
 
-        public UnitLoadOutData UnitLoadOutData;
+        [SerializeField] private UnitLoadoutAsset loadout;
+        public UnitLoadoutAsset Loadout
+        {
+            get => loadout;
+            set => loadout = value;
+        }
         
         // TODO: unit load out data 로 이동
         public Fraction fraction;
@@ -80,23 +85,23 @@ namespace Scenes.Battle.Feature.Units
         /// UnitGenerator에 의해 소환되었을 때 호출된다.
         /// 성급/스탯/상태를 초기 세팅한다.
         /// </summary>
-        /// <param name="unitLoadOutData">유닛 설정 데이터.</param>
+        /// <param name="unitLoadout">유닛 설정 데이터.</param>
         /// <param name="star">초기 성급. 마켓 등장 시 결정된다.</param>
-        public void SetSpawn(UnitLoadOutData unitLoadOutData, int star = 1)
+        public void SetSpawn(UnitLoadoutAsset unitLoadout, int star = 1)
         {
-            UnitLoadOutData = unitLoadOutData;
-            StatSheet.Init(unitLoadOutData.Stats, star);
+            Loadout = unitLoadout;
+            StatSheet.Init(unitLoadout.Stats, star);
             healthBar.SetStarGrade(StatSheet.Star);
 
             // 역할군 아이콘을 체력바에 세팅한다. 역할군이 없는 유닛(소환술사·침략자)은 아이콘이 비워진다.
-            var roleGroup = unitLoadOutData.Unit.RoleGroup;
+            var roleGroup = unitLoadout.Unit.RoleGroup;
             healthBar.SetRoleGroupIcon(roleGroup != null ? roleGroup.Icon : null);
 
-            OnSpawn(unitLoadOutData);
+            OnSpawn(unitLoadout);
             OnSpawnEvent?.Invoke(this);
         }
 
-        protected virtual void OnSpawn(UnitLoadOutData unitLoadOutData)
+        protected virtual void OnSpawn(UnitLoadoutAsset unitLoadout)
         {
             
         }

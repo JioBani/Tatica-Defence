@@ -9,8 +9,8 @@ namespace Scenes.Battle.Feature.Markets
 {
     public class MarketUnitRoller
     {
-        private List<UnitLoadOutData> _unitList;
-        private Dictionary<int, List<UnitLoadOutData>> _unitListByCost;
+        private List<UnitLoadoutAsset> _unitList;
+        private Dictionary<int, List<UnitLoadoutAsset>> _unitListByCost;
 
         /// <summary>배치 상한 레벨별 성급 등장 확률 설정.</summary>
         private readonly StarProbabilityConfig _starProbabilityConfig;
@@ -24,12 +24,12 @@ namespace Scenes.Battle.Feature.Markets
 
         public Dictionary<int, float> ProbabilityByCost => _probabilityByCost;
 
-        public MarketUnitRoller(List<UnitLoadOutData> appearedUnitList, StarProbabilityConfig starProbabilityConfig)
+        public MarketUnitRoller(List<UnitLoadoutAsset> appearedUnitList, StarProbabilityConfig starProbabilityConfig)
         {
             _unitList = appearedUnitList;
             _starProbabilityConfig = starProbabilityConfig;
 
-            _unitListByCost = new Dictionary<int, List<UnitLoadOutData>>();
+            _unitListByCost = new Dictionary<int, List<UnitLoadoutAsset>>();
 
             foreach (var unit in _unitList)
             {
@@ -41,7 +41,7 @@ namespace Scenes.Battle.Feature.Markets
                 }
                 else
                 {
-                    _unitListByCost[cost] = new List<UnitLoadOutData>() { unit };
+                    _unitListByCost[cost] = new List<UnitLoadoutAsset>() { unit };
                 }
             }
         }

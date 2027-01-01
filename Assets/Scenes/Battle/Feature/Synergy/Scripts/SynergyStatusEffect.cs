@@ -16,7 +16,7 @@ namespace Scenes.Battle.Feature.Synergy
     /// </summary>
     public abstract class SynergyStatusEffect : StatusEffect
     {
-        protected SynergyStatusEffect(StatusEffectDefinitionData definition) : base(definition) { }
+        protected SynergyStatusEffect(StatusEffectAsset definition) : base(definition) { }
     }
 
     /// <summary>
@@ -27,9 +27,9 @@ namespace Scenes.Battle.Feature.Synergy
     public abstract class SynergyStatusEffect<TContext> : SynergyStatusEffect
         where TContext : SynergyStatusEffectContext
     {
-        protected SynergyStatusEffect(StatusEffectDefinitionData definition) : base(definition) { }
+        protected SynergyStatusEffect(StatusEffectAsset definition) : base(definition) { }
         /// <summary>이 효과가 속한 시너지 정의 데이터.</summary>
-        protected SynergyDefinitionData Definition { get; private set; }
+        protected SynergyAsset Definition { get; private set; }
 
         /// <summary>이 시너지의 카운트·티어 상태.</summary>
         protected SynergyActivation Activation { get; private set; }

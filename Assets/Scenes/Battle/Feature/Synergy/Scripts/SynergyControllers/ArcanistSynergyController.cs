@@ -18,14 +18,14 @@ namespace Scenes.Battle.Feature.Synergy.SynergyControllers
     /// </summary>
     public class ArcanistSynergyController : SynergyController
     {
-        private readonly StatusEffectDefinitionData _spellPowerEffectDefinition;
+        private readonly StatusEffectAsset _spellPowerEffectDefinition;
 
         /// <summary>비시너지 Defender와 부여된 SpellPowerEffect 인스턴스의 매핑.</summary>
         private readonly Dictionary<Defender, ArcanistSpellPowerEffect> _appliedNonSynergyDefenders = new();
 
         public ArcanistSynergyController(
             SynergyActivation activation,
-            StatusEffectDefinitionData spellPowerEffectDefinition)
+            StatusEffectAsset spellPowerEffectDefinition)
             : base(activation)
         {
             _spellPowerEffectDefinition = spellPowerEffectDefinition;

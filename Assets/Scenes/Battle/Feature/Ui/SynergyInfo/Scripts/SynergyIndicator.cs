@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Common.Data.Synergies;
-using Common.Scripts.GlobalEventBus;
-using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Synergy;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,8 +9,8 @@ namespace Scenes.Battle.Feature.Ui.SynergyInfo
 {
     /// <summary>
     /// 시너지 인디케이터 1개의 UI를 담당한다.
-    /// 바인딩된 SynergyActivation의 아이콘과 티어 도트 fillAmount를 표시하고,
-    /// 시너지 재계산 이벤트 수신 시 갱신한다.
+    /// 바인딩된 SynergyActivation의 아이콘과 티어 도트 fillAmount를 표시한다.
+    /// 재계산 이벤트는 직접 구독하지 않고 SynergyListPanel이 Refresh를 호출한다.
     /// </summary>
     public class SynergyIndicator : MonoBehaviour
     {
@@ -29,7 +27,7 @@ namespace Scenes.Battle.Feature.Ui.SynergyInfo
         private SynergyActivation _activation;
 
         /// <summary>비율 계산 서비스.</summary>
-        private readonly SynergyIndicatorService _service = new();
+        private readonly SynergyIndicatorRatioCalculator _ratioCalculator = new();
 
         /// <summary>클릭 시 바인딩된 SynergyActivation을 전달한다.</summary>
         public event Action<SynergyActivation> OnClicked;
@@ -58,30 +56,19 @@ namespace Scenes.Battle.Feature.Ui.SynergyInfo
                 tierDots[i].SetActive(i < tierCount);
             }
 
-            RefreshDisplay();
-
-            GlobalEventBus.Subscribe<OnSynergyRecalculatedEventDto>(HandleSynergyRecalculated);
+            Refresh();
         }
 
-        /// <summary>티어 도트의 inner 너비 비율을 현재 카운트에 따라 갱신한다.</summary>
-        private void RefreshDisplay()
+        /// <summary>티어 도트의 inner 너비 비율을 현재 카운트에 따라 갱신한다. Bind한 뒤에만 호출한다.</summary>
+        public void Refresh()
         {
             IReadOnlyList<SynergyTier> tiers = _activation.Definition.Tiers;
-            float[] ratios = _service.CalculateRatios(tiers, _activation.Count, _innerRects.Length);
+            float[] ratios = _ratioCalculator.CalculateRatios(tiers, _activation.Count, _innerRects.Length);
 
             for (int i = 0; i < ratios.Length; i++)
             {
                 // inner의 anchorMax.x를 비율로 설정하여 너비를 조정한다
                 _innerRects[i].anchorMax = new Vector2(ratios[i], _innerRects[i].anchorMax.y);
-            }
-        }
-
-        /// <summary>시너지 재계산 이벤트 수신 시 UI를 갱신한다.</summary>
-        private void HandleSynergyRecalculated(OnSynergyRecalculatedEventDto dto)
-        {
-            if (dto.Activation == _activation)
-            {
-                RefreshDisplay();
             }
         }
 
@@ -98,7 +85,11 @@ namespace Scenes.Battle.Feature.Ui.SynergyInfo
 
         private void OnDestroy()
         {
-            GlobalEventBus.Unsubscribe<OnSynergyRecalculatedEventDto>(HandleSynergyRecalculated);
+            // 씬 언로드 시 버튼이 먼저 파괴될 수 있다.
+            if (button != null)
+            {
+                button.onClick.RemoveListener(HandleClick);
+            }
         }
     }
 }

@@ -1,6 +1,6 @@
 namespace Common.Data.Synergies
 {
-    /// <summary>시너지 고유 식별자. SynergyDefinitionData와 SynergyStatusEffectFactory에서 사용.</summary>
+    /// <summary>시너지 고유 식별자. SynergyAsset와 SynergyStatusEffectFactory에서 사용.</summary>
     public enum SynergyId
     {
         None = 0,

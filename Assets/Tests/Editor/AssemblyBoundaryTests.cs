@@ -1,0 +1,282 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text.RegularExpressions;
+using Newtonsoft.Json.Linq;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.Compilation;
+using CompiledAssembly = UnityEditor.Compilation.Assembly;
+
+namespace Tatica.Tests.Editor
+{
+    /// <summary>
+    /// 이관한 파일의 어셈블리 소속과 참조 방향을 검사한다.
+    /// asmref가 빠진 파일도 찾도록 소속은 경로에서 먼저 계산한 뒤 Unity의 실제 컴파일 목록과 대조한다.
+    /// </summary>
+    public class AssemblyBoundaryTests
+    {
+        private const string Values = "Tatica.Battle.Values";
+        private const string Contracts = "Tatica.Battle.Contracts";
+        private const string Domain = "Tatica.Battle.Domain";
+        private const string Application = "Tatica.Battle.Application";
+        private const string DomainTests = "Tatica.Battle.Domain.Tests";
+
+        private static readonly string[] PureAssemblies = { Values, Contracts, Domain, Application };
+
+        // 기존 코드가 Assembly-CSharp에 남아 있는 동안만 허용한다. Domain은 예외에 넣지 않는다.
+        private static readonly string[] AutoReferencedAssemblies = { Values, Contracts, Application };
+
+        // 연결하는 유닛·공격 타입이 이관될 때까지 기본 어셈블리에 둔다. 새 파일이 함께 허용되지 않도록 파일마다 적는다.
+        private static readonly string[] DefaultAssemblyEffectFiles =
+        {
+            "Assets/Game/Battle/Effects/Infrastructure/ActionStateHookBinder.cs",
+            "Assets/Game/Battle/Effects/Infrastructure/AttackHitHookBinder.cs",
+            "Assets/Game/Battle/Effects/Infrastructure/IOnActionStateChangedHook.cs",
+            "Assets/Game/Battle/Effects/Infrastructure/IOnAttackHitHook.cs",
+            "Assets/Game/Battle/Effects/Infrastructure/OnActionStateChangedHookProvider.cs",
+            "Assets/Game/Battle/Effects/Infrastructure/OnAttackHitHookProvider.cs",
+        };
+
+        private static readonly string[] TestFrameworkAssemblies = { "UnityEngine.TestRunner", "UnityEditor.TestRunner" };
+
+        private static readonly Dictionary<string, string[]> AllowedReferences = new Dictionary<string, string[]>
+        {
+            [Values] = new string[0],
+            [Contracts] = new[] { Values },
+            [Domain] = new[] { Values },
+            [Application] = new[] { Domain, Contracts, Values },
+            [DomainTests] = new[] { Domain, Values },
+        };
+
+        [TestCase(AssembliesType.Editor)]
+        [TestCase(AssembliesType.PlayerWithoutTestAssemblies)]
+        public void SourceFiles_MigratedFolders_BelongToExpectedAssembly(AssembliesType type)
+        {
+            Dictionary<string, string> actualOwners = CompilationPipeline.GetAssemblies(type)
+                .SelectMany(assembly => assembly.sourceFiles.Select(path => (path: path.Replace('\\', '/'), assembly.name)))
+                .ToDictionary(source => source.path, source => source.name);
+            string[] files = FindFiles("Assets/Game", "*.cs")
+                .Concat(FindFiles("Assets/Tests/Editor", "*.cs").Where(path => FindExpectedOwner(path) != null))
+                .ToArray();
+            Assert.That(files, Is.Not.Empty);
+
+            var violations = new List<string>();
+            foreach (string path in files)
+            {
+                string expected = FindExpectedOwner(path);
+                actualOwners.TryGetValue(path, out string actual);
+                if (expected == null)
+                {
+                    violations.Add($"{path}: 경로에 맞는 소속 규칙이 없음, 실제 {actual ?? "없음"}");
+                    continue;
+                }
+
+                // 테스트 어셈블리는 플레이어에 들어가지 않아야 한다.
+                if (expected == DomainTests && type != AssembliesType.Editor)
+                {
+                    expected = null;
+                }
+                if (actual != expected)
+                {
+                    violations.Add($"{path}: 예상 {expected ?? "없음"}, 실제 {actual ?? "없음"}");
+                }
+            }
+
+            // 다른 폴더의 파일이 경계 어셈블리에 섞인 경우도 찾는다.
+            violations.AddRange(actualOwners
+                .Where(source => AllowedReferences.ContainsKey(source.Value) && !files.Contains(source.Key))
+                .Select(source => $"{source.Key}: 이관 폴더 밖의 파일이 {source.Value}에 포함됨"));
+
+            Assert.That(violations, Is.Empty, string.Join(Environment.NewLine, violations));
+        }
+
+        [TestCase(AssembliesType.Editor)]
+        [TestCase(AssembliesType.PlayerWithoutTestAssemblies)]
+        public void References_BoundaryAssemblies_FollowAllowedDirection(AssembliesType type)
+        {
+            CompiledAssembly[] assemblies = CompilationPipeline.GetAssemblies(type);
+            var violations = new List<string>();
+
+            foreach (CompiledAssembly assembly in assemblies)
+            {
+                string[] references = assembly.assemblyReferences.Select(reference => reference.name).ToArray();
+                if (AllowedReferences.TryGetValue(assembly.name, out string[] allowed))
+                {
+                    IEnumerable<string> expected = assembly.name == DomainTests
+                        ? allowed.Concat(TestFrameworkAssemblies)
+                        : allowed;
+                    violations.AddRange(references.Except(expected)
+                        .Select(reference => $"{assembly.name} → {reference}"));
+                }
+                else
+                {
+                    // 기본 어셈블리는 임시로 자동 참조를 연 대상만 볼 수 있다.
+                    violations.AddRange(references.Where(AllowedReferences.ContainsKey)
+                        .Except(AutoReferencedAssemblies)
+                        .Select(reference => $"{assembly.name} → {reference}"));
+                }
+
+                if (PureAssemblies.Contains(assembly.name))
+                {
+                    violations.AddRange(assembly.compiledAssemblyReferences.Where(IsEngineOrPlugin)
+                        .Select(path => $"{assembly.name} → {path}"));
+                }
+            }
+
+            string[] names = assemblies.Select(assembly => assembly.name).ToArray();
+            Assert.That(PureAssemblies, Is.SubsetOf(names), "컴파일 목록에 없는 경계 어셈블리가 있다.");
+            Assert.That(names.Contains(DomainTests), Is.EqualTo(type == AssembliesType.Editor));
+            Assert.That(violations, Is.Empty, string.Join(Environment.NewLine, violations));
+        }
+
+        /// <summary>참조 설정과 별개로 실제 DLL이 쓰는 어셈블리를 확인한다.</summary>
+        [Test]
+        public void CompiledCode_PureAssemblies_UsesOnlyAllowedAssemblies([ValueSource(nameof(PureAssemblies))] string name)
+        {
+            string[] unexpected = Load(name).GetReferencedAssemblies()
+                .Select(reference => reference.Name)
+                .Where(reference => reference != "netstandard" && reference != "mscorlib"
+                    && reference != "System" && !reference.StartsWith("System.", StringComparison.Ordinal))
+                .Except(AllowedReferences[name])
+                .ToArray();
+
+            Assert.That(unexpected, Is.Empty);
+        }
+
+        [Test]
+        public void PublicSurface_Application_DoesNotExposeDomainTypes()
+        {
+            const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance
+                | BindingFlags.Static | BindingFlags.DeclaredOnly;
+            var exposed = new List<string>();
+
+            foreach (Type type in Load(Application).GetExportedTypes())
+            {
+                Add(type, "상속·계약", type.GetInterfaces().Append(type.BaseType));
+                foreach (MethodBase method in type.GetMembers(flags).OfType<MethodBase>()
+                    .Where(method => method.IsPublic || method.IsFamily || method.IsFamilyOrAssembly))
+                {
+                    Add(type, method.Name, method.GetParameters().Select(parameter => parameter.ParameterType));
+                    if (method is MethodInfo function)
+                    {
+                        Add(type, method.Name, new[] { function.ReturnType });
+                    }
+                }
+                foreach (FieldInfo field in type.GetFields(flags)
+                    .Where(field => field.IsPublic || field.IsFamily || field.IsFamilyOrAssembly))
+                {
+                    Add(type, field.Name, new[] { field.FieldType });
+                }
+            }
+
+            Assert.That(exposed, Is.Empty, string.Join(Environment.NewLine, exposed));
+
+            void Add(Type owner, string member, IEnumerable<Type> types)
+            {
+                exposed.AddRange(types.Where(type => type != null).SelectMany(Flatten)
+                    .Where(type => type.Assembly.GetName().Name == Domain)
+                    .Select(type => $"{owner.FullName}.{member}: {type.FullName}"));
+            }
+        }
+
+        [Test]
+        public void Settings_AssemblyDefinitions_MatchBoundaryRules()
+        {
+            string[] definitions = FindFiles("Assets", "*.asmdef").ToArray();
+            Assert.That(definitions, Is.EquivalentTo(AllowedReferences.Keys
+                .Select(name => $"Assets/Game/Assemblies/{name}/{name}.asmdef")));
+
+            foreach (string path in definitions)
+            {
+                JObject settings = JObject.Parse(File.ReadAllText(path));
+                string name = Path.GetFileNameWithoutExtension(path);
+                bool isPure = PureAssemblies.Contains(name);
+
+                Assert.That((string)settings["name"], Is.EqualTo(name), path);
+                Assert.That((bool)settings["noEngineReferences"], Is.True, path + ": 엔진 참조");
+                Assert.That((bool)settings["overrideReferences"], Is.True, path + ": 플러그인 직접 지정");
+                Assert.That((bool)settings["autoReferenced"], Is.EqualTo(AutoReferencedAssemblies.Contains(name)), path + ": 자동 참조");
+                Assert.That(settings["precompiledReferences"].Values<string>(),
+                    Is.EqualTo(isPure ? new string[0] : new[] { "nunit.framework.dll" }), path + ": 플러그인");
+                Assert.That(settings["includePlatforms"].Values<string>(),
+                    Is.EqualTo(isPure ? new string[0] : new[] { "Editor" }), path + ": 플랫폼");
+
+                foreach (string reference in settings["references"].Values<string>())
+                {
+                    AssertResolvableGuid(path, reference);
+                }
+            }
+
+            foreach (string path in FindFiles("Assets", "*.asmref"))
+            {
+                AssertResolvableGuid(path, (string)JObject.Parse(File.ReadAllText(path))["reference"]);
+            }
+        }
+
+        private static string FindExpectedOwner(string path)
+        {
+            if (Regex.IsMatch(path, "^Assets/Tests/Editor/Battle/[^/]+/Domain/"))
+            {
+                return DomainTests;
+            }
+
+            // 배치 칸은 기존 드래그 타입을 상속하고 HUD 큐는 기존 화면이 사용하므로 그 의존성이 이관될 때까지 기본 어셈블리에 둔다.
+            if (path.StartsWith("Assets/Game/Battle/Deployment/Presentation/", StringComparison.Ordinal)
+                || path.StartsWith("Assets/Game/Battle/Hud/Presentation/", StringComparison.Ordinal)
+                || DefaultAssemblyEffectFiles.Contains(path))
+            {
+                return "Assembly-CSharp";
+            }
+
+            Match layer = Regex.Match(path, "^Assets/Game/Battle/[^/]+/(Domain|Application)/(Contracts/)?");
+            if (!layer.Success)
+            {
+                return null;
+            }
+
+            bool isContract = layer.Groups[2].Success;
+            return layer.Groups[1].Value == "Domain"
+                ? isContract ? Values : Domain
+                : isContract ? Contracts : Application;
+        }
+
+        private static IEnumerable<string> FindFiles(string root, string pattern)
+        {
+            return Directory.GetFiles(root, pattern, SearchOption.AllDirectories)
+                .Select(path => path.Replace('\\', '/'));
+        }
+
+        private static bool IsEngineOrPlugin(string path)
+        {
+            string project = Path.GetFullPath(".") + Path.DirectorySeparatorChar;
+            string file = Path.GetFileName(path);
+            return file.StartsWith("UnityEngine", StringComparison.Ordinal)
+                || file.StartsWith("UnityEditor", StringComparison.Ordinal)
+                || Path.GetFullPath(path).StartsWith(project, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static IEnumerable<Type> Flatten(Type type)
+        {
+            if (type.HasElementType)
+            {
+                return Flatten(type.GetElementType());
+            }
+            return type.IsGenericType ? type.GetGenericArguments().SelectMany(Flatten).Append(type) : new[] { type };
+        }
+
+        private static System.Reflection.Assembly Load(string name)
+        {
+            return AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name == name);
+        }
+
+        private static void AssertResolvableGuid(string path, string reference)
+        {
+            Assert.That(reference, Does.StartWith("GUID:"), path);
+            Assert.That(AssetDatabase.GUIDToAssetPath(reference.Substring("GUID:".Length)),
+                Does.EndWith(".asmdef"), $"{path}: {reference}");
+        }
+    }
+}

@@ -37,7 +37,7 @@ namespace Scenes.Battle.Feature.Rounds
     public readonly struct NextWaveAggressorGroup
     {
         /// <summary>침략자 종류(프리뷰 썸네일·아이콘의 원천).</summary>
-        public readonly UnitLoadOutData Aggressor;
+        public readonly UnitLoadoutAsset Aggressor;
 
         /// <summary>성급.</summary>
         public readonly int Star;
@@ -45,7 +45,7 @@ namespace Scenes.Battle.Feature.Rounds
         /// <summary>이 그룹의 등장 수량.</summary>
         public readonly int Count;
 
-        public NextWaveAggressorGroup(UnitLoadOutData aggressor, int star, int count)
+        public NextWaveAggressorGroup(UnitLoadoutAsset aggressor, int star, int count)
         {
             // 침략자 종류가 없는 그룹은 프리뷰가 표시할 원천이 없어 성립할 수 없다(외부 생성 경로의 불가능 상태 차단).
             if (aggressor == null)

@@ -122,7 +122,7 @@ namespace Scenes.Battle.Feature.Ui.StatInfoPanel
         /// </summary>
         private void SyncDisplay()
         {
-            var definition = _currentUnit.UnitLoadOutData.Unit;
+            var definition = _currentUnit.Loadout.Unit;
             nameText.text = definition.DisplayName;
             // 일러스트 미설정(침략자 등 아트 미확정)은 상시 케이스 — 아이콘으로 폴백해 빈 사진 슬롯을 피한다.
             // (illustrationImage는 preserveAspect로 왜곡 없이 렌더. 정식 일러스트가 채워지면 자동 승급.)
@@ -132,12 +132,12 @@ namespace Scenes.Battle.Feature.Ui.StatInfoPanel
             UpdateReinforcement(_currentUnit.StatSheet.Reinforcement);
 
             BindStats(_currentUnit.StatSheet);
-            BindSkill(_currentUnit.UnitLoadOutData.Skill);
+            BindSkill(_currentUnit.Loadout.Skill);
         }
 
         /// <summary>선택된 유닛의 스킬 정보를 스킬 섹션에 표시한다. SyncDisplay에서 호출된다.</summary>
         /// <param name="skill">현재 유닛의 스킬 정의. 스킬이 없는 유닛이면 null.</param>
-        private void BindSkill(SkillDefinitionData skill)
+        private void BindSkill(SkillAsset skill)
         {
             // 스킬 없는 유닛(평타 딜러·단순 침략자 등)은 정상 케이스이므로 섹션을 숨긴다.
             if (skill == null)

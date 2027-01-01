@@ -13,7 +13,7 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
     /// </summary>
     public class BruiserSynergyStatusEffect : SynergyStatusEffect<SynergyStatusEffectContext>
     {
-        public BruiserSynergyStatusEffect(StatusEffectDefinitionData definition) : base(definition) { }
+        public BruiserSynergyStatusEffect(StatusEffectAsset definition) : base(definition) { }
         private const string HealthPercentKey = "healthPercent";
 
         protected override void OnSynergyActivated(SynergyTier tier)

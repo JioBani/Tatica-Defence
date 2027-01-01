@@ -31,8 +31,8 @@ namespace Tests.Editor
         private VisualElement _root;
         private Button _closeButton;
 
-        private SynergyDefinitionData _defA;
-        private SynergyDefinitionData _defB;
+        private SynergyAsset _defA;
+        private SynergyAsset _defB;
         private SynergyActivation _activationA;
         private SynergyActivation _activationB;
 
@@ -65,8 +65,8 @@ namespace Tests.Editor
                 "HandleCloseButton", BindingFlags.Instance | BindingFlags.NonPublic);
             _closeButton.clicked += () => handleClose.Invoke(_panel, null);
 
-            _defA = ScriptableObject.CreateInstance<SynergyDefinitionData>();
-            _defB = ScriptableObject.CreateInstance<SynergyDefinitionData>();
+            _defA = ScriptableObject.CreateInstance<SynergyAsset>();
+            _defB = ScriptableObject.CreateInstance<SynergyAsset>();
             _activationA = new SynergyActivation(_defA);
             _activationB = new SynergyActivation(_defB);
         }

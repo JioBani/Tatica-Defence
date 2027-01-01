@@ -12,8 +12,8 @@ namespace Scenes.Battle.Feature.Markets
     /// </summary>
     public class DefenderSlot : MonoBehaviour
     {
-        private MarketManager _marketManager;
-        [SerializeField] private DefenderManager defenderManager;
+        private SummonCoordinator _summonCoordinator;
+        [SerializeField] private SummonedUnitRoster summonedUnitRoster;
 
         [SerializeField] private Image image;
         [SerializeField] private TextMeshProUGUI purchasedText;
@@ -29,43 +29,43 @@ namespace Scenes.Battle.Feature.Markets
         public int Index => index;
 
         /// <summary>현재 슬롯에 장착된 마켓 데이터 (유닛 + 성급).</summary>
-        private MarketDefenderSlot _slotData;
+        private MarketDefenderSlot _offer;
         private bool IsPurchased { get; set; } = false;
 
         private void Awake()
         {
-            _marketManager = MarketManager.Instance;
+            _summonCoordinator = SummonCoordinator.Instance;
         }
 
         private void OnEnable()
         {
-            _marketManager.OnSlotRerolled += OnSlotRerolled;
+            _summonCoordinator.OnSlotRerolled += OnSlotRerolled;
         }
 
         private void OnDisable()
         {
-            _marketManager.OnSlotRerolled -= OnSlotRerolled;
+            _summonCoordinator.OnSlotRerolled -= OnSlotRerolled;
         }
 
         private void OnSlotRerolled(List<MarketDefenderSlot> slotList)
         {
             // 자신의 슬롯 번호에 해당하는 데이터 장착
-            SetSlotData(slotList[index]);
+            SetOffer(slotList[index]);
         }
 
-        private void SetSlotData(MarketDefenderSlot slotData)
+        private void SetOffer(MarketDefenderSlot offer)
         {
-            _slotData = slotData;
-            image.sprite = slotData.UnitLoadOutData.Unit.Illustration;
-            starText.text = new string('★', slotData.Star);
-            manaText.text = slotData.UnitLoadOutData.GetCostByStar(slotData.Star).ToString();
-            SetRoleGroupIcon(slotData.UnitLoadOutData.Unit);
+            _offer = offer;
+            image.sprite = offer.Loadout.Unit.Illustration;
+            starText.text = new string('★', offer.Star);
+            manaText.text = offer.Loadout.GetCostByStar(offer.Star).ToString();
+            SetRoleGroupIcon(offer.Loadout.Unit);
             IsPurchased = false;
             ActivateImage();
         }
 
         /// <summary>카드 오른쪽 위에 소환수 종류의 역할군 아이콘을 표시한다. 소환 카드는 소환수 전용이므로 역할군이 없으면 데이터 누락이다.</summary>
-        private void SetRoleGroupIcon(UnitDefinitionData unit)
+        private void SetRoleGroupIcon(UnitAsset unit)
         {
             if (roleGroupIcon == null)
             {
@@ -75,7 +75,7 @@ namespace Scenes.Battle.Feature.Markets
             else if (unit.RoleGroup == null)
             {
                 // 소환수인데 역할군 미설정 — 데이터 누락이므로 단서를 남기고 빈 슬롯으로 둔다.
-                Debug.LogWarning($"[DefenderSlot] 소환수 '{unit.DisplayName}'에 역할군이 설정되지 않았습니다. UnitDefinitionData.RoleGroup을 확인하세요.");
+                Debug.LogWarning($"[DefenderSlot] 소환수 '{unit.DisplayName}'에 역할군이 설정되지 않았습니다. UnitAsset.RoleGroup을 확인하세요.");
                 roleGroupIcon.sprite = null;
                 roleGroupIcon.enabled = false;
             }
@@ -97,7 +97,7 @@ namespace Scenes.Battle.Feature.Markets
 
         private void Purchase()
         {
-            IsPurchased = MarketManager.Instance.BuyDefender(_slotData);
+            IsPurchased = SummonCoordinator.Instance.BuyDefender(_offer);
 
             if (IsPurchased)
             {

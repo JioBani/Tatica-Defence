@@ -165,7 +165,7 @@ MonoBehaviour:
   healthBar: {fileID: 7462381018984893806}
   actionStateController: {fileID: 5538008670736061362}
   statusEffectController: {fileID: 5603581091359493616}
-  UnitLoadOutData: {fileID: 0}
+  loadout: {fileID: 0}
   fraction: 0
   draggable: {fileID: 9132227213633644993}
 --- !u!114 &674961399463421444

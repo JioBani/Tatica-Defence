@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────
 // FusionGroupDetector: 동일 소환수 합성 그룹을 탐지하는 순수 로직 클래스.
-// Unity 의존 없이 테스트 가능하다. DefenderFusionManager에서 사용한다.
+// Unity 의존 없이 테스트 가능하다. FusionCoordinator에서 사용한다.
 // 그룹 탐지만 담당하며, 승급 대상 선정(위치 기반)은 Manager에서 처리한다.
 // ─────────────────────────────────────────────
 using System.Collections.Generic;
@@ -11,7 +11,7 @@ namespace Scenes.Battle.Feature.Fusion
     /// <summary>합성 후보 데이터. Defender에서 추출하여 전달한다.</summary>
     public readonly struct FusionCandidate
     {
-        /// <summary>UnitDefinitionData.ID</summary>
+        /// <summary>UnitAsset.ID</summary>
         public readonly int UnitDefinitionId;
 
         /// <summary>현재 성급</summary>

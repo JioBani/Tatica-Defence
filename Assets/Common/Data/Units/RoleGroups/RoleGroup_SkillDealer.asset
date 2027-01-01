@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e0b3f233fb2a8a547863836cb931b56d, type: 3}
   m_Name: RoleGroup_SkillDealer
-  m_EditorClassIdentifier: Assembly-CSharp::Common.Data.Units.RoleGroups.RoleGroupDefinitionData
+  m_EditorClassIdentifier: Assembly-CSharp::Common.Data.Units.RoleGroups.RoleGroupAsset
   roleGroup: 3
   displayName: "\uC2A4\uD0AC \uB51C\uB7EC"
   icon: {fileID: 21300000, guid: dd10efb9b1041b04ea82f931ca0df9f0, type: 3}

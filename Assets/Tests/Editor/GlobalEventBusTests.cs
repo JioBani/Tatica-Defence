@@ -98,6 +98,30 @@ namespace Tests.Editor
         }
 
         [Test]
+        public void Dispose_RepeatedCall_EndsOnlyItsOwnSubscription()
+        {
+            int callCount = 0;
+            void Handler(TestEvent evt) => callCount++;
+            System.IDisposable first = GlobalEventBus.Subscribe<TestEvent>(Handler);
+            first.Dispose();
+            System.IDisposable second = GlobalEventBus.Subscribe<TestEvent>(Handler);
+
+            try
+            {
+                first.Dispose();
+                GlobalEventBus.Publish(new TestEvent(1));
+                Assert.AreEqual(1, callCount);
+            }
+            finally
+            {
+                second.Dispose();
+            }
+
+            GlobalEventBus.Publish(new TestEvent(1));
+            Assert.AreEqual(1, callCount);
+        }
+
+        [Test]
         public void Unsubscribe_NonExistentHandler_DoesNotThrow()
         {
             void Handler(TestEvent evt) { }

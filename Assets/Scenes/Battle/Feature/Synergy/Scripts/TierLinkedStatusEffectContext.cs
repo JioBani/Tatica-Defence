@@ -14,14 +14,14 @@ namespace Scenes.Battle.Feature.Synergy
         public SynergyActivation Activation { get; }
 
         /// <summary>이 시너지의 정의 데이터. 티어별 상수 접근용.</summary>
-        public SynergyDefinitionData Definition { get; }
+        public SynergyAsset Definition { get; }
 
         /// <summary>SE가 적용된 대상 유닛. StatSheet 접근 등에 사용.</summary>
         public Units.Unit Unit { get; }
 
         public TierLinkedStatusEffectContext(
             SynergyActivation activation,
-            SynergyDefinitionData definition,
+            SynergyAsset definition,
             Units.Unit unit)
         {
             Activation = activation;

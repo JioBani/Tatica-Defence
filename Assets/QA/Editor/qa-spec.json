@@ -99,7 +99,7 @@
                   "lane": { "type": "integer", "description": "전장 그리드 레인(0~3, placement=BattleArea일 때). GridPosition.lane 컨벤션과 동일(월드 Y 오름차순)." },
                   "column": { "type": "integer", "description": "전장 그리드 열(0~7, placement=BattleArea일 때). GridPosition.column 컨벤션과 동일(월드 X 오름차순, 왼쪽=0)." }
                 },
-                "$note": "전장 격자 확인됨(4 레인 x 8 열 = 32 DefenderSideSell). QA가 드롭존 월드좌표를 정렬해 (lane,column)에 매핑. 코드에 1급 격자 타입은 없으나 씬 배치가 규칙 격자."
+                "$note": "전장 격자 확인됨(4 레인 x 8 열 = 32 DeploymentCell). QA가 드롭존 월드좌표를 정렬해 (lane,column)에 매핑. 코드에 1급 격자 타입은 없으나 씬 배치가 규칙 격자."
               },
               "synergies": {
                 "type": "array",
@@ -231,10 +231,10 @@
         },
         "required": ["lane", "column"]
       },
-      "PhaseType": {
+      "RoundPhase": {
         "type": "string",
         "enum": ["Maintenance", "Ready", "Combat", "End", "RoundLose", "BattleWin", "BattleLose"],
-        "description": "라운드 페이즈(RoundManager 상태머신). Maintenance=정비(소환·배치·합성·리롤), Ready=전투시작 후 3초 카운트다운, Combat=전투 진행, End=라운드 승리 처리(다음 정비로), RoundLose=라운드 패배(같은 라운드 재도전), BattleWin=전장 전체 승리, BattleLose=전장 전체 패배."
+        "description": "라운드 페이즈(RoundCoordinator 상태머신). Maintenance=정비(소환·배치·합성·리롤), Ready=전투시작 후 3초 카운트다운, Combat=전투 진행, End=라운드 승리 처리(다음 정비로), RoundLose=라운드 패배(같은 라운드 재도전), BattleWin=전장 전체 승리, BattleLose=전장 전체 패배."
       },
       "Condition": {
         "description": "RunUntil 대기 조건(닫힌 판별 유니온). type으로 종류 구분. 전부 '호출 시점 기준선 이후 새로 발생한 엣지'에 반응한다 — 이미 충족된 상태로 재호출해도 즉시 반응하지 않고 다음 사건을 기다린다(재무장 안전). 게임이 스스로·빠르게 일으켜 놓치기 쉬운 순간(페이즈 전환·전투 중 죽음)만 대상이며, 내 행동의 결과(합성·마나·시너지)는 관측 커맨드로 현재 상태를 보면 되므로 조건에 없다.",
@@ -243,7 +243,7 @@
           {
             "properties": {
               "type": { "const": "phaseEntered", "description": "지정 페이즈로 새로 진입하는 순간." },
-              "phase": { "$ref": "#/schemas/input/PhaseType" }
+              "phase": { "$ref": "#/schemas/input/RoundPhase" }
             },
             "required": ["type", "phase"],
             "additionalProperties": false
@@ -251,7 +251,7 @@
           {
             "properties": {
               "type": { "const": "phaseExited", "description": "지정 페이즈에서 벗어나는 순간(다음이 무엇이든). 예: phaseExited(Combat)=전투 끝." },
-              "phase": { "$ref": "#/schemas/input/PhaseType" }
+              "phase": { "$ref": "#/schemas/input/RoundPhase" }
             },
             "required": ["type", "phase"],
             "additionalProperties": false

@@ -9,7 +9,11 @@ namespace Common.Scripts.GlobalEventBus
     {
         private static readonly Dictionary<Type, Delegate> Handlers = new();
 
-        public static void Subscribe<T>(Action<T> handler) where T : struct, IGameEvent
+        /// <summary>
+        /// 구독하고 그 구독만 끝내는 핸들을 돌려준다. 소유자는 수명이 끝날 때 핸들을 Dispose한다.
+        /// 핸들을 쓰지 않는 기존 호출자는 같은 핸들러로 Unsubscribe를 호출한다.
+        /// </summary>
+        public static IDisposable Subscribe<T>(Action<T> handler) where T : struct, IGameEvent
         {
             var type = typeof(T);
             if (Handlers.TryGetValue(type, out var existing))
@@ -20,6 +24,8 @@ namespace Common.Scripts.GlobalEventBus
             {
                 Handlers[type] = handler;
             }
+
+            return new Subscription<T>(handler);
         }
 
         public static void Unsubscribe<T>(Action<T> handler) where T : struct, IGameEvent
@@ -43,6 +49,27 @@ namespace Common.Scripts.GlobalEventBus
             if (Handlers.TryGetValue(type, out var existing))
             {
                 ((Action<T>)existing)?.Invoke(evt);
+            }
+        }
+
+        private sealed class Subscription<T> : IDisposable where T : struct, IGameEvent
+        {
+            private Action<T> _handler;
+
+            public Subscription(Action<T> handler)
+            {
+                _handler = handler;
+            }
+
+            public void Dispose()
+            {
+                // 두 번 해제해도 같은 핸들러로 새로 만든 구독을 지우지 않게 한다.
+                Action<T> handler = _handler;
+                _handler = null;
+                if (handler != null)
+                {
+                    Unsubscribe(handler);
+                }
             }
         }
     }

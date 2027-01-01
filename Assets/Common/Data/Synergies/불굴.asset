@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bfff47fe2eb6499479a15eac2f531dd4, type: 3}
   m_Name: "\uBD88\uAD74"
-  m_EditorClassIdentifier: Assembly-CSharp::Common.Data.Synergies.SynergyDefinitionData
+  m_EditorClassIdentifier: Assembly-CSharp::Common.Data.Synergies.SynergyAsset
   id: 10
   displayName: "\uBD88\uAD74"
   description: 

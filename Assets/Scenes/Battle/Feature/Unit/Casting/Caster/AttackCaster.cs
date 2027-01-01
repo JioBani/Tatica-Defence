@@ -71,8 +71,8 @@ namespace Scenes.Battle.Feature.Unit.Skills.Caster
         //TODO: 동적 스탯 변경을 적용하기
         private void SetStats(Units.Unit unit)
         {
-            _circleCollider2D.radius = unit.UnitLoadOutData.Stats.GetStat(UnitStatKind.AttackRange, 0);
-            attackSpeed = unit.UnitLoadOutData.Stats.GetStat(UnitStatKind.AttackSpeed, 0);
+            _circleCollider2D.radius = unit.Loadout.Stats.GetStat(UnitStatKind.AttackRange, 0);
+            attackSpeed = unit.Loadout.Stats.GetStat(UnitStatKind.AttackSpeed, 0);
             
             _attackRepeater?.Dispose();
             _attackRepeater = new DynamicRepeater(

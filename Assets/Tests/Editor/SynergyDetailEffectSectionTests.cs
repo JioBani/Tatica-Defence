@@ -19,7 +19,7 @@ namespace Tests.Editor
     ///
     /// 픽스처 전략:
     /// - sectionRoot VisualElement 를 수동 구성 (synergy-name / synergy-description / tier-list 명명 자식).
-    /// - SynergyDefinitionData private 필드 리플렉션 주입.
+    /// - SynergyAsset private 필드 리플렉션 주입.
     /// - SynergyTier struct private 필드 박싱 후 리플렉션 주입.
     /// - SynergyActivation.Recalculate(int) 로 ActiveTier 를 자연스럽게 유도하여 RxValue OnChange 발화.
     /// </summary>
@@ -397,7 +397,7 @@ namespace Tests.Editor
             string description,
             (int tier, int required, SerializableDictionary<string, float> consts)[] tiers)
         {
-            SynergyDefinitionData def = ScriptableObject.CreateInstance<SynergyDefinitionData>();
+            SynergyAsset def = ScriptableObject.CreateInstance<SynergyAsset>();
             _createdAssets.Add(def);
 
             SetPrivateField(def, "displayName", displayName);

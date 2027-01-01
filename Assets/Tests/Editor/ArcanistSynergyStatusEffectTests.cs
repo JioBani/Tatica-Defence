@@ -15,7 +15,7 @@ namespace Tests.Editor
     /// </summary>
     public class ArcanistSynergyStatusEffectTests
     {
-        private SynergyDefinitionData _definition;
+        private SynergyAsset _definition;
         private SynergyActivation _activation;
         private Unit _unit;
         private GameObject _gameObject;
@@ -27,7 +27,7 @@ namespace Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            _definition = ScriptableObject.CreateInstance<SynergyDefinitionData>();
+            _definition = ScriptableObject.CreateInstance<SynergyAsset>();
             var constants1 = new SerializableDictionary<string, float>();
             constants1["arcanistSpellPower"] = Tier1ArcanistSpellPower;
             var constants2 = new SerializableDictionary<string, float>();
@@ -129,9 +129,9 @@ namespace Tests.Editor
             return (SynergyTier)boxed;
         }
 
-        private static void SetTiers(SynergyDefinitionData definition, List<SynergyTier> tiers)
+        private static void SetTiers(SynergyAsset definition, List<SynergyTier> tiers)
         {
-            var tiersField = typeof(SynergyDefinitionData)
+            var tiersField = typeof(SynergyAsset)
                 .GetField("tiers", BindingFlags.NonPublic | BindingFlags.Instance);
             tiersField.SetValue(definition, tiers);
         }

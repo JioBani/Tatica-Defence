@@ -28,7 +28,7 @@ UnitBase.controller (Base AnimatorController, 1개)
 ├── 기반: UnitBase.controller
 └── placeholder 클립을 실제 .anim 클립으로 교체
 
-UnitDefinitionData (SO)
+UnitAsset (SO)
 └── animatorByStars[] → 성급별 OverrideController 참조
 ```
 
@@ -80,9 +80,9 @@ animator.speed = clipLength / targetDuration
 
 성급별 비주얼이 다른 경우, 성급마다 별도의 OverrideController를 생성한다.
 
-### 4. UnitDefinitionData SO에 연결
+### 4. UnitAsset SO에 연결
 
-해당 유닛의 UnitDefinitionData SO를 열고, **애니메이션** 섹션의 `animatorByStars`에 할당:
+해당 유닛의 UnitAsset SO를 열고, **애니메이션** 섹션의 `animatorByStars`에 할당:
 
 ```
 [0] — (미사용, 비워둠)
