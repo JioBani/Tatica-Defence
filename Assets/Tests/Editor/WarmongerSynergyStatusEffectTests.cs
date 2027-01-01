@@ -6,6 +6,8 @@ using NUnit.Framework;
 using Scenes.Battle.Feature.Synergy;
 using Scenes.Battle.Feature.Synergy.SynergyEffects;
 using Scenes.Battle.Feature.Units;
+using Tatica.Content.Units;
+using Tatica.Tests.Editor.Battle.Units;
 using UnityEngine;
 
 namespace Tests.Editor
@@ -53,9 +55,8 @@ namespace Tests.Editor
 
             _gameObject = new GameObject("TestUnit");
             _unit = _gameObject.AddComponent<StubUnit>();
-            _unit.StatSheet.MaxHealth.SetBaseValue(BaseMaxHealth);
-            _unit.StatSheet.Defense.SetBaseValue(BaseDamageReduction);
-            _unit.StatSheet.SetCurrentHealth(BaseMaxHealth);
+            _unit.StatSheet.Initialize(TestStatTables.Create(
+                (UnitStatKind.MaxHealth, BaseMaxHealth), (UnitStatKind.Defense, BaseDamageReduction)));
         }
 
         [TearDown]
@@ -81,7 +82,7 @@ namespace Tests.Editor
         [Test]
         public void OnSynergyActivated_LowHealth_AppliesLowReduction()
         {
-            _unit.StatSheet.SetCurrentHealth(BaseMaxHealth * 0.3f);
+            _unit.StatSheet.TakeDamage(BaseMaxHealth * 0.7f);
             _activation.Recalculate(2);
             var effect = CreateAndApplyEffect();
 
@@ -96,7 +97,7 @@ namespace Tests.Editor
             _activation.Recalculate(2);
             var effect = CreateAndApplyEffect();
 
-            _unit.StatSheet.SetCurrentHealth(BaseMaxHealth * 0.4f);
+            _unit.StatSheet.TakeDamage(BaseMaxHealth * 0.6f);
 
             Assert.AreEqual(Tier1LowReduction, _unit.StatSheet.Defense.CurrentValue, 0.01f);
         }
@@ -106,11 +107,11 @@ namespace Tests.Editor
         [Test]
         public void OnHealthChanged_CrossesAbove50Percent_SwitchesToHighReduction()
         {
-            _unit.StatSheet.SetCurrentHealth(BaseMaxHealth * 0.3f);
+            _unit.StatSheet.TakeDamage(BaseMaxHealth * 0.7f);
             _activation.Recalculate(2);
             var effect = CreateAndApplyEffect();
 
-            _unit.StatSheet.SetCurrentHealth(BaseMaxHealth * 0.6f);
+            _unit.StatSheet.Heal(BaseMaxHealth * 0.3f);
 
             Assert.AreEqual(Tier1HighReduction, _unit.StatSheet.Defense.CurrentValue, 0.01f);
         }
@@ -123,7 +124,7 @@ namespace Tests.Editor
             _activation.Recalculate(2);
             var effect = CreateAndApplyEffect();
 
-            _unit.StatSheet.SetCurrentHealth(BaseMaxHealth * 0.7f);
+            _unit.StatSheet.TakeDamage(BaseMaxHealth * 0.3f);
 
             Assert.AreEqual(Tier1HighReduction, _unit.StatSheet.Defense.CurrentValue, 0.01f);
         }

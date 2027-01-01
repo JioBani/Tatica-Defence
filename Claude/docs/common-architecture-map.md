@@ -201,8 +201,8 @@ Inspector 확장 및 에디터 유틸리티. 런타임에는 사용되지 않는
 
 | 클래스 | 역할 | 경로 |
 |--------|------|------|
-| InspectorHintAttribute | 필드 라벨/힌트 표시 속성 (Right / Below 배치) | Common/Scripts/InspectorHint/InspectorHintAttribute.cs |
-| InspectorHintDrawer | InspectorHintAttribute 에디터 드로어 | Common/Scripts/InspectorHint/InspectorHintDrawer.cs |
+| InspectorHintAttribute | 필드 라벨/힌트 표시 속성 (Right / Below 배치) | Assets/Game/Content/Infrastructure/InspectorHintAttribute.cs |
+| InspectorHintDrawer | InspectorHintAttribute 에디터 드로어 | Common/Scripts/InspectorHint/Editor/InspectorHintDrawer.cs |
 | InspectorDescriptionAttribute | 컴포넌트 Inspector 최상단 설명 박스 표시 속성 | Common/Scripts/InspectorDescriptionAttribute/InspectorDescriptionAttribute.cs |
 | UniversalInspectorDescriptionEditor | InspectorDescriptionAttribute 범용 에디터 드로어 | Common/Scripts/InspectorDescriptionAttribute/UniversalInspectorDescriptionEditor.cs |
 | SpritePreviewAttribute | Inspector 스프라이트 미리보기 속성 (높이 설정 가능) | Common/Scripts/SpritePreview/SpritePreviewAttribute.cs |
@@ -219,7 +219,8 @@ Inspector 확장 및 에디터 유틸리티. 런타임에는 사용되지 않는
 
 | 카테고리 | 주요 클래스 | 경로 |
 |----------|------------|------|
-| 유닛 정의 | UnitAsset, UnitStatTableAsset, UnitLoadoutAsset | Common/Data/Units/ |
+| 유닛 정의 | UnitAsset, UnitLoadoutAsset | Common/Data/Units/ |
+| 성급별 능력치 | UnitStatTableAsset, UnitStatTable, StarValues | Assets/Game/Content/Units/ |
 | 스킬 정의 | SkillAsset, SkillCoefficient, SkillCoefficientMap, StatScaling | Common/Data/Skills/ |
 | 데미지 | DamageType | Common/Data/Damage/ |
 | 시너지 | SynergyAsset, SynergyTier, SynergyType | Common/Data/Synergies/ |

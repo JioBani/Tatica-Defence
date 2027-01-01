@@ -7,9 +7,9 @@ using Common.Data.StatusEffects;
 using Common.Data.Synergies;
 using Common.Scripts.BubbleMessage;
 using Scenes.Battle.Feature.Unit.Defenders;
-using Scenes.Battle.Feature.Units.UnitStats;
 using Tatica.Battle.Effects.Infrastructure;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Content.Units;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Synergy.SynergyEffects
@@ -27,6 +27,7 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
         private const float HealthThreshold = 0.5f;
 
         private readonly SummonedUnitRoster _summonedUnitRoster;
+        private readonly StatModifierSource _modifierSource = new();
 
         private float _lowReduction;
         private float _highReduction;
@@ -52,7 +53,6 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
         protected override void OnSynergyTierChanged(SynergyTier newTier)
         {
             CacheTierValues(newTier);
-            RemoveModifier();
             ApplyModifier();
         }
 
@@ -88,7 +88,6 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
 
             if (wasAbove != _isAboveThreshold)
             {
-                RemoveModifier();
                 ApplyModifier();
             }
         }
@@ -101,20 +100,20 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
             ApplyModifier();
         }
 
-        /// <summary>현재 임계값에 맞는 방어력 수정자를 추가한다.</summary>
+        /// <summary>현재 임계값에 맞는 방어력 수정자로 바꾼다.</summary>
         private void ApplyModifier()
         {
             // 받는 피해 감소 스탯 제거(10종 정정)로, 생존하는 경감성 스탯인 방어력에 의탁한다.
             // 방어력은 합연산(Additive) 모드로, Flat 수정자 값이 방어 비율로 직접 합산된다.
             float value = _isAboveThreshold ? _highReduction : _lowReduction;
-            _unit.StatSheet.Defense.AddModifier(
-                new StatModifier(this, StatModifierType.Flat, value));
+            _unit.StatSheet.SetModifier(
+                UnitStatKind.Defense, _modifierSource, StatModifierType.Flat, value);
         }
 
         /// <summary>이 SSE가 추가한 수정자를 모두 제거한다.</summary>
         private void RemoveModifier()
         {
-            _unit.StatSheet.Defense.RemoveModifiersBySource(this);
+            _unit.StatSheet.RemoveModifiers(_modifierSource);
         }
 
         /// <summary>다른 전쟁기계 Defender를 최대 체력의 healPercent만큼 회복시킨다.</summary>
@@ -130,7 +129,7 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
 
                 var statSheet = defender.StatSheet;
                 float healAmount = statSheet.MaxHealth.CurrentValue * _healPercent;
-                statSheet.SetCurrentHealth(statSheet.Health.Value + healAmount);
+                statSheet.Heal(healAmount);
 
                 BubbleMessageSpawner.Instance.SpawnAtWorld(
                     $"+{healAmount:F0}",

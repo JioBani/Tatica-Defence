@@ -58,6 +58,9 @@ namespace Scenes.Battle.Feature.Units.Attackers
             _circleCollider2D.radius = unit.StatSheet.AttackRange.CurrentValue;
             attackSpeed = unit.StatSheet.AttackSpeed.CurrentValue;
 
+            // 풀에서 다시 나온 유닛이면 이전 스폰의 구독이 남아 있다.
+            unit.StatSheet.AttackRange.OnChange -= OnAttackRangeChanged;
+            unit.StatSheet.AttackSpeed.OnChange -= OnAttackSpeedChanged;
             unit.StatSheet.AttackRange.OnChange += OnAttackRangeChanged;
             unit.StatSheet.AttackSpeed.OnChange += OnAttackSpeedChanged;
 

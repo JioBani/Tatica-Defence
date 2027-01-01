@@ -4,7 +4,8 @@
 // ─────────────────────────────────────────────
 using Common.Data.StatusEffects;
 using Common.Data.Synergies;
-using Scenes.Battle.Feature.Units.UnitStats;
+using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Content.Units;
 
 namespace Scenes.Battle.Feature.Synergy.SynergyEffects
 {
@@ -17,6 +18,8 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
         public ArcanistSynergyStatusEffect(StatusEffectAsset definition) : base(definition) { }
         private const string ArcanistSpellPowerKey = "arcanistSpellPower";
 
+        private readonly StatModifierSource _modifierSource = new();
+
         protected override void OnSynergyActivated(SynergyTier tier)
         {
             ApplyModifier(tier);
@@ -24,7 +27,6 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
 
         protected override void OnSynergyTierChanged(SynergyTier newTier)
         {
-            RemoveModifier();
             ApplyModifier(newTier);
         }
 
@@ -39,20 +41,25 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
             RemoveModifier();
         }
 
-        /// <summary>티어 상수에서 arcanistSpellPower를 읽어 공격력에 Flat 수정자를 추가한다.</summary>
+        /// <summary>티어 상수에서 arcanistSpellPower를 읽어 공격력의 Flat 수정자로 설정한다. 값이 없는 티어면 수정자를 걷는다.</summary>
         private void ApplyModifier(SynergyTier tier)
         {
             float? spellPower = tier.Get(ArcanistSpellPowerKey);
-            if (!spellPower.HasValue) return;
-
-            SynergyContext.Unit.StatSheet.Attack.AddModifier(
-                new StatModifier(this, StatModifierType.Flat, spellPower.Value));
+            if (spellPower.HasValue)
+            {
+                SynergyContext.Unit.StatSheet.SetModifier(
+                    UnitStatKind.Attack, _modifierSource, StatModifierType.Flat, spellPower.Value);
+            }
+            else
+            {
+                RemoveModifier();
+            }
         }
 
         /// <summary>이 SSE가 추가한 수정자를 모두 제거한다.</summary>
         private void RemoveModifier()
         {
-            SynergyContext.Unit.StatSheet.Attack.RemoveModifiersBySource(this);
+            SynergyContext.Unit.StatSheet.RemoveModifiers(_modifierSource);
         }
     }
 }

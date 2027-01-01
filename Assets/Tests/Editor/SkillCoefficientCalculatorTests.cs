@@ -1,8 +1,9 @@
 using Common.Data.Skills;
-using Common.Data.Units.UnitStatsByLevel;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Units.Damage;
-using Scenes.Battle.Feature.Units.UnitStats.UnitStatSheets;
+using Tatica.Battle.Units.Application;
+using Tatica.Content.Units;
+using Tatica.Tests.Editor.Battle.Units;
 
 namespace Tests.Editor
 {
@@ -14,9 +15,8 @@ namespace Tests.Editor
         public void SetUp()
         {
             _statSheet = new UnitStatSheet();
-            _statSheet.Attack.SetBaseValue(100f);
-            _statSheet.MaxHealth.SetBaseValue(50f);
-            _statSheet.AttackSpeed.SetBaseValue(1.2f);
+            _statSheet.Initialize(TestStatTables.Create(
+                (UnitStatKind.Attack, 100f), (UnitStatKind.MaxHealth, 50f), (UnitStatKind.AttackSpeed, 1.2f)));
         }
 
         [Test]
@@ -83,23 +83,21 @@ namespace Tests.Editor
         }
 
         [Test]
-        public void InvalidStatKind_SkipsNullStat()
+        public void InvalidStatKind_Throws()
         {
-            // Get()이 null을 반환하는 잘못된 statKind는 무시
-            // 20 + (100 * 2.0) = 220 (잘못된 스탯은 건너뜀)
+            // 결번(2)을 가리키는 스킬이 피해가 줄어든 채로 나가지 않게 한다.
             var coefficient = new SkillCoefficient
             {
                 baseValue = 20f,
                 scalings = new[]
                 {
-                    new StatScaling { statKind = (UnitStatKind)999, coefficient = 5.0f },
+                    new StatScaling { statKind = (UnitStatKind)2,coefficient = 5.0f },
                     new StatScaling { statKind = UnitStatKind.Attack, coefficient = 2.0f }
                 }
             };
 
-            float result = SkillCoefficientCalculator.Calculate(coefficient, _statSheet);
-
-            Assert.AreEqual(220f, result);
+            Assert.Throws<System.ArgumentOutOfRangeException>(
+                () => SkillCoefficientCalculator.Calculate(coefficient, _statSheet));
         }
     }
 }

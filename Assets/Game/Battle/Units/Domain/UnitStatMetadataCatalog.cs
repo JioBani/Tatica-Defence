@@ -1,20 +1,14 @@
-// ─────────────────────────────────────────────
-// UnitStatMetadataCatalog: 능력치 종류별 단위·범위·기본값·합산 방식의 단일 진실.
-// 값 강제(UnitStat)와 표시(UI)가 모두 이 정의를 참조한다.
-// 능력치 범위/단위가 바뀌면 이 Get 의 항목만 고친다.
-// ─────────────────────────────────────────────
 using System;
-using Common.Data.Units.UnitStatsByLevel;
+using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Content.Units;
 
-namespace Scenes.Battle.Feature.Units.UnitStats
+namespace Tatica.Battle.Units.Domain
 {
-    /// <summary>능력치 종류별 메타데이터(단위·범위·기본값·합산 방식)의 단일 진실 카탈로그.</summary>
-    public class UnitStatMetadataCatalog
+    /// <summary>능력치 종류별 단위, 범위와 기본값. 비율은 1을 100%로 적는다.</summary>
+    public static class UnitStatMetadataCatalog
     {
-        /// <summary>능력치 종류에 해당하는 메타데이터를 반환한다.</summary>
-        public UnitStatMetadata Get(UnitStatKind kind)
+        public static UnitStatMetadata Get(UnitStatKind kind)
         {
-            // 비율(Percent)은 0~1로 저장한다(표시 시 ×100%). 상한 무제한은 PositiveInfinity.
             return kind switch
             {
                 UnitStatKind.MaxHealth                => new UnitStatMetadata(StatUnit.Integer, 1f, float.PositiveInfinity, 1f),
@@ -27,8 +21,7 @@ namespace Scenes.Battle.Feature.Units.UnitStats
                 UnitStatKind.CriticalDamageMultiplier => new UnitStatMetadata(StatUnit.Multiplier, 1f, float.PositiveInfinity, 1.5f),
                 UnitStatKind.CooldownReduction        => new UnitStatMetadata(StatUnit.Percent, 0f, 0.9f, 0f),
                 UnitStatKind.DamageDealtIncrease      => new UnitStatMetadata(StatUnit.Percent, 0f, float.PositiveInfinity, 0f),
-                _ => throw new ArgumentOutOfRangeException(nameof(kind), kind,
-                        "[UnitStatMetadataCatalog] 정의되지 않은 UnitStatKind 입니다. 10종 메타데이터를 모두 정의해야 합니다.")
+                _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "단위와 범위를 정의하지 않은 능력치다.")
             };
         }
     }

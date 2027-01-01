@@ -1,5 +1,5 @@
-using Common.Data.Units.UnitStatsByLevel;
-using Scenes.Battle.Feature.Units.UnitStats;
+using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Content.Units;
 
 namespace Scenes.Battle.Feature.Ui.StatInfoPanel
 {

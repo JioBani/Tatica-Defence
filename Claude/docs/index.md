@@ -94,7 +94,7 @@
 | `Castable` / `Executable` / `SkillCast` | 스킬 | `Assets/Scenes/Battle/Feature/Unit/Casting/`, `.../Skills/Scripts/Skills/` | 이관 전 능동 행동·효과·스킬 기반 클래스 |
 | `SkillFactory.CreateSkill` / `SkillCaster.ResetCooldown` | 스킬 | `Assets/Scenes/Battle/Feature/Unit/Skills/Scripts/` | 스킬 인스턴스 생성·쿨다운 초기화 |
 | `UnitActionProgress` | 행동 상태 | `Assets/Game/Battle/Units/Domain/UnitActionProgress.cs` | 체력/타겟/페이즈 입력으로 다음 행동 상태 판정(MonoBehaviour 없이) |
-| `UnitStat` / `UnitStatSheet` | 유닛 공통 | `Assets/Scenes/Battle/Feature/Unit/Unit/UnitStats/` | 출처 귀속 수정자 부여/회수, 능력치 조회, 체력·성급·강화(`AddModifier`·`Get`·`RecoverFullHealth`·`UpgradeStar`) |
+| `IUnitStats` / `UnitStatSheet` | 유닛 공통 | `Assets/Game/Battle/Units/Application/` | 능력치와 체력 조회, 출처별 수정, 피해·회복, 승급·강화 |
 | `UnitGenerator.Generate*` | 유닛 공통 | `Assets/Scenes/Battle/Feature/Unit/Unit/UnitGenerator.cs` | 종류별 유닛 인스턴스 풀 스폰 |
 | `SynergyController` (추상) | 시너지 | `Assets/Scenes/Battle/Feature/Synergy/Scripts/SynergyController.cs` | 이관 전 시너지 기반 클래스와 팩토리 연결 |
 | `SynergyStatusEffect<T>` / `TierLinkedStatusEffect<T>` | 시너지 | `Assets/Scenes/Battle/Feature/Synergy/Scripts/` | 시너지 소속/비소속 효과 작성 시 상속 |

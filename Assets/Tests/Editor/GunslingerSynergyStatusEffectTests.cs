@@ -7,6 +7,8 @@ using Scenes.Battle.Feature.Synergy;
 using Scenes.Battle.Feature.Synergy.SynergyEffects;
 using Scenes.Battle.Feature.Units;
 using Scenes.Battle.Feature.Units.Attackables;
+using Tatica.Content.Units;
+using Tatica.Tests.Editor.Battle.Units;
 using UnityEngine;
 
 namespace Tests.Editor
@@ -50,7 +52,7 @@ namespace Tests.Editor
 
             _gameObject = new GameObject("TestUnit");
             _unit = _gameObject.AddComponent<StubUnit>();
-            _unit.StatSheet.Attack.SetBaseValue(BaseAttack);
+            _unit.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.Attack, BaseAttack)));
         }
 
         [TearDown]
@@ -184,8 +186,7 @@ namespace Tests.Editor
         {
             var victimGo = new GameObject("Victim");
             var victimUnit = victimGo.AddComponent<StubUnit>();
-            victimUnit.StatSheet.MaxHealth.SetBaseValue(maxHealth);
-            victimUnit.StatSheet.SetCurrentHealth(maxHealth);
+            victimUnit.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, maxHealth)));
             var victim = victimGo.AddComponent<Victim>();
             SetVictimUnit(victim, victimUnit);
             return victim;

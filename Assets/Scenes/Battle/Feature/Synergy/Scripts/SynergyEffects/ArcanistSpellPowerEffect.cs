@@ -6,7 +6,8 @@
 using Common.Data.StatusEffects;
 using Common.Data.Synergies;
 using Common.Scripts.StatusEffect;
-using Scenes.Battle.Feature.Units.UnitStats;
+using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Content.Units;
 
 namespace Scenes.Battle.Feature.Synergy.SynergyEffects
 {
@@ -20,6 +21,8 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
         public ArcanistSpellPowerEffect(StatusEffectAsset definition) : base(definition) { }
         private const string SpellPowerKey = "spellPower";
 
+        private readonly StatModifierSource _modifierSource = new();
+
         protected override void OnTierActivated(SynergyTier tier)
         {
             ApplyModifier(tier);
@@ -27,7 +30,6 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
 
         protected override void OnTierChanged(SynergyTier newTier)
         {
-            RemoveModifier();
             ApplyModifier(newTier);
         }
 
@@ -42,20 +44,25 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
             RemoveModifier();
         }
 
-        /// <summary>티어 상수에서 spellPower를 읽어 공격력에 Flat 수정자를 추가한다.</summary>
+        /// <summary>티어 상수에서 spellPower를 읽어 공격력의 Flat 수정자로 설정한다. 값이 없는 티어면 수정자를 걷는다.</summary>
         private void ApplyModifier(SynergyTier tier)
         {
             float? spellPower = tier.Get(SpellPowerKey);
-            if (!spellPower.HasValue) return;
-
-            TierContext.Unit.StatSheet.Attack.AddModifier(
-                new StatModifier(this, StatModifierType.Flat, spellPower.Value));
+            if (spellPower.HasValue)
+            {
+                TierContext.Unit.StatSheet.SetModifier(
+                    UnitStatKind.Attack, _modifierSource, StatModifierType.Flat, spellPower.Value);
+            }
+            else
+            {
+                RemoveModifier();
+            }
         }
 
         /// <summary>이 SE가 추가한 수정자를 모두 제거한다.</summary>
         private void RemoveModifier()
         {
-            TierContext.Unit.StatSheet.Attack.RemoveModifiersBySource(this);
+            TierContext.Unit.StatSheet.RemoveModifiers(_modifierSource);
         }
     }
 }

@@ -12,6 +12,8 @@ using Scenes.Battle.Feature.Synergy;
 using Scenes.Battle.Feature.Synergy.SynergyControllers;
 using Scenes.Battle.Feature.Unit.Defenders;
 using Scenes.Battle.Feature.Units;
+using Tatica.Content.Units;
+using Tatica.Tests.Editor.Battle.Units;
 using UnityEngine;
 
 namespace Tests.Editor
@@ -56,11 +58,11 @@ namespace Tests.Editor
 
             _arcanistGo = new GameObject("ArcanistUnit");
             _arcanistDefender = CreateDefenderWithSynergy(_arcanistGo, _definition, unitId: 1);
-            _arcanistDefender.StatSheet.Attack.SetBaseValue(BaseAttack);
+            _arcanistDefender.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.Attack, BaseAttack)));
 
             _nonArcanistGo = new GameObject("NonArcanistUnit");
             _nonArcanistDefender = CreateDefenderWithSynergy(_nonArcanistGo, synergy: null, unitId: 2);
-            _nonArcanistDefender.StatSheet.Attack.SetBaseValue(BaseAttack);
+            _nonArcanistDefender.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.Attack, BaseAttack)));
 
             _controller = new ArcanistSynergyController(_activation, null);
         }

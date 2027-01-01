@@ -28,6 +28,9 @@ namespace Scenes.Battle.Feature.Units
             Initialize(controller);
 
             _attackSpeed = spawnedUnit.StatSheet.AttackSpeed.CurrentValue;
+
+            // 풀에서 다시 나온 유닛이면 이전 스폰의 구독이 남아 있다.
+            spawnedUnit.StatSheet.AttackSpeed.OnChange -= OnAttackSpeedChanged;
             spawnedUnit.StatSheet.AttackSpeed.OnChange += OnAttackSpeedChanged;
             SetTargetDuration(UnitActionState.Attack, 1f / _attackSpeed);
         }

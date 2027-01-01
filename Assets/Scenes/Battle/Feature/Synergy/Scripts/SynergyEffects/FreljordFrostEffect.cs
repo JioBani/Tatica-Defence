@@ -5,7 +5,9 @@
 // ─────────────────────────────────────────────
 using Common.Data.StatusEffects;
 using Common.Scripts.StatusEffect;
-using Scenes.Battle.Feature.Units.UnitStats;
+using Tatica.Battle.Units.Application;
+using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Content.Units;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Synergy.SynergyEffects
@@ -16,9 +18,11 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
     /// </summary>
     public class FreljordFrostEffect : StatusEffect
     {
+        private readonly StatModifierSource _modifierSource = new();
+
         private float _slowPercent;
         private float _remainingTime;
-        private UnitStat _moveSpeed;
+        private UnitStatSheet _statSheet;
 
         public FreljordFrostEffect(StatusEffectAsset definition, float slowPercent, float duration)
             : base(definition)
@@ -30,7 +34,7 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
         public override void OnApply(StatusEffectContext context)
         {
             var frostContext = (FreljordFrostEffectContext)context;
-            _moveSpeed = frostContext.MoveSpeed;
+            _statSheet = frostContext.StatSheet;
             ApplyModifier();
         }
 
@@ -43,7 +47,7 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
 
         public override void OnRemove()
         {
-            _moveSpeed?.RemoveModifiersBySource(this);
+            _statSheet?.RemoveModifiers(_modifierSource);
         }
 
         /// <summary>지속시간을 리셋한다. 동일 공격자의 재적중 시 호출.</summary>
@@ -55,27 +59,26 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
         /// <summary>둔화 수치를 갱신한다. 티어 변경 시 호출.</summary>
         public void UpdateSlowPercent(float newSlowPercent)
         {
-            _moveSpeed?.RemoveModifiersBySource(this);
             _slowPercent = newSlowPercent;
             ApplyModifier();
         }
 
-        /// <summary>MoveSpeed에 둔화 수정자를 추가한다.</summary>
+        /// <summary>MoveSpeed의 둔화 수정자를 현재 수치로 설정한다.</summary>
         private void ApplyModifier()
         {
-            _moveSpeed.AddModifier(new StatModifier(this, StatModifierType.Percent, -_slowPercent));
+            _statSheet.SetModifier(UnitStatKind.MoveSpeed, _modifierSource, StatModifierType.Percent, -_slowPercent);
         }
     }
 
     /// <summary>FreljordFrostEffect Apply 시 전달되는 Context.</summary>
     public class FreljordFrostEffectContext : StatusEffectContext
     {
-        /// <summary>둔화 대상의 MoveSpeed 스탯.</summary>
-        public UnitStat MoveSpeed { get; }
+        /// <summary>둔화 대상의 능력치.</summary>
+        public UnitStatSheet StatSheet { get; }
 
-        public FreljordFrostEffectContext(UnitStat moveSpeed)
+        public FreljordFrostEffectContext(UnitStatSheet statSheet)
         {
-            MoveSpeed = moveSpeed;
+            StatSheet = statSheet;
         }
     }
 }

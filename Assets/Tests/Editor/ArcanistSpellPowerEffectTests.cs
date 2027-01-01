@@ -6,6 +6,8 @@ using NUnit.Framework;
 using Scenes.Battle.Feature.Synergy;
 using Scenes.Battle.Feature.Synergy.SynergyEffects;
 using Scenes.Battle.Feature.Units;
+using Tatica.Content.Units;
+using Tatica.Tests.Editor.Battle.Units;
 using UnityEngine;
 
 namespace Tests.Editor
@@ -43,7 +45,7 @@ namespace Tests.Editor
 
             _gameObject = new GameObject("TestUnit");
             _unit = _gameObject.AddComponent<StubUnit>();
-            _unit.StatSheet.Attack.SetBaseValue(BaseAttack);
+            _unit.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.Attack, BaseAttack)));
         }
 
         [TearDown]

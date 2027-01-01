@@ -1,0 +1,16 @@
+{
+    "name": "Tatica.Content.Unity",
+    "rootNamespace": "",
+    "references": [
+        "GUID:a94c7f25e1d84063b5f72c08d6e3914b"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

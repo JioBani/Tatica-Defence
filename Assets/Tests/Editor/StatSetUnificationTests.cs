@@ -2,12 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using Common.Data.Units.UnitStatsByLevel;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Ui.StatInfoPanel;
-using Scenes.Battle.Feature.Units.UnitStats.UnitStatSheets;
 using Tatica.Battle.Combat.Application;
 using Tatica.Battle.Combat.Infrastructure;
+using Tatica.Battle.Units.Application;
+using Tatica.Content.Units;
+using Tatica.Tests.Editor.Battle.Units;
 
 namespace Tests.Editor
 {
@@ -92,18 +93,7 @@ namespace Tests.Editor
             Assert.That(actualNames, Does.Not.Contain(removedKindName));
         }
 
-        // ── DoD-S4: 유닛 스탯 시트의 보유·조회·순회 집합이 10종과 일치 ──
-
-        /// <summary>DoD-S4: 스탯 시트의 순회(Enumerate)가 10종 능력치 집합과 정확히 일치한다.</summary>
-        [Test]
-        public void Test_S4_SheetEnumeratesExactlyThe10Kinds()
-        {
-            var sheet = new UnitStatSheet();
-
-            var enumeratedKinds = sheet.Enumerate().Select(entry => entry.kind).ToArray();
-
-            Assert.That(enumeratedKinds, Is.EquivalentTo(Enum.GetValues(typeof(UnitStatKind)).Cast<UnitStatKind>()));
-        }
+        // ── DoD-S4: 유닛 스탯 시트의 조회 집합이 10종과 일치 ──
 
         /// <summary>DoD-S4: 스탯 시트가 10종 각각에 대해 조회(Get) 시 능력치를 반환한다.</summary>
         [Test]
@@ -156,7 +146,8 @@ namespace Tests.Editor
             var attacker = MakeAttacker(attack: attackPower);
             var victim = MakeVictim(defense: 0f);
 
-            float result = ResolveAttack(attacker, victim, coefficient: skillCoefficient);
+            float baseDamage = attacker.Attack.CurrentValue * skillCoefficient;
+            float result = CombatResolver.ResolveDamage(DamageInputReader.ReadSkill(attacker, victim, baseDamage), 0f);
 
             // 단일 공격력 100 * 스킬계수 1.5 = 150
             Assert.That(result, Is.EqualTo(150f));
@@ -194,8 +185,8 @@ namespace Tests.Editor
             var attacker = MakeAttacker(
                 attack: attackPower,
                 criticalDamageMultiplier: critMultiplier,
-                damageDealtIncrease: damageDealtIncrease);
-            attacker.CriticalChance.SetBaseValue(1f);
+                damageDealtIncrease: damageDealtIncrease,
+                criticalChance: 1f);
             var victim = MakeVictim(defense: defenseRatio);
 
             float result = ResolveAttack(attacker, victim);
@@ -237,22 +228,24 @@ namespace Tests.Editor
         // ── 헬퍼 ──
 
         /// <summary>가장 낮은 난수로 피해를 확정한다. 치명타 확률이 0이면 치명타가 아니고 그 외에는 치명타다.</summary>
-        private static float ResolveAttack(UnitStatSheet attacker, UnitStatSheet victim, float coefficient = 1f)
+        private static float ResolveAttack(UnitStatSheet attacker, UnitStatSheet victim)
         {
-            return CombatResolver.ResolveDamage(DamageInputReader.ReadAttack(attacker, victim, coefficient), 0f);
+            return CombatResolver.ResolveDamage(DamageInputReader.ReadAttack(attacker, victim), 0f);
         }
 
         /// <summary>지정한 단일 공격력·치명타 배율·피해 증가를 가진 공격자 스탯 시트를 만든다.</summary>
         private static UnitStatSheet MakeAttacker(
             float attack,
             float criticalDamageMultiplier = 1.5f,
-            float damageDealtIncrease = 0f)
+            float damageDealtIncrease = 0f,
+            float criticalChance = 0f)
         {
             var sheet = new UnitStatSheet();
-            sheet.Attack.SetBaseValue(attack);
-            sheet.CriticalChance.SetBaseValue(0f);
-            sheet.CriticalDamageMultiplier.SetBaseValue(criticalDamageMultiplier);
-            sheet.DamageDealtIncrease.SetBaseValue(damageDealtIncrease);
+            sheet.Initialize(TestStatTables.Create(
+                (UnitStatKind.Attack, attack),
+                (UnitStatKind.CriticalChance, criticalChance),
+                (UnitStatKind.CriticalDamageMultiplier, criticalDamageMultiplier),
+                (UnitStatKind.DamageDealtIncrease, damageDealtIncrease)));
             return sheet;
         }
 
@@ -260,7 +253,7 @@ namespace Tests.Editor
         private static UnitStatSheet MakeVictim(float defense)
         {
             var sheet = new UnitStatSheet();
-            sheet.Defense.SetBaseValue(defense);
+            sheet.Initialize(TestStatTables.Create((UnitStatKind.Defense, defense)));
             return sheet;
         }
 

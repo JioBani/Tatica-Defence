@@ -28,9 +28,9 @@
 
 | 클래스 | 역할 | 경로 |
 |--------|------|------|
-| UnitStatSheet | 유닛의 모든 스탯 시트. 성급/강화 변경 시 스탯 업데이트 | Unit/UnitStats/UnitStatSheet.cs |
-| UnitStat | 개별 스탯의 값 및 계산 모드 관리 | Unit/UnitStats/UnitStats.cs |
-| StatModifier | 스탯 수정자 데이터 구조 (Flat/Percent 타입) | Unit/UnitStats/StatModifier.cs |
+| UnitStatSheet | 유닛의 모든 스탯 시트. 성급/강화 변경 시 스탯 업데이트 | Assets/Game/Battle/Units/Application/UnitStatSheet.cs |
+| UnitStat | 개별 능력치와 출처별 수정자 합산 | Assets/Game/Battle/Units/Domain/UnitStat.cs |
+| StatModifier | 스탯 수정자 데이터 구조 (Flat/Percent 타입) | Assets/Game/Battle/Units/Domain/StatModifier.cs |
 
 ### 1.3 데미지 계산
 
@@ -100,7 +100,7 @@
 | 클래스 | 역할 | 경로 |
 |--------|------|------|
 | UnitAsset | 유닛 식별 정보 (ID, 이름, 비용, 아이콘, 시너지 정의) | Common/Data/Units/UnitDefinitions/UnitAsset.cs |
-| UnitStatTableAsset | 성급별 능력치 정의 (체력, 공격력, 방어력 등 13가지) | Common/Data/Units/UnitStatsByLevel/UnitStatTableAsset.cs |
+| UnitStatTableAsset | 성급별 능력치 10종의 제작 원본 | Assets/Game/Content/Units/Infrastructure/UnitStatTableAsset.cs |
 | UnitLoadoutAsset | 유닛 완전 설정 번들 (정의 + 스킬 + 스탯 + 성급별 비용) | Common/Data/Units/UnitLoadOuts/UnitLoadoutAsset.cs |
 | SkillAsset | 스킬 정의 ScriptableObject | Common/Data/Skills/SkillDefinitions/SkillAsset.cs |
 | SkillCoefficient | 스킬 계수 데이터 | Common/Data/Skills/SkillCoefficient.cs |

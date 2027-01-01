@@ -1,5 +1,4 @@
 ﻿using System;
-using Common.Data.Units.UnitStatsByLevel;
 using Common.Scripts.DynamicRepeater;
 using Common.Scripts.StateBase;
 using Scenes.Battle.Feature.Unit.Skills.Castables;
@@ -72,9 +71,9 @@ namespace Scenes.Battle.Feature.Unit.Skills.Caster
         //TODO: 동적 스탯 변경을 적용하기
         private void SetStats(Units.Unit unit)
         {
-            _circleCollider2D.radius = unit.Loadout.Stats.GetStat(UnitStatKind.AttackRange, 0);
-            attackSpeed = unit.Loadout.Stats.GetStat(UnitStatKind.AttackSpeed, 0);
-            
+            _circleCollider2D.radius = unit.StatSheet.AttackRange.CurrentValue;
+            attackSpeed = unit.StatSheet.AttackSpeed.CurrentValue;
+
             _attackRepeater?.Dispose();
             _attackRepeater = new DynamicRepeater(
                 intervalNow: () => TimeSpan.FromSeconds(1 / attackSpeed), 

@@ -23,11 +23,13 @@ namespace Tatica.Tests.Editor
         private const string Domain = "Tatica.Battle.Domain";
         private const string Application = "Tatica.Battle.Application";
         private const string DomainTests = "Tatica.Battle.Domain.Tests";
+        private const string Content = "Tatica.Content";
+        private const string ContentUnity = "Tatica.Content.Unity";
 
-        private static readonly string[] PureAssemblies = { Values, Contracts, Domain, Application };
+        private static readonly string[] PureAssemblies = { Values, Contracts, Domain, Application, Content };
 
         // 기존 코드가 Assembly-CSharp에 남아 있는 동안만 허용한다. Domain은 예외에 넣지 않는다.
-        private static readonly string[] AutoReferencedAssemblies = { Values, Contracts, Application };
+        private static readonly string[] AutoReferencedAssemblies = { Values, Contracts, Application, Content, ContentUnity };
 
         // 연결하는 유닛·공격·능력치 타입이 이관될 때까지 기본 어셈블리에 둔다. 새 파일이 함께 허용되지 않도록 파일마다 적는다.
         private static readonly string[] DefaultAssemblyFiles =
@@ -43,13 +45,18 @@ namespace Tatica.Tests.Editor
 
         private static readonly string[] TestFrameworkAssemblies = { "UnityEngine.TestRunner", "UnityEditor.TestRunner" };
 
+        // 엔진을 참조하는 어셈블리에는 Unity가 설정과 상관없이 붙인다. 실제로 쓰는지는 컴파일된 DLL에서 확인한다.
+        private static readonly string[] ImplicitUnityAssemblies = { "UnityEngine.UI", "UnityEditor.UI" };
+
         private static readonly Dictionary<string, string[]> AllowedReferences = new Dictionary<string, string[]>
         {
             [Values] = new string[0],
-            [Contracts] = new[] { Values },
-            [Domain] = new[] { Values },
-            [Application] = new[] { Domain, Contracts, Values },
-            [DomainTests] = new[] { Domain, Values },
+            [Contracts] = new[] { Values, Content },
+            [Domain] = new[] { Values, Content },
+            [Application] = new[] { Domain, Contracts, Values, Content },
+            [DomainTests] = new[] { Domain, Values, Content },
+            [Content] = new string[0],
+            [ContentUnity] = new[] { Content },
         };
 
         [TestCase(AssembliesType.Editor)]
@@ -106,9 +113,15 @@ namespace Tatica.Tests.Editor
                 string[] references = assembly.assemblyReferences.Select(reference => reference.name).ToArray();
                 if (AllowedReferences.TryGetValue(assembly.name, out string[] allowed))
                 {
-                    IEnumerable<string> expected = assembly.name == DomainTests
-                        ? allowed.Concat(TestFrameworkAssemblies)
-                        : allowed;
+                    IEnumerable<string> expected = allowed;
+                    if (assembly.name == DomainTests)
+                    {
+                        expected = allowed.Concat(TestFrameworkAssemblies);
+                    }
+                    else if (assembly.name == ContentUnity)
+                    {
+                        expected = allowed.Concat(ImplicitUnityAssemblies);
+                    }
                     violations.AddRange(references.Except(expected)
                         .Select(reference => $"{assembly.name} → {reference}"));
                 }
@@ -128,7 +141,7 @@ namespace Tatica.Tests.Editor
             }
 
             string[] names = assemblies.Select(assembly => assembly.name).ToArray();
-            Assert.That(PureAssemblies, Is.SubsetOf(names), "컴파일 목록에 없는 경계 어셈블리가 있다.");
+            Assert.That(PureAssemblies.Append(ContentUnity), Is.SubsetOf(names), "컴파일 목록에 없는 경계 어셈블리가 있다.");
             Assert.That(names.Contains(DomainTests), Is.EqualTo(type == AssembliesType.Editor));
             Assert.That(violations, Is.Empty, string.Join(Environment.NewLine, violations));
         }
@@ -137,11 +150,17 @@ namespace Tatica.Tests.Editor
         [Test]
         public void CompiledCode_PureAssemblies_UsesOnlyAllowedAssemblies([ValueSource(nameof(PureAssemblies))] string name)
         {
-            string[] unexpected = Load(name).GetReferencedAssemblies()
-                .Select(reference => reference.Name)
-                .Where(reference => reference != "netstandard" && reference != "mscorlib"
-                    && reference != "System" && !reference.StartsWith("System.", StringComparison.Ordinal))
-                .Except(AllowedReferences[name])
+            Assert.That(FindUsedAssemblies(name).Except(AllowedReferences[name]), Is.Empty);
+        }
+
+        [Test]
+        public void CompiledCode_ContentUnity_UsesOnlyEngineAndContent()
+        {
+            string[] unexpected = FindUsedAssemblies(ContentUnity)
+                .Except(AllowedReferences[ContentUnity])
+                .Where(reference => reference != "UnityEngine"
+                    && !(reference.StartsWith("UnityEngine.", StringComparison.Ordinal)
+                        && reference.EndsWith("Module", StringComparison.Ordinal)))
                 .ToArray();
 
             Assert.That(unexpected, Is.Empty);
@@ -194,16 +213,16 @@ namespace Tatica.Tests.Editor
             {
                 JObject settings = JObject.Parse(File.ReadAllText(path));
                 string name = Path.GetFileNameWithoutExtension(path);
-                bool isPure = PureAssemblies.Contains(name);
+                bool isTest = name == DomainTests;
 
                 Assert.That((string)settings["name"], Is.EqualTo(name), path);
-                Assert.That((bool)settings["noEngineReferences"], Is.True, path + ": 엔진 참조");
+                Assert.That((bool)settings["noEngineReferences"], Is.EqualTo(name != ContentUnity), path + ": 엔진 참조");
                 Assert.That((bool)settings["overrideReferences"], Is.True, path + ": 플러그인 직접 지정");
                 Assert.That((bool)settings["autoReferenced"], Is.EqualTo(AutoReferencedAssemblies.Contains(name)), path + ": 자동 참조");
                 Assert.That(settings["precompiledReferences"].Values<string>(),
-                    Is.EqualTo(isPure ? new string[0] : new[] { "nunit.framework.dll" }), path + ": 플러그인");
+                    Is.EqualTo(isTest ? new[] { "nunit.framework.dll" } : new string[0]), path + ": 플러그인");
                 Assert.That(settings["includePlatforms"].Values<string>(),
-                    Is.EqualTo(isPure ? new string[0] : new[] { "Editor" }), path + ": 플랫폼");
+                    Is.EqualTo(isTest ? new[] { "Editor" } : new string[0]), path + ": 플랫폼");
 
                 foreach (string reference in settings["references"].Values<string>())
                 {
@@ -224,6 +243,11 @@ namespace Tatica.Tests.Editor
                 return DomainTests;
             }
 
+            if (path.StartsWith("Assets/Game/Content/", StringComparison.Ordinal))
+            {
+                return path.Contains("/Infrastructure/") ? ContentUnity : Content;
+            }
+
             // 배치 칸은 기존 드래그 타입을 상속하고 HUD 큐는 기존 화면이 사용하므로 그 의존성이 이관될 때까지 기본 어셈블리에 둔다.
             if (path.StartsWith("Assets/Game/Battle/Deployment/Presentation/", StringComparison.Ordinal)
                 || path.StartsWith("Assets/Game/Battle/Hud/Presentation/", StringComparison.Ordinal)
@@ -242,6 +266,15 @@ namespace Tatica.Tests.Editor
             return layer.Groups[1].Value == "Domain"
                 ? isContract ? Values : Domain
                 : isContract ? Contracts : Application;
+        }
+
+        /// <summary>DLL이 쓰는 어셈블리 중 기본 라이브러리를 뺀 목록.</summary>
+        private static IEnumerable<string> FindUsedAssemblies(string name)
+        {
+            return Load(name).GetReferencedAssemblies()
+                .Select(reference => reference.Name)
+                .Where(reference => reference != "netstandard" && reference != "mscorlib"
+                    && reference != "System" && !reference.StartsWith("System.", StringComparison.Ordinal));
         }
 
         private static IEnumerable<string> FindFiles(string root, string pattern)

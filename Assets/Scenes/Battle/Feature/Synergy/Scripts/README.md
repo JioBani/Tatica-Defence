@@ -113,18 +113,25 @@ public class NewSynergyStatusEffect : SynergyStatusEffect<SynergyStatusEffectCon
 
     private const string BuffKey = "buffValue"; // SynergyTier.Constants의 키
 
+    private readonly StatModifierSource _modifierSource = new();
+
     protected override void OnSynergyActivated(SynergyTier tier)
     {
         float? value = tier.Get(BuffKey);
-        if (!value.HasValue) return;
-        SynergyContext.Unit.StatSheet.SomeStat.AddModifier(
-            new StatModifier(this, StatModifierType.Flat, value.Value));
+        if (value.HasValue)
+        {
+            SynergyContext.Unit.StatSheet.SetModifier(
+                UnitStatKind.Attack, _modifierSource, StatModifierType.Flat, value.Value);
+        }
+        else
+        {
+            RemoveModifier();
+        }
     }
 
     protected override void OnSynergyTierChanged(SynergyTier newTier)
     {
-        RemoveModifier();
-        OnSynergyActivated(newTier); // 새 티어로 재적용
+        OnSynergyActivated(newTier); // 같은 출처의 수정자를 새 값으로 바꾼다
     }
 
     protected override void OnSynergyDeactivated()
@@ -140,7 +147,7 @@ public class NewSynergyStatusEffect : SynergyStatusEffect<SynergyStatusEffectCon
 
     private void RemoveModifier()
     {
-        SynergyContext.Unit.StatSheet.SomeStat.RemoveModifiersBySource(this);
+        SynergyContext.Unit.StatSheet.RemoveModifiers(_modifierSource);
     }
 }
 ```
@@ -198,17 +205,24 @@ public class NewSubEffect : TierLinkedStatusEffect<TierLinkedStatusEffectContext
 
     private const string BuffKey = "subBuffValue";
 
+    private readonly StatModifierSource _modifierSource = new();
+
     protected override void OnTierActivated(SynergyTier tier)
     {
         float? value = tier.Get(BuffKey);
-        if (!value.HasValue) return;
-        TierContext.Unit.StatSheet.SomeStat.AddModifier(
-            new StatModifier(this, StatModifierType.Flat, value.Value));
+        if (value.HasValue)
+        {
+            TierContext.Unit.StatSheet.SetModifier(
+                UnitStatKind.Attack, _modifierSource, StatModifierType.Flat, value.Value);
+        }
+        else
+        {
+            RemoveModifier();
+        }
     }
 
     protected override void OnTierChanged(SynergyTier newTier)
     {
-        RemoveModifier();
         OnTierActivated(newTier);
     }
 
@@ -225,7 +239,7 @@ public class NewSubEffect : TierLinkedStatusEffect<TierLinkedStatusEffectContext
 
     private void RemoveModifier()
     {
-        TierContext.Unit.StatSheet.SomeStat.RemoveModifiersBySource(this);
+        TierContext.Unit.StatSheet.RemoveModifiers(_modifierSource);
     }
 }
 ```

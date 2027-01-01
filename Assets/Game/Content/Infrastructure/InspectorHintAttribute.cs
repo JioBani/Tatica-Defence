@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Common.Scripts.InspectorHint
+namespace Tatica.Content.Infrastructure
 {
     public enum InspectorHintPlacement
     {

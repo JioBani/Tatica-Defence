@@ -1,7 +1,8 @@
-using Common.Data.Units.UnitStatsByLevel;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Ui.StatInfoPanel;
-using Scenes.Battle.Feature.Units.UnitStats;
+using Tatica.Battle.Units.Application;
+using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Content.Units;
 
 namespace Tests.Editor
 {
@@ -70,8 +71,22 @@ namespace Tests.Editor
         }
 
         // ── FormatStatValue: 단위(StatUnit)별 표기 ──
-        // FormatStatValue 는 stat-unit-range(Task-3)에서 단위(StatUnit) 기반 시그니처로 변경됐다.
-        // 능력치 종류→단위 매핑·표시 정합은 StatUnitRangeTests(DoD-S10)가 별도 검증한다.
+
+        /// <summary>화면은 유닛이 값을 맞출 때 쓰는 단위를 그대로 읽는다.</summary>
+        [TestCase(UnitStatKind.Defense, 0.3f, "30%")]
+        [TestCase(UnitStatKind.CriticalChance, 0.25f, "25%")]
+        [TestCase(UnitStatKind.CooldownReduction, 0.1f, "10%")]
+        [TestCase(UnitStatKind.CriticalDamageMultiplier, 1.5f, "1.5x")]
+        [TestCase(UnitStatKind.AttackRange, 3.5f, "3.50")]
+        [TestCase(UnitStatKind.MoveSpeed, 2f, "2.00")]
+        [TestCase(UnitStatKind.MaxHealth, 1000f, "1000")]
+        [TestCase(UnitStatKind.Attack, 150f, "150")]
+        public void FormatStatValue_UnitOfSheetStat_MatchesKind(UnitStatKind kind, float value, string expected)
+        {
+            StatUnit unit = new UnitStatSheet().Get(kind).Metadata.Unit;
+
+            Assert.That(unit.FormatStatValue(value), Is.EqualTo(expected));
+        }
 
         [Test]
         public void FormatStatValue_Percent_FormatsWithPercentSign()

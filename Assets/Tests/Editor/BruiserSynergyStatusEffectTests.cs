@@ -6,7 +6,8 @@ using NUnit.Framework;
 using Scenes.Battle.Feature.Synergy;
 using Scenes.Battle.Feature.Synergy.SynergyEffects;
 using Scenes.Battle.Feature.Units;
-using Scenes.Battle.Feature.Units.UnitStats.UnitStatSheets;
+using Tatica.Content.Units;
+using Tatica.Tests.Editor.Battle.Units;
 using UnityEngine;
 
 namespace Tests.Editor
@@ -44,7 +45,7 @@ namespace Tests.Editor
 
             _gameObject = new GameObject("TestUnit");
             _unit = _gameObject.AddComponent<StubUnit>();
-            _unit.StatSheet.MaxHealth.SetBaseValue(BaseMaxHealth);
+            _unit.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, BaseMaxHealth)));
         }
 
         [TearDown]
@@ -80,6 +81,19 @@ namespace Tests.Editor
 
             float expected = BaseMaxHealth * (1f + Tier2HealthPercent);
             Assert.AreEqual(expected, _unit.StatSheet.MaxHealth.CurrentValue, 0.01f);
+        }
+
+        [Test]
+        public void OnSynergyTierChanged_FullHealth_KeepsCurrentHealth()
+        {
+            _activation.Recalculate(2);
+            ApplyEffect(new BruiserSynergyStatusEffect(null));
+            _unit.StatSheet.RecoverFullHealth();
+
+            _activation.Recalculate(4);
+
+            // 1티어 수정자를 먼저 걷으면 최대 체력이 100으로 줄어 현재 체력도 깎인다.
+            Assert.That(_unit.StatSheet.Health.Value, Is.EqualTo(125f));
         }
 
         // ── 비활성화 시 수정자 제거 ──

@@ -40,7 +40,13 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
             CacheTierValues(newTier);
 
             foreach (var frostEffect in _activeFrostEffects.Values)
-                frostEffect.UpdateSlowPercent(_slowPercent);
+            {
+                // 끝난 둔화는 목록에 남아 있어도 다시 적용하지 않는다. 적용하면 걷을 시점이 없다.
+                if (!frostEffect.IsExpired)
+                {
+                    frostEffect.UpdateSlowPercent(_slowPercent);
+                }
+            }
         }
 
         protected override void OnSynergyDeactivated()
@@ -67,7 +73,7 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
             }
 
             var frostEffect = new FreljordFrostEffect(Definition.StatusEffectDefinition, _slowPercent, _slowDuration);
-            var frostContext = new FreljordFrostEffectContext(victimUnit.StatSheet.MoveSpeed);
+            var frostContext = new FreljordFrostEffectContext(victimUnit.StatSheet);
             victimUnit.StatusEffectController.Apply(frostEffect, frostContext);
             _activeFrostEffects[victimUnit] = frostEffect;
         }

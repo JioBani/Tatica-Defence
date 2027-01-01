@@ -13,12 +13,6 @@ namespace Tatica.Tests.Editor.Battle.Combat.Domain
         }
 
         [Test]
-        public void Calculate_Coefficient_MultipliesBaseDamage()
-        {
-            Assert.That(Calculate(coefficient: 1.5f), Is.EqualTo(150f));
-        }
-
-        [Test]
         public void Calculate_Critical_AppliesCriticalMultiplierOnlyWhenCritical()
         {
             Assert.That(Calculate(isCritical: true), Is.EqualTo(150f));
@@ -71,14 +65,12 @@ namespace Tatica.Tests.Editor.Battle.Combat.Domain
 
         private static float Calculate(
             float baseDamage = 100f,
-            float coefficient = 1f,
             float defense = 0f,
             float damageDealtIncrease = 0f,
             bool isCritical = false)
         {
             var input = new DamageInput(
                 baseDamage,
-                coefficient,
                 criticalChance: 0f,
                 criticalDamageMultiplier: 1.5f,
                 defense: defense,

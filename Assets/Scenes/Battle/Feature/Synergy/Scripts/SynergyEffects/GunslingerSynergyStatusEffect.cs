@@ -6,8 +6,9 @@ using Common.Data.StatusEffects;
 using Common.Data.Synergies;
 using Common.Scripts.BubbleMessage;
 using Scenes.Battle.Feature.Units.Attackables;
-using Scenes.Battle.Feature.Units.UnitStats;
 using Tatica.Battle.Effects.Infrastructure;
+using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Content.Units;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Synergy.SynergyEffects
@@ -22,6 +23,8 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
         private const string AttackPercentKey = "attackPercent";
         private const string ExtraDamageKey = "extraDamage";
         private const int HitsPerProc = 4;
+
+        private readonly StatModifierSource _modifierSource = new();
 
         private float _attackPercent;
         private float _extraDamage;
@@ -41,7 +44,6 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
         protected override void OnSynergyTierChanged(SynergyTier newTier)
         {
             CacheTierValues(newTier);
-            RemoveModifier();
             ApplyModifier();
         }
 
@@ -84,14 +86,14 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
         /// <summary>공격력에 % 수정자를 적용한다.</summary>
         private void ApplyModifier()
         {
-            _unit.StatSheet.Attack.AddModifier(
-                new StatModifier(this, StatModifierType.Percent, _attackPercent));
+            _unit.StatSheet.SetModifier(
+                UnitStatKind.Attack, _modifierSource, StatModifierType.Percent, _attackPercent);
         }
 
         /// <summary>이 SSE가 추가한 수정자를 모두 제거한다.</summary>
         private void RemoveModifier()
         {
-            _unit.StatSheet.Attack.RemoveModifiersBySource(this);
+            _unit.StatSheet.RemoveModifiers(_modifierSource);
         }
 
         /// <summary>티어 상수를 캐싱한다.</summary>

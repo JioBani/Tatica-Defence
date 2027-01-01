@@ -1,7 +1,7 @@
 ﻿using Common.Data.Skills;
 using Common.Data.Skills.SkillDefinitions;
 using Common.Data.Units.UnitDefinitions;
-using Common.Data.Units.UnitStatsByLevel;
+using Tatica.Content.Units.Infrastructure;
 using UnityEngine;
 
 namespace Common.Data.Units.UnitLoadOuts

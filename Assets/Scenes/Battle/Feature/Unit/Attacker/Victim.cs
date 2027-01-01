@@ -16,7 +16,7 @@ namespace Scenes.Battle.Feature.Units.Attackables
         /// <summary>AttackContext를 받아 피해를 적용하고, 공격자의 적중 이벤트를 발행한다.</summary>
         public void Hit(AttackContext context)
         {
-            unit.StatSheet.SetCurrentHealth(unit.StatSheet.Health.Value - context.Damage);
+            unit.StatSheet.TakeDamage(context.Damage);
             context.Attacker?.NotifyAttackHit(context);
         }
     }

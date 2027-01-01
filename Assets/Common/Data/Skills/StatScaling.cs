@@ -1,5 +1,5 @@
 using System;
-using Common.Data.Units.UnitStatsByLevel;
+using Tatica.Content.Units;
 using UnityEngine;
 
 namespace Common.Data.Skills

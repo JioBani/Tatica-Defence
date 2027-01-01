@@ -14,8 +14,8 @@ using Cysharp.Threading.Tasks;
 using Scenes.Battle.Feature.Events;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using Scenes.Battle.Feature.Units;
-using Scenes.Battle.Feature.Units.UnitStats;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Content.Units;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -36,6 +36,9 @@ namespace Scenes.Battle.Feature.Rounds
 
         /// <summary>엑스트라 라운드 회차별 난이도 배수 산식 서비스.</summary>
         private readonly ExtraRoundDifficultyScaler _difficultyScaler = new();
+
+        /// <summary>난이도 배수로 준 수정자의 출처.</summary>
+        private readonly StatModifierSource _difficultySource = new();
 
         /// <summary>남은 침략자 수 카운트다운의 시작값(웨이브 총량)을 정비 프리뷰와 동일 출처로 계산하는 조립기.</summary>
         private readonly NextWaveCompositionAssembler _compositionAssembler = new();
@@ -295,9 +298,9 @@ namespace Scenes.Battle.Feature.Rounds
                 var extraConfig = RoundCoordinator.Instance.Battlefield.ExtraRounds;
                 float difficultyPercent = _difficultyScaler.GetDifficultyPercent(extraConfig, extraOrdinal);
 
-                // 핵심 위협 능력치(최대 체력·공격력)에 비율 수정자로 배수를 부여한다. 출처는 본 매니저.
-                unit.StatSheet.MaxHealth.AddModifier(new StatModifier(this, StatModifierType.Percent, difficultyPercent));
-                unit.StatSheet.Attack.AddModifier(new StatModifier(this, StatModifierType.Percent, difficultyPercent));
+                // 핵심 위협 능력치(최대 체력·공격력)에 비율 수정자로 배수를 부여한다.
+                unit.StatSheet.SetModifier(UnitStatKind.MaxHealth, _difficultySource, StatModifierType.Percent, difficultyPercent);
+                unit.StatSheet.SetModifier(UnitStatKind.Attack, _difficultySource, StatModifierType.Percent, difficultyPercent);
 
                 // 최대 체력 배수 후, 생성 시 배수 이전 값으로 채워진 현재 체력을 늘어난 최대치에 맞춘다.
                 unit.StatSheet.RecoverFullHealth();

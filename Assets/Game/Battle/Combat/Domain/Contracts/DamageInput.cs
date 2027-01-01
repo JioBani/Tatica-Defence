@@ -5,14 +5,12 @@ namespace Tatica.Battle.Combat.Domain.Contracts
     {
         public DamageInput(
             float baseDamage,
-            float coefficient,
             float criticalChance,
             float criticalDamageMultiplier,
             float defense,
             float damageDealtIncrease)
         {
             BaseDamage = baseDamage;
-            Coefficient = coefficient;
             CriticalChance = criticalChance;
             CriticalDamageMultiplier = criticalDamageMultiplier;
             Defense = defense;
@@ -21,9 +19,6 @@ namespace Tatica.Battle.Combat.Domain.Contracts
 
         /// <summary>일반 공격은 공격력, 스킬은 스킬이 계산한 기초 피해다.</summary>
         public float BaseDamage { get; }
-
-        /// <summary>기초 피해에 곱하는 계수.</summary>
-        public float Coefficient { get; }
 
         public float CriticalChance { get; }
 

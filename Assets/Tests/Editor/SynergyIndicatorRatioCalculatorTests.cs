@@ -44,6 +44,8 @@ using Scenes.Battle.Feature.Synergy.SynergyControllers;
 using Scenes.Battle.Feature.Ui.SynergyInfo;
 using Scenes.Battle.Feature.Unit.Defenders;
 using Scenes.Battle.Feature.Units;
+using Tatica.Content.Units;
+using Tatica.Tests.Editor.Battle.Units;
 using UnityEngine;
 
 namespace Tests.Editor
@@ -262,15 +264,15 @@ namespace Tests.Editor
 
             _go1 = new GameObject("Unit1");
             _defender1 = CreateDefenderWithSynergy(_go1, _definition, unitId: 1);
-            _defender1.StatSheet.MaxHealth.SetBaseValue(100f);
+            _defender1.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, 100f)));
 
             _go2 = new GameObject("Unit2");
             _defender2 = CreateDefenderWithSynergy(_go2, _definition, unitId: 2);
-            _defender2.StatSheet.MaxHealth.SetBaseValue(100f);
+            _defender2.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, 100f)));
 
             _goNonSynergy = new GameObject("NonSynergyUnit");
             _nonSynergyDefender = CreateDefenderWithSynergy(_goNonSynergy, synergy: null, unitId: 3);
-            _nonSynergyDefender.StatSheet.MaxHealth.SetBaseValue(100f);
+            _nonSynergyDefender.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, 100f)));
 
             _controller = new BruiserSynergyController(_activation);
 

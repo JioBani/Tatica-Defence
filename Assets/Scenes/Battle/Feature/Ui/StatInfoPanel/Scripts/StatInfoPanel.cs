@@ -1,11 +1,10 @@
 using System.Collections.Generic;
 using Common.Data.Skills.SkillDefinitions;
-using Common.Data.Units.UnitStatsByLevel;
 using Common.Scripts.GlobalEventBus;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Units;
-using Scenes.Battle.Feature.Units.UnitStats;
-using Scenes.Battle.Feature.Units.UnitStats.UnitStatSheets;
+using Tatica.Battle.Units.Application.Contracts;
+using Tatica.Content.Units;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -210,7 +209,7 @@ namespace Scenes.Battle.Feature.Ui.StatInfoPanel
             _rectTransform.anchoredPosition = pos;
         }
 
-        private void BindStats(UnitStatSheet statSheet)
+        private void BindStats(IUnitStats statSheet)
         {
             ClearCells();
 
@@ -221,7 +220,7 @@ namespace Scenes.Battle.Feature.Ui.StatInfoPanel
                 SpawnCell(subStatGrid, kind, statSheet.Get(kind));
         }
 
-        private void SpawnCell(Transform parent, UnitStatKind kind, UnitStat stat)
+        private void SpawnCell(Transform parent, UnitStatKind kind, IUnitStat stat)
         {
             var cell = Instantiate(statCellPrefab, parent);
             cell.Bind(kind, stat);

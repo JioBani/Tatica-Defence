@@ -8,6 +8,8 @@ using Scenes.Battle.Feature.Synergy;
 using Scenes.Battle.Feature.Synergy.SynergyEffects;
 using Scenes.Battle.Feature.Units;
 using Scenes.Battle.Feature.Units.Attackables;
+using Tatica.Content.Units;
+using Tatica.Tests.Editor.Battle.Units;
 using UnityEngine;
 
 namespace Tests.Editor
@@ -39,17 +41,10 @@ namespace Tests.Editor
         {
             _definition = ScriptableObject.CreateInstance<SynergyAsset>();
 
-            var constants1 = new SerializableDictionary<string, float>();
-            constants1["slowPercent"] = Tier1SlowPercent;
-            constants1["slowDuration"] = SlowDuration;
-            var constants2 = new SerializableDictionary<string, float>();
-            constants2["slowPercent"] = Tier2SlowPercent;
-            constants2["slowDuration"] = SlowDuration;
-
             var tiers = new List<SynergyTier>
             {
-                CreateTier(1, 2, constants1),
-                CreateTier(2, 4, constants2),
+                CreateTier(1, 2, CreateConstants(Tier1SlowPercent, SlowDuration)),
+                CreateTier(2, 4, CreateConstants(Tier2SlowPercent, SlowDuration)),
             };
             SetTiers(_definition, tiers);
             _activation = new SynergyActivation(_definition);
@@ -61,7 +56,7 @@ namespace Tests.Editor
             // 피해자 유닛 (둔화 적용 대상)
             _victimGo = new GameObject("VictimUnit");
             _victimUnit = _victimGo.AddComponent<StubUnit>();
-            _victimUnit.StatSheet.MoveSpeed.SetBaseValue(BaseMoveSpeed);
+            _victimUnit.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MoveSpeed, BaseMoveSpeed)));
 
             _victimStatusEffectController = _victimGo.AddComponent<StatusEffectController>();
             SetPrivateField(_victimUnit, "statusEffectController", _victimStatusEffectController);
@@ -136,6 +131,30 @@ namespace Tests.Editor
             Assert.AreEqual(expected, _victimUnit.StatSheet.MoveSpeed.CurrentValue, 0.01f);
         }
 
+        /// <summary>끝난 둔화가 티어 변경으로 되살아나면 걷을 시점이 없어 계속 느려진다.</summary>
+        [Test]
+        public void OnSynergyTierChanged_ExpiredSlow_IsNotAppliedAgain()
+        {
+            // 지속시간을 0으로 두어 첫 갱신에서 만료되게 한다.
+            SetTiers(_definition, new List<SynergyTier>
+            {
+                CreateTier(1, 2, CreateConstants(Tier1SlowPercent, 0f)),
+                CreateTier(2, 4, CreateConstants(Tier2SlowPercent, 0f)),
+            });
+            _activation = new SynergyActivation(_definition);
+            _activation.Recalculate(2);
+            var effect = CreateAndApplyEffect();
+            effect.OnAttackHit(new AttackContext(0, null, _victim));
+            Assert.That(_victimUnit.StatSheet.MoveSpeed.CurrentValue, Is.LessThan(BaseMoveSpeed));
+            typeof(StatusEffectController).GetMethod("Update", BindingFlags.NonPublic | BindingFlags.Instance)
+                .Invoke(_victimStatusEffectController, null);
+            Assert.That(_victimUnit.StatSheet.MoveSpeed.CurrentValue, Is.EqualTo(BaseMoveSpeed));
+
+            _activation.Recalculate(4);
+
+            Assert.That(_victimUnit.StatSheet.MoveSpeed.CurrentValue, Is.EqualTo(BaseMoveSpeed));
+        }
+
         // ── 티어 변경 후 새 적중 시 새 수치 적용 ──
 
         [Test]
@@ -207,6 +226,15 @@ namespace Tests.Editor
                 }
                 type = type.BaseType;
             }
+        }
+
+        private static SerializableDictionary<string, float> CreateConstants(float slowPercent, float slowDuration)
+        {
+            return new SerializableDictionary<string, float>
+            {
+                ["slowPercent"] = slowPercent,
+                ["slowDuration"] = slowDuration,
+            };
         }
 
         /// <summary>리플렉션으로 SynergyTier를 생성한다.</summary>

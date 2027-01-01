@@ -12,6 +12,8 @@ using Scenes.Battle.Feature.Synergy;
 using Scenes.Battle.Feature.Synergy.SynergyControllers;
 using Scenes.Battle.Feature.Unit.Defenders;
 using Scenes.Battle.Feature.Units;
+using Tatica.Content.Units;
+using Tatica.Tests.Editor.Battle.Units;
 using UnityEngine;
 
 namespace Tests.Editor
@@ -54,11 +56,11 @@ namespace Tests.Editor
 
             _go1 = new GameObject("BruiserUnit1");
             _defender1 = CreateDefenderWithSynergy(_go1, _definition, unitId: 1);
-            _defender1.StatSheet.MaxHealth.SetBaseValue(BaseMaxHealth);
+            _defender1.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, BaseMaxHealth)));
 
             _go2 = new GameObject("BruiserUnit2");
             _defender2 = CreateDefenderWithSynergy(_go2, _definition, unitId: 2);
-            _defender2.StatSheet.MaxHealth.SetBaseValue(BaseMaxHealth);
+            _defender2.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, BaseMaxHealth)));
 
             _controller = new BruiserSynergyController(_activation);
         }
@@ -124,7 +126,7 @@ namespace Tests.Editor
             // 3번째 Defender 생성
             var go3 = new GameObject("BruiserUnit3");
             Defender defender3 = CreateDefenderWithSynergy(go3, _definition, unitId: 3);
-            defender3.StatSheet.MaxHealth.SetBaseValue(BaseMaxHealth);
+            defender3.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, BaseMaxHealth)));
 
             // 2유닛으로 티어 활성화
             PublishPlacement(_defender1, Placement.BattleArea);

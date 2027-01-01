@@ -1,8 +1,10 @@
 using NUnit.Framework;
-using Scenes.Battle.Feature.Units.UnitStats.UnitStatSheets;
 using Tatica.Battle.Combat.Application;
 using Tatica.Battle.Combat.Domain.Contracts;
 using Tatica.Battle.Combat.Infrastructure;
+using Tatica.Battle.Units.Application;
+using Tatica.Content.Units;
+using Tatica.Tests.Editor.Battle.Units;
 
 namespace Tatica.Tests.Editor.Battle.Combat
 {
@@ -36,19 +38,12 @@ namespace Tatica.Tests.Editor.Battle.Combat
         [Test]
         public void ResolveDamage_ZeroChance_NeverCritical()
         {
-            _attacker.CriticalChance.SetBaseValue(0f);
+            _attacker = CreateSheet(
+                attack: 100f, criticalChance: 0f, criticalMultiplier: 1.5f, defense: 0.5f, increase: 0.2f);
 
             float damage = CombatResolver.ResolveDamage(DamageInputReader.ReadAttack(_attacker, _victim), 0f);
 
             Assert.That(damage, Is.EqualTo(84f));
-        }
-
-        [Test]
-        public void ResolveDamage_AttackWithCoefficient_MultipliesAttackPower()
-        {
-            DamageInput input = DamageInputReader.ReadAttack(_attacker, _victim, coefficient: 2f);
-
-            Assert.That(CombatResolver.ResolveDamage(input, 0f), Is.EqualTo(252f));
         }
 
         [Test]
@@ -64,11 +59,12 @@ namespace Tatica.Tests.Editor.Battle.Combat
             float attack, float criticalChance, float criticalMultiplier, float defense, float increase)
         {
             var sheet = new UnitStatSheet();
-            sheet.Attack.SetBaseValue(attack);
-            sheet.CriticalChance.SetBaseValue(criticalChance);
-            sheet.CriticalDamageMultiplier.SetBaseValue(criticalMultiplier);
-            sheet.Defense.SetBaseValue(defense);
-            sheet.DamageDealtIncrease.SetBaseValue(increase);
+            sheet.Initialize(TestStatTables.Create(
+                (UnitStatKind.Attack, attack),
+                (UnitStatKind.CriticalChance, criticalChance),
+                (UnitStatKind.CriticalDamageMultiplier, criticalMultiplier),
+                (UnitStatKind.Defense, defense),
+                (UnitStatKind.DamageDealtIncrease, increase)));
             return sheet;
         }
     }

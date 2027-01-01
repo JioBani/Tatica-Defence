@@ -1,4 +1,4 @@
-namespace Scenes.Battle.Feature.Units.UnitStats
+namespace Tatica.Battle.Units.Domain.Contracts
 {
     /// <summary>능력치의 단위 종류. 값 강제(정수화 여부)와 표시 형식을 함께 가른다.</summary>
     public enum StatUnit

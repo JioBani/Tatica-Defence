@@ -5,7 +5,8 @@
         "GUID:27619889b8ba8c24980f49ee34dbb44a",
         "GUID:0acc523941302664db1f4e527237feb3",
         "GUID:e3a8506f7b914dc2952c1f60d48b7ea5",
-        "GUID:7c1e94b2d05f4a38b6e27f9143ad58c0"
+        "GUID:7c1e94b2d05f4a38b6e27f9143ad58c0",
+        "GUID:a94c7f25e1d84063b5f72c08d6e3914b"
     ],
     "includePlatforms": [
         "Editor"

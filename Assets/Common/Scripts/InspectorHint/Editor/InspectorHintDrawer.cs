@@ -1,4 +1,5 @@
 ﻿#if UNITY_EDITOR
+using Tatica.Content.Infrastructure;
 using UnityEditor;
 using UnityEngine;
 

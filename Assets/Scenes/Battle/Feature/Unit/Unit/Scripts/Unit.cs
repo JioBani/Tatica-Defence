@@ -9,8 +9,9 @@ using Scenes.Battle.Feature.Events.RoundEvents;
 using Scenes.Battle.Feature.Units.ActionStates;
 using Scenes.Battle.Feature.Units.Attackers;
 using Scenes.Battle.Feature.Units.HealthBars;
-using Scenes.Battle.Feature.Units.UnitStats.UnitStatSheets;
 using Scenes.Battle.Feature.WaitingAreas;
+using Tatica.Battle.Units.Application;
+using Tatica.Battle.Units.Domain.Contracts;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Units
@@ -46,12 +47,16 @@ namespace Scenes.Battle.Feature.Units
         {
             Draggable = GetComponent<Draggable2D>();
 
-            StatSheet.Health.OnChange += (value) =>
-            {
-                healthBar.Display(value / StatSheet.MaxHealth.CurrentValue);
-            };
+            // 최대 체력만 바뀌어도 남은 비율이 달라지므로 둘 다 구독한다.
+            StatSheet.MaxHealth.OnChange += OnHealthRateChanged;
+            StatSheet.Health.OnChange += OnHealthRateChanged;
 
             StatSheet.OnGradeChanged += OnGradeChanged;
+        }
+
+        private void OnHealthRateChanged(float _)
+        {
+            healthBar.Display(StatSheet.Health.Value / StatSheet.MaxHealth.CurrentValue);
         }
 
         /// <summary>성급 또는 강화 단계 변경 시 HP 바 테두리 색을 갱신한다.</summary>
@@ -90,7 +95,7 @@ namespace Scenes.Battle.Feature.Units
         public void SetSpawn(UnitLoadoutAsset unitLoadout, int star = 1)
         {
             Loadout = unitLoadout;
-            StatSheet.Init(unitLoadout.Stats, star);
+            StatSheet.Initialize(unitLoadout.Stats.CreateTable(), star);
             healthBar.SetStarGrade(StatSheet.Star);
 
             // 역할군 아이콘을 체력바에 세팅한다. 역할군이 없는 유닛(소환술사·침략자)은 아이콘이 비워진다.
