@@ -33,7 +33,7 @@
 
 ### 계약과 통지
 
-화면이 받는 `IRoundFlow`는 읽기 전용 조회, 준비 요청, 엑스트라 퇴장만 제공한다. 시작·초기화, 전투 결과, 대기 완료, 페이즈 진입은 연결부가 가진 `IRoundDriver`를 사용한다. 구현 객체는 하나다. `RoundFlow`가 `IRoundHost.ChangePhase`를 호출하면 연결부는 해당 Enter에서 `HandlePhaseEntered`를 동기로 정확히 한 번 호출해야 한다. 이 시점에 패배를 기록해야 앞뒤 구독자의 관측 순서가 유지된다.
+화면이 받는 `IRoundFlow`는 읽기 전용 조회, 준비 요청, 엑스트라 퇴장만 제공한다. 시작·초기화, 전투 결과, 대기 완료, 페이즈 진입은 시범 당시 연결부의 `IRoundDriver`를 사용했다. [Phase 6 이관](../system/라운드와페이즈.md) 후에는 연결부가 직접 `RoundFlow`를 보유한다. 구현 객체는 하나다. `RoundFlow`가 `IRoundHost.ChangePhase`를 호출하면 연결부는 해당 Enter에서 `HandlePhaseEntered`를 동기로 정확히 한 번 호출해야 한다. 이 시점에 패배를 기록해야 앞뒤 구독자의 관측 순서가 유지된다.
 
 기존에 외부에서 직접 회차를 증가시키던 `IncrementRoundIndex`와 호출자가 없는 `IsMissionFailed`는 제거했다. 패배 한도는 Domain이 정하고 전장 패배 전환 여부는 `ResolveRecordedFailure`에서 판정한다. 페이즈 열거형은 `RoundPhase`로 바꾸고 기존 숫자 0~6을 고정했다.
 

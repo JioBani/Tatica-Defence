@@ -29,6 +29,7 @@ namespace Tatica.Tests.Editor.Battle.Rounds
         private const int NormalRoundCount = 3;
         private const int LastNormalRound = NormalRoundCount;
         private const int FirstExtraRound = NormalRoundCount + 1;
+        private const int MaxFailureCount = 3;
         private const int RewardMana = 70;
         private const int RewardExperience = 30;
         private const float PhaseDurationSeconds = 0.01f;
@@ -121,7 +122,7 @@ namespace Tatica.Tests.Editor.Battle.Rounds
             AssertTrace(
                 "앞 Enter Maintenance | Maintenance R1 F0",
                 "뒤 Enter Maintenance | Maintenance R1 F0");
-            Assert.That(_coordinator.RemainingFailCount, Is.EqualTo(RoundCoordinator.MaxFailCount));
+            Assert.That(_coordinator.RemainingFailCount, Is.EqualTo(MaxFailureCount));
         }
 
         [Test]
@@ -143,7 +144,7 @@ namespace Tatica.Tests.Editor.Battle.Rounds
         {
             Assert.That(_coordinator.RoundNumber, Is.Zero);
             Assert.That(_coordinator.CurrentExtraOrdinal, Is.EqualTo(-1));
-            Assert.That(_coordinator.RemainingFailCount, Is.EqualTo(RoundCoordinator.MaxFailCount));
+            Assert.That(_coordinator.RemainingFailCount, Is.EqualTo(MaxFailureCount));
             Assert.That(() => _coordinator.GetCurrentRoundDefinition(), Throws.InvalidOperationException);
         }
 
@@ -280,7 +281,7 @@ namespace Tatica.Tests.Editor.Battle.Rounds
                     Assert.That(_coordinator.RoundNumber, Is.EqualTo(1), "재도전은 같은 회차여야 한다.");
                     Assert.That(_coordinator.AttemptNumber, Is.EqualTo(loss + 1), "재도전마다 시도가 한 번 올라야 한다.");
                     Assert.That(_coordinator.RoundFailCount.Value, Is.EqualTo(loss));
-                    Assert.That(_coordinator.RemainingFailCount, Is.EqualTo(RoundCoordinator.MaxFailCount - loss));
+                    Assert.That(_coordinator.RemainingFailCount, Is.EqualTo(MaxFailureCount - loss));
                 }
 
                 yield return FinishCombat(PublishWin, RoundPhase.Maintenance);

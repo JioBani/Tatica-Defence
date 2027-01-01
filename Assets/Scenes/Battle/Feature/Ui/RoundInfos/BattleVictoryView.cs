@@ -1,11 +1,8 @@
-using System;
 using System.Threading;
 using Common.Scripts.Extensions;
-using Common.Scripts.GlobalEventBus;
 using Common.Scripts.SceneTransfer;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
-using Scenes.Battle.Feature.Events.RoundEvents;
 using Scenes.Battle.Feature.Rounds;
 using Tatica.Battle.Hud.Presentation;
 using Tatica.Battle.Rounds.Domain.Contracts;
@@ -41,8 +38,6 @@ namespace Scenes.Battle.Feature.Ui.RoundInfos
 
         private const float ShowAnimationDuration = 0.5f;
 
-        private IDisposable _battleWinSubscription;
-
         /// <summary>정산 표시 데이터 조립을 뷰에서 분리한 순수 조립 계층.</summary>
         private readonly BattleSettlementAssembler _settlementAssembler = new BattleSettlementAssembler();
 
@@ -51,22 +46,27 @@ namespace Scenes.Battle.Feature.Ui.RoundInfos
 
         private void OnEnable()
         {
-            _battleWinSubscription = GlobalEventBus.Subscribe<OnBattleWinEventDto>(OnBattleWin);
             battleWinPanel.SetActive(false);
             _isQueued = false;
         }
 
-        /// <summary>꺼진 동안 끝났거나 다시 켠 전장의 결과를 표시한다. 함께 켜지는 큐가 준비된 뒤여야 하므로 OnEnable에서 하지 않는다.</summary>
+        /// <summary>
+        /// 확정된 승리를 한 번 표시한다. 방금 끝난 전장과 HUD가 꺼진 동안 끝난 전장을 같은 경로로 처리한다.
+        /// 함께 켜지는 큐가 준비된 뒤여야 하므로 OnEnable에서 하지 않는다.
+        /// </summary>
         private void LateUpdate()
         {
-            ShowVictory();
+            BattleResult result = roundCoordinator.Result;
+            if (!_isQueued && result != null && result.IsVictory)
+            {
+                _isQueued = true;
+                ApplySettlementResult(BuildSettlementResult(result));
+                uiQueue.Enqueue(ShowUntilClearedAsync);
+            }
         }
 
         private void OnDisable()
         {
-            _battleWinSubscription?.Dispose();
-            _battleWinSubscription = null;
-
             // 씬 언로드(재도전 재로드 등) 시 패널이 먼저 파괴될 수 있어 파괴 여부를 확인한다.
             if (battleWinPanel != null)
             {
@@ -79,22 +79,6 @@ namespace Scenes.Battle.Feature.Ui.RoundInfos
             if (battleWinPanel != null)
             {
                 battleWinPanel.transform.DOKill();
-            }
-        }
-
-        private void OnBattleWin(OnBattleWinEventDto _)
-        {
-            ShowVictory();
-        }
-
-        private void ShowVictory()
-        {
-            BattleResult result = roundCoordinator.Result;
-            if (!_isQueued && result != null && result.IsVictory)
-            {
-                _isQueued = true;
-                ApplySettlementResult(BuildSettlementResult(result));
-                uiQueue.Enqueue(ShowUntilClearedAsync);
             }
         }
 

@@ -18,7 +18,7 @@ namespace Scenes.Battle.Feature.Rounds
 {
     /// <summary>
     /// 라운드 진행을 씬에 연결한다. 전장 에셋, 대기 시간, 전역 이벤트와 페이즈 리스너를 맡는다.
-    /// 페이즈·회차·패배의 원본과 전환 순서는 IRoundDriver에 있다.
+    /// 페이즈·회차·패배의 원본과 전환 순서는 RoundFlow에 있다.
     /// </summary>
     public class RoundCoordinator : MonoBehaviour, IRoundHost
     {
@@ -34,14 +34,12 @@ namespace Scenes.Battle.Feature.Rounds
         [SerializeField] private float readyPhaseDuration = 3f;
         [SerializeField] private float endPhaseDuration = 3f;
 
-        public const int MaxFailCount = RoundFlow.MaxFailureCount;
-
         private readonly SafeIterationList<IStateListener<RoundPhase>> _listeners = new();
 
-        private IRoundDriver _flow;
+        private RoundFlow _flow;
 
         // 다른 컴포넌트의 Awake·OnEnable이 먼저 실행되어도 조회와 구독이 가능하도록 처음 쓸 때 만든다.
-        private IRoundDriver Flow => _flow ??= new RoundFlow(this);
+        private RoundFlow Flow => _flow ??= new RoundFlow(this);
 
         public RoundPhase CurrentState => Flow.CurrentPhase;
 

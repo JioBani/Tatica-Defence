@@ -98,7 +98,7 @@ main이 리뷰 의견을 근거와 대조해 채택 여부를 판단한다. 설�
 |---|---|---|
 | 컴파일 | 개명 후 Unity 복사본에서 프로젝트 코드 오류 0건, 경고 12건을 확인했다. | 어셈블리 이관 뒤 같은 조건에서 비교한다. |
 | 테스트 | Unity 편집 모드 527건 중 496건 통과, 시너지 25건 실패, 5건 건너뜀, 1건 판정 보류. 개명 전 재구성본과 [기존 512건의 결과가 일치했다](regression-baseline.md#개명-전후-대조). | 이관 뒤 시험별 결과와 실패 사유를 대조한다. |
-| 진행 규칙 | [패배 한도](../../../Assets/Tests/Editor/RoundCoordinatorDefeatThresholdTests.cs)와 [라운드 전환 14건](../../../Assets/Tests/Editor/Battle/Rounds/RoundCoordinatorTransitionTests.cs)이 통과했다. | 임시 전장에 결과 이벤트를 주입한 시험과 실제 전장 관측을 구분한다. |
+| 진행 규칙 | 당시 패배 한도와 라운드 전환 14건이 통과했다. 현재는 [진행 규칙](../../../Assets/Tests/Editor/Battle/Rounds/Domain/RoundProgressTests.cs)과 [세 번째 패배 시 종료](../../../Assets/Tests/Editor/Battle/Rounds/RoundCoordinatorTransitionTests.cs)를 검증한다. | 임시 전장에 결과 이벤트를 주입한 시험과 실제 전장 관측을 구분한다. |
 
 | 시나리오 | 이관 전후 대조할 값 |
 |---|---|

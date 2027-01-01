@@ -136,6 +136,12 @@ namespace Scenes.Battle.Feature.Units.Attackers
         /// <summary>공격 적중을 알린다. Victim.Hit에서 호출된다.</summary>
         public void NotifyAttackHit(AttackContext context) => OnAttackHitEvent?.Invoke(context);
 
+        /// <summary>풀로 반환되면 Attack 상태의 Exit가 오지 않으므로 공격 반복을 직접 멈춘다.</summary>
+        private void OnDisable()
+        {
+            _attackRepeater?.Stop();
+        }
+
         private void OnDestroy()
         {
             unit.OnSpawnEvent -= SetStats;

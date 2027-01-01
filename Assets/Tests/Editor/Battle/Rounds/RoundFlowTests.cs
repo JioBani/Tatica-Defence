@@ -11,6 +11,7 @@ namespace Tatica.Tests.Editor.Battle.Rounds
     public class RoundFlowTests
     {
         private const int NormalRoundCount = 2;
+        private const int MaxFailureCount = 3;
         private const int RewardMana = 70;
         private const int RewardExperience = 30;
 
@@ -122,7 +123,7 @@ namespace Tatica.Tests.Editor.Battle.Rounds
         {
             _flow.TryStart(NormalRoundCount, false);
             WinRound();
-            for (int loss = 0; loss < RoundFlow.MaxFailureCount; loss++)
+            for (int loss = 0; loss < MaxFailureCount; loss++)
             {
                 LoseCombat();
                 _flow.CompleteDefeat();

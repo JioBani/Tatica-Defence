@@ -9,12 +9,10 @@ namespace Tatica.Battle.Rounds.Application
     /// <summary>
     /// 라운드 입력을 판정하고 단계 전환의 순서를 정한다. 임무 보상과 전장 결과를 확정해 전장이 사라질 때까지 보관한다.
     /// Exit는 이전 상태를, 값 변경 통지와 Enter는 모두 확정된 새 상태를 읽는다.
+    /// 전투 결과와 대기 완료를 아는 연결부만 이 타입을 보유하고, 다른 기능에는 IRoundFlow만 제공한다.
     /// </summary>
-    public sealed class RoundFlow : IRoundDriver
+    public sealed class RoundFlow : IRoundFlow
     {
-        /// <summary>전장 패배로 끝나는 누적 패배 횟수.</summary>
-        public const int MaxFailureCount = RoundProgress.MaxFailureCount;
-
         private readonly RoundProgress _progress = new RoundProgress();
         private readonly IRoundHost _host;
         private readonly RoundValue<int> _failureCount;
@@ -51,8 +49,10 @@ namespace Tatica.Battle.Rounds.Application
 
         public bool HasStarted => _progress.HasStarted;
 
+        /// <summary>정규 회차가 쓰는 라운드 목록의 위치. 시작 전이거나 엑스트라이면 -1이다.</summary>
         public int DefinitionIndex => _progress.DefinitionIndex;
 
+        /// <summary>1회차 정비를 시작한다. 이미 시작했으면 false를 반환한다.</summary>
         public bool TryStart(int normalRoundCount, bool isExtraEnabled)
         {
             if (_progress.HasStarted)
@@ -73,6 +73,7 @@ namespace Tatica.Battle.Rounds.Application
             RequestMove(RoundPhase.Maintenance, () => RoundPhase.Ready);
         }
 
+        /// <summary>전투 준비 대기가 끝났을 때 호출한다.</summary>
         public void CompleteReady()
         {
             RequestMove(RoundPhase.Ready, () => RoundPhase.Combat);
@@ -88,11 +89,13 @@ namespace Tatica.Battle.Rounds.Application
             RequestMove(RoundPhase.Combat, _progress.ResolveDefeat);
         }
 
+        /// <summary>승리 후 대기가 끝났을 때 호출한다.</summary>
         public void CompleteVictory()
         {
             RequestMove(RoundPhase.End, _progress.ResolveVictory);
         }
 
+        /// <summary>패배 후 대기가 끝났을 때 호출한다.</summary>
         public void CompleteDefeat()
         {
             RequestMove(RoundPhase.RoundLose, _progress.ResolveRecordedFailure);
