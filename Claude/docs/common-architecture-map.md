@@ -1,13 +1,22 @@
-# Common 인프라 클래스 맵
+# 공통 기반 아키텍처 맵
 
-> `Assets/Common/` 에 위치한 공용 프레임워크·유틸리티·데이터 정의를 정리한 문서.
-> 전장(인게임) 피처에서 공유하는 기반 코드이며, "이 기능을 수정하려면 어떤 클래스를 봐야 하는가"를 빠르게 파악하기 위한 용도.
+[폴더 구조와 소유권](refactoring/architecture.md#폴더-구조) · [의존 방향](refactoring/design-principles.md) · [전장 맵](battlefield-architecture-map.md)
 
----
+기존 `Assets/Common`의 코드를 옮길 때 각 파일이 알고 있는 게임 타입과 실제 변경 권한을 먼저 확인한다.
+
+| 현재 출발점 | 구분할 책임 | 새 소유자 |
+|---|---|---|
+| 수치·관측·컬렉션 도구 | 게임 규칙과 독립적인 부분 | Shared |
+| ScriptableObject와 원본 자료 | 공용 정의 타입·변환과 개별 제작 자료 | Content와 [각 콘텐츠](refactoring/architecture.md#한-캐릭터를-수정할-때) |
+| StatusEffect와 HookBinder | 전장 사건·효과 수명과 개별 판정 | Battle의 Effects와 각 효과 소유자 |
+| StateBase, Timer, ObjectPool | 게임 상태 판정, Unity 연결과 재사용 도구 | 상태를 소유한 기능, 해당 연동부, 독립적인 도구로 구분 |
+| SceneSingleton과 GlobalEventBus | 객체 연결, 행동 요청과 완료 통지 | 진입점이 의존성을 전달하고 행동 주관자가 완료 후 알림 |
+
+**이관 전 클래스 목록** · 아래는 공통 폴더에 있던 구현의 위치다. 여기에 있다는 이유로 신규 기능을 Shared로 분류하지 않는다.
 
 ## 1. StateBase 프레임워크
 
-상태 머신 패턴의 공용 기반. 행동 상태(ActionState), 라운드(RoundManager) 등에서 상속하여 사용한다.
+상태 머신 패턴의 공용 기반. 행동 상태(ActionState), 라운드(RoundCoordinator) 등에서 상속하여 사용한다.
 
 | 클래스 | 역할 | 경로 |
 |--------|------|------|
@@ -46,7 +55,7 @@
 | 클래스 | 역할 | 경로 |
 |--------|------|------|
 | Timer | 카운트다운 타이머. Start/Stop/Pause/Resume/Restart, OnTimeOutChange 콜백 제공 | Common/Scripts/Timer/Timer.cs |
-| TimerManager | Timer 라이프사이클 관리. Make/Delete, Update에서 자동 틱. 싱글톤 | Common/Scripts/Timer/TimerManager.cs |
+| TimerScheduler | 씬에 연결한 타이머 생성·해제와 매 프레임 갱신 | Common/Scripts/Timer/TimerScheduler.cs |
 
 ### 3.4 UniTaskHandle (비동기 핸들)
 
@@ -93,22 +102,14 @@
 
 | 클래스 | 역할 | 경로 |
 |--------|------|------|
-| SceneData\<T\> | 씬 전환 시 데이터 전달 컨테이너. Set/Get/TryGet/Clear, HasData 플래그 | Common/Scripts/SceneDataManager/SceneData.cs |
-| SceneDataManager | 씬 간 공유 데이터 관리 (예: selectedBattlefield). 싱글톤 | Common/Scripts/SceneDataManager/SceneDataManager.cs |
+| SceneTransferSlot\<T\> | 씬 전환 시 데이터 전달 컨테이너. Set/Get/TryGet/Clear, HasData 플래그 | Common/Scripts/SceneTransfer/SceneTransferSlot.cs |
+| SceneTransferStore | 씬 간 공유 데이터 관리 (예: selectedBattlefield). 싱글톤 | Common/Scripts/SceneTransfer/SceneTransferStore.cs |
 
 ---
 
-## 7. 태스크 큐
+## 7. 전장 화면 대기열
 
-비동기 작업을 채널별로 순차 실행하는 큐 시스템. UI 연출 등 순서 보장이 필요한 작업에 사용.
-
-| 클래스 | 역할 | 경로 |
-|--------|------|------|
-| GlobalTaskQueue | 채널 기반 태스크 큐 정적 관리. Enqueue/Clear by TaskQueueChannel | Common/Scripts/TaskQueue/GlobalTaskQueue.cs |
-| TaskQueue | 인스턴스 큐. IQueuedTask를 순차 실행, 큐잉 시 자동 시작 | Common/Scripts/TaskQueue/TaskQueue.cs |
-| QueuedTask | Func\<UniTask\> 람다를 IQueuedTask로 래핑 | Common/Scripts/TaskQueue/QueuedTask.cs |
-| IQueuedTask | 큐 작업 인터페이스 (ExecuteAsync) | Common/Scripts/TaskQueue/IQueuedTask.cs |
-| TaskQueueChannel | 큐 채널 enum (BattleUi) | Common/Scripts/TaskQueue/TaskQueueChannel.cs |
+배너와 승패 화면은 [BattleUiQueue](../../Assets/Game/Battle/Hud/Presentation/BattleUiQueue.cs)를 공유한다. 전장 HUD가 비활성화되면 이전 작업도 끝나야 하므로 대기열은 전장 소속이다. [수명과 취소 기준](refactoring/battle-lifetime.md)을 참고한다.
 
 ---
 
@@ -218,9 +219,9 @@ Inspector 확장 및 에디터 유틸리티. 런타임에는 사용되지 않는
 
 | 카테고리 | 주요 클래스 | 경로 |
 |----------|------------|------|
-| 유닛 정의 | UnitDefinitionData, UnitStatsByLevelData, UnitLoadOutData | Common/Data/Units/ |
-| 스킬 정의 | SkillDefinitionData, SkillCoefficient, SkillCoefficientMap, StatScaling | Common/Data/Skills/ |
+| 유닛 정의 | UnitAsset, UnitStatTableAsset, UnitLoadoutAsset | Common/Data/Units/ |
+| 스킬 정의 | SkillAsset, SkillCoefficient, SkillCoefficientMap, StatScaling | Common/Data/Skills/ |
 | 데미지 | DamageType | Common/Data/Damage/ |
-| 시너지 | SynergyDefinitionData, SynergyTier, SynergyType | Common/Data/Synergies/ |
-| 전장 | BattlefieldData (RoundData, SpawnEntry, RewardData) | Common/Data/Battlefields/ |
+| 시너지 | SynergyAsset, SynergyTier, SynergyType | Common/Data/Synergies/ |
+| 전장 | BattlefieldAsset (RoundDefinition, SpawnEntry, RewardDefinition) | Common/Data/Battlefields/ |
 | 설정 | ManaIncomeConfig, PlacementConfig, StarProbabilityConfig | Common/Data/Configs/ |

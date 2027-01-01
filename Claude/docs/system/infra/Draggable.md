@@ -51,7 +51,7 @@
 ### 3.2 의존 관계
 
 - **밖으로 의존**: UnityEngine (`MonoBehaviour`, `Camera`, `Physics2D`, `Collider2D`, `LayerMask`). 드롭존 탐지는 `"DropZone"` 레이어에 의존.
-- **밖에서 의존**: 소환수 배치(`Assets/Scenes/Battle/Feature/Unit/.../Unit.cs`, `Defender.cs`), 대기석(`Assets/Scenes/Battle/Feature/WaitingArea/Scripts/WaitingArea.cs`, `WaitingAreaReferences.cs`), 환원·판매(`Assets/Scenes/Battle/Feature/Sell/Scripts/DefenderSideSell.cs`).
+- 드래그 입력은 소환수, 대기석, 전장 배치 칸(`Assets/Game/Battle/Deployment/Presentation/DeploymentCell.cs`)과 환원 영역(`DefenderSellZone`)에 연결된다.
 
 ## 4. +α — 코드만 봐선 모르는 것
 

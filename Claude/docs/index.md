@@ -2,8 +2,22 @@
 
 > AI 에이전트용 네비게이션 진입점. 사용자 기능 계층(UR), 기능/인프라 시스템 문서, 제공 헬퍼를 한곳에서 찾는다.
 
-## 레이어 진입점
+## 작업 시작
 
+**새 파일과 이동 경로는 [아키텍처와 폴더 구조](./refactoring/architecture.md#폴더-구조)에서 결정한다.** 현재 파일은 아래 헬퍼 인덱스와 [전장 맵](./battlefield-architecture-map.md), [공통 기반 맵](./common-architecture-map.md)에서 찾는다. 이관 중에는 실제 코드와 에셋으로 연결을 확인한다.
+
+## 설계와 이관
+
+- [전체 아키텍처 설계 및 리팩토링 계획서](./refactoring/README.md) — 진행 단계, 설계 결정, 용어 이관과 검증 기준
+- [공통 설계 원칙](./refactoring/design-principles.md) — 기능별 레이어드 아키텍처와 참조 방향, 디자인 패턴 적용 기준
+- [라운드 진행과 효과 훅 설계](./refactoring/round-and-effect-hooks.md) — 라운드별 처리 순서, 사건 반응, 지속 조건과 계산 개입
+- [명명 규칙과 기획 용어](./refactoring/naming.md) · [C# 코드 컨벤션](../code%20convention/code%20convention.md) — 기존 코드와 신규 코드에 적용
+- [Phase 2 개발 표준](./refactoring/development-standard.md) — AI 작업 절차와 검증 범위
+- [어셈블리 경계와 이관 기준](./refactoring/assembly-boundaries.md) — 목표 참조 방향, 콘텐츠 배치와 라운드 시범 검증 기준
+- [Phase 3 회귀 기준](./refactoring/regression-baseline.md) — 대표 전장, 회차와 재도전 순서, 이관 전 실행 기록
+- [Phase 4 시범 이관](./refactoring/pilot.md) — 회차와 페이즈의 소유자, 102번 창술사 자료, 배치 칸 개명과 이관 전후 검증
+- [Phase 5 전장 수명과 공통 코드](./refactoring/battle-lifetime.md) — 이벤트 소유자, 화면 대기열, 풀 재사용, 타이머와 훅 연결
+- [이관 사례](./refactoring/folder-layout.md) · [이관 경로 미리보기](./refactoring/folder-preview.html) — 실제 프로젝트 파일 696개 기준
 - 사용자 기능 계층(UR): [ur/game-system.md](./ur/game-system.md)
 
 ## 기능 시스템 문서 (UR 매핑)
@@ -38,12 +52,14 @@
 | StateBase (상태 머신 베이스) | [infra](./system/infra/StateBase.md) |
 | ObjectPool (오브젝트 풀) | [infra](./system/infra/ObjectPool.md) |
 | Rx (관찰 가능 값) | [infra](./system/infra/Rx.md) |
-| 씬 수명과 접근 (SceneSingleton·SceneData) | [infra](./system/infra/씬수명과접근.md) |
+| 씬 수명과 접근 (SceneSingleton·SceneTransferSlot) | [infra](./system/infra/씬수명과접근.md) |
 | Draggable (드래그 앤 드롭/드롭존) | [infra](./system/infra/Draggable.md) |
-| 비동기와 타이밍 (Timer·TaskQueue·Repeater 등) | [infra](./system/infra/비동기와타이밍.md) |
+| 비동기와 타이밍 (Timer·BattleUiQueue·Repeater 등) | [infra](./system/infra/비동기와타이밍.md) |
 | 공용 유틸리티 (직렬화·인스펙터·확장 등 묶음) | [infra](./system/infra/공용유틸리티.md) |
 
 ## 헬퍼 인덱스
+
+아래 표는 이관 전 구현을 찾는 데 쓴다. 신규 구현은 [이관 중 작업](./refactoring/architecture.md#이관-중-작업)을 따른다.
 
 > "이 기능이 필요할 때 여기" — 전 문서의 제공 헬퍼 모음. 컴포넌트 단위로 묶고 주요 진입점을 사용 열에 적는다.
 
@@ -51,39 +67,41 @@
 
 | 헬퍼 | 소속 | 위치(파일 경로) | 이럴 때 쓴다 |
 |------|------|----------------|-------------|
-| `RoundManager` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/RoundManager.cs` | 라운드 루프 접근·페이즈 전이 구독(`SetReady`·`GetCurrentRoundData`·`RoundIndex`·`CurrentExtraOrdinal`·`RemainingFailCount`·`IsMissionFailed`) |
-| `RoundAggressorManager.IsAllAggressorsCompleted` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/RoundAggressorManager.cs` | 현재 라운드 침략자 완료 여부 조회 |
-| `NextWaveCompositionAssembler.Assemble` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/NextWaveCompositionAssembler.cs` | `RoundData`를 종류+성급 그룹·총 마릿수 DTO로 조립. 다음 웨이브 프리뷰·상세 창 공유 지점 (순수 C#) |
+| `RoundProgress` | 라운드와 페이즈 | `Assets/Game/Battle/Rounds/Domain/RoundProgress.cs` | 회차, 재도전, 누적 패배와 정규·엑스트라 종료 규칙 |
+| `RoundFlow` | 라운드와 페이즈 | `Assets/Game/Battle/Rounds/Application/RoundFlow.cs` | 회차 변경, 임무 완수, 승패 통지와 페이즈 전환의 순서 |
+| `RoundCoordinator` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/RoundCoordinator.cs` | Unity 시간 대기, 에셋 조회, 이벤트, 기존 화면의 행동 요청과 페이즈 구독 |
+| `WaveSpawner.IsAllAggressorsCompleted` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/WaveSpawner.cs` | 현재 라운드 침략자 완료 여부 조회 |
+| `NextWaveCompositionAssembler.Assemble` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/NextWaveCompositionAssembler.cs` | `RoundDefinition`를 종류+성급 그룹·총 마릿수 DTO로 조립. 다음 웨이브 프리뷰·상세 창 공유 지점 (순수 C#) |
 | `ExtraRoundDifficultyScaler.GetDifficultyPercent` | 라운드와 페이즈 | `Assets/Common/Data/Battlefields/ExtraRoundDifficultyScaler.cs` | 엑스트라 회차 서수·구성으로 난이도 배수(비율 수정자 값) 산출 (순수 C#) |
 | `OnMissionCompletedEventDto` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Events/RoundEvents/OnMissionCompletedEventDto.cs` | 임무 완수(승리 확정) 구독. 확정 보상(`ConfirmedMana`·`ConfirmedExperience`) 수신 시 |
-| `RoundManager.IsExtraRoundActive` (`RxValue<bool>`) | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/RoundManager.cs` | 엑스트라 구간 진입/종료 구독(UI 버튼 노출 제어 등) |
-| `RoundManager.ConfirmExtraClearAndExit()` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/RoundManager.cs` | 플레이어 '클리어 확정 후 퇴장' 확인 시 BattleWin 전이 트리거 |
-| `MarketManager` | 소환 터미널 | `Assets/Scenes/Battle/Feature/Market/Scripts/MarketManager.cs` | 소환 터미널 접근·액션(`Mana`·`BuyDefender`·`Sell`·`Reroll`·`LevelUp`·`ToggleScanLock`·`DefenderPlacementLimit`) |
+| `RoundCoordinator.IsExtraRoundActive` (읽기 전용) | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/RoundCoordinator.cs` | 엑스트라 구간 진입/종료 구독(UI 버튼 노출 제어 등) |
+| `RoundCoordinator.ConfirmExtraClearAndExit()` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/RoundCoordinator.cs` | 플레이어 '클리어 확정 후 퇴장' 확인 시 BattleWin 전이 트리거 |
+| `SummonCoordinator` | 소환 터미널 | `Assets/Scenes/Battle/Feature/Market/Scripts/SummonCoordinator.cs` | 소환 터미널 접근·액션(`Mana`·`BuyDefender`·`Sell`·`Reroll`·`LevelUp`·`ToggleScanLock`·`DefenderPlacementLimit`) |
 | `MarketUnitRoller` | 소환 터미널 | `Assets/Scenes/Battle/Feature/Market/Scripts/MarketUnitRoller.cs` | 등장 확률·추첨 상태 조회 |
-| `DefenderManager` | 소환수 | `Assets/Scenes/Battle/Feature/Unit/Defender/DefenderManager.cs` | 전장 소환수 조회/생성/제거(`Defenders`·`GetBattleAreaDefenders`·`GetPlacementCount`·`GenerateDefender`·`IsAllDefenderDowned`) |
+| `SummonedUnitRoster` | 소환수 | `Assets/Scenes/Battle/Feature/Unit/Defender/SummonedUnitRoster.cs` | 전장 소환수 조회/생성/제거(`Defenders`·`GetBattleAreaDefenders`·`GetPlacementCount`·`GenerateDefender`·`IsAllDefenderDowned`) |
 | `Defender.AddSynergy/HasSynergy/Synergies` | 소환수 | `Assets/Scenes/Battle/Feature/Unit/Defender/Defender.cs` | 개별 소환수 시너지 부여·조회 |
 | `WaitingAreaReferences.Instance.waitingAreas` | 대기석 | `Assets/Scenes/Battle/Feature/WaitingArea/Scripts/WaitingAreaReferences.cs` | 대기석 슬롯 순회·빈 슬롯 탐색 |
-| `DefenderSideSell.WouldIncreaseBattleCount` | 배치 드롭존 | `Assets/Scenes/Battle/Feature/Sell/Scripts/DefenderSideSell.cs` | 배치가 전장 인원을 늘리는지(신규 vs 이동) 판별 |
-| `AggressorSideSellManager.GetEmptySell` | 배치 드롭존 | `Assets/Scenes/Battle/Feature/Sell/Scripts/AggressorSideSellManager.cs` | 침략자 측 빈 배치 칸 조회 |
-| `DefenderFusionManager` | 합성 | `Assets/Scenes/Battle/Feature/Fusion/Scripts/DefenderFusionManager.cs` | 강화 합성 시도·강화량 조회(`TryEnhanceFusion`·`GetReinforcementAmount`) |
+| `DeploymentCell.WouldIncreaseBattleCount` | 배치 드롭존 | `Assets/Game/Battle/Deployment/Presentation/DeploymentCell.cs` | 배치가 전장 인원을 늘리는지(신규 vs 이동) 판별 |
+| `InvaderGrid.FindEmptyCell` | 배치 드롭존 | `Assets/Scenes/Battle/Feature/Sell/Scripts/InvaderGrid.cs` | 침략자 측 빈 배치 칸 조회 |
+| `FusionCoordinator` | 합성 | `Assets/Scenes/Battle/Feature/Fusion/Scripts/FusionCoordinator.cs` | 강화 합성 시도·강화량 조회(`TryEnhanceFusion`·`GetReinforcementAmount`) |
 | `FusionGroupDetector` / `EnhancementFusionDetector` | 합성 | `Assets/Scenes/Battle/Feature/Fusion/Scripts/` | Unity 의존 없이 합성/강화 그룹 판정(테스트 용이) |
 | `Attacker` (`OnAttackHitEvent`·`OnTargetEnter/Exit`) | 공격과 타겟팅 | `Assets/Scenes/Battle/Feature/Unit/Attacker/Attacker.cs` | 공격 적중/타겟 획득 구독 |
 | `NearestTargetSelector.SelectNearest` | 공격과 타겟팅 | `Assets/Scenes/Battle/Feature/Unit/Attacker/NearestTargetSelector.cs` | 후보 목록에서 원점과 가장 가까운 대상 선정 (순수 C#) |
 | `Victim.Hit` | 공격과 타겟팅 | `Assets/Scenes/Battle/Feature/Unit/Attacker/Victim.cs` | 피해 적용 + 적중 통지 |
 | `DamageCalculator.Calculate` | 데미지 계산 | `Assets/Scenes/Battle/Feature/Unit/Damage/DamageCalculator.cs` | 공격력/기본데미지에서 최종 피해 산출 |
 | `SkillCoefficientCalculator.Calculate` | 데미지 계산 | `Assets/Scenes/Battle/Feature/Unit/Damage/SkillCoefficientCalculator.cs` | 스킬 계수+시전자 스탯으로 기본 데미지 산출 |
-| `Castable` / `Executable` / `SkillCast` | 스킬 | `Assets/Scenes/Battle/Feature/Unit/Casting/`, `.../Skills/Scripts/Skills/` | 새 능동 행동·효과·스킬 추가 시 상속 |
+| `Castable` / `Executable` / `SkillCast` | 스킬 | `Assets/Scenes/Battle/Feature/Unit/Casting/`, `.../Skills/Scripts/Skills/` | 이관 전 능동 행동·효과·스킬 기반 클래스 |
 | `SkillFactory.CreateSkill` / `SkillCaster.ResetCooldown` | 스킬 | `Assets/Scenes/Battle/Feature/Unit/Skills/Scripts/` | 스킬 인스턴스 생성·쿨다운 초기화 |
-| `ActionStateTransitionService` | 행동 상태 | `Assets/Scenes/Battle/Feature/Unit/ActionState/ActionStateTransitionService.cs` | 체력/타겟/페이즈 입력으로 다음 행동 상태 판정(MonoBehaviour 없이) |
+| `ActionStateTransitionRule` | 행동 상태 | `Assets/Scenes/Battle/Feature/Unit/ActionState/ActionStateTransitionRule.cs` | 체력/타겟/페이즈 입력으로 다음 행동 상태 판정(MonoBehaviour 없이) |
 | `UnitStat` / `UnitStatSheet` | 유닛 공통 | `Assets/Scenes/Battle/Feature/Unit/Unit/UnitStats/` | 출처 귀속 수정자 부여/회수, 능력치 조회, 체력·성급·강화(`AddModifier`·`Get`·`RecoverFullHealth`·`UpgradeStar`) |
 | `UnitGenerator.Generate*` | 유닛 공통 | `Assets/Scenes/Battle/Feature/Unit/Unit/UnitGenerator.cs` | 종류별 유닛 인스턴스 풀 스폰 |
-| `SynergyController` (추상) | 시너지 | `Assets/Scenes/Battle/Feature/Synergy/Scripts/SynergyController.cs` | 새 시너지 효과 적용 행동 추가 시 상속(+Factory 등록) |
+| `SynergyController` (추상) | 시너지 | `Assets/Scenes/Battle/Feature/Synergy/Scripts/SynergyController.cs` | 이관 전 시너지 기반 클래스와 팩토리 연결 |
 | `SynergyStatusEffect<T>` / `TierLinkedStatusEffect<T>` | 시너지 | `Assets/Scenes/Battle/Feature/Synergy/Scripts/` | 시너지 소속/비소속 효과 작성 시 상속 |
-| `SynergyManager.SynergyActivations/SynergyMembers` | 시너지 | `Assets/Scenes/Battle/Feature/Synergy/Scripts/SynergyManager.cs` | UI에서 시너지 티어·소속 조회 |
-| `SummonTraitService.Distribute` | 소환수 특성 | `Assets/Scenes/Battle/Feature/SummonTrait/SummonTraitService.cs` | 소환수 풀에 특성 균등 랜덤 배정 |
-| `SummonerManager` | 소환술사 | `Assets/Scenes/Battle/Feature/Unit/Summoner/SummonerManager.cs` | 편성 주입·소환술사 목록 조회(`SetFormation`·`Summoners`) |
+| `SynergyCoordinator.SynergyActivations/SynergyMembers` | 시너지 | `Assets/Scenes/Battle/Feature/Synergy/Scripts/SynergyCoordinator.cs` | UI에서 시너지 티어·소속 조회 |
+| `SummonTraitDistributor.Distribute` | 소환수 특성 | `Assets/Scenes/Battle/Feature/SummonTrait/SummonTraitDistributor.cs` | 소환수 풀에 특성 균등 랜덤 배정 |
+| `SummonerRoster` | 소환술사 | `Assets/Scenes/Battle/Feature/Unit/Summoner/SummonerRoster.cs` | 편성 주입·소환술사 목록 조회(`SetFormation`·`Summoners`) |
 | `AggressorPreview` / `AggressorSample` | 침략자 | `Assets/Scenes/Battle/Feature/Unit/Aggressor/Scripts/` | 웨이브 프리뷰 정지·등장 수 표시 |
-| `SynergyIndicatorService` / `StatInfoPanel` / `SynergyDetailPanel` | 전투 UI | `Assets/Scenes/Battle/Feature/Ui/` | 시너지 도트 비율 계산·스탯/시너지 패널 표시 |
+| `SynergyIndicatorRatioCalculator` / `StatInfoPanel` / `SynergyDetailPanel` | 전투 UI | `Assets/Scenes/Battle/Feature/Ui/` | 시너지 도트 비율 계산·스탯/시너지 패널 표시 |
 
 ### 인프라
 
@@ -95,7 +113,8 @@
 | `StateBaseController<T>` / `IStateListener<T>` / `StateAnimator<T>` | StateBase | `Assets/Common/Scripts/StateBase/` | 열거형 상태 머신 작성·상태 반응 구독·상태 애니 연동 |
 | `ObjectPooler.Spawn/SpawnUI/DeSpawn` / `Poolable` | ObjectPool | `Assets/Common/Scripts/ObjectPool/` | 오브젝트 풀 대여/반납 |
 | `RxValue<T>` (`OnChange`·`Value`) | Rx | `Assets/Common/Scripts/Rx/RxValue.cs` | 상태 값 보유·변경 통지(반응형) |
-| `SceneSingleton<T>` (`Instance`·`OnAwakeSingleton`) / `SceneData<T>` | 씬 수명과 접근 | `Assets/Common/Scripts/SceneSingleton/`, `.../SceneDataManager/` | 씬 단일 매니저 작성·전역 접근·씬 간 데이터 전달 |
+| `SceneSingleton<T>` (`Instance`·`OnAwakeSingleton`) / `SceneTransferSlot<T>` | 씬 수명과 접근 | `Assets/Common/Scripts/SceneSingleton/`, `.../SceneTransfer/` | 씬 단일 매니저 작성·전역 접근·씬 간 데이터 전달 |
 | `Draggable2D` / `DropZone2D` / `ExclusiveDropZone2D` / `IDropRule` | Draggable | `Assets/Common/Scripts/Draggable/` | 드래그 이동·드롭존·단일 점유 슬롯·수용 규칙 주입 |
-| `TimerManager.Make` / `GlobalTaskQueue.Enqueue` / `DynamicRepeater` / `RepeatX` / `CallbackLifetimeBinder` | 비동기와 타이밍 | `Assets/Common/Scripts/{Timer,TaskQueue,DynamicRepeater,RepeatX,CallbackLifetimeBinder}/` | 타이머·순차 비동기 큐·가변 주기 반복·N회 실행·수명 바인딩 |
+| `TimerScheduler` / `DynamicRepeater` / `RepeatX` / `CallbackLifetimeBinder` | 비동기와 타이밍 | `Assets/Common/Scripts/{Timer,DynamicRepeater,RepeatX,CallbackLifetimeBinder}/` | 타이머와 주기·횟수 반복, 활성화 수명 관리 |
+| `BattleUiQueue` | 전투 UI | `Assets/Game/Battle/Hud/Presentation/BattleUiQueue.cs` | 한 HUD 안에서 배너와 승패 화면을 순서대로 표시하고 종료 시 취소 |
 | `SafeIterationList<T>` / `SerializableDictionary` / `BubbleMessageSpawner` / `Selectable2D` / `Fraction` 외 | 공용 유틸리티 | `Assets/Common/Scripts/` | 순회 중 수정 안전 리스트·직렬화·말풍선·선택·진영 enum 등 (전체는 문서 참조) |

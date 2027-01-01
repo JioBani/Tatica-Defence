@@ -24,7 +24,7 @@
 | 상태-애니메이션 연동 베이스 | `StateAnimator<T>` | `Assets/Common/Scripts/StateBase/StateAnimator.cs` | 상태 머신을 구독해 상태별 애니메이션을 자동 전환하고 1루프를 목표 시간에 맞춘다 |
 | 전환 조건 확장점 | `CheckStateTransition(T)` (virtual) | `Assets/Common/Scripts/StateBase/StateBaseController.cs` | 파생 클래스가 상태별 전환 규칙을 구현하는 오버라이드 지점 |
 
-> 상태 머신 자체에는 게임 도메인 개념이 없다. 도메인 의미는 파생 클래스의 상태 열거형(예: `ActionStateType`, `PhaseType`)에서 부여된다.
+> 상태 머신 자체에는 게임 도메인 개념이 없다. 도메인 의미는 파생 클래스의 상태 열거형(예: `ActionStateType`, `RoundPhase`)에서 부여된다.
 
 ## 3. 구조 맵 (위치 중심)
 
@@ -54,7 +54,7 @@
 ### 3.2 의존 관계
 
 - **밖으로 의존**: `Common.Scripts.SafeIterationList.SafeIterationList<T>` (순회 중 리스너 add/remove 안전 처리), UnityEngine (`MonoBehaviour`, `Animator`, `AnimatorOverrideController`).
-- **밖에서 의존**: 유닛 행동·페이즈·라운드·마켓·카메라·UI 등 다수의 컨트롤러가 상속해 사용한다. 대표 소비처 — `Assets/Scenes/Battle/Feature/Unit/ActionState/ActionStateController.cs` (`StateBaseController<ActionStateType>`), `Assets/Scenes/Battle/Feature/Round/RoundManager.cs`, `Assets/Scenes/Battle/Feature/Unit/Animation/UnitAnimator.cs` (`StateAnimator<T>`). `StatusEffect` 인프라도 `Assets/Common/Scripts/StatusEffect/HookProvider/ActionStateHookBinder.cs` 에서 `IStateListener` 로 연동한다.
+- **밖에서 의존**: 유닛 행동·페이즈·라운드·마켓·카메라·UI 등 다수의 컨트롤러가 상속해 사용한다. 대표 소비처 — `Assets/Scenes/Battle/Feature/Unit/ActionState/ActionStateController.cs` (`StateBaseController<ActionStateType>`), `Assets/Scenes/Battle/Feature/Round/RoundCoordinator.cs`, `Assets/Scenes/Battle/Feature/Unit/Animation/UnitAnimator.cs` (`StateAnimator<T>`). 전장 효과는 `Assets/Game/Battle/Effects/Infrastructure/ActionStateHookBinder.cs`가 등록한 공급자를 통해 행동 상태를 관찰한다.
 
 ## 4. +α — 코드만 봐선 모르는 것
 

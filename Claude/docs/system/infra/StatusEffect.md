@@ -14,10 +14,10 @@
 | 도메인 개념 | 코드 식별자 | 위치(파일 경로) | 책임 (한 줄) |
 |------------|------------|----------------|-------------|
 | 상태이상/효과 한 개 | `StatusEffect` (abstract) | `Assets/Common/Scripts/StatusEffect/StatusEffect.cs` | SE 한 개의 생명주기 훅과 만료 상태를 가진 추상 단위 |
-| 효과 메타데이터(ID·이름·아이콘) | `StatusEffectDefinitionData` | `Assets/Common/Data/StatusEffects/` (외부 모듈) | SE의 정적 정의. 본 모듈은 참조만 |
+| 효과 메타데이터(ID·이름·아이콘) | `StatusEffectAsset` | `Assets/Common/Data/StatusEffects/` (외부 모듈) | SE의 정적 정의. 본 모듈은 참조만 |
 | 유닛이 가진 효과 묶음·적용/해제 | `StatusEffectController` | `Assets/Common/Scripts/StatusEffect/StatusEffectController.cs` | 유닛에 붙어 SE 컬렉션과 생명주기를 관리하는 MonoBehaviour |
 | 효과 부여 시 전달되는 상황 데이터 | `StatusEffectContext` | `Assets/Common/Scripts/StatusEffect/StatusEffectContext.cs` | 게임별 Context가 상속해 데이터를 추가하는 빈 베이스 |
-| "이 효과는 ~할 때 반응한다"의 ~ (반응 지점) | `IStatusEffectHook` 파생 인터페이스 | `Assets/Common/Scripts/StatusEffect/HookProvider/` | SE가 구현하면 특정 게임 이벤트를 수신 |
+| 반응 지점 | `IStatusEffectHook` 파생 인터페이스 | `Assets/Game/Battle/Effects/Infrastructure/` | 전장 공격·행동 타입을 쓰는 기존 훅. 공용 마커와 공급자 기반은 Common에 둔다. |
 
 ## 3. 구조 맵 (위치 중심)
 
@@ -29,8 +29,8 @@
   - 마커: `IStatusEffectHook` — `HookProvider/IStatusEffectHook.cs`
   - 플러그인 계약: `IStatusEffectHookProvider` — `HookProvider/IStatusEffectHookProvider.cs`
   - 캐싱 베이스: `StatusEffectHookProvider<T>` — `HookProvider/StatusEffectHookProvider.cs`
-  - 구체 반응 지점(행동 상태): `IOnActionStateChangedHook` / `OnActionStateChangedHookProvider` / `ActionStateHookBinder` — `HookProvider/ActionStateHookBinder.cs`
-  - 구체 반응 지점(공격 적중): `IOnAttackHitHook` / `OnAttackHitHookProvider` / `AttackHitHookBinder` — `HookProvider/AttackHitHookBinder.cs`
+  - 행동 상태 변경은 `Assets/Game/Battle/Effects/Infrastructure/`의 `ActionStateHookBinder`, `OnActionStateChangedHookProvider`, `IOnActionStateChangedHook`에서 연결한다.
+  - 공격 적중은 같은 폴더의 `AttackHitHookBinder`, `OnAttackHitHookProvider`, `IOnAttackHitHook`에서 연결한다. 각 타입은 동명 파일에 있다.
 
 ### 3.1 제공 헬퍼 (다른 코드가 찾아오는 곳)
 
@@ -43,7 +43,7 @@
 
 ### 3.2 의존 관계
 
-- **밖으로 의존**: `Common.Data.StatusEffects`(`StatusEffectDefinitionData`), `Common.Scripts.SafeIterationList`(순회 중 안전 수정), `Common.Scripts.StateBase`(`IStateListener<T>`), `Scenes.Battle.Feature.Units.ActionStates`(`ActionStateController`·`ActionStateType`), `Scenes.Battle.Feature.Units.Attackers`/`Attackables`(`Attacker`·`AttackContext`)
+- **밖으로 의존**: `Common.Data.StatusEffects`(`StatusEffectAsset`), `Common.Scripts.SafeIterationList`(순회 중 안전 수정), `Common.Scripts.StateBase`(`IStateListener<T>`), `Scenes.Battle.Feature.Units.ActionStates`(`ActionStateController`·`ActionStateType`), `Scenes.Battle.Feature.Units.Attackers`/`Attackables`(`Attacker`·`AttackContext`)
 - **밖에서 의존**: `Unit`(`Assets/Scenes/Battle/Feature/Unit/Unit/Scripts/Unit.cs`), 다수 `Synergy*Controller`·`Synergy*Effect`(`Assets/Scenes/Battle/Feature/Synergy/Scripts/`)가 SE를 정의·부여
 
 ## 4. +α — 코드만 봐선 모르는 것

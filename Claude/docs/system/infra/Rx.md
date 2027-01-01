@@ -42,7 +42,7 @@
 ### 3.2 의존 관계
 
 - **밖으로 의존**: `System` (`Action<T>`), `UnityEngine` — 외부 게임 모듈 의존 없음 (자족적 기반)
-- **밖에서 의존**: `MarketManager`(마나·배치 상한·레벨·리롤 비용·스캔 잠금 등) · `UnitStatSheet`(체력 등 스탯) · `SynergyActivation` · `SynergyDetailEffectSection` · `RoundManager` — `Assets/Scenes/Battle/Feature/**`
+- **밖에서 의존**: `SummonCoordinator`(마나·배치 상한·레벨·리롤 비용·스캔 잠금 등) · `UnitStatSheet`(체력 등 스탯) · `SynergyActivation` · `SynergyDetailEffectSection` · `RoundCoordinator` — `Assets/Scenes/Battle/Feature/**`
 
 ## 4. +α — 코드만 봐선 모르는 것
 
