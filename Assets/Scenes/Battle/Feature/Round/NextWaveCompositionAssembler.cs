@@ -39,18 +39,12 @@ namespace Scenes.Battle.Feature.Rounds
             // 같은 종류(로드아웃 ID)·같은 성급의 스폰 항목을 한 그룹으로 묶고, 각 그룹의 등장 수량을 합산한다.
             // 등장 레인·스폰 지연은 프리뷰 대상이 아니므로 구성에 담지 않는다(레인은 스폰 시 무작위 확정).
             // 빈 스폰 목록은 정상 분기 — 빈 그룹 목록으로 조립되어 총 마릿수 0이 된다.
-            //
-            // ⚠️ 원시 수량 합산 — 스폰 상한 미반영: 그룹 수량은 entry.count 원값을 그대로 합산한다.
-            //   실제 전투 스폰은 엔트리당 상한(WaveSpawner.MaxSpawnCountPerEntry)으로 제한되므로,
-            //   어떤 엔트리 수량이 그 상한을 초과할 수 있게 되면 프리뷰 총량/그룹 수량이 실제 스폰보다 과다해진다.
-            //   그 시점에 반드시 실효(상한 반영) 스폰 수와 정합해야 한다 — 상한 로직을 여기(표시 레이어)에 복제하지 말고
-            //   스포너와 프리뷰가 공유하는 '실효 스폰 수' 단일 출처를 소비할 것(현재 데이터는 엔트리 최대 3 < 상한이라 무증상).
             List<NextWaveAggressorGroup> groups = nextWaveRound.spawnEntries
                 .GroupBy(entry => (entry.aggressor.Unit.ID, entry.star))
                 .Select(group => new NextWaveAggressorGroup(
                     group.First().aggressor,
                     group.Key.star,
-                    group.Sum(entry => entry.count)))
+                    group.Sum(entry => entry.SpawnCount)))
                 .ToList();
 
             return new NextWaveComposition(groups);

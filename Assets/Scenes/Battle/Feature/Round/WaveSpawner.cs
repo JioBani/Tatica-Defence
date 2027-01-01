@@ -81,11 +81,6 @@ namespace Scenes.Battle.Feature.Rounds
             {
                 OnRoundEnter();
             }
-
-            if (phaseType == RoundPhase.RoundLose)
-            {
-                DeSpawnAllAggressors();
-            }
         }
 
         void IStateListener<RoundPhase>.OnStateRun(RoundPhase phaseType)
@@ -95,7 +90,7 @@ namespace Scenes.Battle.Feature.Rounds
 
         void IStateListener<RoundPhase>.OnStateExit(RoundPhase phaseType)
         {
-            if (phaseType == RoundPhase.Combat || phaseType == RoundPhase.RoundLose)
+            if (phaseType == RoundPhase.Combat)
             {
                 OnRoundEnd();
             }
@@ -144,28 +139,18 @@ namespace Scenes.Battle.Feature.Rounds
             RemainingWaveAggressorCount.Value = _waveTotal;
             SubscribeDefeated();
 
-            // [탐지 가드] 웨이브 총량(프리뷰=원시 합산)이 실효 스폰 수(엔트리당 상한 반영)와 어긋나면
-            // 카운트다운이 0(전멸)에 도달하지 못한다. 그 데이터가 들어오는 순간을 시끄럽게 드러낸다(값은 clamp 하지 않는다).
-            // 근본 수정(웨이브 총량 출처가 실효 스폰 수를 반영)은 공용 출처(NextWaveCompositionAssembler)의 별건 의무다.
-            int effectiveSpawnTotal = roundDefinition.spawnEntries.Sum(entry => Math.Min(entry.count, MaxSpawnCountPerEntry));
-            if (_waveTotal != effectiveSpawnTotal)
-            {
-                Debug.LogError(
-                    $"[WaveSpawner] 웨이브 총량({_waveTotal})이 실효 스폰 수({effectiveSpawnTotal})와 다르다 — " +
-                    $"어떤 스폰 엔트리 수량이 상한({MaxSpawnCountPerEntry})을 초과한다. '남은 침략자 수'가 0에 도달하지 못하므로 " +
-                    "웨이브 총량 출처(NextWaveCompositionAssembler)가 실효 스폰 수를 반영하도록 고쳐야 한다.");
-            }
-
             GenerateAggressorByRound();
         }
 
+        /// <summary>전투를 벗어날 때 이번 시도의 스폰 예약과 남은 침략자를 정리한다. 승리, 패배와 퇴장이 모두 이 경로를 지난다.</summary>
         private void OnRoundEnd()
         {
             RoundAggressorState = RoundAggressorState.Waiting;
 
-            _aggressors.Clear();
             CancelGeneration();
             UnsubscribeDefeated();
+            DeSpawnActiveAggressors();
+            _aggressors.Clear();
 
             // 남은 침략자 수 표시를 리셋한다(다음 라운드 진입 시 총량으로 다시 초기화된다).
             _waveTotal = 0;
@@ -200,13 +185,8 @@ namespace Scenes.Battle.Feature.Rounds
             RemainingWaveAggressorCount.Value = _waveTotal - _defeatedCount;
         }
 
-        /// <summary>
-        /// 라운드 실패 시 남은 침략자를 모두 DeSpawn 처리
-        /// </summary>
-        private void DeSpawnAllAggressors()
+        private void DeSpawnActiveAggressors()
         {
-            CancelGeneration();
-
             foreach (var aggressor in _aggressors)
             {
                 if (aggressor.gameObject.activeInHierarchy)
@@ -237,13 +217,11 @@ namespace Scenes.Battle.Feature.Rounds
             }
         }
 
-        private const int MaxSpawnCountPerEntry = 4;
-
         /// <summary>
         /// 단일 스폰 엔트리를 처리한다.
         /// 1) 지정된 지연시간만큼 대기
         /// 2) 취소되었는지 확인
-        /// 3) count 만큼 유닛 생성 (최대 4명까지)
+        /// 3) SpawnCount 만큼 유닛 생성
         /// </summary>
         private async UniTask GenerateAggressors(SpawnEntry entry)
         {
@@ -257,8 +235,7 @@ namespace Scenes.Battle.Feature.Rounds
                 // 대기 중 취소되었으면 바로 종료
                 if (token.IsCancellationRequested) return;
 
-                // 최대 4명까지만 등장
-                int spawnCount = Math.Min(entry.count, MaxSpawnCountPerEntry);
+                int spawnCount = entry.SpawnCount;
 
                 // 스폰포인트를 셔플하여 겹치지 않게 분배
                 var shuffledSpawnPoints = GetShuffledSpawnPointIndices(spawnCount);

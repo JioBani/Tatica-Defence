@@ -71,11 +71,17 @@ namespace Common.Data.Battlefields
     [Serializable]
     public class SpawnEntry
     {
+        /// <summary>한 항목에서 한 번에 생성하는 침략자 수의 상한.</summary>
+        public const int MaxSpawnCount = 4;
+
         [Tooltip("소환할 적 유닛")]
         public UnitLoadoutAsset aggressor;
 
         [Tooltip("소환 수")]
         [Min(1)] public int count = 1;
+
+        /// <summary>상한을 적용한 실제 생성 수. 미리보기, 남은 수와 생성이 모두 이 값을 쓴다.</summary>
+        public int SpawnCount => Math.Min(count, MaxSpawnCount);
 
         [Tooltip("소환 시간")]
         public SerializableTime spawnTime;

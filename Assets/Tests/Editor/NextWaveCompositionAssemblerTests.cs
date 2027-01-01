@@ -158,6 +158,20 @@ namespace Tests.Editor
             Assert.That(result.TotalCount, Is.EqualTo(totalExpected));
         }
 
+        [Test]
+        public void Assemble_EntryOverSpawnLimit_CapsEachEntryBeforeSumming()
+        {
+            UnitLoadoutAsset aggressor = CreateAggressor(1);
+            RoundDefinition round = CreateRound(
+                CreateEntry(aggressor, 1, SpawnEntry.MaxSpawnCount + 1),
+                CreateEntry(aggressor, 1, 2));
+
+            NextWaveComposition result = _assembler.Assemble(round);
+
+            Assert.That(result.Groups[0].Count, Is.EqualTo(SpawnEntry.MaxSpawnCount + 2));
+            Assert.That(result.TotalCount, Is.EqualTo(SpawnEntry.MaxSpawnCount + 2));
+        }
+
         // TC-007: nextWaveRound=null → ArgumentNullException
         [Test]
         public void Test_TC007_NullRoundDefinition_ThrowsArgumentNullException()

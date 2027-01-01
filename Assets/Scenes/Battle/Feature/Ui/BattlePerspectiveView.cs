@@ -108,7 +108,7 @@ namespace Scenes.Battle.Feature.Rounds.Ui
 
             Dictionary<string, int> enemyInfos = roundDefinition.spawnEntries
                 .GroupBy(spawn => spawn.aggressor.Unit.DisplayName)
-                .ToDictionary(group => group.Key, group => group.Sum(s => s.count));
+                .ToDictionary(group => group.Key, group => group.Sum(spawn => spawn.SpawnCount));
 
             roundInfoText.text = String.Empty;
 
