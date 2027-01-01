@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Reflection;
 using Common.Data.Synergies;
-using Common.Scripts.SerializableDictionary;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Synergy;
 using Scenes.Battle.Feature.Ui.SynergyInfo;
+using Tatica.Shared.Infrastructure;
 using UnityEngine;
 using UnityEngine.UIElements;
 

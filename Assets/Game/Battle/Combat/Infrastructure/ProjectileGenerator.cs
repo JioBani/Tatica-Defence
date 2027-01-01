@@ -2,7 +2,6 @@
 using Common.Scripts.ObjectPool;
 using Common.Scripts.SceneSingleton;
 using Scenes.Battle.Feature.Rounds;
-using Tatica.Battle.Combat.Application.Contracts;
 using Tatica.Battle.Combat.Infrastructure.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using UnityEngine;
@@ -22,13 +21,13 @@ namespace Tatica.Battle.Combat.Infrastructure
         private Func<BattleAttempt> _readBattle; // 발사마다 할당하지 않도록 재사용한다.
 
         /// <summary>전투 중이고 대상이 전장에 있는지 알린다. 정비 중에는 미리보기 침략자가 사거리에 들 수 있다.</summary>
-        public bool CanLaunchAt(Victim target)
+        public bool CanLaunchAt(AttackTarget target)
         {
             return roundCoordinator.CurrentBattle.IsActive && target.Unit.SpawnId.IsValid;
         }
 
         /// <summary>대상에게 투사체 한 발을 쏜다. 발사하지 못하면 투사체를 풀로 돌려보내고 예외를 그대로 전달한다.</summary>
-        public void Launch(AttackSource attacker, Victim target, IShotExecution execution)
+        public void Launch(AttackSource attacker, AttackTarget target, IShotExecution execution)
         {
             _readBattle ??= () => roundCoordinator.CurrentBattle;
 

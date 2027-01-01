@@ -11,7 +11,6 @@ using Common.Data.Units.UnitDefinitions;
 using Common.Data.Units.UnitLoadOuts;
 using Common.Scripts.GlobalEventBus;
 using Common.Scripts.SceneSingleton;
-using Common.Scripts.SerializableDictionary;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Events.RoundEvents;
@@ -20,6 +19,7 @@ using Scenes.Battle.Feature.Synergy;
 using Scenes.Battle.Feature.Synergy.SynergyControllers;
 using Scenes.Battle.Feature.Unit.Defenders;
 using Scenes.Battle.Feature.Unit.Summoners;
+using Tatica.Shared.Infrastructure;
 using UnityEngine;
 using UnityEngine.TestTools;
 

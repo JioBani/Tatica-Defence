@@ -16,6 +16,8 @@ namespace Tatica.Battle.Combat.Infrastructure
     /// <summary>사거리 안의 대상을 고르고 공격 상태인 동안 공격 속도에 맞춰 투사체를 쏜다.</summary>
     public class Attacker : AttackSource, IStateListener<UnitActionState>
     {
+        private static readonly ShotRequest NormalShot = new ShotRequest(stats => stats.Attack.CurrentValue);
+
         [SerializeField] private float range;
         [SerializeField] private float attackSpeed;
         [SerializeField] private Unit unit;
@@ -24,7 +26,7 @@ namespace Tatica.Battle.Combat.Infrastructure
 
         private CircleCollider2D _circleCollider2D;
         private Victim _victim;
-        public override Victim Victim => _victim;
+        public override AttackTarget Victim => _victim;
 
         public Action<Victim> OnTargetEnter;
         public Action<Victim> OnTargetExit;
@@ -141,9 +143,9 @@ namespace Tatica.Battle.Combat.Infrastructure
             return new CombatPosition(position.x, position.y);
         }
 
-        public override void Launch(Victim target, IShotExecution execution)
+        public override void Launch(AttackTarget target, ShotRequest request, Action onEnded)
         {
-            ProjectileGenerator.Instance.Launch(this, target, execution);
+            ProjectileGenerator.Instance.Launch(this, target, new AttackStrike(this, target, request, onEnded));
         }
 
         /// <summary>풀로 반환되면 Attack 상태의 Exit가 오지 않으므로 공격 반복을 직접 멈춘다.</summary>
@@ -206,7 +208,7 @@ namespace Tatica.Battle.Combat.Infrastructure
             // 발사 예외는 공격 반복을 멈추므로 쏠 수 없는 동안은 이번 차례만 건너뛴다.
             if (_victim != null && ProjectileGenerator.Instance.CanLaunchAt(_victim))
             {
-                Launch(_victim, new AttackStrike(this, _victim, stats => stats.Attack.CurrentValue));
+                Launch(_victim, NormalShot, onEnded: null);
             }
         }
     }

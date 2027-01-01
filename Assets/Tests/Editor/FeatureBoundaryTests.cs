@@ -18,6 +18,7 @@ namespace Tatica.Tests.Editor
     public class FeatureBoundaryTests
     {
         private const string BattleRoot = "Tatica.Battle";
+        private const string SkillRoot = "Tatica.Skills";
         private const string SampleRoot = "Tatica.Tests.Editor.BoundarySamples";
         private const string DefaultAssembly = "Assembly-CSharp";
         private const string TestAssembly = "Assembly-CSharp-Editor";
@@ -28,6 +29,12 @@ namespace Tatica.Tests.Editor
             ["Tatica.Battle.Contracts"] = "Application.Contracts",
             ["Tatica.Battle.Domain"] = "Domain",
             ["Tatica.Battle.Application"] = "Application",
+        };
+
+        private static readonly Dictionary<string, string> SkillAssemblyLayers = new Dictionary<string, string>
+        {
+            ["Tatica.Battle.Abilities"] = "Domain|Application",
+            ["Tatica.Battle.Abilities.Unity"] = "Infrastructure|Presentation",
         };
 
         /// <summary>특성에 쓴 열거형 값을 읽으려면 그 열거형이 정의된 어셈블리도 찾아야 한다.</summary>
@@ -117,6 +124,45 @@ namespace Tatica.Tests.Editor
             }
 
             Assert.That(features, Is.SupersetOf(new[] { "Rounds", "Units", "Combat" }), "검사한 기능");
+            Assert.That(violations, Is.Empty, string.Join(Environment.NewLine, violations));
+        }
+
+        /// <summary>
+        /// 스킬마다 자기 정의·실행·연출만 알고, 정의는 실행과 시전 계약을 모르는지 확인한다.
+        /// 여러 스킬을 함께 아는 곳은 등록 목록을 가진 Tatica.Bootstrap뿐이므로 그 어셈블리는 검사하지 않는다.
+        /// </summary>
+        [Test]
+        public void CompiledCode_Skills_StayInOwnSkillAndLayer()
+        {
+            var violations = new List<string>();
+            var skills = new HashSet<string>();
+            foreach (KeyValuePair<string, string> assembly in SkillAssemblyLayers)
+            {
+                var layer = new Regex($@"^{Regex.Escape(SkillRoot)}\.\w+\.({assembly.Value})$");
+                using (ModuleDefinition module = ReadModule(assembly.Key))
+                {
+                    foreach (TypeDefinition type in module.Types.Where(type => !IsCompilerType(type)))
+                    {
+                        if (!layer.IsMatch(type.Namespace))
+                        {
+                            violations.Add($"{assembly.Key}: {type.FullName}");
+                            continue;
+                        }
+
+                        skills.Add(FindFeature(type.Namespace, SkillRoot));
+                        violations.AddRange(FindViolations(type, SkillRoot));
+                        if (type.Namespace.EndsWith(".Domain", StringComparison.Ordinal))
+                        {
+                            violations.AddRange(FindUsedTypes(type)
+                                .SelectMany(use => Flatten(use.Type).Select(used => (use.Member, Type: FindOutermost(used))))
+                                .Where(use => Regex.IsMatch(use.Type.Namespace, @"^Tatica\..*\.Application(\.|$)"))
+                                .Select(use => $"{use.Member} → {use.Type.FullName}"));
+                        }
+                    }
+                }
+            }
+
+            Assert.That(skills, Does.Contain("FireArrow"), "검사한 스킬");
             Assert.That(violations, Is.Empty, string.Join(Environment.NewLine, violations));
         }
 

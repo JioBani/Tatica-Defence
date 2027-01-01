@@ -24,6 +24,12 @@ namespace Scenes.Battle.Feature.Unit.Defenders
         /// <summary>현재 존재하는 모든 디펜더 목록. 합성 탐지 등 외부 조회용.</summary>
         public IReadOnlyList<Defender> Defenders => units;
 
+        /// <summary>소환할 수 있는 유닛의 스킬을 전장을 시작할 때 확인한다. 잘못된 스킬이 있으면 예외를 던진다.</summary>
+        public void ValidateSkills(IReadOnlyList<UnitLoadoutAsset> loadouts)
+        {
+            unitGenerator.ValidateSkills(loadouts);
+        }
+
         public int GetPlacementCount(Placement placement)
         {
             return units.Count(defender => defender.Placement == placement);

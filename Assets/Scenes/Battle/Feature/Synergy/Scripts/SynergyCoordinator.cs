@@ -10,12 +10,12 @@ using Common.Data.Synergies;
 using Common.Data.Units.UnitLoadOuts;
 using Common.Scripts.GlobalEventBus;
 using Common.Scripts.SceneSingleton;
-using Common.Scripts.SerializableDictionary;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Events.RoundEvents;
 using Scenes.Battle.Feature.SummonTrait;
 using Scenes.Battle.Feature.Unit.Defenders;
 using Scenes.Battle.Feature.Unit.Summoners;
+using Tatica.Shared.Infrastructure;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Synergy

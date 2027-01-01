@@ -2,7 +2,8 @@
     "name": "Tatica.Content.Unity",
     "rootNamespace": "",
     "references": [
-        "GUID:a94c7f25e1d84063b5f72c08d6e3914b"
+        "GUID:a94c7f25e1d84063b5f72c08d6e3914b",
+        "GUID:3f0c8d61b7a24e95a1d64b82ce7059f3"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

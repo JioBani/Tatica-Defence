@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using Common.Data.Skills.SkillDefinitions;
 using Common.Scripts.GlobalEventBus;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Units;
 using Tatica.Battle.Units.Application.Contracts;
+using Tatica.Content.Skills.Infrastructure;
 using Tatica.Content.Units;
 using TMPro;
 using UnityEngine;

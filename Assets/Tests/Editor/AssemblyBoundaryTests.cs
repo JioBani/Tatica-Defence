@@ -25,24 +25,34 @@ namespace Tatica.Tests.Editor
         private const string DomainTests = "Tatica.Battle.Domain.Tests";
         private const string Content = "Tatica.Content";
         private const string ContentUnity = "Tatica.Content.Unity";
+        private const string SharedUnity = "Tatica.Shared.Unity";
+        private const string Abilities = "Tatica.Battle.Abilities";
+        private const string AbilitiesUnity = "Tatica.Battle.Abilities.Unity";
+        private const string Bootstrap = "Tatica.Bootstrap";
 
-        private static readonly string[] PureAssemblies = { Values, Contracts, Domain, Application, Content };
+        private static readonly string[] PureAssemblies = { Values, Contracts, Domain, Application, Content, Abilities };
 
-        // 기존 코드가 Assembly-CSharp에 남아 있는 동안만 허용한다. Domain은 예외에 넣지 않는다.
-        private static readonly string[] AutoReferencedAssemblies = { Values, Contracts, Application, Content, ContentUnity };
+        private static readonly string[] EngineAssemblies = { ContentUnity, SharedUnity, AbilitiesUnity, Bootstrap };
+
+        // 기존 코드가 Assembly-CSharp에 남아 있는 동안만 허용한다. Domain과 항목별 전용 구현은 예외에 넣지 않는다.
+        private static readonly string[] AutoReferencedAssemblies =
+        {
+            Values, Contracts, Application, Content, ContentUnity, SharedUnity, Bootstrap,
+        };
 
         // 연결하는 유닛·공격·능력치 타입이 이관될 때까지 기본 어셈블리에 둔다. 새 파일이 함께 허용되지 않도록 파일마다 적는다.
         private static readonly string[] DefaultAssemblyFiles =
         {
-            "Assets/Game/Battle/Bootstrap/SkillFactory.cs",
             "Assets/Game/Battle/Combat/Infrastructure/Attacker.cs",
+            "Assets/Game/Battle/Combat/Infrastructure/AttackStrike.cs",
             "Assets/Game/Battle/Combat/Infrastructure/DamageInputReader.cs",
+            "Assets/Game/Battle/Combat/Infrastructure/IShotExecution.cs",
             "Assets/Game/Battle/Combat/Infrastructure/Projectile.cs",
             "Assets/Game/Battle/Combat/Infrastructure/ProjectileGenerator.cs",
+            "Assets/Game/Battle/Combat/Infrastructure/Victim.cs",
             "Assets/Game/Battle/Combat/Infrastructure/Contracts/AttackContext.cs",
             "Assets/Game/Battle/Combat/Infrastructure/Contracts/AttackSource.cs",
-            "Assets/Game/Battle/Combat/Infrastructure/Contracts/AttackStrike.cs",
-            "Assets/Game/Battle/Combat/Infrastructure/Contracts/Victim.cs",
+            "Assets/Game/Battle/Combat/Infrastructure/Contracts/AttackTarget.cs",
             "Assets/Game/Battle/Effects/Infrastructure/ActionStateHookBinder.cs",
             "Assets/Game/Battle/Effects/Infrastructure/AttackHitHookBinder.cs",
             "Assets/Game/Battle/Effects/Infrastructure/IOnActionStateChangedHook.cs",
@@ -50,11 +60,7 @@ namespace Tatica.Tests.Editor
             "Assets/Game/Battle/Effects/Infrastructure/OnActionStateChangedHookProvider.cs",
             "Assets/Game/Battle/Effects/Infrastructure/OnAttackHitHookProvider.cs",
             "Assets/Game/Battle/Skills/Infrastructure/SkillCaster.cs",
-            "Assets/Game/Battle/Skills/Infrastructure/Contracts/ISkillFactory.cs",
-            "Assets/Game/Battle/Skills/Infrastructure/Contracts/SkillCoefficientCalculator.cs",
             "Assets/Game/Battle/Units/Infrastructure/Mover.cs",
-            "Assets/Game/Skills/불화살/Infrastructure/FireArrowCast.cs",
-            "Assets/Game/Skills/불화살/Infrastructure/FireArrowExecutor.cs",
         };
 
         private static readonly string[] TestFrameworkAssemblies = { "UnityEngine.TestRunner", "UnityEditor.TestRunner" };
@@ -70,7 +76,11 @@ namespace Tatica.Tests.Editor
             [Application] = new[] { Domain, Contracts, Values, Content },
             [DomainTests] = new[] { Domain, Values, Content },
             [Content] = new string[0],
-            [ContentUnity] = new[] { Content },
+            [ContentUnity] = new[] { Content, SharedUnity },
+            [SharedUnity] = new string[0],
+            [Abilities] = new[] { Contracts, Values, Content },
+            [AbilitiesUnity] = new[] { Abilities, Contracts, Content, ContentUnity },
+            [Bootstrap] = new[] { Abilities, AbilitiesUnity, Application, Contracts, Content },
         };
 
         [TestCase(AssembliesType.Editor)]
@@ -132,7 +142,7 @@ namespace Tatica.Tests.Editor
                     {
                         expected = allowed.Concat(TestFrameworkAssemblies);
                     }
-                    else if (assembly.name == ContentUnity)
+                    else if (EngineAssemblies.Contains(assembly.name))
                     {
                         expected = allowed.Concat(ImplicitUnityAssemblies);
                     }
@@ -155,7 +165,7 @@ namespace Tatica.Tests.Editor
             }
 
             string[] names = assemblies.Select(assembly => assembly.name).ToArray();
-            Assert.That(PureAssemblies.Append(ContentUnity), Is.SubsetOf(names), "컴파일 목록에 없는 경계 어셈블리가 있다.");
+            Assert.That(PureAssemblies.Concat(EngineAssemblies), Is.SubsetOf(names), "컴파일 목록에 없는 경계 어셈블리가 있다.");
             Assert.That(names.Contains(DomainTests), Is.EqualTo(type == AssembliesType.Editor));
             Assert.That(violations, Is.Empty, string.Join(Environment.NewLine, violations));
         }
@@ -168,10 +178,11 @@ namespace Tatica.Tests.Editor
         }
 
         [Test]
-        public void CompiledCode_ContentUnity_UsesOnlyEngineAndContent()
+        public void CompiledCode_EngineAssemblies_UsesOnlyEngineAndAllowedAssemblies(
+            [ValueSource(nameof(EngineAssemblies))] string name)
         {
-            string[] unexpected = FindUsedAssemblies(ContentUnity)
-                .Except(AllowedReferences[ContentUnity])
+            string[] unexpected = FindUsedAssemblies(name)
+                .Except(AllowedReferences[name])
                 .Where(reference => reference != "UnityEngine"
                     && !(reference.StartsWith("UnityEngine.", StringComparison.Ordinal)
                         && reference.EndsWith("Module", StringComparison.Ordinal)))
@@ -230,7 +241,7 @@ namespace Tatica.Tests.Editor
                 bool isTest = name == DomainTests;
 
                 Assert.That((string)settings["name"], Is.EqualTo(name), path);
-                Assert.That((bool)settings["noEngineReferences"], Is.EqualTo(name != ContentUnity), path + ": 엔진 참조");
+                Assert.That((bool)settings["noEngineReferences"], Is.EqualTo(!EngineAssemblies.Contains(name)), path + ": 엔진 참조");
                 Assert.That((bool)settings["overrideReferences"], Is.True, path + ": 플러그인 직접 지정");
                 Assert.That((bool)settings["autoReferenced"], Is.EqualTo(AutoReferencedAssemblies.Contains(name)), path + ": 자동 참조");
                 Assert.That(settings["precompiledReferences"].Values<string>(),
@@ -260,6 +271,22 @@ namespace Tatica.Tests.Editor
             if (path.StartsWith("Assets/Game/Content/", StringComparison.Ordinal))
             {
                 return path.Contains("/Infrastructure/") ? ContentUnity : Content;
+            }
+
+            if (path.StartsWith("Assets/Game/Shared/Infrastructure/", StringComparison.Ordinal))
+            {
+                return SharedUnity;
+            }
+
+            if (path.StartsWith("Assets/Game/Battle/Bootstrap/", StringComparison.Ordinal))
+            {
+                return Bootstrap;
+            }
+
+            Match skillLayer = Regex.Match(path, "^Assets/Game/Skills/[^/]+/(?:(Domain|Application)|Infrastructure|Presentation)/");
+            if (skillLayer.Success)
+            {
+                return skillLayer.Groups[1].Success ? Abilities : AbilitiesUnity;
             }
 
             // 배치 칸은 기존 드래그 타입을 상속하고 HUD 큐는 기존 화면이 사용하므로 그 의존성이 이관될 때까지 기본 어셈블리에 둔다.

@@ -81,6 +81,9 @@ namespace Scenes.Battle.Feature.Markets
             if (placementConfig.levelUpTable.Length == 0)
                 throw new InvalidOperationException("[SummonCoordinator] PlacementConfig.levelUpTable이 비어있습니다.");
 
+            // 구매한 뒤에 실패하면 마나만 줄어들므로 소환 목록의 스킬을 먼저 확인한다.
+            summonedUnitRoster.ValidateSkills(appearUnits);
+
             DefenderPlacementLimit.Value = placementConfig.initialPlacementLimit;
             _levelUpIndex = 0;
             LevelUpMana.Value = placementConfig.levelUpTable[0].cost;

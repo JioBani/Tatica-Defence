@@ -2,21 +2,23 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using Common.Data.Skills.SkillDefinitions;
 using Common.Data.Units.UnitLoadOuts;
 using Common.Scripts.StateBase;
 using Common.Scripts.Timers;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Rounds;
 using Scenes.Battle.Feature.Units.ActionStates;
+using Tatica.Battle.Combat.Application.Contracts;
 using Tatica.Battle.Combat.Infrastructure.Contracts;
 using Tatica.Battle.Rounds.Application;
 using Tatica.Battle.Rounds.Application.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
+using Tatica.Battle.Skills.Application;
 using Tatica.Battle.Skills.Application.Contracts;
 using Tatica.Battle.Skills.Infrastructure;
-using Tatica.Battle.Skills.Infrastructure.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Content.Skills;
+using Tatica.Content.Skills.Infrastructure;
 using UnityEngine;
 using BattleUnit = Scenes.Battle.Feature.Units.Unit;
 
@@ -25,12 +27,14 @@ namespace Tatica.Tests.Editor
     /// <summary>스폰마다 만든 스킬과 타이머의 수명, 시전의 끝과 쿨타임의 짝, 타이머 순회 중 변경을 확인한다.</summary>
     public class SkillCasterLifetimeTests
     {
+        private const float CoolTimeSeconds = 5f;
+
         private readonly List<UnityEngine.Object> _created = new List<UnityEngine.Object>();
 
         private TimerScheduler _scheduler;
         private BattleUnit _unit;
         private SkillCaster _caster;
-        private FakeSkillFactory _factory;
+        private FakeAttackSource _attacker;
         private RoundFlow _round;
 
         [SetUp]
@@ -48,12 +52,13 @@ namespace Tatica.Tests.Editor
 
             _unit = root.AddComponent<BattleUnit>();
             _unit.Loadout = CreateLoadout(hasSkill: true);
+            _attacker = root.AddComponent<FakeAttackSource>();
             _caster = root.AddComponent<SkillCaster>();
-            _factory = new FakeSkillFactory();
             SetField(_caster, "unit", _unit);
+            SetField(_caster, "attacker", _attacker);
             SetField(_caster, "actionStateController", root.AddComponent<ActionStateController>());
             SetField(_caster, "_roundCoordinator", coordinator);
-            _caster.SetDependencies(_scheduler, _factory);
+            _caster.SetDependencies(_scheduler, new FakeSkillFactory());
         }
 
         [TearDown]
@@ -71,10 +76,10 @@ namespace Tatica.Tests.Editor
         {
             Invoke(_caster, "Initialize");
             EnterCombat();
-            FakeExecution previous = CastOnce();
+            Action endPrevious = CastOnce();
             Invoke(_caster, "Initialize");
 
-            previous.Hit(true);
+            endPrevious();
 
             Assert.That(SkillTimer.IsRunning, Is.False, "이전 스폰의 투사체가 새 타이머를 재개하면 안 된다.");
             AssertOwnedCounts(1);
@@ -88,7 +93,7 @@ namespace Tatica.Tests.Editor
 
             Invoke(_caster, "Initialize");
 
-            Assert.That(GetValue<SkillCast>("_skill"), Is.Null);
+            Assert.That(GetValue<ISkillCasting>("_casting"), Is.Null);
             AssertOwnedCounts(0);
         }
 
@@ -114,70 +119,69 @@ namespace Tatica.Tests.Editor
 
             Invoke(_caster, "Update");
             Assert.That(IsReady, Is.True);
-            Assert.That(_factory.Skill.Executions, Is.Empty);
+            Assert.That(_attacker.Shots, Is.Empty);
 
             EnterCombat();
             Invoke(_caster, "Update");
-            Assert.That(_factory.Skill.Executions.Count, Is.EqualTo(1));
+            Assert.That(_attacker.Shots.Count, Is.EqualTo(1));
         }
 
-        [TestCase(true)]
-        [TestCase(false)]
-        public void ExecutionEnded_HitOrCanceled_StartsCooldownOnce(bool isHit)
+        /// <summary>적중과 취소가 모두 끝을 알리는지는 ProjectileTests가 검사한다.</summary>
+        [Test]
+        public void ShotEnded_Twice_StartsCooldownOnce()
         {
             Invoke(_caster, "Initialize");
             EnterCombat();
-            FakeExecution execution = CastOnce();
+            Action endShot = CastOnce();
             Assert.That(SkillTimer.IsRunning, Is.False, "날아가는 동안에는 쿨타임이 흐르지 않는다.");
 
-            End(execution, isHit);
+            endShot();
             Assert.That(SkillTimer.IsRunning, Is.True);
 
             SkillTimer.Stop();
-            End(execution, !isHit);
+            endShot();
             Assert.That(SkillTimer.IsRunning, Is.False, "한 번 닫힌 시전은 쿨타임을 다시 시작하지 않는다.");
-            Assert.That(execution.ExecutedCount, Is.EqualTo(isHit ? 1 : 0));
         }
 
         [Test]
-        public void ExecutionEnded_AfterDowned_DoesNotResumeCooldown()
+        public void ShotEnded_AfterDowned_DoesNotResumeCooldown()
         {
             Invoke(_caster, "Initialize");
             EnterCombat();
-            FakeExecution execution = CastOnce();
+            Action endShot = CastOnce();
 
             ((IStateListener<UnitActionState>)_caster).OnStateEnter(UnitActionState.Downed);
-            execution.Hit(true);
+            endShot();
 
             Assert.That(SkillTimer.IsRunning, Is.False);
             Assert.That(IsReady, Is.False);
         }
 
         [Test]
-        public void ExecutionEnded_AfterBattleRestarted_ResumesOnlyCurrentCast()
+        public void ShotEnded_AfterBattleRestarted_ResumesOnlyCurrentCast()
         {
             Invoke(_caster, "Initialize");
             EnterCombat();
-            FakeExecution previous = CastOnce();
+            Action endPrevious = CastOnce();
             ((IStateListener<RoundPhase>)_caster).OnStateExit(RoundPhase.Combat);
             _round.LoseCombat();
             _round.CompleteDefeat();
             EnterCombat();
-            FakeExecution current = CastOnce();
+            Action endCurrent = CastOnce();
 
-            previous.Cancel();
+            endPrevious();
             Assert.That(SkillTimer.IsRunning, Is.False, "지난 전투의 시전이 이번 쿨타임을 시작하면 안 된다.");
 
-            current.Cancel();
+            endCurrent();
             Assert.That(SkillTimer.IsRunning, Is.True);
         }
 
         [Test]
-        public void Cast_LaunchFails_ClosesExecutionAndStartsCooldown()
+        public void Cast_LaunchFails_ClosesCastAndStartsCooldown()
         {
             Invoke(_caster, "Initialize");
             EnterCombat();
-            _factory.Skill.IsLaunchFailing = true;
+            _attacker.IsLaunchFailing = true;
 
             Assert.That(() => Invoke(_caster, "Update"),
                 Throws.InstanceOf<TargetInvocationException>().With.InnerException.InstanceOf<InvalidOperationException>());
@@ -223,24 +227,13 @@ namespace Tatica.Tests.Editor
             ((IStateListener<RoundPhase>)_caster).OnStateEnter(RoundPhase.Combat);
         }
 
-        private FakeExecution CastOnce()
+        /// <summary>한 번 시전하고, 그 공격이 끝났음을 알리는 함수를 돌려준다.</summary>
+        private Action CastOnce()
         {
-            int before = _factory.Skill.Executions.Count;
+            int before = _attacker.Shots.Count;
             Invoke(_caster, "Update");
-            Assert.That(_factory.Skill.Executions.Count, Is.EqualTo(before + 1), "시전 수");
-            return _factory.Skill.Executions.Last();
-        }
-
-        private static void End(SkillExecution execution, bool isHit)
-        {
-            if (isHit)
-            {
-                execution.Hit(true);
-            }
-            else
-            {
-                execution.Cancel();
-            }
+            Assert.That(_attacker.Shots.Count, Is.EqualTo(before + 1), "시전 수");
+            return _attacker.Shots.Last();
         }
 
         private void AssertOwnedCounts(int expected)
@@ -259,9 +252,9 @@ namespace Tatica.Tests.Editor
             _created.Add(loadout);
             if (hasSkill)
             {
-                FireArrowAsset skill = ScriptableObject.CreateInstance<FireArrowAsset>();
+                FakeSkillAsset skill = ScriptableObject.CreateInstance<FakeSkillAsset>();
                 _created.Add(skill);
-                SetField(skill, "coolTime", 5f, typeof(SkillAsset));
+                SetField(skill, "coolTime", CoolTimeSeconds, typeof(SkillAsset));
                 SetField(loadout, "skill", skill);
             }
             return loadout;
@@ -292,52 +285,73 @@ namespace Tatica.Tests.Editor
             return field;
         }
 
-        /// <summary>마지막으로 만든 시전을 시험이 조작할 수 있게 보관한다.</summary>
+        /// <summary>항상 쓸 수 있는 스킬을 실제 공통 시전 순서에 연결한다.</summary>
         private sealed class FakeSkillFactory : ISkillFactory
         {
-            public FakeSkillCast Skill { get; private set; }
-
-            public SkillCast CreateSkill(SkillAsset data, AttackSource attacker)
+            public ISkillCasting Create(SkillDefinition definition, ISkillHost host)
             {
-                Skill = new FakeSkillCast();
-                return Skill;
+                return new SkillCasting(new FakeSkill(), new FakePresentation(), host);
             }
         }
 
-        private sealed class FakeSkillCast : SkillCast
+        private sealed class FakeSkill : ISkill
         {
-            public readonly List<FakeExecution> Executions = new List<FakeExecution>();
-
-            public bool IsLaunchFailing;
-
-            public override bool CanCast()
+            public bool CanCast(ISkillCasterState caster)
             {
                 return true;
             }
 
-            protected override SkillExecution CreateExecution()
+            public ShotRequest CreateShot()
             {
-                var execution = new FakeExecution();
-                Executions.Add(execution);
-                return execution;
+                return new ShotRequest(_ => 0f);
+            }
+        }
+
+        private sealed class FakePresentation : ISkillPresentation
+        {
+            public void ShowCast()
+            {
+            }
+        }
+
+        private sealed class FakeSkillAsset : SkillAsset
+        {
+            protected override SkillDefinition CreateDefinition(
+                int id, string displayName, float coolTimeSeconds, IReadOnlyDictionary<string, SkillCoefficient> coefficients)
+            {
+                return new FakeSkillDefinition(id, displayName, coolTimeSeconds, coefficients);
+            }
+        }
+
+        private sealed class FakeSkillDefinition : SkillDefinition
+        {
+            public FakeSkillDefinition(
+                int id, string displayName, float coolTimeSeconds, IReadOnlyDictionary<string, SkillCoefficient> coefficients)
+                : base(id, displayName, coolTimeSeconds, coefficients)
+            {
             }
 
-            protected override void Launch(SkillExecution execution)
+            public override string BehaviorId => "Fake";
+        }
+
+        /// <summary>투사체를 만들지 않고, 발사마다 받은 끝 알림을 시험이 부를 수 있게 보관한다.</summary>
+        private sealed class FakeAttackSource : AttackSource
+        {
+            public readonly List<Action> Shots = new List<Action>();
+
+            public bool IsLaunchFailing;
+
+            public override BattleUnit Unit => null;
+
+            public override AttackTarget Victim => null;
+
+            public override void Launch(AttackTarget target, ShotRequest request, Action onEnded)
             {
                 if (IsLaunchFailing)
                 {
                     throw new InvalidOperationException("발사 실패");
                 }
-            }
-        }
-
-        private sealed class FakeExecution : SkillExecution
-        {
-            public int ExecutedCount { get; private set; }
-
-            protected override void Execute(bool isAttackerPresent)
-            {
-                ExecutedCount++;
+                Shots.Add(onEnded);
             }
         }
 

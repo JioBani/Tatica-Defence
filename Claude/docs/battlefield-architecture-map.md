@@ -37,7 +37,7 @@
 | 클래스 | 역할 | 경로 |
 |--------|------|------|
 | DamageCalculator | 기획서 기반 데미지 공식 실행 | Assets/Game/Battle/Combat/Domain/DamageCalculator.cs |
-| SkillCoefficientCalculator | 스킬 계수와 스탯으로부터 최종 계수값 계산 | Assets/Game/Battle/Skills/Infrastructure/Contracts/SkillCoefficientCalculator.cs |
+| SkillCoefficient | 스킬 계수와 스탯으로부터 최종 계수값 계산 | Assets/Game/Content/Skills/SkillCoefficient.cs |
 
 ### 1.4 공격 시스템
 
@@ -46,8 +46,8 @@
 | 클래스 | 역할 | 경로 |
 |--------|------|------|
 | Attacker | 대상 감지 및 공격 실행. DynamicRepeater로 공격 루프 관리. OnAttackHitEvent로 적중 이벤트 발행 | Assets/Game/Battle/Combat/Infrastructure/Attacker.cs |
-| Victim | 피해를 받는 대상 컴포넌트. Hit 시 Attacker에 적중 알림 | Assets/Game/Battle/Combat/Infrastructure/Contracts/Victim.cs |
-| AttackStrike | 발사자 유무에 따라 피해 입력 선택과 적중 처리 | Assets/Game/Battle/Combat/Infrastructure/Contracts/AttackStrike.cs |
+| Victim | 피해를 받는 대상 컴포넌트. Hit 시 Attacker에 적중 알림 | Assets/Game/Battle/Combat/Infrastructure/Victim.cs |
+| AttackStrike | 발사자 유무에 따라 피해 입력 선택과 적중 처리 | Assets/Game/Battle/Combat/Infrastructure/AttackStrike.cs |
 | ProjectileFlight | 대상과 전투 시도, 도달과 만료 판정 | Assets/Game/Battle/Combat/Application/ProjectileFlight.cs |
 
 ### 1.6 스킬 시스템
@@ -56,8 +56,8 @@
 |---|---|---|
 | SkillCaster | 스폰별 스킬과 대기 시간 | Assets/Game/Battle/Skills/Infrastructure/SkillCaster.cs |
 | SkillFactory | 구체 스킬 조립 | Assets/Game/Battle/Bootstrap/SkillFactory.cs |
-| SkillCast, SkillExecution | 시전과 발사 건별 적중·취소 | Assets/Game/Battle/Skills/Application/Contracts/ |
-| FireArrowCast, FireArrowExecutor | 불화살 전용 동작 | Assets/Game/Skills/불화살/Infrastructure/ |
+| SkillCasting, ISkill | 시전과 발사 건별 적중·취소 | Assets/Game/Battle/Skills/Application/ |
+| FireArrowSkill, FireArrowPresentation | 불화살 전용 동작과 연출 | Assets/Game/Skills/불화살/ |
 
 ### 1.7 행동 상태
 
@@ -93,9 +93,9 @@
 | UnitAsset | 유닛 식별 정보 (ID, 이름, 비용, 아이콘, 시너지 정의) | Common/Data/Units/UnitDefinitions/UnitAsset.cs |
 | UnitStatTableAsset | 성급별 능력치 10종의 제작 원본 | Assets/Game/Content/Units/Infrastructure/UnitStatTableAsset.cs |
 | UnitLoadoutAsset | 유닛 완전 설정 번들 (정의 + 스킬 + 스탯 + 성급별 비용) | Common/Data/Units/UnitLoadOuts/UnitLoadoutAsset.cs |
-| SkillAsset | 스킬 정의 ScriptableObject | Common/Data/Skills/SkillDefinitions/SkillAsset.cs |
-| SkillCoefficient | 스킬 계수 데이터 | Common/Data/Skills/SkillCoefficient.cs |
-| StatScaling | 스탯 스케일링 정의 | Common/Data/Skills/StatScaling.cs |
+| SkillAsset | 스킬 정의 ScriptableObject | Assets/Game/Content/Skills/Infrastructure/SkillAsset.cs |
+| SkillCoefficient | 스킬 계수 데이터 | Assets/Game/Content/Skills/SkillCoefficient.cs |
+| StatScaling | 스탯 스케일링 정의 | Assets/Game/Content/Skills/StatScaling.cs |
 
 ---
 

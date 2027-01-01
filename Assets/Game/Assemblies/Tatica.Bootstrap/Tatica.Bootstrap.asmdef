@@ -1,0 +1,20 @@
+{
+    "name": "Tatica.Bootstrap",
+    "rootNamespace": "",
+    "references": [
+        "GUID:82e5a7390fd14cb6b94c1e70d5a86f2d",
+        "GUID:c61b4f9a83e74d02975ad3e8160bf7c4",
+        "GUID:b05c72e9413f4f6da8d3960e5c17fb82",
+        "GUID:19d6f3c8a24e4b7f8c05e7b1693fd2a4",
+        "GUID:a94c7f25e1d84063b5f72c08d6e3914b"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

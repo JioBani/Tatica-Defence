@@ -1,6 +1,5 @@
-﻿using Common.Data.Skills;
-using Common.Data.Skills.SkillDefinitions;
-using Common.Data.Units.UnitDefinitions;
+﻿using Common.Data.Units.UnitDefinitions;
+using Tatica.Content.Skills.Infrastructure;
 using Tatica.Content.Units.Infrastructure;
 using UnityEngine;
 

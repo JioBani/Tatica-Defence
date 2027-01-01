@@ -4,7 +4,6 @@ using Common.Data.Synergies;
 using Common.Data.Units.UnitDefinitions;
 using Common.Data.Units.UnitLoadOuts;
 using Common.Scripts.GlobalEventBus;
-using Common.Scripts.SerializableDictionary;
 using Common.Scripts.StatusEffect;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Events;
@@ -13,6 +12,7 @@ using Scenes.Battle.Feature.Synergy.SynergyControllers;
 using Scenes.Battle.Feature.Unit.Defenders;
 using Scenes.Battle.Feature.Units;
 using Tatica.Content.Units;
+using Tatica.Shared.Infrastructure;
 using Tatica.Tests.Editor.Battle.Units;
 using UnityEngine;
 

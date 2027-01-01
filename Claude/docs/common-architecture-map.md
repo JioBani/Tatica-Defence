@@ -165,7 +165,7 @@
 | 클래스 | 역할 | 경로 |
 |--------|------|------|
 | SafeIterationList\<T\> | 순회 중 Add/Remove를 버퍼링하는 스레드 안전 리스트. 중첩 순회 깊이 추적 | Common/Scripts/SafeIterationList/SafeIterationList.cs |
-| SerializableDictionary\<TKey,TValue\> | Inspector 직렬화 가능 Dictionary. ISerializationCallbackReceiver 기반 | Common/Scripts/SerializableDictionary/SerializableDictionary.cs |
+| SerializableDictionary\<TKey,TValue\> | Inspector 직렬화 가능 Dictionary. ISerializationCallbackReceiver 기반 | Assets/Game/Shared/Infrastructure/SerializableDictionary.cs |
 | TransformChildrenIterator | Transform 자식 순방향/역방향 안전 순회 확장 메서드 (ChildrenForward, ChildrenBackward) | Common/Scripts/TransformChildrenIterator/TransformChildrenIterator.cs |
 | RepeatX | 반복 유틸리티. Times(count, action), Times\<T\>(count, func) → List\<T\> | Common/Scripts/RepeatX/RepeatX.cs |
 
@@ -208,7 +208,7 @@ Inspector 확장 및 에디터 유틸리티. 런타임에는 사용되지 않는
 | SpritePreviewAttribute | Inspector 스프라이트 미리보기 속성 (높이 설정 가능) | Common/Scripts/SpritePreview/SpritePreviewAttribute.cs |
 | SpritePreviewDrawer | 스프라이트 프리뷰 렌더링 드로어 | Common/Scripts/SpritePreview/SpritePreviewDrawer.cs |
 | SerializableTimeDrawer | SerializableTime Inspector 드로어 ("Xh Ym Zs" 인라인) | Common/Scripts/SerializableTime/SerializableTimeDrawer.cs |
-| SerializableDictionaryDrawer | SerializableDictionary Inspector 드로어 (K → V 인라인, 추가/제거) | Common/Scripts/SerializableDictionary/SerializableDictionaryDrawer.cs |
+| SerializableDictionaryDrawer | SerializableDictionary Inspector 드로어 (K → V 인라인, 추가/제거) | Assets/Editor/Shared/SerializableDictionaryDrawer.cs |
 | GridArrangerWindow | Tools 메뉴 에디터 유틸리티. 선택된 GameObject를 그리드 배치 (열 수, 간격, 방향) | Common/Scripts/GridArranger/Editor/GridArrangerWindow.cs |
 
 ---
@@ -221,7 +221,7 @@ Inspector 확장 및 에디터 유틸리티. 런타임에는 사용되지 않는
 |----------|------------|------|
 | 유닛 정의 | UnitAsset, UnitLoadoutAsset | Common/Data/Units/ |
 | 성급별 능력치 | UnitStatTableAsset, UnitStatTable, StarValues | Assets/Game/Content/Units/ |
-| 스킬 정의 | SkillAsset, SkillCoefficient, SkillCoefficientMap, StatScaling | Common/Data/Skills/ |
+| 스킬 정의 | SkillAsset, SkillCoefficient, SkillCoefficientMap, StatScaling | Assets/Game/Content/Skills/ |
 | 데미지 | DamageType | Common/Data/Damage/ |
 | 시너지 | SynergyAsset, SynergyTier, SynergyType | Common/Data/Synergies/ |
 | 전장 | BattlefieldAsset (RoundDefinition, SpawnEntry, RewardDefinition) | Common/Data/Battlefields/ |

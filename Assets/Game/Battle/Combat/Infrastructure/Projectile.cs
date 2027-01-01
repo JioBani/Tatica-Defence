@@ -1,7 +1,6 @@
 ﻿using System;
 using Common.Scripts.ObjectPool;
 using Tatica.Battle.Combat.Application;
-using Tatica.Battle.Combat.Application.Contracts;
 using Tatica.Battle.Combat.Domain.Contracts;
 using Tatica.Battle.Combat.Infrastructure.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
@@ -19,14 +18,14 @@ namespace Tatica.Battle.Combat.Infrastructure
 
         private ProjectileFlight _flight;
         private AttackSource _attacker;
-        private Victim _target;
+        private AttackTarget _target;
         private IShotExecution _execution;
         private ObjectPooler _pooler;
         private Func<BattleAttempt> _readBattle;
 
         /// <summary>풀에서 꺼낼 때마다 한 번 호출한다. 전투 중이 아니거나 유닛이 전장에 없으면 예외가 난다.</summary>
         public void Launch(
-            AttackSource attacker, Victim target, IShotExecution execution,
+            AttackSource attacker, AttackTarget target, IShotExecution execution,
             ObjectPooler pooler, Func<BattleAttempt> readBattle)
         {
             _flight = new ProjectileFlight(

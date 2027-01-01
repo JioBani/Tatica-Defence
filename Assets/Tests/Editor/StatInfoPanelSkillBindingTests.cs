@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 using System.Reflection;
-using Common.Data.Skills.SkillDefinitions;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Ui.StatInfoPanel;
+using Tatica.Content.Skills;
+using Tatica.Content.Skills.Infrastructure;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -158,12 +159,12 @@ namespace Tests.Editor
 
         private SkillAsset CreateSkill(string displayName, string description, Sprite icon)
         {
-            var skillDefinition = ScriptableObject.CreateInstance<SkillAsset>();
-            SetPrivateField(skillDefinition, "displayName", displayName);
-            SetPrivateField(skillDefinition, "description", description);
-            SetPrivateField(skillDefinition, "icon", icon);
-            _spawned.Add(skillDefinition);
-            return skillDefinition;
+            var skillAsset = ScriptableObject.CreateInstance<FakeSkillAsset>();
+            SetPrivateField(skillAsset, "displayName", displayName, typeof(SkillAsset));
+            SetPrivateField(skillAsset, "description", description, typeof(SkillAsset));
+            SetPrivateField(skillAsset, "icon", icon, typeof(SkillAsset));
+            _spawned.Add(skillAsset);
+            return skillAsset;
         }
 
         private Sprite CreateSprite()
@@ -173,14 +174,25 @@ namespace Tests.Editor
             return sprite;
         }
 
-        private static void SetPrivateField(object target, string fieldName, object value)
+        private static void SetPrivateField(
+            object target, string fieldName, object value, System.Type declaringType = null)
         {
-            FieldInfo field = target.GetType()
-                .GetField(fieldName, BindingFlags.NonPublic | BindingFlags.Instance);
+            System.Type type = declaringType ?? target.GetType();
+            FieldInfo field = type.GetField(fieldName, BindingFlags.NonPublic | BindingFlags.Instance);
             Assert.That(field, Is.Not.Null,
-                $"리플렉션 픽스처: {target.GetType().Name}.{fieldName} 필드를 찾지 못했다. " +
+                $"리플렉션 픽스처: {type.Name}.{fieldName} 필드를 찾지 못했다. " +
                 "필드 명명이 변경됐을 수 있다 — 본 단위 픽스처 컨벤션과 함께 검토 필요.");
             field.SetValue(target, value);
+        }
+
+        /// <summary>표시 정보만 쓰는 시험용 에셋. 실행 정의는 만들지 않는다.</summary>
+        private sealed class FakeSkillAsset : SkillAsset
+        {
+            protected override SkillDefinition CreateDefinition(
+                int id, string displayName, float coolTimeSeconds, IReadOnlyDictionary<string, SkillCoefficient> coefficients)
+            {
+                throw new System.NotSupportedException();
+            }
         }
     }
 }

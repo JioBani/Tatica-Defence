@@ -88,11 +88,11 @@
 | `FusionGroupDetector` / `EnhancementFusionDetector` | 합성 | `Assets/Scenes/Battle/Feature/Fusion/Scripts/` | Unity 의존 없이 합성/강화 그룹 판정(테스트 용이) |
 | `Attacker` (`OnAttackHitEvent`·`OnTargetEnter/Exit`) | 공격과 타겟팅 | `Assets/Game/Battle/Combat/Infrastructure/Attacker.cs` | 공격 적중/타겟 획득 구독 |
 | `CombatResolver.FindNearestTarget` | 공격과 타겟팅 | `Assets/Game/Battle/Combat/Application/CombatResolver.cs` | 후보 좌표에서 가장 가까운 항목의 위치 번호 조회 |
-| `Victim.Hit` | 공격과 타겟팅 | `Assets/Game/Battle/Combat/Infrastructure/Contracts/Victim.cs` | 피해 적용 + 적중 통지 |
+| `Victim.Hit` | 공격과 타겟팅 | `Assets/Game/Battle/Combat/Infrastructure/Victim.cs` | 피해 적용 + 적중 통지 |
 | `CombatResolver.ResolveDamage` | 데미지 계산 | `Assets/Game/Battle/Combat/Application/CombatResolver.cs` | 입력과 난수에 따라 치명타를 정하고 공통 피해 규칙 호출 |
-| `SkillCoefficientCalculator.Calculate` | 데미지 계산 | `Assets/Game/Battle/Skills/Infrastructure/Contracts/SkillCoefficientCalculator.cs` | 스킬 계수+시전자 스탯으로 기본 데미지 산출 |
-| `SkillCast` / `SkillExecution` | 스킬 | `Assets/Game/Battle/Skills/Application/Contracts/` | 스킬 시전과 개별 실행 건의 종료 |
-| `SkillFactory.CreateSkill` / `SkillCaster.ResetCooldown` | 스킬 | `Assets/Game/Battle/Bootstrap/SkillFactory.cs`, `Assets/Game/Battle/Skills/Infrastructure/SkillCaster.cs` | 스킬 조립과 대기 시간 초기화 |
+| `SkillCoefficient.Evaluate` | 데미지 계산 | `Assets/Game/Content/Skills/SkillCoefficient.cs` | 스킬 계수+시전자 스탯으로 기본 데미지 산출 |
+| `SkillCasting` / `ISkill` | 스킬 | `Assets/Game/Battle/Skills/Application/` | 스킬 시전과 개별 실행 건의 종료 |
+| `SkillFactory.Create` / `SkillCaster.ResetCooldown` | 스킬 | `Assets/Game/Battle/Bootstrap/SkillFactory.cs`, `Assets/Game/Battle/Skills/Infrastructure/SkillCaster.cs` | 스킬 조립과 대기 시간 초기화 |
 | `UnitActionProgress` | 행동 상태 | `Assets/Game/Battle/Units/Domain/UnitActionProgress.cs` | 체력/타겟/페이즈 입력으로 다음 행동 상태 판정(MonoBehaviour 없이) |
 | `IUnitStats` / `UnitStatSheet` | 유닛 공통 | `Assets/Game/Battle/Units/Application/` | 능력치와 체력 조회, 출처별 수정, 피해·회복, 승급·강화 |
 | `UnitGenerator.Generate*` | 유닛 공통 | `Assets/Scenes/Battle/Feature/Unit/Unit/UnitGenerator.cs` | 종류별 유닛 인스턴스 풀 스폰 |

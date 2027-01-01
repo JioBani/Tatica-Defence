@@ -1,15 +1,17 @@
 ﻿using System;
-using Common.Data.Skills.SkillDefinitions;
+using Common.Scripts.BubbleMessage;
 using Common.Scripts.StateBase;
 using Common.Scripts.Timers;
 using Scenes.Battle.Feature.Rounds;
 using Scenes.Battle.Feature.Units;
 using Scenes.Battle.Feature.Units.ActionStates;
+using Tatica.Battle.Combat.Application.Contracts;
 using Tatica.Battle.Combat.Infrastructure.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using Tatica.Battle.Skills.Application.Contracts;
-using Tatica.Battle.Skills.Infrastructure.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Content.Skills;
+using Tatica.Content.Skills.Infrastructure;
 using UnityEngine;
 
 // ─────────────────────────────────────────────
@@ -17,19 +19,18 @@ using UnityEngine;
 // ─────────────────────────────────────────────
 namespace Tatica.Battle.Skills.Infrastructure
 {
-    public class SkillCaster : MonoBehaviour, IStateListener<RoundPhase>, IStateListener<UnitActionState>
+    public class SkillCaster : MonoBehaviour,
+        IStateListener<RoundPhase>, IStateListener<UnitActionState>, ISkillHost
     {
         [SerializeField] private Unit unit; // 이 스킬 실행기를 가진 유닛 참조
         [SerializeField] private AttackSource attacker; // 공격자(타겟을 가진 컴포넌트)
         /// <summary>다운 상태 진입 시 스킬 차단을 위한 상태 머신 참조</summary>
         [SerializeField] private ActionStateController actionStateController;
-        private SkillAsset _skillAsset; // 스킬 정의 데이터
-        private float _coolTime; // 스킬의 쿨타임(초)
+        private SkillDefinition _definition; // 이번 스폰에 쓰는 스킬 설정
         private Timer _skillTimer; // 쿨타임 타이머
         private TimerScheduler _timerOwner; // _skillTimer를 만든 스케줄러. 해제도 이 객체에 요청한다.
         private bool _isSkillReady = false; // 스킬 사용 가능 여부
-        private SkillCast _skill;
-        private SkillExecution _pendingExecution; // 끝나면 쿨타임을 재개할 시전. 다운, 반환, 전투 종료 때 비운다.
+        private ISkillCasting _casting;
         private TimerScheduler _timerScheduler;
         private ISkillFactory _skillFactory;
         private RoundCoordinator _roundCoordinator; // 리스너를 등록한 라운드. 해제도 이 객체에 요청한다.
@@ -118,7 +119,7 @@ namespace Tatica.Battle.Skills.Infrastructure
         {
             if (stateType == UnitActionState.Downed)
             {
-                _pendingExecution = null;
+                _casting?.Abandon();
                 _skillTimer?.Stop();
                 _isSkillReady = false;
             }
@@ -131,10 +132,10 @@ namespace Tatica.Battle.Skills.Infrastructure
         private void Update()
         {
             // 전투가 끝나면 쿨타임이 초기화되어 정비 중에도 준비 상태이므로 전투 여부를 함께 본다.
-            if (_skill != null && _isSkillReady && _roundCoordinator.CurrentBattle.IsActive
-                && actionStateController.CurrentState != UnitActionState.Downed && _skill.CanCast())
+            if (_casting != null && _isSkillReady && _roundCoordinator.CurrentBattle.IsActive
+                && actionStateController.CurrentState != UnitActionState.Downed && _casting.CanCast)
             {
-                _skill.Cast();
+                _casting.Cast();
             }
         }
 
@@ -154,16 +155,15 @@ namespace Tatica.Battle.Skills.Infrastructure
             if (skillAsset != null)
             {
                 // 지원하지 않는 스킬이면 여기서 예외가 나므로 타이머와 구독보다 먼저 만든다.
-                _skill = _skillFactory.CreateSkill(skillAsset, attacker);
-                _skillAsset = skillAsset;
-                _coolTime = _skillAsset.CoolTime * (1f - Mathf.Clamp01(unit.Stats.CooldownReduction.CurrentValue));
+                SkillDefinition definition = skillAsset.CreateDefinition();
+                _casting = _skillFactory.Create(definition, this);
+                _definition = definition;
 
                 _timerOwner = _timerScheduler;
-                _skillTimer = _timerOwner.Make(_coolTime, SetSkillReady);
+                _skillTimer = _timerOwner.Make(
+                    CalculateCoolTime(unit.Stats.CooldownReduction.CurrentValue), SetSkillReady);
 
                 unit.Stats.CooldownReduction.OnChange += OnCooldownReductionChanged;
-                _skill.OnCastEvent += OnCast;
-                _skill.OnEndEvent += OnExecutionEnded;
             }
         }
 
@@ -171,15 +171,10 @@ namespace Tatica.Battle.Skills.Infrastructure
         private void ReleaseSkill()
         {
             _isSkillReady = false;
-            _pendingExecution = null;
 
-            if (_skill != null)
-            {
-                // 날아가던 투사체가 늦게 끝나도 다음 스폰의 타이머를 재개하지 않게 한다.
-                _skill.OnCastEvent -= OnCast;
-                _skill.OnEndEvent -= OnExecutionEnded;
-                _skill = null;
-            }
+            // 날아가던 투사체가 늦게 끝나도 다음 스폰의 타이머를 재개하지 않게 한다.
+            _casting?.Abandon();
+            _casting = null;
 
             if (_skillTimer != null)
             {
@@ -189,7 +184,7 @@ namespace Tatica.Battle.Skills.Infrastructure
                 _timerOwner = null;
             }
 
-            _skillAsset = null;
+            _definition = null;
         }
 
         private void OnEnterCombat()
@@ -214,7 +209,7 @@ namespace Tatica.Battle.Skills.Infrastructure
         /// </summary>
         public void ResetCooldown()
         {
-            _pendingExecution = null;
+            _casting?.Abandon();
             if (_skillTimer != null)
             {
                 // Stop()이 OnTimeOutChange 콜백을 발사하여 _isSkillReady를 false로 설정하므로,
@@ -229,8 +224,12 @@ namespace Tatica.Battle.Skills.Infrastructure
         /// </summary>
         private void OnCooldownReductionChanged(float newReduction)
         {
-            _coolTime = _skillAsset.CoolTime * (1f - Mathf.Clamp01(newReduction));
-            _skillTimer.SetMaxTime(_coolTime);
+            _skillTimer.SetMaxTime(CalculateCoolTime(newReduction));
+        }
+
+        private float CalculateCoolTime(float reduction)
+        {
+            return _definition.CoolTimeSeconds * (1f - Mathf.Clamp01(reduction));
         }
 
         // 스킬 타임아웃에 따라 스킬 사용 가능여부 변경
@@ -239,21 +238,29 @@ namespace Tatica.Battle.Skills.Infrastructure
             _isSkillReady = isTimeout;
         }
 
-        private void OnCast(SkillExecution execution)
+        // ISkillHost 명시적 구현
+        bool ISkillCasterState.HasTarget => attacker.Victim != null;
+
+        void ISkillMessageView.ShowMessage(string text)
+        {
+            BubbleMessageSpawner.Instance.SpawnAtWorld(text, attacker.transform.position);
+        }
+
+        void ISkillHost.Launch(ShotRequest request, Action onEnded)
+        {
+            attacker.Launch(attacker.Victim, request, onEnded);
+        }
+
+        void ISkillHost.HandleCastStarted()
         {
             // 스킬 캐스트시 타이머 정지
-            _pendingExecution = execution;
             _skillTimer.Reset();
         }
 
-        private void OnExecutionEnded(SkillExecution execution)
+        void ISkillHost.HandleCastEnded()
         {
-            // 적중하지 못하고 끝난 시전도 쿨타임을 시작한다. 이미 무효가 된 시전은 무시한다.
-            if (ReferenceEquals(_pendingExecution, execution))
-            {
-                _pendingExecution = null;
-                _skillTimer.Resume();
-            }
+            // 적중하지 못하고 끝난 시전도 쿨타임을 시작한다.
+            _skillTimer.Resume();
         }
     }
 }

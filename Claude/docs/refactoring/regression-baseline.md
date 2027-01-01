@@ -22,7 +22,7 @@
 
 ## 전환별 관측 기준
 
-관측자는 [StateBase](../../../Assets/Common/Scripts/StateBase/StateBaseController.cs)의 Exit와 Enter에서 콜백 인자, 현재 페이즈, 회차, 누적 패배 수를 각각 기록한다. 자기 자신도 리스너인 RoundCoordinator의 앞뒤에 따라 패배 횟수가 달라질 수 있으므로 관측자 등록 시점을 남긴다.
+이관 당시 관측자는 `StateBaseController`의 Exit와 Enter에서 콜백 인자, 현재 페이즈, 회차, 누적 패배 수를 각각 기록했다. 현재 전환 순서는 [라운드와 페이즈](../system/라운드와페이즈.md)에서 확인한다. 자기 자신도 리스너인 RoundCoordinator의 앞뒤에 따라 패배 횟수가 달라질 수 있으므로 관측자 등록 시점을 남긴다.
 
 | 입력 | 기존 코드에서 예상되는 순서 | 함께 대조할 값 |
 |---|---|---|

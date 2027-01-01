@@ -1,5 +1,5 @@
 using System;
-using Common.Scripts.SerializableDictionary;
+using Tatica.Shared.Infrastructure;
 using UnityEngine;
 
 namespace Common.Data.Synergies

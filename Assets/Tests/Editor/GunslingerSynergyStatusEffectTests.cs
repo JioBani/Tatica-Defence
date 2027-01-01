@@ -1,13 +1,14 @@
 using System.Collections.Generic;
 using System.Reflection;
 using Common.Data.Synergies;
-using Common.Scripts.SerializableDictionary;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Synergy;
 using Scenes.Battle.Feature.Synergy.SynergyEffects;
 using Scenes.Battle.Feature.Units;
+using Tatica.Battle.Combat.Infrastructure;
 using Tatica.Battle.Combat.Infrastructure.Contracts;
 using Tatica.Content.Units;
+using Tatica.Shared.Infrastructure;
 using Tatica.Tests.Editor.Battle.Units;
 using UnityEngine;
 

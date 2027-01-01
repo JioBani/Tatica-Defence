@@ -20,12 +20,12 @@ namespace Tatica.Battle.Combat.Infrastructure.Contracts
         public AttackSource Attacker { get; }
 
         /// <summary>피격 대상.</summary>
-        public Victim Victim { get; }
+        public AttackTarget Victim { get; }
 
         /// <summary>이 공격을 유발한 소스. null이면 일반 공격.</summary>
         public object Source { get; }
 
-        public AttackContext(float damage, AttackSource attacker, Victim victim, object source = null)
+        public AttackContext(float damage, AttackSource attacker, AttackTarget victim,object source = null)
         {
             Damage = damage;
             Attacker = attacker;

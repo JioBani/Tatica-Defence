@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using Common.Data.Summoners.SummonerLoadOuts;
 using Common.Data.Units.UnitLoadOuts;
 using Common.Scripts.ObjectPool;
@@ -25,6 +27,25 @@ namespace Scenes.Battle.Feature.Units
         [SerializeField] private SkillFactory skillFactory;
 
         private long _lastSpawnNumber;
+
+        /// <summary>스폰할 수 있는 유닛의 스킬 설정과 실행 구현을 미리 확인한다. 잘못된 스킬이 있으면 예외를 던진다.</summary>
+        public void ValidateSkills(IReadOnlyList<UnitLoadoutAsset> loadouts)
+        {
+            for (int i = 0; i < loadouts.Count; i++)
+            {
+                UnitLoadoutAsset loadout = loadouts[i];
+                if (loadout == null)
+                {
+                    throw new InvalidOperationException($"스폰할 유닛 목록의 {i}번 칸이 비어 있다.");
+                }
+
+                // 스킬이 없는 유닛은 정상이다.
+                if (loadout.Skill != null)
+                {
+                    skillFactory.Validate(loadout.Skill.CreateDefinition());
+                }
+            }
+        }
 
         private Unit Generate(UnitLoadoutAsset data, GameObject prefab, int star = 1)
         {

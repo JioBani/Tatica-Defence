@@ -45,7 +45,7 @@ main이 리뷰 의견을 근거와 대조해 채택 여부를 판단한다. 설�
 | 배치 | 시범 이관 · `DeploymentCell`과 프리팹을 함께 둔다. 기존 드래그와 전장 타입을 참조하는 동안 기본 어셈블리에 남긴다. | 배치 판정을 Domain으로 옮기고 화면 입력이 Application 계약을 사용하게 되면 Battle.Unity에 포함한다. |
 | 소환수 | 시범 이관 · 102번 창술사 전용 자료와 기존 공유 참조. 나머지 소환수는 색상별 경로를 사용한다. | 이관 대상 전체의 생성과 로드 검증 후 애니메이션 도구에서 구형 경로를 제거한다. |
 | 전장 HUD | `BattleUiQueue`를 기존 화면과 함께 기본 어셈블리에 둔다. | 화면을 공개 계약으로 연결하고 큐와 화면을 함께 Battle.Unity로 옮긴다. |
-| 스킬 | 스폰별로 `SkillCaster`가 스킬과 타이머를 해제한다. `SkillCast`와 `SkillFactory`는 유지한다. | 시전 계약과 동작 등록으로 전환하고 구체 스킬 분기 제거 |
+| 스킬 | 스폰별로 `SkillCaster`가 스킬과 타이머를 해제한다. [스킬](../system/스킬.md)은 `BattleSkills.Registrations`와 `SkillRegistry`를 사용한다. | 씬 조립부 이관 때 등록 목록을 전달하는 `SkillFactory` 컴포넌트를 정리하고 소환술사 스킬도 진입 시 검사한다. |
 | 시너지 | 목록 구독은 `SynergyListPanel`이 관리한다. `SynergyController`와 `SynergyControllerFactory`는 유지한다. | 심상 효과와 특성 동작을 등록하고 기존 분기와 대체 효과 제거 |
 | 상태효과 | 적중·행동 상태 연결부는 `Battle/Effects/Infrastructure`에 둔다. 기존 유닛·공격 타입을 쓰는 동안 기본 어셈블리에 남는다. | 전장 값과 공개 계약으로 교체하고 공통 훅의 부착·해제·재도전 수명 검증 |
 

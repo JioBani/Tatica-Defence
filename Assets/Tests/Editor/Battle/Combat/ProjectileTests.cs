@@ -196,9 +196,46 @@ namespace Tatica.Tests.Editor.Battle.Combat
             Assert.That(() => Launch(new RecordingExecution()), Throws.ArgumentException);
         }
 
-        private AttackStrike CreateStrike()
+        [Test]
+        public void Update_StrikeHit_NotifiesEndAfterDamage()
         {
-            return new AttackStrike(_attacker, _victim, stats => stats.Attack.CurrentValue);
+            var healthAtEnd = new List<float>();
+            Projectile shot = Launch(CreateStrike(() => healthAtEnd.Add(_victim.Unit.StatSheet.Health.Value)));
+
+            Step(shot);
+
+            Assert.That(healthAtEnd.Count, Is.EqualTo(1));
+            Assert.That(healthAtEnd[0], Is.LessThan(MaxHealth));
+        }
+
+        [Test]
+        public void OnDisable_StrikeInFlight_NotifiesEndWithoutDamage()
+        {
+            int endedCount = 0;
+            Projectile shot = Launch(CreateStrike(() => endedCount++));
+
+            InvokeDisable(shot);
+
+            Assert.That(endedCount, Is.EqualTo(1));
+            Assert.That(_victim.Unit.StatSheet.Health.Value, Is.EqualTo(MaxHealth));
+        }
+
+        [Test]
+        public void StrikeHit_HitHookThrows_StillNotifiesEnd()
+        {
+            int endedCount = 0;
+            AttackStrike strike = CreateStrike(() => endedCount++);
+            _attacker.OnAttackHitEvent += _ => throw new System.InvalidOperationException("적중 효과 실패");
+
+            Assert.That(() => strike.Hit(true), Throws.InvalidOperationException);
+
+            Assert.That(endedCount, Is.EqualTo(1));
+        }
+
+        private AttackStrike CreateStrike(System.Action onEnded = null)
+        {
+            return new AttackStrike(
+                _attacker, _victim, new ShotRequest(stats => stats.Attack.CurrentValue), onEnded);
         }
 
         private Projectile Launch(IShotExecution execution)
@@ -291,9 +328,9 @@ namespace Tatica.Tests.Editor.Battle.Combat
 
             public override Unit Unit => Owner;
 
-            public override Victim Victim => null;
+            public override AttackTarget Victim => null;
 
-            public override void Launch(Victim target, IShotExecution execution)
+            public override void Launch(AttackTarget target, ShotRequest request, System.Action onEnded)
             {
                 throw new System.NotSupportedException("시험은 투사체를 직접 발사한다.");
             }
