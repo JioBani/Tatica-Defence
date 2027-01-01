@@ -177,7 +177,7 @@ Domain은 훅의 구체 타입이나 호출 인터페이스를 직접 참조하�
 ### 진행 순서
 
 1. `Tatica.Battle.Domain`과 전용 편집 모드 테스트를 함께 만든다. 규칙에 필요한 정규 라운드 수와 엑스트라 활성 여부는 값으로 받는다. `BattlefieldAsset`, `RxValue`, `GlobalEventBus`와 UniTask는 순수 코드에 포함하지 않는다.
-2. 공유할 첫 값이 생기면 Values를 만든다. `PhaseType`을 `RoundPhase`로 옮길 때는 기존 숫자와 순서, `StateBaseController<T>.showState` 직렬화와 사용처를 대조한다.
+2. 첫 공개 값인 `RoundPhase`를 Values에 두고 이전 `PhaseType`의 숫자와 순서, `showState` 직렬화와 사용처를 대조했다. 이후 [유닛 행동 이관](units-and-combat.md)으로 마지막 상태 머신 상속을 제거했다.
 3. 실제 요청 경로가 생길 때 Contracts와 Application을 만들고, 기존 씬 연결부에서 조립한다. 기존 MonoBehaviour의 이름과 GUID는 유지한다. 이 단계에 사용하지 않는 계약과 빈 조립 코드는 만들지 않는다.
 4. 테스트와 실제 동작을 확인한 뒤 다음 기능으로 확대한다. 콘텐츠 경계는 실제 스킬 하나와 전용 설정·연출을 이관할 때 추가한다. 테스트·QA·조립부까지 명시 참조로 전환한 뒤 기본 어셈블리에 의존하는 임시 연결을 제거한다.
 
