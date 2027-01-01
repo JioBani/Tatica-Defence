@@ -11,7 +11,7 @@ namespace Common.Scripts.StateBase
     public class StateAnimator<T> : MonoBehaviour, IStateListener<T> where T : struct, Enum
     {
         private Animator _animator;
-        private StateBaseController<T> _stateBaseController;
+        private IStateSource<T> _stateSource;
 
         private bool _initialized;
         private readonly Dictionary<T, float> _targetDurations = new();
@@ -20,8 +20,8 @@ namespace Common.Scripts.StateBase
         protected virtual void Awake()
         {
             _animator = GetComponent<Animator>();
-            _stateBaseController = GetComponent<StateBaseController<T>>();
-            _stateBaseController.RegisterListener(this);
+            _stateSource = GetComponent<IStateSource<T>>();
+            _stateSource.RegisterListener(this);
         }
 
         /// <summary>애니메이터 컨트롤러를 할당하고 애니메이션을 시작한다.</summary>
@@ -33,7 +33,7 @@ namespace Common.Scripts.StateBase
                 CacheClipLengths();
                 _initialized = true;
                 // 초기 OnStateEnter는 이미 호출된 뒤이므로, 현재 상태의 애니메이션을 즉시 재생한다.
-                PlayState(_stateBaseController.CurrentState);
+                PlayState(_stateSource.CurrentState);
             }
             else
             {
@@ -46,7 +46,7 @@ namespace Common.Scripts.StateBase
         {
             _targetDurations[state] = duration;
 
-            if (_initialized && _stateBaseController.CurrentState.Equals(state))
+            if (_initialized && _stateSource.CurrentState.Equals(state))
             {
                 RecalculateSpeed(state);
             }
@@ -111,7 +111,7 @@ namespace Common.Scripts.StateBase
 
         protected virtual void OnDestroy()
         {
-            _stateBaseController.UnregisterListener(this);
+            _stateSource.UnregisterListener(this);
         }
     }
 }

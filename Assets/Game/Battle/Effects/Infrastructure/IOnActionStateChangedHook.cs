@@ -1,5 +1,5 @@
 using Common.Scripts.StatusEffect.HookProvider;
-using Scenes.Battle.Feature.Units.ActionStates;
+using Tatica.Battle.Units.Domain.Contracts;
 
 namespace Tatica.Battle.Effects.Infrastructure
 {
@@ -9,9 +9,9 @@ namespace Tatica.Battle.Effects.Infrastructure
     public interface IOnActionStateChangedHook : IStatusEffectHook
     {
         /// <summary>행동 상태에 진입했을 때 호출된다.</summary>
-        void OnActionStateEnter(ActionStateType stateType);
+        void OnActionStateEnter(UnitActionState stateType);
 
         /// <summary>행동 상태에서 나갈 때 호출된다.</summary>
-        void OnActionStateExit(ActionStateType stateType);
+        void OnActionStateExit(UnitActionState stateType);
     }
 }

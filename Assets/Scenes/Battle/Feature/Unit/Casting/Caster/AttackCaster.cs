@@ -5,11 +5,12 @@ using Common.Scripts.StateBase;
 using Scenes.Battle.Feature.Unit.Skills.Castables;
 using Scenes.Battle.Feature.Units.ActionStates;
 using Scenes.Battle.Feature.Units.Attackables;
+using Tatica.Battle.Units.Domain.Contracts;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Unit.Skills.Caster
 {
-    public class AttackCaster : MonoBehaviour, IStateListener<ActionStateType>
+    public class AttackCaster : MonoBehaviour, IStateListener<UnitActionState>
     {
         [SerializeField] private float range;
         [SerializeField] private float attackSpeed;
@@ -39,22 +40,22 @@ namespace Scenes.Battle.Feature.Unit.Skills.Caster
         }
 
         // IStateListener 명시적 구현
-        void IStateListener<ActionStateType>.OnStateEnter(ActionStateType stateType)
+        void IStateListener<UnitActionState>.OnStateEnter(UnitActionState stateType)
         {
-            if (stateType == ActionStateType.Attack)
+            if (stateType == UnitActionState.Attack)
             {
                 StartRepeat();
             }
         }
 
-        void IStateListener<ActionStateType>.OnStateRun(ActionStateType stateType)
+        void IStateListener<UnitActionState>.OnStateRun(UnitActionState stateType)
         {
             // Run 단계에서는 특별한 동작 없음
         }
 
-        void IStateListener<ActionStateType>.OnStateExit(ActionStateType stateType)
+        void IStateListener<UnitActionState>.OnStateExit(UnitActionState stateType)
         {
-            if (stateType == ActionStateType.Attack)
+            if (stateType == UnitActionState.Attack)
             {
                 EndAttackRepeat();
             }
@@ -62,7 +63,7 @@ namespace Scenes.Battle.Feature.Unit.Skills.Caster
 
         private void Update()
         {
-            if (_victim && _victim.Unit.ActionStateController.CurrentState == ActionStateType.Downed)
+            if (_victim && _victim.Unit.ActionStateController.CurrentState == UnitActionState.Downed)
             {
                 ReleaseVictim();
             }
@@ -89,7 +90,7 @@ namespace Scenes.Battle.Feature.Unit.Skills.Caster
 
                 if (
                     newVictim.Unit.fraction != Unit.fraction && 
-                    newVictim.Unit.ActionStateController.CurrentState != ActionStateType.Downed
+                    newVictim.Unit.ActionStateController.CurrentState != UnitActionState.Downed
                 )
                 {
                     _victim = newVictim;

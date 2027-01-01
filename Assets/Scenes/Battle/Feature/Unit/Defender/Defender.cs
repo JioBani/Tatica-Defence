@@ -7,12 +7,12 @@ using Common.Scripts.DynamicRepeater;
 using Common.Scripts.GlobalEventBus;
 using Common.Scripts.StateBase;
 using Scenes.Battle.Feature.Events;
-using Scenes.Battle.Feature.Units.ActionStates;
+using Tatica.Battle.Units.Domain.Contracts;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Unit.Defenders
 {
-    public class Defender : Units.Unit, IStateListener<ActionStateType>
+    public class Defender : Units.Unit, IStateListener<UnitActionState>
     {
         [SerializeField] private Draggable2D draggable;
         public Placement Placement { get; private set; }
@@ -51,19 +51,19 @@ namespace Scenes.Battle.Feature.Unit.Defenders
             ActionStateController.UnregisterListener(this);
         }
 
-        // ── IStateListener<ActionStateType> ──
+        // ── IStateListener<UnitActionState> ──
 
         /// <summary>Waiting 진입 시 HP를 전부 회복한다.</summary>
-        void IStateListener<ActionStateType>.OnStateEnter(ActionStateType stateType)
+        void IStateListener<UnitActionState>.OnStateEnter(UnitActionState stateType)
         {
-            if (stateType == ActionStateType.Waiting)
+            if (stateType == UnitActionState.Waiting)
             {
                 StatSheet.RecoverFullHealth();
             }
         }
 
-        void IStateListener<ActionStateType>.OnStateRun(ActionStateType stateType) { }
-        void IStateListener<ActionStateType>.OnStateExit(ActionStateType stateType) { }
+        void IStateListener<UnitActionState>.OnStateRun(UnitActionState stateType) { }
+        void IStateListener<UnitActionState>.OnStateExit(UnitActionState stateType) { }
 
         //TODO: DefenerDragger 로 Dragger2D 상속해서 만드는게 나을듯
         private void NotifyDragStart()

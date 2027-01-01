@@ -14,8 +14,8 @@ using Cysharp.Threading.Tasks;
 using Scenes.Battle.Feature.Events;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using Scenes.Battle.Feature.Units;
-using Scenes.Battle.Feature.Units.ActionStates;
 using Scenes.Battle.Feature.Units.UnitStats;
+using Tatica.Battle.Units.Domain.Contracts;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -320,7 +320,7 @@ namespace Scenes.Battle.Feature.Rounds
         /// <returns></returns>
         public bool IsAllAggressorsCompleted()
         {
-            return _aggressors.All(unit => unit.ActionStateController?.CurrentState == ActionStateType.Downed) &&
+            return _aggressors.All(unit => unit.ActionStateController?.CurrentState == UnitActionState.Downed) &&
                    _aggressorTaskHandles.All(task => task.IsCompleted);
         }
 

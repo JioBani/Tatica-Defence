@@ -1,6 +1,7 @@
 using Common.Scripts.StateBase;
 using Common.Scripts.StatusEffect.HookProvider;
 using Scenes.Battle.Feature.Units.ActionStates;
+using Tatica.Battle.Units.Domain.Contracts;
 
 namespace Tatica.Battle.Effects.Infrastructure
 {
@@ -9,7 +10,7 @@ namespace Tatica.Battle.Effects.Infrastructure
     /// IStateListener를 구현하여 상태 Enter/Exit를 수신한다.
     /// </summary>
     public class OnActionStateChangedHookProvider
-        : StatusEffectHookProvider<IOnActionStateChangedHook>, IStateListener<ActionStateType>
+        : StatusEffectHookProvider<IOnActionStateChangedHook>, IStateListener<UnitActionState>
     {
         private readonly ActionStateController _actionStateController;
 
@@ -19,7 +20,7 @@ namespace Tatica.Battle.Effects.Infrastructure
             _actionStateController.RegisterListener(this);
         }
 
-        void IStateListener<ActionStateType>.OnStateEnter(ActionStateType stateType)
+        void IStateListener<UnitActionState>.OnStateEnter(UnitActionState stateType)
         {
             foreach (var hook in StatusEffects)
             {
@@ -27,7 +28,7 @@ namespace Tatica.Battle.Effects.Infrastructure
             }
         }
 
-        void IStateListener<ActionStateType>.OnStateExit(ActionStateType stateType)
+        void IStateListener<UnitActionState>.OnStateExit(UnitActionState stateType)
         {
             foreach (var hook in StatusEffects)
             {
@@ -35,7 +36,7 @@ namespace Tatica.Battle.Effects.Infrastructure
             }
         }
 
-        void IStateListener<ActionStateType>.OnStateRun(ActionStateType stateType)
+        void IStateListener<UnitActionState>.OnStateRun(UnitActionState stateType)
         {
             // 매 프레임 전달은 성능을 고려해 하지 않는다.
         }

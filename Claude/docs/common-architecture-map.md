@@ -16,11 +16,11 @@
 
 ## 1. StateBase 프레임워크
 
-유닛 행동 상태는 `StateBaseController`를 상속한다. 라운드는 [RoundProgress](system/라운드와페이즈.md)가 페이즈를 보유하고 공통 리스너 인터페이스를 사용한다.
+[행동 상태](system/행동상태.md)는 `UnitActionProgress`가, [라운드](system/라운드와페이즈.md)는 `RoundProgress`가 현재 상태를 보유한다.
 
 | 클래스 | 역할 | 경로 |
 |--------|------|------|
-| StateBaseController\<T\> | 제네릭 상태 머신 기반 클래스. Enter → Run → Exit 라이프사이클, GlobalTransition, 리스너 알림 | Common/Scripts/StateBase/StateBaseController.cs |
+| IStateSource\<T\> | 상태 조회와 리스너 등록·해제 | Common/Scripts/StateBase/IStateSource.cs |
 | IStateListener\<T\> | 상태 라이프사이클 리스너 인터페이스 (OnStateEnter, OnStateRun, OnStateExit) | Common/Scripts/StateBase/IStateListener.cs |
 
 ---

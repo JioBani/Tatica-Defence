@@ -24,7 +24,7 @@ namespace Scenes.Battle.Feature.Aggressors
         /// <param name="count">해당 그룹의 침략자 등장 숫자.</param>
         public void Activate(int count)
         {
-            _actionStateController.RequestStateChange(ActionStateType.Freeze);
+            _actionStateController.FreezeForPreview();
             countText.gameObject.SetActive(true);
             countText.text = $"x {count}";
         }

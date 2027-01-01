@@ -29,9 +29,10 @@ namespace Tatica.Tests.Editor
         // 기존 코드가 Assembly-CSharp에 남아 있는 동안만 허용한다. Domain은 예외에 넣지 않는다.
         private static readonly string[] AutoReferencedAssemblies = { Values, Contracts, Application };
 
-        // 연결하는 유닛·공격 타입이 이관될 때까지 기본 어셈블리에 둔다. 새 파일이 함께 허용되지 않도록 파일마다 적는다.
-        private static readonly string[] DefaultAssemblyEffectFiles =
+        // 연결하는 유닛·공격·능력치 타입이 이관될 때까지 기본 어셈블리에 둔다. 새 파일이 함께 허용되지 않도록 파일마다 적는다.
+        private static readonly string[] DefaultAssemblyFiles =
         {
+            "Assets/Game/Battle/Combat/Infrastructure/DamageInputReader.cs",
             "Assets/Game/Battle/Effects/Infrastructure/ActionStateHookBinder.cs",
             "Assets/Game/Battle/Effects/Infrastructure/AttackHitHookBinder.cs",
             "Assets/Game/Battle/Effects/Infrastructure/IOnActionStateChangedHook.cs",
@@ -226,7 +227,7 @@ namespace Tatica.Tests.Editor
             // 배치 칸은 기존 드래그 타입을 상속하고 HUD 큐는 기존 화면이 사용하므로 그 의존성이 이관될 때까지 기본 어셈블리에 둔다.
             if (path.StartsWith("Assets/Game/Battle/Deployment/Presentation/", StringComparison.Ordinal)
                 || path.StartsWith("Assets/Game/Battle/Hud/Presentation/", StringComparison.Ordinal)
-                || DefaultAssemblyEffectFiles.Contains(path))
+                || DefaultAssemblyFiles.Contains(path))
             {
                 return "Assembly-CSharp";
             }

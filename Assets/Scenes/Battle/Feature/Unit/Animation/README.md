@@ -9,12 +9,12 @@ ActionStateController의 상태 변경에 연동하여 유닛별 셀 애니메�
 
 ```
 StateAnimator<T> (제네릭 베이스, Common/Scripts/StateBase/)
-├── StateBaseController<T> 구독 (IStateListener<T>)
+├── IStateSource<T> 구독 (IStateListener<T>)
 ├── OnStateEnter → animator.Play(state.ToString())
 ├── targetDurations: 상태별 목표 시간 등록 → 자동 속도 계산
 └── clipLengthCache: Initialize 시 전체 클립 길이 캐싱
 
-UnitAnimator : StateAnimator<ActionStateType> (유닛 특화)
+UnitAnimator : StateAnimator<UnitActionState> (유닛 특화)
 ├── Unit.OnSpawnEvent 구독 → OverrideController 할당
 ├── AttackSpeed.OnChange 구독
 └── Attack의 targetDuration = 1/attackSpeed 로 자동 갱신
@@ -95,10 +95,10 @@ animator.speed = clipLength / targetDuration
 
 ## 새 ActionState 추가 시
 
-1. `ActionStateType` enum에 새 값 추가 (예: `Stun`)
+1. `UnitActionState` enum 끝에 새 값 추가 (예: `Stun`)하고 `UnitActionProgress`에 전이 조건 작성
 2. `UnitBase.controller`를 열고 **같은 이름의 State 추가** + placeholder 클립 할당
 3. 각 유닛 OverrideController에서 새 placeholder를 실제 클립으로 교체
-4. **코드 수정 없음** — `animator.Play("Stun")`이 자동으로 동작
+4. 애니메이션 코드는 수정하지 않는다 — `animator.Play("Stun")`이 자동으로 동작
 
 ---
 

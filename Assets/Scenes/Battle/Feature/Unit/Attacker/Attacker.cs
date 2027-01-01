@@ -5,12 +5,15 @@ using Common.Scripts.StateBase;
 using Scenes.Battle.Feature.Units.ActionStates;
 using Scenes.Battle.Feature.Unit.Skills.Castables;
 using Scenes.Battle.Feature.Units.Attackables;
+using Tatica.Battle.Combat.Application;
+using Tatica.Battle.Combat.Domain.Contracts;
+using Tatica.Battle.Units.Domain.Contracts;
 using UnityEngine;
 
 
 namespace Scenes.Battle.Feature.Units.Attackers
 {
-    public class Attacker : MonoBehaviour, IStateListener<ActionStateType>
+    public class Attacker : MonoBehaviour, IStateListener<UnitActionState>
     {
         [SerializeField] private float range;
         [SerializeField] private float attackSpeed;
@@ -34,8 +37,8 @@ namespace Scenes.Battle.Feature.Units.Attackers
 
         private AttackCast _attackCast;
 
-        /// <summary>사거리 내 후보 중 최근접 대상을 고르는 순수 선정 서비스.</summary>
-        private readonly NearestTargetSelector _nearestTargetSelector = new();
+        /// <summary>_victimsInRange와 같은 순서의 위치. 대상을 고를 때마다 할당하지 않도록 재사용한다.</summary>
+        private readonly List<CombatPosition> _candidatePositions = new();
 
         private void Awake()
         {
@@ -113,24 +116,32 @@ namespace Scenes.Battle.Feature.Units.Attackers
             {
                 Victim candidate = _victimsInRange[i];
                 if (candidate == null ||
-                    candidate.Unit.ActionStateController.CurrentState == ActionStateType.Downed)
+                    candidate.Unit.ActionStateController.CurrentState == UnitActionState.Downed)
                 {
                     _victimsInRange.RemoveAt(i);
                 }
             }
 
             // 남은 유효 후보 중 공격 주체에서 가장 가까운 대상을 선정한다(진입 순서가 아니라 최근접 거리).
-            Victim nearest = _nearestTargetSelector.SelectNearest(
-                transform.position,
-                _victimsInRange,
-                candidate => (Vector2)candidate.transform.position);
+            _candidatePositions.Clear();
+            foreach (Victim candidate in _victimsInRange)
+            {
+                _candidatePositions.Add(ReadPosition(candidate.transform));
+            }
+            int nearest = CombatResolver.FindNearestTarget(ReadPosition(transform), _candidatePositions);
 
             // 사거리 안에 유효 후보가 없으면 타겟을 잡지 못한 채로 둔다(정상 흐름 — 획득 알림 없음).
-            if (nearest != null)
+            if (nearest >= 0)
             {
-                _victim = nearest;
+                _victim = _victimsInRange[nearest];
                 OnTargetEnter?.Invoke(_victim);
             }
+        }
+
+        private static CombatPosition ReadPosition(Transform target)
+        {
+            Vector3 position = target.position;
+            return new CombatPosition(position.x, position.y);
         }
 
         /// <summary>공격 적중을 알린다. Victim.Hit에서 호출된다.</summary>
@@ -153,18 +164,18 @@ namespace Scenes.Battle.Feature.Units.Attackers
         }
 
         // IStateListener 명시적 구현
-        void IStateListener<ActionStateType>.OnStateEnter(ActionStateType stateType)
+        void IStateListener<UnitActionState>.OnStateEnter(UnitActionState stateType)
         {
-            if (stateType == ActionStateType.Attack)
+            if (stateType == UnitActionState.Attack)
             {
                 StartRepeat();
             }
         }
 
-        void IStateListener<ActionStateType>.OnStateRun(ActionStateType stateType)
+        void IStateListener<UnitActionState>.OnStateRun(UnitActionState stateType)
         {
-            if (stateType == ActionStateType.Attack && _victim != null &&
-                _victim.Unit.ActionStateController.CurrentState == ActionStateType.Downed)
+            if (stateType == UnitActionState.Attack && _victim != null &&
+                _victim.Unit.ActionStateController.CurrentState == UnitActionState.Downed)
             {
                 Victim downedVictim = _victim;
                 _victim = null;
@@ -173,9 +184,9 @@ namespace Scenes.Battle.Feature.Units.Attackers
             }
         }
 
-        void IStateListener<ActionStateType>.OnStateExit(ActionStateType stateType)
+        void IStateListener<UnitActionState>.OnStateExit(UnitActionState stateType)
         {
-            if (stateType == ActionStateType.Attack)
+            if (stateType == UnitActionState.Attack)
             {
                 EndAttackRepeat();
             }

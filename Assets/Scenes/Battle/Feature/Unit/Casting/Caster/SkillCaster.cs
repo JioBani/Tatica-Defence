@@ -7,9 +7,9 @@ using Scenes.Battle.Feature.Unit.Skills;
 using Scenes.Battle.Feature.Unit.Skills.Castables;
 using Scenes.Battle.Feature.Unit.Skills.Executables;
 using Scenes.Battle.Feature.Unit.Skills.Skills;
-using Scenes.Battle.Feature.Units.ActionStates;
 using Scenes.Battle.Feature.Units.Attackers;
 using Tatica.Battle.Rounds.Domain.Contracts;
+using Tatica.Battle.Units.Domain.Contracts;
 using UnityEngine;
 
 // ─────────────────────────────────────────────
@@ -17,7 +17,7 @@ using UnityEngine;
 // ─────────────────────────────────────────────
 namespace Scenes.Battle.Feature.Unit.Castables
 {
-    public class SkillCaster : MonoBehaviour, IStateListener<RoundPhase>, IStateListener<ActionStateType>
+    public class SkillCaster : MonoBehaviour, IStateListener<RoundPhase>, IStateListener<UnitActionState>
     {
         [SerializeField] private Units.Unit unit; // 이 스킬 실행기를 가진 유닛 참조
         [SerializeField] private Attacker attacker; // 공격자(타겟을 가진 컴포넌트)
@@ -108,22 +108,22 @@ namespace Scenes.Battle.Feature.Unit.Castables
             }
         }
 
-        // IStateListener<ActionStateType> 명시적 구현
+        // IStateListener<UnitActionState> 명시적 구현
         /// <summary>
         /// 유닛이 Downed 상태에 진입하면 스킬 사용을 차단하고 타이머를 정지한다.
         /// </summary>
-        void IStateListener<ActionStateType>.OnStateEnter(ActionStateType stateType)
+        void IStateListener<UnitActionState>.OnStateEnter(UnitActionState stateType)
         {
-            if (stateType == ActionStateType.Downed)
+            if (stateType == UnitActionState.Downed)
             {
                 _isSkillReady = false;
                 _skillTimer?.Stop();
             }
         }
 
-        void IStateListener<ActionStateType>.OnStateRun(ActionStateType stateType) { }
+        void IStateListener<UnitActionState>.OnStateRun(UnitActionState stateType) { }
 
-        void IStateListener<ActionStateType>.OnStateExit(ActionStateType stateType) { }
+        void IStateListener<UnitActionState>.OnStateExit(UnitActionState stateType) { }
 
         private void Update()
         {

@@ -5,8 +5,9 @@ using System.Reflection;
 using Common.Data.Units.UnitStatsByLevel;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Ui.StatInfoPanel;
-using Scenes.Battle.Feature.Units.Damage;
 using Scenes.Battle.Feature.Units.UnitStats.UnitStatSheets;
+using Tatica.Battle.Combat.Application;
+using Tatica.Battle.Combat.Infrastructure;
 
 namespace Tests.Editor
 {
@@ -126,7 +127,7 @@ namespace Tests.Editor
             var attacker = MakeAttacker(attack: attackPower);
             var victim = MakeVictim(defense: 0f);
 
-            float result = DamageCalculator.Calculate(attacker, victim, isCritical: false);
+            float result = ResolveAttack(attacker, victim);
 
             Assert.That(result, Is.EqualTo(attackPower));
         }
@@ -140,7 +141,7 @@ namespace Tests.Editor
             var attacker = MakeAttacker(attack: attackPower);
             var victim = MakeVictim(defense: defenseRatio);
 
-            float result = DamageCalculator.Calculate(attacker, victim, isCritical: false);
+            float result = ResolveAttack(attacker, victim);
 
             // 100 * (1 - 0.3) = 70
             Assert.That(result, Is.EqualTo(70f));
@@ -155,7 +156,7 @@ namespace Tests.Editor
             var attacker = MakeAttacker(attack: attackPower);
             var victim = MakeVictim(defense: 0f);
 
-            float result = DamageCalculator.Calculate(attacker, victim, isCritical: false, skillCoefficient: skillCoefficient);
+            float result = ResolveAttack(attacker, victim, coefficient: skillCoefficient);
 
             // 단일 공격력 100 * 스킬계수 1.5 = 150
             Assert.That(result, Is.EqualTo(150f));
@@ -172,7 +173,7 @@ namespace Tests.Editor
             var attacker = MakeAttacker(attack: attackPower, damageDealtIncrease: damageDealtIncrease);
             var victim = MakeVictim(defense: 0f);
 
-            float result = DamageCalculator.Calculate(attacker, victim, isCritical: false);
+            float result = ResolveAttack(attacker, victim);
 
             // 100 * (1 + 0.2) = 120
             Assert.That(result, Is.EqualTo(120f));
@@ -194,9 +195,10 @@ namespace Tests.Editor
                 attack: attackPower,
                 criticalDamageMultiplier: critMultiplier,
                 damageDealtIncrease: damageDealtIncrease);
+            attacker.CriticalChance.SetBaseValue(1f);
             var victim = MakeVictim(defense: defenseRatio);
 
-            float result = DamageCalculator.Calculate(attacker, victim, isCritical: true);
+            float result = ResolveAttack(attacker, victim);
 
             // 100 * 1.5(치명타) * (1-0.3)(방어) * (1+0.2)(피해증가) = 126 → floor 126
             // (받는 피해 감소 단계가 남아 있다면 × 0.9 가 더 적용되어 113 이 나온다.)
@@ -233,6 +235,12 @@ namespace Tests.Editor
         }
 
         // ── 헬퍼 ──
+
+        /// <summary>가장 낮은 난수로 피해를 확정한다. 치명타 확률이 0이면 치명타가 아니고 그 외에는 치명타다.</summary>
+        private static float ResolveAttack(UnitStatSheet attacker, UnitStatSheet victim, float coefficient = 1f)
+        {
+            return CombatResolver.ResolveDamage(DamageInputReader.ReadAttack(attacker, victim, coefficient), 0f);
+        }
 
         /// <summary>지정한 단일 공격력·치명타 배율·피해 증가를 가진 공격자 스탯 시트를 만든다.</summary>
         private static UnitStatSheet MakeAttacker(

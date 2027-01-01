@@ -87,13 +87,13 @@
 | `FusionCoordinator` | 합성 | `Assets/Scenes/Battle/Feature/Fusion/Scripts/FusionCoordinator.cs` | 강화 합성 시도·강화량 조회(`TryEnhanceFusion`·`GetReinforcementAmount`) |
 | `FusionGroupDetector` / `EnhancementFusionDetector` | 합성 | `Assets/Scenes/Battle/Feature/Fusion/Scripts/` | Unity 의존 없이 합성/강화 그룹 판정(테스트 용이) |
 | `Attacker` (`OnAttackHitEvent`·`OnTargetEnter/Exit`) | 공격과 타겟팅 | `Assets/Scenes/Battle/Feature/Unit/Attacker/Attacker.cs` | 공격 적중/타겟 획득 구독 |
-| `NearestTargetSelector.SelectNearest` | 공격과 타겟팅 | `Assets/Scenes/Battle/Feature/Unit/Attacker/NearestTargetSelector.cs` | 후보 목록에서 원점과 가장 가까운 대상 선정 (순수 C#) |
+| `CombatResolver.FindNearestTarget` | 공격과 타겟팅 | `Assets/Game/Battle/Combat/Application/CombatResolver.cs` | 후보 좌표에서 가장 가까운 항목의 위치 번호 조회 |
 | `Victim.Hit` | 공격과 타겟팅 | `Assets/Scenes/Battle/Feature/Unit/Attacker/Victim.cs` | 피해 적용 + 적중 통지 |
-| `DamageCalculator.Calculate` | 데미지 계산 | `Assets/Scenes/Battle/Feature/Unit/Damage/DamageCalculator.cs` | 공격력/기본데미지에서 최종 피해 산출 |
+| `CombatResolver.ResolveDamage` | 데미지 계산 | `Assets/Game/Battle/Combat/Application/CombatResolver.cs` | 입력과 난수에 따라 치명타를 정하고 공통 피해 규칙 호출 |
 | `SkillCoefficientCalculator.Calculate` | 데미지 계산 | `Assets/Scenes/Battle/Feature/Unit/Damage/SkillCoefficientCalculator.cs` | 스킬 계수+시전자 스탯으로 기본 데미지 산출 |
 | `Castable` / `Executable` / `SkillCast` | 스킬 | `Assets/Scenes/Battle/Feature/Unit/Casting/`, `.../Skills/Scripts/Skills/` | 이관 전 능동 행동·효과·스킬 기반 클래스 |
 | `SkillFactory.CreateSkill` / `SkillCaster.ResetCooldown` | 스킬 | `Assets/Scenes/Battle/Feature/Unit/Skills/Scripts/` | 스킬 인스턴스 생성·쿨다운 초기화 |
-| `ActionStateTransitionRule` | 행동 상태 | `Assets/Scenes/Battle/Feature/Unit/ActionState/ActionStateTransitionRule.cs` | 체력/타겟/페이즈 입력으로 다음 행동 상태 판정(MonoBehaviour 없이) |
+| `UnitActionProgress` | 행동 상태 | `Assets/Game/Battle/Units/Domain/UnitActionProgress.cs` | 체력/타겟/페이즈 입력으로 다음 행동 상태 판정(MonoBehaviour 없이) |
 | `UnitStat` / `UnitStatSheet` | 유닛 공통 | `Assets/Scenes/Battle/Feature/Unit/Unit/UnitStats/` | 출처 귀속 수정자 부여/회수, 능력치 조회, 체력·성급·강화(`AddModifier`·`Get`·`RecoverFullHealth`·`UpgradeStar`) |
 | `UnitGenerator.Generate*` | 유닛 공통 | `Assets/Scenes/Battle/Feature/Unit/Unit/UnitGenerator.cs` | 종류별 유닛 인스턴스 풀 스폰 |
 | `SynergyController` (추상) | 시너지 | `Assets/Scenes/Battle/Feature/Synergy/Scripts/SynergyController.cs` | 이관 전 시너지 기반 클래스와 팩토리 연결 |
@@ -111,7 +111,7 @@
 | `StatusEffect` / `StatusEffectController` / `StatusEffectHookProvider<T>` / `IStatusEffectHook` | StatusEffect | `Assets/Common/Scripts/StatusEffect/` | 새 상태이상·효과 관리·반응 지점 추가 시 상속 |
 | `ProjectileGenerator.Generate` / `Projectile.Shot`·`OnHit` | 투사체 | `Assets/Scenes/Battle/Feature/Projectiles/Scripts/` | 투사체 발급·발사·명중 구독 |
 | `GlobalEventBus.Subscribe/Publish` / `IGameEvent` | GlobalEventBus | `Assets/Common/Scripts/GlobalEventBus/GlobalEventBus.cs` | 전역 이벤트 수신/발행, 새 이벤트 정의 |
-| `StateBaseController<T>` / `IStateListener<T>` / `StateAnimator<T>` | StateBase | `Assets/Common/Scripts/StateBase/` | 열거형 상태 머신 작성·상태 반응 구독·상태 애니 연동 |
+| `IStateSource<T>` / `IStateListener<T>` / `StateAnimator<T>` | StateBase | `Assets/Common/Scripts/StateBase/` | 현재 상태 조회, 상태 구독과 애니메이션 연결 |
 | `ObjectPooler.Spawn/SpawnUI/DeSpawn` / `Poolable` | ObjectPool | `Assets/Common/Scripts/ObjectPool/` | 오브젝트 풀 대여/반납 |
 | `RxValue<T>` (`OnChange`·`Value`) | Rx | `Assets/Common/Scripts/Rx/RxValue.cs` | 상태 값 보유·변경 통지(반응형) |
 | `SceneSingleton<T>` (`Instance`·`OnAwakeSingleton`) / `SceneTransferSlot<T>` | 씬 수명과 접근 | `Assets/Common/Scripts/SceneSingleton/`, `.../SceneTransfer/` | 씬 단일 매니저 작성·전역 접근·씬 간 데이터 전달 |

@@ -1,10 +1,11 @@
 using Common.Scripts.StateBase;
 using Scenes.Battle.Feature.Units.ActionStates;
+using Tatica.Battle.Units.Domain.Contracts;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Units
 {
-    public class Mover : MonoBehaviour, IStateListener<ActionStateType>
+    public class Mover : MonoBehaviour, IStateListener<UnitActionState>
     {
         [SerializeField] private ActionStateController actionStateController;
         [SerializeField] private Feature.Units.Unit unit;
@@ -22,7 +23,7 @@ namespace Scenes.Battle.Feature.Units
 
         private void OnMoveSpeedChanged(float value)
         {
-            if (actionStateController.CurrentState == ActionStateType.Move)
+            if (actionStateController.CurrentState == UnitActionState.Move)
             {
                 Move();
             }
@@ -39,22 +40,22 @@ namespace Scenes.Battle.Feature.Units
         }
 
         // IStateListener 명시적 구현
-        void IStateListener<ActionStateType>.OnStateEnter(ActionStateType stateType)
+        void IStateListener<UnitActionState>.OnStateEnter(UnitActionState stateType)
         {
-            if (stateType == ActionStateType.Move)
+            if (stateType == UnitActionState.Move)
             {
                 Move();
             }
         }
 
-        void IStateListener<ActionStateType>.OnStateRun(ActionStateType stateType)
+        void IStateListener<UnitActionState>.OnStateRun(UnitActionState stateType)
         {
             // Run 단계에서는 특별한 동작 없음
         }
 
-        void IStateListener<ActionStateType>.OnStateExit(ActionStateType stateType)
+        void IStateListener<UnitActionState>.OnStateExit(UnitActionState stateType)
         {
-            if (stateType == ActionStateType.Move)
+            if (stateType == UnitActionState.Move)
             {
                 Stop();
             }

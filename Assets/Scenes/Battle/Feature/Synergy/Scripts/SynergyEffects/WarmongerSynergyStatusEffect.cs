@@ -7,9 +7,9 @@ using Common.Data.StatusEffects;
 using Common.Data.Synergies;
 using Common.Scripts.BubbleMessage;
 using Scenes.Battle.Feature.Unit.Defenders;
-using Scenes.Battle.Feature.Units.ActionStates;
 using Scenes.Battle.Feature.Units.UnitStats;
 using Tatica.Battle.Effects.Infrastructure;
+using Tatica.Battle.Units.Domain.Contracts;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Synergy.SynergyEffects
@@ -70,13 +70,13 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
         // ── IOnActionStateChangedHook ──
 
         /// <summary>Downed 진입 시 다른 전쟁기계를 회복시킨다.</summary>
-        public void OnActionStateEnter(ActionStateType stateType)
+        public void OnActionStateEnter(UnitActionState stateType)
         {
-            if (stateType != ActionStateType.Downed) return;
+            if (stateType != UnitActionState.Downed) return;
             HealOtherWarmongers();
         }
 
-        public void OnActionStateExit(ActionStateType stateType) { }
+        public void OnActionStateExit(UnitActionState stateType) { }
 
         // ── 내부 로직 ──
 

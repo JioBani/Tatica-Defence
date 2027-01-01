@@ -3,8 +3,8 @@ using System;
 namespace Common.Scripts.StateBase
 {
     /// <summary>
-    /// StateBase의 생명주기 이벤트를 감지하는 인터페이스
-    /// 하나의 클래스가 여러 StateBaseController를 리스닝할 수 있도록 제네릭 인터페이스 구현
+    /// 상태의 진입·실행·종료 통지를 받는 인터페이스
+    /// 하나의 클래스가 여러 종류의 상태를 구독할 수 있도록 상태 타입마다 구현한다.
     /// </summary>
     public interface IStateListener<T> where T : struct, Enum
     {

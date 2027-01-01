@@ -1,59 +1,121 @@
-﻿// ─────────────────────────────────────────────
-// ActionStateController: 유닛의 행동 상태(Idle/Move/Attack/Downed/Freeze/Waiting) 전환을 관리한다.
-// - 상태 전환 조건과 Phase 연동은 이 클래스 내부에서만 작성한다.
-// - 상태 변화에 따른 동작(HP 회복, 외형 변경 등)은 외부에서 IStateListener<ActionStateType>를 구독하여 처리한다.
-// ─────────────────────────────────────────────
+﻿using Common.Scripts.SafeIterationList;
 using Common.Scripts.StateBase;
 using Scenes.Battle.Feature.Rounds;
-using Scenes.Battle.Feature.Units.ActionStates;
 using Scenes.Battle.Feature.Units.Attackers;
 using Tatica.Battle.Rounds.Domain.Contracts;
+using Tatica.Battle.Units.Application;
+using Tatica.Battle.Units.Application.Contracts;
+using Tatica.Battle.Units.Domain.Contracts;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Units.ActionStates
 {
-    public class ActionStateController : StateBaseController<ActionStateType>, IStateListener<RoundPhase>
+    /// <summary>
+    /// 유닛의 행동 상태를 씬에 연결한다. 프레임과 라운드 단계를 전달하고 상태 리스너에 알린다.
+    /// 상태의 원본과 전이 순서는 UnitActionFlow에 있다.
+    /// HP 회복이나 외형 변경처럼 상태에 따른 동작은 IStateListener로 구독해 처리한다.
+    /// </summary>
+    public class ActionStateController : MonoBehaviour,
+        IStateSource<UnitActionState>, IStateListener<RoundPhase>, IUnitActionHost
     {
+        [SerializeField] private UnitActionState showState; // 인스펙터 노출용
+
         [SerializeField] private Unit self;
         [SerializeField] private Attacker attacker;
         [SerializeField] private bool canMove;
 
-        private readonly ActionStateTransitionRule _transitionRule = new();
+        private readonly SafeIterationList<IStateListener<UnitActionState>> _listeners = new();
 
-        protected override ActionStateType CheckStateTransition(ActionStateType currentState)
-        {
-            return _transitionRule.CheckTransition(
-                currentState, self.StatSheet.Health.Value, attacker.Victim, canMove);
-        }
+        private UnitActionFlow _flow;
+        private RoundCoordinator _roundCoordinator; // 리스너를 등록한 라운드. 해제도 이 객체에 요청한다.
+
+        // 다른 컴포넌트가 이 컴포넌트의 Awake보다 먼저 상태를 읽을 수 있어 처음 쓸 때 만든다.
+        private UnitActionFlow Flow => _flow ??= new UnitActionFlow(this, canMove);
+
+        public UnitActionState CurrentState => Flow.CurrentState;
 
         private void OnEnable()
         {
-            RoundCoordinator.Instance.RegisterListener(this);
-            StartStateBase(canMove ? ActionStateType.Move : ActionStateType.Idle);
+            _roundCoordinator = RoundCoordinator.Instance;
+            _roundCoordinator.RegisterListener(this);
+            Flow.Start();
         }
 
         private void OnDisable()
         {
             // 씬 언로드(재도전 재로드 등) 시 RoundCoordinator가 먼저 파괴될 수 있어 존재를 확인한다.
-            if (RoundCoordinator.Instance != null)
+            if (_roundCoordinator != null)
             {
-                RoundCoordinator.Instance.UnregisterListener(this);
+                _roundCoordinator.UnregisterListener(this);
+            }
+            _roundCoordinator = null;
+        }
+
+        private void Update()
+        {
+            showState = CurrentState;
+            Flow.Tick();
+        }
+
+        public void RegisterListener(IStateListener<UnitActionState> listener)
+        {
+            if (listener != null && !_listeners.Contains(listener))
+            {
+                _listeners.Add(listener);
             }
         }
 
-        // ── IStateListener<RoundPhase> ──
+        public void UnregisterListener(IStateListener<UnitActionState> listener)
+        {
+            if (listener != null)
+            {
+                _listeners.Remove(listener);
+            }
+        }
 
-        /// <summary>
-        /// Phase 전환에 따라 ActionState를 변경한다.
-        /// End/RoundLose/BattleWin/BattleLose → Freeze, Maintenance → Waiting, Combat → Idle/Move
-        /// </summary>
+        /// <summary>다음 웨이브 미리보기로 세워 둘 때 호출된다.</summary>
+        public void FreezeForPreview()
+        {
+            Flow.FreezeForPreview();
+        }
+
+        // IStateListener<RoundPhase> 명시적 구현
         void IStateListener<RoundPhase>.OnStateEnter(RoundPhase phaseType)
         {
-            var target = _transitionRule.ResolvePhaseTransition(phaseType, canMove);
-            if (target.HasValue) RequestStateChange(target.Value);
+            Flow.HandlePhaseEntered(phaseType);
         }
 
         void IStateListener<RoundPhase>.OnStateRun(RoundPhase phaseType) { }
+
         void IStateListener<RoundPhase>.OnStateExit(RoundPhase phaseType) { }
+
+        // IUnitActionHost 명시적 구현
+        float IUnitActionHost.Health => self.StatSheet.Health.Value;
+
+        bool IUnitActionHost.HasTarget => attacker.Victim != null;
+
+        void IUnitActionHost.NotifyStateExited(UnitActionState state)
+        {
+            foreach (IStateListener<UnitActionState> listener in _listeners)
+            {
+                listener.OnStateExit(state);
+            }
+        }
+
+        void IUnitActionHost.NotifyStateEntered(UnitActionState state)
+        {
+            foreach (IStateListener<UnitActionState> listener in _listeners)
+            {
+                listener.OnStateEnter(state);
+            }
+        }
+
+        void IUnitActionHost.NotifyStateRunning(UnitActionState state)
+        {
+            foreach (IStateListener<UnitActionState> listener in _listeners)
+            {
+                listener.OnStateRun(state);
+            }
+        }
     }
 }

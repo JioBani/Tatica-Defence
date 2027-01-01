@@ -3,6 +3,9 @@ using Scenes.Battle.Feature.Unit.Skills.Castables;
 using Scenes.Battle.Feature.Units.Attackables;
 using Scenes.Battle.Feature.Units.Attackers;
 using Scenes.Battle.Feature.Units.Damage;
+using Tatica.Battle.Combat.Application;
+using Tatica.Battle.Combat.Infrastructure;
+using UnityEngine;
 
 namespace Scenes.Battle.Feature.Unit.Skills.Executables
 {
@@ -26,11 +29,9 @@ namespace Scenes.Battle.Feature.Unit.Skills.Executables
             var damageCoefficient = _data.Coefficients["damage"];
             float baseDamage = SkillCoefficientCalculator.Calculate(damageCoefficient, _attacker.Unit.StatSheet);
 
-            float damage = DamageCalculator.Calculate(
-                baseDamage,
-                _attacker.Unit.StatSheet,
-                _victim.Unit.StatSheet
-            );
+            float damage = CombatResolver.ResolveDamage(
+                DamageInputReader.ReadSkill(_attacker.Unit.StatSheet, _victim.Unit.StatSheet, baseDamage),
+                Random.value);
 
             _victim.Hit(new AttackContext(damage, _attacker, _victim));
             EndExecute();

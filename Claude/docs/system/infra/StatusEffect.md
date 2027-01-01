@@ -43,7 +43,7 @@
 
 ### 3.2 의존 관계
 
-- **밖으로 의존**: `Common.Data.StatusEffects`(`StatusEffectAsset`), `Common.Scripts.SafeIterationList`(순회 중 안전 수정), `Common.Scripts.StateBase`(`IStateListener<T>`), `Scenes.Battle.Feature.Units.ActionStates`(`ActionStateController`·`ActionStateType`), `Scenes.Battle.Feature.Units.Attackers`/`Attackables`(`Attacker`·`AttackContext`)
+- **밖으로 의존**: `Common.Data.StatusEffects`(`StatusEffectAsset`), `Common.Scripts.SafeIterationList`(순회 중 안전 수정), `Common.Scripts.StateBase`(`IStateListener<T>`), `Scenes.Battle.Feature.Units.ActionStates`(`ActionStateController`·`UnitActionState`), `Scenes.Battle.Feature.Units.Attackers`/`Attackables`(`Attacker`·`AttackContext`)
 - **밖에서 의존**: `Unit`(`Assets/Scenes/Battle/Feature/Unit/Unit/Scripts/Unit.cs`), 다수 `Synergy*Controller`·`Synergy*Effect`(`Assets/Scenes/Battle/Feature/Synergy/Scripts/`)가 SE를 정의·부여
 
 ## 4. +α — 코드만 봐선 모르는 것

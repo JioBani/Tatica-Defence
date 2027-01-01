@@ -4,8 +4,8 @@ using Common.Data.Units.UnitLoadOuts;
 using Common.Scripts.GlobalEventBus;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Units;
-using Scenes.Battle.Feature.Units.ActionStates;
 using Scenes.Battle.Feature.WaitingAreas;
+using Tatica.Battle.Units.Domain.Contracts;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Unit.Defenders
@@ -82,7 +82,7 @@ namespace Scenes.Battle.Feature.Unit.Defenders
 
         public bool IsAllDefenderDowned()
         {
-            return units.All((unit) => unit.ActionStateController.CurrentState == ActionStateType.Downed);
+            return units.All((unit) => unit.ActionStateController.CurrentState == UnitActionState.Downed);
         }
 
     }

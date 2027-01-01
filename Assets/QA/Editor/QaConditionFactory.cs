@@ -5,6 +5,7 @@ using Scenes.Battle.Feature.Rounds;
 using Scenes.Battle.Feature.Unit.Defenders;
 using Scenes.Battle.Feature.Unit.Summoners;
 using Scenes.Battle.Feature.Units;
+using Tatica.Battle.Units.Domain.Contracts;
 using UnityEngine;
 
 namespace QA.Editor
@@ -19,9 +20,6 @@ namespace QA.Editor
     // ─────────────────────────────────────────────
     internal static class QaConditionFactory
     {
-        /// <summary>ActionState 의 Downed 상태명(문자열 비교 — 게임 enum 타입 비의존).</summary>
-        private const string DownedStateName = "Downed";
-
         /// <summary>조건 명세를 매 프레임 평가할 probe(충족 시 matchedCondition, 아니면 null)로 빌드한다. 미지원 type 은 거부한다.</summary>
         internal static Func<object> Build(JObject condition)
         {
@@ -198,7 +196,7 @@ namespace QA.Editor
         /// <summary>유닛이 Downed 행동 상태인지 판정한다.</summary>
         private static bool IsDowned(Unit unit)
         {
-            return unit.ActionStateController.CurrentState.ToString() == DownedStateName;
+            return unit.ActionStateController.CurrentState == UnitActionState.Downed;
         }
 
         /// <summary>유닛 표시명(로드아웃 우선, 없으면 GameObject 이름) — matchedCondition 식별 보조.</summary>

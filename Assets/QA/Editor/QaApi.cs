@@ -17,6 +17,7 @@ using Scenes.Battle.Feature.Unit.Summoners;
 using Scenes.Battle.Feature.Units;
 using Scenes.Battle.Feature.WaitingAreas;
 using Tatica.Battle.Deployment.Presentation;
+using Tatica.Battle.Units.Domain.Contracts;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -559,7 +560,7 @@ namespace QA.Editor
         /// <summary>유닛 공통 관측면(Unit 베이스)을 평탄 DTO로 만든다.</summary>
         private static Dictionary<string, object> BuildUnitBaseDto(Scenes.Battle.Feature.Units.Unit unit, string kind)
         {
-            string rawState = unit.ActionStateController.CurrentState.ToString();
+            UnitActionState actionState = unit.ActionStateController.CurrentState;
             var dto = new Dictionary<string, object>
             {
                 ["instanceId"] = InstanceIdOf(unit.gameObject),
@@ -572,8 +573,8 @@ namespace QA.Editor
                 ["health"] = unit.StatSheet.Health.Value,
                 ["maxHealth"] = unit.StatSheet.MaxHealth.CurrentValue,
                 // 실제 행동 상태를 그대로 노출한다(스펙 actionState enum 에 Waiting 포함).
-                ["actionState"] = rawState,
-                ["alive"] = rawState != "Downed",
+                ["actionState"] = actionState.ToString(),
+                ["alive"] = actionState != UnitActionState.Downed,
                 ["worldPosition"] = new Dictionary<string, object>
                 {
                     ["x"] = unit.transform.position.x,

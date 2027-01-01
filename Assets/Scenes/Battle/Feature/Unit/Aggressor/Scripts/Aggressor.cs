@@ -3,11 +3,12 @@ using Common.Scripts.ObjectPool;
 using Common.Scripts.StateBase;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Units.ActionStates;
+using Tatica.Battle.Units.Domain.Contracts;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Aggressors
 {
-    public class Aggressor : MonoBehaviour, IStateListener<ActionStateType>
+    public class Aggressor : MonoBehaviour, IStateListener<UnitActionState>
     {
         private Rigidbody2D _rigidbody2d;
 
@@ -28,20 +29,20 @@ namespace Scenes.Battle.Feature.Aggressors
         }
 
         // IStateListener 명시적 구현
-        void IStateListener<ActionStateType>.OnStateEnter(ActionStateType stateType)
+        void IStateListener<UnitActionState>.OnStateEnter(UnitActionState stateType)
         {
-            if (stateType == ActionStateType.Downed)
+            if (stateType == UnitActionState.Downed)
             {
                 OnDown();
             }
         }
 
-        void IStateListener<ActionStateType>.OnStateRun(ActionStateType stateType)
+        void IStateListener<UnitActionState>.OnStateRun(UnitActionState stateType)
         {
             // Run 단계에서는 특별한 동작 없음
         }
 
-        void IStateListener<ActionStateType>.OnStateExit(ActionStateType stateType)
+        void IStateListener<UnitActionState>.OnStateExit(UnitActionState stateType)
         {
             // Exit 단계에서는 특별한 동작 없음
         }

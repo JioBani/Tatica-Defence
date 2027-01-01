@@ -36,7 +36,7 @@
 
 | 클래스 | 역할 | 경로 |
 |--------|------|------|
-| DamageCalculator | 기획서 기반 데미지 공식 실행 | Unit/Damage/DamageCalculator.cs |
+| DamageCalculator | 기획서 기반 데미지 공식 실행 | Assets/Game/Battle/Combat/Domain/DamageCalculator.cs |
 | SkillCoefficientCalculator | 스킬 계수와 스탯으로부터 최종 계수값 계산 | Unit/Damage/SkillCoefficientCalculator.cs |
 | DamageType | 데미지 종류 enum (Physical/Magical) | Common/Data/Damage/DamageType.cs |
 
@@ -72,9 +72,9 @@
 
 | 클래스 | 역할 | 경로 |
 |--------|------|------|
-| ActionStateType | 유닛 행동 상태 enum (Idle/Move/Attack/Downed/Freeze/Waiting) | Unit/ActionState/ActionStateType.cs |
+| UnitActionState | 유닛 행동 상태 enum (Idle/Move/Attack/Downed/Freeze/Waiting) | Assets/Game/Battle/Units/Domain/Contracts/UnitActionState.cs |
 | ActionStateController | 유닛 행동 상태 전환 관리 (StateBase 패턴) | Unit/ActionState/ActionStateController.cs |
-| ActionStateTransitionRule | 행동 상태 전환 판정 로직 (순수 C# 클래스) | Unit/ActionState/ActionStateTransitionRule.cs |
+| UnitActionProgress | 행동 상태 전환 판정 로직 (순수 C# 클래스) | Assets/Game/Battle/Units/Domain/UnitActionProgress.cs |
 
 ### 1.8 이동
 

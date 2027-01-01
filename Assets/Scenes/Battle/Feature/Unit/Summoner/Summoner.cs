@@ -4,13 +4,13 @@ using Common.Data.Units.UnitLoadOuts;
 using Common.Scripts.GlobalEventBus;
 using Common.Scripts.StateBase;
 using Scenes.Battle.Feature.Events.RoundEvents;
-using Scenes.Battle.Feature.Units.ActionStates;
+using Tatica.Battle.Units.Domain.Contracts;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Unit.Summoners
 {
     /// <summary>레인 끝에 고정 배치되는 소환술사 유닛.</summary>
-    public class Summoner : Units.Unit, IStateListener<ActionStateType>
+    public class Summoner : Units.Unit, IStateListener<UnitActionState>
     {
         /// <summary>소환술사 정의 데이터. OnSpawn 이후 접근 가능.</summary>
         public SummonerAsset SummonerDefinition { get; private set; }
@@ -40,23 +40,23 @@ namespace Scenes.Battle.Feature.Unit.Summoners
             }
         }
 
-        // ── IStateListener<ActionStateType> ──
+        // ── IStateListener<UnitActionState> ──
 
         /// <summary>소환술사의 ActionState가 변경될 때 호출된다.</summary>
-        void IStateListener<ActionStateType>.OnStateEnter(ActionStateType stateType)
+        void IStateListener<UnitActionState>.OnStateEnter(UnitActionState stateType)
         {
-            if (stateType == ActionStateType.Downed)
+            if (stateType == UnitActionState.Downed)
             {
                 GlobalEventBus.Publish(new OnRoundLoseEventDto());
             }
-            else if (stateType == ActionStateType.Waiting)
+            else if (stateType == UnitActionState.Waiting)
             {
                 StatSheet.RecoverFullHealth();
             }
         }
 
-        void IStateListener<ActionStateType>.OnStateRun(ActionStateType stateType) { }
+        void IStateListener<UnitActionState>.OnStateRun(UnitActionState stateType) { }
 
-        void IStateListener<ActionStateType>.OnStateExit(ActionStateType stateType) { }
+        void IStateListener<UnitActionState>.OnStateExit(UnitActionState stateType) { }
     }
 }

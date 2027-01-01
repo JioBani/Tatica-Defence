@@ -1,7 +1,9 @@
 ﻿using Scenes.Battle.Feature.Unit.Skills.Castables;
 using Scenes.Battle.Feature.Units.Attackables;
 using Scenes.Battle.Feature.Units.Attackers;
-using Scenes.Battle.Feature.Units.Damage;
+using Tatica.Battle.Combat.Application;
+using Tatica.Battle.Combat.Infrastructure;
+using UnityEngine;
 
 namespace Scenes.Battle.Feature.Unit.Skills.Executables
 {
@@ -18,16 +20,15 @@ namespace Scenes.Battle.Feature.Unit.Skills.Executables
 
         protected override void Executing()
         {
-            float damage = DamageCalculator.Calculate(
-                _attacker.Unit.StatSheet,
-                _victim.Unit.StatSheet
-            );
+            float damage = CombatResolver.ResolveDamage(
+                DamageInputReader.ReadAttack(_attacker.Unit.StatSheet, _victim.Unit.StatSheet),
+                Random.value);
             _victim.Hit(new AttackContext(damage, _attacker, _victim));
         }
 
         protected override void EndExecuting()
         {
-            
+
         }
     }
 }
