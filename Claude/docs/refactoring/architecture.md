@@ -47,9 +47,14 @@ Assets/
 | 회차와 페이즈 | `Game/Battle/Rounds/Domain/RoundProgress.cs` | 회차와 시도는 1부터 센다. 배열 위치는 0부터 센다. `RoundCoordinator`는 `IStateListener`를 연결하고 진행 상태는 Domain에서 읽는다. |
 | 전장 종료 결과와 기본 보상 | `Game/Battle/Rounds/Domain/Contracts/BattleResult.cs`, `BattleReward.cs` | 전장 바깥으로 넘길 결과 값이다. UI 레이블이나 연출 정보는 화면이 소유한다. |
 | 배치 칸과 프리팹 | `Game/Battle/Deployment/Presentation/`과 그 아래 `Prefabs/` | 배치 입력과 화면이 소유한다. 침략자 칸은 아직 기존 위치에 있다. |
-| 102번 창술사 | `Game/Summons/102_창술사/Definition/`과 `Visuals/` | 시트 입력은 `Visuals/Sprites`, 생성 결과는 `Visuals/Animation`, 초상화는 `Visuals/Portraits`에 둔다. |
+| 소환수 32종 중 102번 창술사 | `Game/Summons/102_창술사/Definition/`과 `Visuals/` | 시트 입력은 `Visuals/Sprites`, 생성 결과는 `Visuals/Animation`, 초상화는 `Visuals/Portraits`에 둔다. |
+| 녹서스 소환술사 | `Game/Summoners/녹서스/` | `Definition/녹서스 출전구성.asset`에서 소환술사와 유닛을 찾는다. `녹서스 소환술사.asset`의 `summonerEffect`는 `Synergy/녹서스.asset`을 가리키고 `summonPool`은 소환수 8종을 가리킨다. |
+| 공뇽 | `Game/Invaders/공뇽/Definition/` | 출전 구성과 유닛, 이 침략자만 쓰는 능력치 표를 함께 둔다. |
+| 공용 능력치와 전장 | `Game/Content/Units/StatTables/`, `Game/Content/Battlefields/` | 여러 소환수가 읽는 표와 전장별 웨이브 구성을 각각 관리한다. |
 
 각 경로는 `Assets/` 기준이다. [시범 이관](pilot.md)과 [시스템별 이관 상태](README.md#시스템별-이관-상태)에서 실제 적용 범위와 임시 의존을 확인한다.
+
+소환수의 정의 파일명은 `102_창술사 유닛.asset`, `102_창술사 출전구성.asset`처럼 폴더명 뒤에 역할을 쓴다. 공뇽과 ID가 모두 0인 소환술사 4명은 기존 고유 이름을 유지한다. 에셋은 Unity 참조로 연결한다. 소환수가 받을 심상은 스폰 시 소환술사 정의에서 결정한다. 유닛 에셋에 심상을 복사하면 소환술사를 바꿔도 옛 효과가 남는다.
 
 ### 수명에 따라 위치를 정하는 경우
 

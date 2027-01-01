@@ -165,7 +165,7 @@ Domain은 훅의 구체 타입이나 호출 인터페이스를 직접 참조하�
 
 ### 페이즈 원본과 통지 순서
 
-시범 이관에서는 [RoundCoordinator](../../../Assets/Scenes/Battle/Feature/Round/RoundCoordinator.cs)가 배열 위치 1부터 조회했다. [Phase 6](../system/라운드와페이즈.md)에서 회차와 배열 위치를 분리하고 아래 표의 페이즈 전환 단계로 진행했다. [전장 설정](../../../Assets/Common/Data/Battlefields/Battlefield.asset)의 기존 `roundIndex` 필드는 진행 상태로 사용하지 않는다.
+시범 이관에서는 [RoundCoordinator](../../../Assets/Scenes/Battle/Feature/Round/RoundCoordinator.cs)가 배열 위치 1부터 조회했다. [Phase 6](../system/라운드와페이즈.md)에서 회차와 배열 위치를 분리하고 아래 표의 페이즈 전환 단계로 진행했다. [전장 설정](../../../Assets/Game/Content/Battlefields/Battlefield.asset)의 기존 `roundIndex` 필드는 진행 상태로 사용하지 않는다.
 
 | 단계 | 상태 원본 | 수행할 작업 |
 |---|---|---|

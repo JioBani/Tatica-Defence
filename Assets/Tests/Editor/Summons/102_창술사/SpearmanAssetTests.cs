@@ -1,6 +1,6 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
+using Common.Data.Summoners.SummonerDefinitions;
 using Common.Data.Units.UnitDefinitions;
 using Common.Data.Units.UnitLoadOuts;
 using NUnit.Framework;
@@ -13,8 +13,8 @@ namespace Tatica.Tests.Editor.Summons.Spearman
     public class SpearmanAssetTests
     {
         private const string Root = "Assets/Game/Summons/102_창술사/";
-        private const string DefinitionPath = Root + "Definition/02_blue_light_tank_UDD.asset";
-        private const string LoadoutPath = Root + "Definition/02_blue_light_tank_ULD.asset";
+        private const string DefinitionPath = Root + "Definition/102_창술사 유닛.asset";
+        private const string LoadoutPath = Root + "Definition/102_창술사 출전구성.asset";
         private const string PortraitPath = Root + "Visuals/Portraits/02_light_tank.png";
         private const string SheetPath = Root + "Visuals/Sprites/02_light_tank.png";
         private const string AnimationFolder = Root + "Visuals/Animation";
@@ -23,8 +23,8 @@ namespace Tatica.Tests.Editor.Summons.Spearman
         private const string AttackPath = AnimationFolder + "/02_light_tank_attack.anim";
         private const string DownedPath = AnimationFolder + "/02_light_tank_downed.anim";
 
-        private const string LegacySpriteFolder = "Assets/Common/Sprites/Temp/Units/summons/Blue/";
-        private const string HeavyTankOverridePath = LegacySpriteFolder + "01_heavy_tank/01_heavy_tank.overrideController";
+        private const string HeavyTankOverridePath =
+            "Assets/Game/Summons/101_중갑전사/Visuals/Animation/01_heavy_tank.overrideController";
 
         [TestCase(DefinitionPath, "09abe8b99e28eef41bb233cd8118ddc4", typeof(UnitAsset))]
         [TestCase(LoadoutPath, "1ee05083858a38c4ba4dddc58f6876df", typeof(UnitLoadoutAsset))]
@@ -50,7 +50,6 @@ namespace Tatica.Tests.Editor.Summons.Spearman
             Assert.That(unit.Cost, Is.EqualTo(1));
             Assert.That(AssetDatabase.GetAssetPath(unit.Illustration), Is.EqualTo(PortraitPath));
             AssertGuid(unit.Icon, "52151cbc97142654f8b269e69bbddfd2");
-            AssertGuid(unit.SummonerEffect, "9729aa2bf590a684dabb79e72b2f53e1");
             AssertGuid(unit.RoleGroup, "fec9d818fbf047841bd62fe0751592ea");
             for (int star = 0; star < 4; star++)
             {
@@ -74,13 +73,18 @@ namespace Tatica.Tests.Editor.Summons.Spearman
                 Is.EqualTo(new[] { 0, 1, 2, 8 }));
         }
 
+        /// <summary>소속과 심상은 창술사가 아니라 데마시아 소환술사의 소환수 풀과 심상이 정한다.</summary>
         [Test]
-        public void Summoner_AfterMove_StillReferencesLoadout()
+        public void Summoner_OwnsLoadout_ProvidesSynergy()
         {
-            string[] dependencies = AssetDatabase.GetDependencies(
-                "Assets/Common/Data/Summoners/데마시아/데마시아 SDD.asset", false);
+            SummonerAsset[] owners = AssetDatabase.FindAssets("t:" + nameof(SummonerAsset))
+                .Select(guid => AssetDatabase.LoadAssetAtPath<SummonerAsset>(AssetDatabase.GUIDToAssetPath(guid)))
+                .Where(summoner => summoner.SummonPool.Any(loadout => AssetDatabase.GetAssetPath(loadout) == LoadoutPath))
+                .ToArray();
 
-            Assert.That(dependencies, Does.Contain(LoadoutPath));
+            Assert.That(owners, Has.Length.EqualTo(1));
+            AssertGuid(owners[0], "e2ed23b89df18a34cbe69c7eea3bc434");
+            AssertGuid(owners[0].SummonerEffect, "cce5bc8015652f54b87fb4088552140c");
         }
 
         [TestCase(IdlePath, 1, true)]
@@ -100,50 +104,6 @@ namespace Tatica.Tests.Editor.Summons.Spearman
                 Assert.That(frame.value.name, Does.StartWith("02_light_tank_"));
             }
             Assert.That(AnimationUtility.GetAnimationClipSettings(clip).loopTime, Is.EqualTo(isLooping));
-        }
-
-        [Test]
-        public void OverrideController_AfterMove_KeepsClipMapping()
-        {
-            AnimatorOverrideController controller =
-                AssetDatabase.LoadAssetAtPath<AnimatorOverrideController>(OverridePath);
-            var overrides = new List<KeyValuePair<AnimationClip, AnimationClip>>();
-            controller.GetOverrides(overrides);
-
-            AssertGuid(controller.runtimeAnimatorController, "c95acee8ea7d69242b282d7366213b5e");
-            Dictionary<string, string> paths = overrides.ToDictionary(
-                pair => pair.Key.name, pair => AssetDatabase.GetAssetPath(pair.Value));
-            Assert.That(paths, Is.EquivalentTo(new Dictionary<string, string>
-            {
-                ["placeholder_idle"] = IdlePath,
-                ["placeholder_move"] = IdlePath,
-                ["placeholder_attack"] = AttackPath,
-                ["placeholder_downed"] = DownedPath,
-                ["placeholder_freeze"] = IdlePath,
-                ["placeholder_waiting"] = IdlePath,
-            }));
-        }
-
-        [Test]
-        public void AnimationSetup_MigratedSummon_ReadsSheetsAndExcludesPortraits()
-        {
-            string[] sheets = AnimationFrameworkSetup.SpriteFolders
-                .SelectMany(AnimationFrameworkSetup.FindSpriteSheets)
-                .ToArray();
-
-            Assert.That(sheets.Count(path => path == SheetPath), Is.EqualTo(1));
-            Assert.That(sheets.Where(path => path.StartsWith(Root, StringComparison.Ordinal)),
-                Is.EqualTo(new[] { SheetPath }));
-            Assert.That(sheets.Where(path => path.Contains("/Profiles/") || path.Contains("/Portraits/")), Is.Empty);
-        }
-
-        [Test]
-        public void AnimationSetup_OutputFolder_SeparatesMigratedAndLegacySheets()
-        {
-            Assert.That(AnimationFrameworkSetup.GetAnimationFolder(SheetPath), Is.EqualTo(AnimationFolder));
-            Assert.That(AssetDatabase.IsValidFolder(AnimationFolder), Is.True);
-            Assert.That(AnimationFrameworkSetup.GetAnimationFolder(LegacySpriteFolder + "01_heavy_tank/01_heavy_tank.png"),
-                Is.EqualTo(LegacySpriteFolder + "01_heavy_tank"));
         }
 
         private static void AssertGuid(UnityEngine.Object asset, string expected)

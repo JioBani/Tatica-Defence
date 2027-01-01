@@ -2,13 +2,15 @@
 
 2027-01-01 · [아키텍처와 폴더 구조](architecture.md#폴더-구조) · [기존 파일 696개 대조](folder-preview.html) · [대표 용어](naming.md)
 
-배치 규칙은 아키텍처 문서에서 관리한다. 아래 사례는 기존 파일의 참조와 이관 후보를 대조한 기록이다. 이관 전까지는 에셋의 GUID와 코드에서 사용하는 실제 타입을 따라간다.
+아래 표와 미리보기는 이관 전 조사 기록이다. 현재 경로와 소유자 기준은 [아키텍처의 폴더 구조](architecture.md#폴더-구조)에서 확인한다.
+
+2027-01-02에 소환술사와 소환수, 공뇽의 자료를 옮겼다. 예를 들어 녹서스의 출전 구성은 [녹서스 출전구성.asset](../../../Assets/Game/Summoners/녹서스/Definition/녹서스%20출전구성.asset)에서 시작한다. [녹서스 소환술사.asset](../../../Assets/Game/Summoners/녹서스/Definition/녹서스%20소환술사.asset)에서 [전쟁기계 심상](../../../Assets/Game/Summoners/녹서스/Synergy/녹서스.asset)과 소환수 8종을 찾을 수 있다.
 
 ## 1. 소환술사 한 명의 연결을 따라가기
 
 예를 들어 `Assets/Common/Data/Summoners/녹서스/`의 세 에셋은 역할이 다르다. 표시명은 미야모토 무사시다.
 
-| 확인할 내용 | 현재 따라갈 참조 | 이관 후보 · Assets/Game 기준 |
+| 확인할 내용 | 이관 전 참조 | 이관 후보 · Assets/Game 기준 |
 |---|---|---|
 | 편성에서 실제로 들고 가는 데이터 | `녹서스 SLD.asset` → `summoner`와 `unit`. 이 항목의 `skill`은 비어 있다. | `Summoners/녹서스/Definition/` |
 | 소유 시너지와 소환수 목록 | `녹서스 SDD.asset` → `summonerEffect`와 `summonPool` | 정의는 위와 같은 위치, 소환수는 각각 `Summons/`에서 참조 |

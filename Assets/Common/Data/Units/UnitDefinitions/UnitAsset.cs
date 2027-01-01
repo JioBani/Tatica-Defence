@@ -1,6 +1,4 @@
-﻿using System.Collections.Generic;
-using Common.Data.Synergies;
-using Common.Data.Units.RoleGroups;
+﻿using Common.Data.Units.RoleGroups;
 using Common.Scripts.SpritePreview;
 using UnityEngine;
 
@@ -53,27 +51,6 @@ namespace Common.Data.Units.UnitDefinitions
                 return animatorByStars[1];
             }
             return animatorByStars[star];
-        }
-
-        [Header("시너지")]
-        [Tooltip("이 유닛이 보유한 소환술사 효과")]
-        [SerializeField] private SynergyAsset summonerEffect;
-
-        /// <summary>이 유닛이 보유한 소환술사 효과. 소속 소환술사에 의해 고정된다.</summary>
-        public SynergyAsset SummonerEffect => summonerEffect;
-
-        /// <summary>
-        /// 이 유닛이 보유한 모든 시너지 목록을 반환한다.
-        /// 시너지 종류(소환술사 효과, 소환수 특성 등)를 구분하지 않는다.
-        /// </summary>
-        public IReadOnlyList<SynergyAsset> Synergies
-        {
-            get
-            {
-                var list = new List<SynergyAsset>();
-                if (summonerEffect != null) list.Add(summonerEffect);
-                return list;
-            }
         }
 
         [Header("역할군")]
