@@ -43,6 +43,7 @@ using Scenes.Battle.Feature.Synergy.SynergyControllers;
 using Scenes.Battle.Feature.Ui.SynergyInfo;
 using Scenes.Battle.Feature.Unit.Defenders;
 using Scenes.Battle.Feature.Units;
+using Tatica.Battle.Synergies.Infrastructure;
 using Tatica.Content.Units;
 using Tatica.Shared.Infrastructure;
 using Tatica.Tests.Editor.Battle.Units;
@@ -232,7 +233,7 @@ namespace Tests.Editor
     {
         private SynergyAsset _definition;
         private SynergyActivation _activation;
-        private BruiserSynergyController _controller;
+        private SynergyBinder _binder;
 
         private Defender _defender1;
         private Defender _defender2;
@@ -274,7 +275,7 @@ namespace Tests.Editor
             _nonSynergyDefender = CreateDefenderWithSynergy(_goNonSynergy, synergy: null, unitId: 3);
             _nonSynergyDefender.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, 100f)));
 
-            _controller = new BruiserSynergyController(_activation);
+            _binder = new SynergyBinder(new[] { new BruiserSynergyController(_activation) });
 
             _receivedEvents.Clear();
             GlobalEventBus.Subscribe<OnSynergyRecalculatedEventDto>(RecordEvent);
@@ -284,7 +285,7 @@ namespace Tests.Editor
         public void TearDown()
         {
             GlobalEventBus.Unsubscribe<OnSynergyRecalculatedEventDto>(RecordEvent);
-            _controller.Dispose();
+            _binder.Dispose();
             Object.DestroyImmediate(_go1);
             Object.DestroyImmediate(_go2);
             Object.DestroyImmediate(_goNonSynergy);
@@ -303,7 +304,7 @@ namespace Tests.Editor
             PublishPlacement(_defender1, Placement.BattleArea);
 
             Assert.AreEqual(1, _receivedEvents.Count);
-            Assert.AreEqual(_activation, _receivedEvents[0].Activation);
+            Assert.AreEqual(new[] { _activation }, _receivedEvents[0].Changed);
         }
 
         // B-2: Defender 전장 퇴장 시 이벤트가 발행된다
@@ -316,7 +317,7 @@ namespace Tests.Editor
             PublishPlacement(_defender1, Placement.WaitingArea);
 
             Assert.AreEqual(1, _receivedEvents.Count);
-            Assert.AreEqual(_activation, _receivedEvents[0].Activation);
+            Assert.AreEqual(new[] { _activation }, _receivedEvents[0].Changed);
         }
 
         // B-3: Defender 판매(Despawn) 시 이벤트가 발행된다
@@ -329,7 +330,7 @@ namespace Tests.Editor
             GlobalEventBus.Publish(new OnDefenderChangedEventDto(_defender1, DefenderChanges.Despawn));
 
             Assert.AreEqual(1, _receivedEvents.Count);
-            Assert.AreEqual(_activation, _receivedEvents[0].Activation);
+            Assert.AreEqual(new[] { _activation }, _receivedEvents[0].Changed);
         }
 
         // B-4: 시너지 비보유 Defender 진입 시 이벤트가 발행되지 않는다
@@ -361,8 +362,8 @@ namespace Tests.Editor
             PublishPlacement(_defender2, Placement.BattleArea);
 
             Assert.AreEqual(2, _receivedEvents.Count);
-            Assert.AreEqual(_activation, _receivedEvents[0].Activation);
-            Assert.AreEqual(_activation, _receivedEvents[1].Activation);
+            Assert.AreEqual(new[] { _activation }, _receivedEvents[0].Changed);
+            Assert.AreEqual(new[] { _activation }, _receivedEvents[1].Changed);
         }
 
         // ══════════════════════════════════════════════
@@ -431,11 +432,11 @@ namespace Tests.Editor
             var unitDef = ScriptableObject.CreateInstance<UnitAsset>();
             _createdAssets.Add(unitDef);
             SetPrivateField(unitDef, "id", unitId);
+            defender.AssignSpawnId(unitId);
             if (synergy != null)
             {
-                SetPrivateField(unitDef, "summonerEffect", synergy);
-                // HasSynergy 검사를 통과하도록 시너지를 추가한다
-                defender.AddSynergy(synergy);
+                // 전장에서는 소환할 때 편성에서 정한 시너지를 이렇게 넣는다.
+                defender.SetSynergies(new[] { synergy });
             }
 
             var loadOut = ScriptableObject.CreateInstance<UnitLoadoutAsset>();

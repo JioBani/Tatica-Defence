@@ -19,6 +19,7 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: 0522e38478c02e54bb63f90afe002ed1, type: 3}
   statusEffectDefinition: {fileID: 11400000, guid: e006e07db2d7ca54c80701ba57ba868a, type: 2}
   synergyType: 0
+  behaviorId: Freljord
   tiers:
   - tier: 1
     requiredCount: 2

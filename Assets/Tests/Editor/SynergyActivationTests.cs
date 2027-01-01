@@ -8,8 +8,7 @@ using UnityEngine;
 namespace Tests.Editor
 {
     /// <summary>
-    /// SynergyActivation.FindActiveTier 판정 로직을 검증한다.
-    /// Recalculate(int) 호출 → ActiveTier 결과로 간접 검증한다.
+    /// 확정된 단계가 에셋의 티어로 보이고, 바뀔 때만 알리는지 검증한다.
     /// </summary>
     public class SynergyActivationTests
     {

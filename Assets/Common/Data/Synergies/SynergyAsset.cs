@@ -1,13 +1,16 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using Common.Data.StatusEffects;
 using Common.Scripts.SpritePreview;
+using Tatica.Content.Synergies;
 using UnityEngine;
 
 namespace Common.Data.Synergies
 {
     /// <summary>
     /// 개별 시너지를 정의하는 데이터. 시너지 이름, 설명, 종류, 티어별 상수를 포함한다.
-    /// 시너지별 구현 클래스(ISynergyEffect)가 상수를 읽어 실제 효과를 적용한다.
+    /// 동작 키로 찾은 시너지별 구현이 상수를 읽어 실제 효과를 적용한다.
     /// </summary>
     [CreateAssetMenu(menuName = "Synergy/SynergyAsset", fileName = "SynergyAsset", order = 0)]
     public class SynergyAsset : ScriptableObject
@@ -53,11 +56,29 @@ namespace Common.Data.Synergies
         /// <summary>시너지 종류</summary>
         public SynergyType SynergyType => synergyType;
 
+        [Tooltip("실행 구현을 찾는 키. BattleSynergies에 등록한 값과 같아야 한다. 수치만 다른 시너지끼리는 같은 키를 쓴다.")]
+        [SerializeField] private string behaviorId;
+
         [Tooltip("티어 목록. requiredCount 오름차순으로 설정한다.")]
         [SerializeField] private List<SynergyTier> tiers;
 
         /// <summary>티어 목록</summary>
         public IReadOnlyList<SynergyTier> Tiers => tiers;
 
+        /// <summary>현재 입력값을 복사한 정의를 만든다. 입력이 잘못됐으면 에셋 이름과 이유를 담은 예외를 던진다.</summary>
+        public SynergyDefinition CreateDefinition()
+        {
+            IEnumerable<int> requiredCounts = tiers == null
+                ? Enumerable.Empty<int>()
+                : tiers.Select(tier => tier.RequiredCount);
+            try
+            {
+                return new SynergyDefinition((int)id, displayName, behaviorId, requiredCounts);
+            }
+            catch (ArgumentException error)
+            {
+                throw new InvalidOperationException($"시너지 에셋 '{name}'(ID {(int)id})의 설정이 잘못됐다. {error.Message}", error);
+            }
+        }
     }
 }

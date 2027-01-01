@@ -19,6 +19,7 @@ MonoBehaviour:
   icon: {fileID: 0}
   statusEffectDefinition: {fileID: 11400000, guid: e006e07db2d7ca54c80701ba57ba868a, type: 2}
   synergyType: 0
+  behaviorId: Bruiser
   tiers:
   - tier: 1
     requiredCount: 2

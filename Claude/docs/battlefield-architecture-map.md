@@ -252,10 +252,11 @@
 
 | 클래스 | 역할 | 경로 |
 |--------|------|------|
-| SynergyCoordinator | 배치 변경 시 시너지 카운트 재계산 및 Controller 활성화/비활성화. 싱글톤 | Synergy/Scripts/SynergyCoordinator.cs |
-| SynergyActivation | 시너지별 카운트·티어 상태 관리. ActiveTier(RxValue) 제공 | Synergy/Scripts/SynergyActivation.cs |
+| SynergyCoordinator | 소환술사와 특성 구성, 전장별 시너지 연결 | Synergy/Scripts/SynergyCoordinator.cs |
+| SynergySession | 배치에 따른 단계와 효과 차이 계산 | Assets/Game/Battle/Synergies/Application/SynergySession.cs |
+| SynergyActivation | 시너지 구성 수와 활성 단계의 읽기 전용 조회 | Synergy/Scripts/SynergyActivation.cs |
 | SynergyController | Template Method 패턴. SSE 부여를 보장하고 자식이 추가 효과를 확장 | Synergy/Scripts/SynergyController.cs |
-| SynergyControllerFactory | SynergyId별 Controller 생성. 싱글톤 | Synergy/Scripts/SynergyControllerFactory.cs |
+| SynergyControllerFactory | 동작 키로 등록된 효과 구현 생성 | Synergy/Scripts/SynergyControllerFactory.cs |
 | SynergyStatusEffect\<T\> | 시너지 전용 SE 추상 클래스. ActiveTier 구독으로 티어 변경/비활성화 자체 처리 | Synergy/Scripts/SynergyStatusEffect.cs |
 | TierLinkedStatusEffect\<T\> | 비보유 유닛용 부수 SE. SSE와 동일한 티어 구독 생명주기 | Synergy/Scripts/TierLinkedStatusEffect.cs |
 

@@ -1,17 +1,18 @@
+using System.Collections.Generic;
 using Common.Scripts.GlobalEventBus;
 using Scenes.Battle.Feature.Synergy;
 
 namespace Scenes.Battle.Feature.Events
 {
-    /// <summary>시너지 재계산 완료 시 발행된다.</summary>
+    /// <summary>한 번의 배치 변화로 바뀐 시너지의 수, 티어와 효과가 모두 확정된 뒤 한 번 발행된다.</summary>
     public struct OnSynergyRecalculatedEventDto : IGameEvent
     {
-        /// <summary>재계산된 시너지 활성화 상태.</summary>
-        public SynergyActivation Activation { get; private set; }
+        /// <summary>보유 구성이 바뀐 시너지들.</summary>
+        public IReadOnlyList<SynergyActivation> Changed { get; private set; }
 
-        public OnSynergyRecalculatedEventDto(SynergyActivation activation)
+        public OnSynergyRecalculatedEventDto(params SynergyActivation[] changed)
         {
-            Activation = activation;
+            Changed = changed;
         }
     }
 }

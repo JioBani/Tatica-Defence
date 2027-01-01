@@ -60,6 +60,11 @@ namespace Tatica.Tests.Editor
             "Assets/Game/Battle/Effects/Infrastructure/OnActionStateChangedHookProvider.cs",
             "Assets/Game/Battle/Effects/Infrastructure/OnAttackHitHookProvider.cs",
             "Assets/Game/Battle/Skills/Infrastructure/SkillCaster.cs",
+            "Assets/Game/Battle/Synergies/Infrastructure/BattleSynergies.cs",
+            "Assets/Game/Battle/Synergies/Infrastructure/SynergyBinder.cs",
+            "Assets/Game/Battle/Synergies/Infrastructure/SynergyDependencies.cs",
+            "Assets/Game/Battle/Synergies/Infrastructure/SynergyRegistration.cs",
+            "Assets/Game/Battle/Synergies/Infrastructure/SynergyRegistry.cs",
             "Assets/Game/Battle/Units/Infrastructure/Mover.cs",
         };
 

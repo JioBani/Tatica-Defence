@@ -18,6 +18,7 @@ MonoBehaviour:
   icon: {fileID: 0}
   statusEffectDefinition: {fileID: 11400000, guid: 440f1a0e384aac34ca70a7b880b0e3c3, type: 2}
   synergyType: 1
+  behaviorId: SummonTrait
   tiers:
   - tier: 1
     requiredCount: 2

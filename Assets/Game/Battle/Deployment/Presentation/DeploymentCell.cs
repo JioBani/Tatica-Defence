@@ -70,7 +70,7 @@ namespace Tatica.Battle.Deployment.Presentation
         public void OnDropped(Draggable2D draggable, DropZone2D before, DropZone2D after)
         {
             _defender = draggable.GetComponent<Defender>();
-            _defender.OnDrop(Placement.BattleArea);
+            _defender.OnDrop(Placement.BattleArea, isSwapPending: occupant != null);
         }
 
         public void OnDragOut(Draggable2D item, DropZone2D zone)

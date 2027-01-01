@@ -96,6 +96,16 @@ namespace Common.Scripts.Draggable
             newZone.OnDrop(this, oldZone);
             OnDrop?.Invoke(oldZone, newZone);
         }
+
+        /// <summary>놓인 칸을 비운다. 풀로 돌아간 뒤에도 칸의 점유자로 남지 않게 할 때 쓴다.</summary>
+        public void LeaveDropZone()
+        {
+            if (thisDropZone != null)
+            {
+                thisDropZone.OnDragOut(this);
+            }
+            thisDropZone = null;
+        }
     }
 }
 

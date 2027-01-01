@@ -20,6 +20,7 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: a1e6521a4b28f854fb67d27aa3576dc0, type: 3}
   statusEffectDefinition: {fileID: 11400000, guid: e006e07db2d7ca54c80701ba57ba868a, type: 2}
   synergyType: 0
+  behaviorId: Gunslinger
   tiers:
   - tier: 1
     requiredCount: 2

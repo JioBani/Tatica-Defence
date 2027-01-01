@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Common.Scripts.Rxs
 {
-    public class RxValue<T>
+    public class RxValue<T> : IReadOnlyRxValue<T>
     {
         public RxValue(T value)
         {

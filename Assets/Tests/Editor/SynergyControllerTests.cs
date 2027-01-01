@@ -11,6 +11,7 @@ using Scenes.Battle.Feature.Synergy;
 using Scenes.Battle.Feature.Synergy.SynergyControllers;
 using Scenes.Battle.Feature.Unit.Defenders;
 using Scenes.Battle.Feature.Units;
+using Tatica.Battle.Synergies.Infrastructure;
 using Tatica.Content.Units;
 using Tatica.Shared.Infrastructure;
 using Tatica.Tests.Editor.Battle.Units;
@@ -26,7 +27,7 @@ namespace Tests.Editor
     {
         private SynergyAsset _definition;
         private SynergyActivation _activation;
-        private BruiserSynergyController _controller;
+        private SynergyBinder _binder;
 
         private Defender _defender1;
         private Defender _defender2;
@@ -62,13 +63,13 @@ namespace Tests.Editor
             _defender2 = CreateDefenderWithSynergy(_go2, _definition, unitId: 2);
             _defender2.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, BaseMaxHealth)));
 
-            _controller = new BruiserSynergyController(_activation);
+            _binder = new SynergyBinder(new[] { new BruiserSynergyController(_activation) });
         }
 
         [TearDown]
         public void TearDown()
         {
-            _controller.Dispose();
+            _binder.Dispose();
             Object.DestroyImmediate(_go1);
             Object.DestroyImmediate(_go2);
 
@@ -103,6 +104,26 @@ namespace Tests.Editor
             PublishPlacement(_defender1, Placement.WaitingArea);
 
             Assert.AreEqual(BaseMaxHealth, _defender1.StatSheet.MaxHealth.CurrentValue, 0.01f);
+        }
+
+        // ── 남은 유닛으로 티어가 유지되어도 나간 유닛의 SSE만 해제된다 ──
+
+        [Test]
+        public void OneOfThreeLeaves_TierStaysActive_RemovesOnlyLeavingEffect()
+        {
+            var go3 = new GameObject("BruiserUnit3");
+            Defender defender3 = CreateDefenderWithSynergy(go3, _definition, unitId: 3);
+            defender3.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, BaseMaxHealth)));
+            PublishPlacement(_defender1, Placement.BattleArea);
+            PublishPlacement(_defender2, Placement.BattleArea);
+            PublishPlacement(defender3, Placement.BattleArea);
+
+            PublishPlacement(_defender1, Placement.WaitingArea);
+
+            Assert.AreEqual(BaseMaxHealth, _defender1.StatSheet.MaxHealth.CurrentValue, 0.01f);
+            Assert.AreEqual(BaseMaxHealth * (1f + Tier1HealthPercent), _defender2.StatSheet.MaxHealth.CurrentValue, 0.01f);
+
+            Object.DestroyImmediate(go3);
         }
 
         // ── 판매(Despawn) 시 SSE가 해제된다 ──
@@ -180,9 +201,11 @@ namespace Tests.Editor
             var unitDef = ScriptableObject.CreateInstance<UnitAsset>();
             _createdAssets.Add(unitDef);
             SetPrivateField(unitDef, "id", unitId);
+            defender.AssignSpawnId(unitId);
             if (synergy != null)
             {
-                SetPrivateField(unitDef, "summonerEffect", synergy);
+                // 전장에서는 소환할 때 편성에서 정한 시너지를 이렇게 넣는다.
+                defender.SetSynergies(new[] { synergy });
             }
 
             var loadOut = ScriptableObject.CreateInstance<UnitLoadoutAsset>();

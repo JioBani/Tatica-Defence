@@ -1,20 +1,13 @@
-// ─────────────────────────────────────────────
-// SynergyControllerFactory: SynergyId에 따라 SynergyController 인스턴스를 생성한다.
-// 새 시너지 추가 시 switch 분기를 추가한다.
-// ─────────────────────────────────────────────
 using Common.Data.StatusEffects;
 using Common.Data.Synergies;
 using Common.Scripts.SceneSingleton;
-using Scenes.Battle.Feature.Synergy.SynergyControllers;
 using Scenes.Battle.Feature.Unit.Defenders;
+using Tatica.Battle.Synergies.Infrastructure;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Synergy
 {
-    /// <summary>
-    /// SynergyId에 따라 SynergyController 인스턴스를 생성한다.
-    /// 새 시너지 추가 시 switch 분기를 추가한다.
-    /// </summary>
+    /// <summary>등록된 시너지 동작에 씬 의존성을 넣어 만든다. 동작 목록은 BattleSynergies에 있다.</summary>
     public class SynergyControllerFactory : SceneSingleton<SynergyControllerFactory>
     {
         [SerializeField] private SummonedUnitRoster summonedUnitRoster;
@@ -23,31 +16,21 @@ namespace Scenes.Battle.Feature.Synergy
         [Tooltip("비전 마법사 주문력 부수 효과의 SE 정의 데이터")]
         [SerializeField] private StatusEffectAsset arcanistSpellPowerDefinition;
 
-        /// <summary>
-        /// 시너지 ID에 해당하는 SynergyController를 생성한다.
-        /// </summary>
+        private SynergyRegistry _registry;
+
+        // 다른 컴포넌트의 초기화가 먼저 실행되어도 쓸 수 있도록 처음 쓸 때 만든다.
+        private SynergyRegistry Registry => _registry ??= new SynergyRegistry(BattleSynergies.Registrations);
+
+        /// <summary>시너지의 동작 키에 등록된 컨트롤러를 만든다. 등록된 구현이 없으면 예외를 던진다.</summary>
         public SynergyController Create(SynergyActivation activation)
         {
-            // 테스트용 통합 라우팅 — 실제 효과 SummonTrait이 추가되면 SummonerEffect와 동일하게
-            // 아래 SynergyId switch에 시너지별 케이스로 옮긴다 (SummonTraitSynergyController 폐기 또는 축소).
-            if (activation.Definition.SynergyType == SynergyType.SummonTrait)
-            {
-                return new SummonTraitSynergyController(activation);
-            }
+            return Registry.Create(activation, new SynergyDependencies(summonedUnitRoster, arcanistSpellPowerDefinition));
+        }
 
-            return activation.Definition.Id switch
-            {
-                SynergyId.Bruiser => new BruiserSynergyController(activation),       // 난동꾼: MaxHealth % 버프
-                SynergyId.Arcanist => new ArcanistSynergyController(               // 비전 마법사: 아군 주문력 버프
-                    activation, arcanistSpellPowerDefinition),
-                SynergyId.Freljord => new FreljordSynergyController(activation),   // 프렐요드: 공격 시 대상 둔화
-                SynergyId.Warmonger => new WarmongerSynergyController(          // 전쟁기계: 조건부 피해감소 + 사망 시 회복
-                    activation, summonedUnitRoster),
-                SynergyId.Gunslinger => new GunslingerSynergyController(activation), // 총잡이: 공격력 % + 4회 공격 추가 피해
-                // _ => throw new ArgumentException(
-                //     $"시너지 '{activation.Definition.Id}'에 대한 SynergyController가 구현되지 않았습니다.")
-                _ => new BruiserSynergyController(activation)
-            };
+        /// <summary>시너지를 쓸 수 있는지 전장을 시작할 때 확인한다. 아니면 Create와 같은 예외를 던진다.</summary>
+        public void Validate(SynergyAsset synergy)
+        {
+            Registry.Validate(synergy.CreateDefinition());
         }
     }
 }

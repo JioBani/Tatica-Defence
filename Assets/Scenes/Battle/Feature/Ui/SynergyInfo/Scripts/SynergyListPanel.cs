@@ -153,7 +153,7 @@ namespace Scenes.Battle.Feature.Ui.SynergyInfo
 
             foreach (SynergyIndicator indicator in indicators)
             {
-                if (indicator.BoundActivation != null && indicator.BoundActivation == dto.Activation)
+                if (indicator.BoundActivation != null && dto.Changed.Contains(indicator.BoundActivation))
                 {
                     indicator.Refresh();
                 }

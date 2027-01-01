@@ -41,7 +41,9 @@ namespace Scenes.Battle.Feature.Rounds.WaitingArea
         {
             occupantUnit = _draggable.gameObject; //TODO: 이후 Unit 으로 변경
             _defender = occupantUnit.GetComponent<Defender>();
-            _defender.OnDrop(Placement.WaitingArea);
+
+            bool isSwapPending = after is ExclusiveDropZone2D zone && zone.occupant != null;
+            _defender.OnDrop(Placement.WaitingArea, isSwapPending);
         }
 
         public void OnDragOut(Draggable2D item, DropZone2D zone)

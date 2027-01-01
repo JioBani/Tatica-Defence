@@ -9,6 +9,7 @@ using NUnit.Framework;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Synergy;
 using Scenes.Battle.Feature.Ui.SynergyInfo;
+using Tests.Editor;
 using UnityEngine;
 using UnityEngine.UI;
 

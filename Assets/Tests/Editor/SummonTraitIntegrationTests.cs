@@ -14,6 +14,7 @@ using Common.Scripts.SceneSingleton;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Events.RoundEvents;
+using Scenes.Battle.Feature.Rounds;
 using Scenes.Battle.Feature.SummonTrait;
 using Scenes.Battle.Feature.Synergy;
 using Scenes.Battle.Feature.Synergy.SynergyControllers;
@@ -150,6 +151,7 @@ namespace Tests.Editor
             _createdAssets.Add(trait);
             SetPrivateField(trait, "synergyType", SynergyType.SummonTrait);
             SetPrivateField(trait, "displayName", displayName);
+            SetPrivateField(trait, "behaviorId", "SummonTrait");
             return trait;
         }
 
@@ -161,6 +163,7 @@ namespace Tests.Editor
             SetPrivateField(effect, "synergyType", SynergyType.SummonerEffect);
             SetPrivateField(effect, "id", id);
             SetPrivateField(effect, "displayName", displayName);
+            SetPrivateField(effect, "behaviorId", "Bruiser");
             return effect;
         }
 
@@ -211,6 +214,11 @@ namespace Tests.Editor
         /// <summary>SynergyCoordinator 인스턴스 생성 (registry 주입 옵션). Start 자동 발화 안 됨.</summary>
         private SynergyCoordinator CreateSynergyCoordinatorInScene(SummonTraitRegistry registry = null)
         {
+            // Start에서 라운드 단계를 구독하므로 씬에 RoundCoordinator가 있어야 한다.
+            var rounds = new GameObject("TestRoundCoordinator");
+            _createdGameObjects.Add(rounds);
+            rounds.AddComponent<RoundCoordinator>();
+
             var go = new GameObject("TestSynergyCoordinator");
             _createdGameObjects.Add(go);
             var synergyCoordinator = go.AddComponent<SynergyCoordinator>();
@@ -473,6 +481,28 @@ namespace Tests.Editor
             Assert.That(defender.Synergies.Count, Is.EqualTo(2));
         }
 
+        /// <summary>구매 직후 합성 재료가 된 소환수는 반환된 뒤에도 같은 Spawn 통지를 받는다.</summary>
+        [Test]
+        public void DefenderSpawn_ReusedAfterLateNotice_KeepsOnlyNewSynergies()
+        {
+            var oldEffect = CreateSummonerEffect();
+            var newEffect = CreateSummonerEffect();
+            var oldUnit = CreateUnit(1);
+            var newUnit = CreateUnit(2);
+            var synergyCoordinator = SetupSynergiesWithSummonedUnits(
+                new Dictionary<UnitLoadoutAsset, SynergyAsset> { { oldUnit, oldEffect }, { newUnit, newEffect } },
+                new Dictionary<UnitLoadoutAsset, SynergyAsset>());
+            var defender = CreateStubDefender(oldUnit);
+            InvokeNonPublic(synergyCoordinator, "HandleDefenderChanged",
+                new OnDefenderChangedEventDto(defender, DefenderChanges.Spawn));
+
+            defender.Loadout = newUnit;
+            InvokeNonPublic(synergyCoordinator, "HandleDefenderChanged",
+                new OnDefenderChangedEventDto(defender, DefenderChanges.Spawn));
+
+            Assert.That(defender.Synergies, Is.EqualTo(new[] { newEffect }));
+        }
+
         [Test]
         public void Test_TC302_DefenderSpawn_OnlySummonerEffect_Adds_Only_That()
         {
@@ -537,7 +567,7 @@ namespace Tests.Editor
                 new OnDefenderChangedEventDto(defender, DefenderChanges.Despawn));
 
             Assert.That(defender.Synergies.Count, Is.EqualTo(0),
-                "본 핸들러는 Spawn 만 처리, Despawn 은 SynergyController 책임");
+                "본 핸들러는 Spawn 만 처리, Despawn 은 SynergyBinder 책임");
         }
 
         // ── DoD-S2: 가드 (registry 미연결) ──
@@ -577,7 +607,6 @@ namespace Tests.Editor
             SynergyController controller = SynergyControllerFactory.Instance.Create(activation);
 
             Assert.That(controller, Is.InstanceOf<SummonTraitSynergyController>());
-            controller.Dispose();
         }
 
         [Test]
@@ -591,8 +620,7 @@ namespace Tests.Editor
 
             Assert.That(controller, Is.Not.InstanceOf<SummonTraitSynergyController>());
             Assert.That(controller, Is.InstanceOf<BruiserSynergyController>(),
-                "SynergyId.Bruiser → BruiserSynergyController 기존 분기 유지");
-            controller.Dispose();
+                "동작 키 Bruiser → BruiserSynergyController");
         }
 
         // ── DoD-S7: NoOpSynergyStatusEffect ──
@@ -611,7 +639,6 @@ namespace Tests.Editor
             var sse = InvokeNonPublic(controller, "CreateSynergyStatusEffect");
 
             Assert.That(sse, Is.InstanceOf<NoOpSynergyStatusEffect>());
-            controller.Dispose();
         }
 
         /// <summary>테스트용 Defender stub.</summary>

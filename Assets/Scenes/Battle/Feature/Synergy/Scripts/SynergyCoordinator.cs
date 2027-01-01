@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────
-// SynergyCoordinator: SynergyController 생성과 Dispose, 디버그 표시를 담당하는 얇은 레이어.
-// 비즈니스 로직은 SynergyController에서 일원 관리한다.
+// SynergyCoordinator: 편성의 시너지를 준비해 SynergyBinder에 넘기고, 라운드 단계와 디버그 표시를 연결한다.
+// 수와 티어 판정은 SynergySession이, 효과 적용은 SynergyController가 담당한다.
 // Start()에서 SummonerRoster의 편성 데이터를 읽어 시너지 시스템을 자체 초기화한다.
 // ─────────────────────────────────────────────
 using System;
@@ -10,20 +10,27 @@ using Common.Data.Synergies;
 using Common.Data.Units.UnitLoadOuts;
 using Common.Scripts.GlobalEventBus;
 using Common.Scripts.SceneSingleton;
+using Common.Scripts.StateBase;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Events.RoundEvents;
+using Scenes.Battle.Feature.Rounds;
 using Scenes.Battle.Feature.SummonTrait;
 using Scenes.Battle.Feature.Unit.Defenders;
 using Scenes.Battle.Feature.Unit.Summoners;
+using Tatica.Battle.Rounds.Domain.Contracts;
+using Tatica.Battle.Synergies.Infrastructure;
 using Tatica.Shared.Infrastructure;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Synergy
 {
-    public class SynergyCoordinator : SceneSingleton<SynergyCoordinator>
+    public class SynergyCoordinator : SceneSingleton<SynergyCoordinator>, IStateListener<RoundPhase>
     {
         private readonly Dictionary<SynergyAsset, SynergyActivation> _synergyActivations = new();
         private readonly Dictionary<SynergyAsset, SynergyController> _controllers = new();
+
+        private SynergyBinder _binder;
+        private RoundCoordinator _rounds;
 
         /// <summary>소환수 → SummonerEffect 시너지 매핑. 편성 데이터에서 Start 시점에 결정적으로 구축.</summary>
         private readonly Dictionary<UnitLoadoutAsset, SynergyAsset> _unitSummonerEffectMap = new();
@@ -85,6 +92,15 @@ namespace Scenes.Battle.Feature.Synergy
             //       적절한 시점에 이벤트(OnBattleStartEventDto 류)를 발행하고 본 초기화 호출을
             //       해당 이벤트 구독 핸들러로 이동하여 명시적 라이프사이클 결합으로 전환한다.
             InitializeAllSynergies(summoners);
+
+            _rounds = RoundCoordinator.Instance;
+            if (_rounds == null)
+            {
+                throw new InvalidOperationException("[SynergyCoordinator] RoundCoordinator가 없어 전투 동안 시너지를 유지할 수 없습니다.");
+            }
+
+            _binder = new SynergyBinder(_controllers.Values);
+            _rounds.RegisterListener(this);
         }
 
         private void OnEnable()
@@ -100,9 +116,30 @@ namespace Scenes.Battle.Feature.Synergy
             GlobalEventBus.Unsubscribe<OnBattleWinEventDto>(OnBattleWin);
             GlobalEventBus.Unsubscribe<OnBattleLoseEventDto>(OnBattleLose);
 
-            foreach (SynergyController controller in _controllers.Values)
+            // 씬을 내릴 때 RoundCoordinator가 먼저 파괴될 수 있다.
+            if (_rounds != null)
             {
-                controller.Dispose();
+                _rounds.UnregisterListener(this);
+            }
+            _binder?.Dispose();
+        }
+
+        // IStateListener<RoundPhase> 명시적 구현
+        void IStateListener<RoundPhase>.OnStateEnter(RoundPhase phaseType)
+        {
+            if (phaseType == RoundPhase.Combat)
+            {
+                _binder.BeginCombat();
+            }
+        }
+
+        void IStateListener<RoundPhase>.OnStateRun(RoundPhase phaseType) { }
+
+        void IStateListener<RoundPhase>.OnStateExit(RoundPhase phaseType)
+        {
+            if (phaseType == RoundPhase.Combat)
+            {
+                _binder.EndCombat();
             }
         }
 
@@ -172,6 +209,12 @@ namespace Scenes.Battle.Feature.Synergy
             }
             else
             {
+                // 이번에 뽑히지 않은 특성의 잘못된 설정도 시작할 때 드러낸다.
+                foreach (SynergyAsset trait in summonTraitRegistry.Traits)
+                {
+                    SynergyControllerFactory.Instance.Validate(trait);
+                }
+
                 Dictionary<UnitLoadoutAsset, SynergyAsset> traitMap =
                     _summonTraitDistributor.Distribute(summoners, summonTraitRegistry.Traits);
                 foreach (KeyValuePair<UnitLoadoutAsset, SynergyAsset> kv in traitMap)
@@ -216,11 +259,6 @@ namespace Scenes.Battle.Feature.Synergy
         /// <summary>시너지 → 보유 unit 역참조 인덱스에 한 항목을 추가한다. 동일 unit 중복은 자연 제거.</summary>
         private void AddSynergyMember(SynergyAsset synergy, UnitLoadoutAsset unit)
         {
-            if (synergy == null || unit == null)
-            {
-                return;
-            }
-
             if (!_synergyMembers.TryGetValue(synergy, out List<UnitLoadoutAsset> list))
             {
                 list = new List<UnitLoadoutAsset>();
@@ -241,16 +279,19 @@ namespace Scenes.Battle.Feature.Synergy
             if (dto.Change == DefenderChanges.Spawn)
             {
                 UnitLoadoutAsset unit = dto.Defender.Loadout;
+                var synergies = new List<SynergyAsset>();
 
                 if (_unitSummonerEffectMap.TryGetValue(unit, out SynergyAsset summonerEffect))
                 {
-                    dto.Defender.AddSynergy(summonerEffect);
+                    synergies.Add(summonerEffect);
                 }
 
                 if (summonTraitMap.TryGetValue(unit, out SynergyAsset summonTrait))
                 {
-                    dto.Defender.AddSynergy(summonTrait);
+                    synergies.Add(summonTrait);
                 }
+
+                dto.Defender.SetSynergies(synergies);
             }
         }
 

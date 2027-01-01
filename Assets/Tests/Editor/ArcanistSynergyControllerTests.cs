@@ -11,6 +11,7 @@ using Scenes.Battle.Feature.Synergy;
 using Scenes.Battle.Feature.Synergy.SynergyControllers;
 using Scenes.Battle.Feature.Unit.Defenders;
 using Scenes.Battle.Feature.Units;
+using Tatica.Battle.Synergies.Infrastructure;
 using Tatica.Content.Units;
 using Tatica.Shared.Infrastructure;
 using Tatica.Tests.Editor.Battle.Units;
@@ -26,7 +27,7 @@ namespace Tests.Editor
     {
         private SynergyAsset _definition;
         private SynergyActivation _activation;
-        private ArcanistSynergyController _controller;
+        private SynergyBinder _binder;
 
         private Defender _arcanistDefender;
         private Defender _nonArcanistDefender;
@@ -64,13 +65,13 @@ namespace Tests.Editor
             _nonArcanistDefender = CreateDefenderWithSynergy(_nonArcanistGo, synergy: null, unitId: 2);
             _nonArcanistDefender.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.Attack, BaseAttack)));
 
-            _controller = new ArcanistSynergyController(_activation, null);
+            _binder = new SynergyBinder(new[] { new ArcanistSynergyController(_activation, null) });
         }
 
         [TearDown]
         public void TearDown()
         {
-            _controller.Dispose();
+            _binder.Dispose();
             Object.DestroyImmediate(_arcanistGo);
             Object.DestroyImmediate(_nonArcanistGo);
 
@@ -103,6 +104,19 @@ namespace Tests.Editor
 
             float expected = BaseAttack + Tier1SpellPower;
             Assert.AreEqual(expected, _nonArcanistDefender.StatSheet.Attack.CurrentValue, 0.01f);
+        }
+
+        // ── 시너지가 켜지기 전부터 전장에 있던 비보유 Defender도 SpellPowerEffect를 받는다 ──
+
+        [Test]
+        public void TierActivated_NonSynergyDefenderAlreadyDeployed_AppliesSpellPower()
+        {
+            PublishPlacement(_nonArcanistDefender, Placement.BattleArea);
+            Assert.AreEqual(BaseAttack, _nonArcanistDefender.StatSheet.Attack.CurrentValue, 0.01f);
+
+            PublishPlacement(_arcanistDefender, Placement.BattleArea);
+
+            Assert.AreEqual(BaseAttack + Tier1SpellPower, _nonArcanistDefender.StatSheet.Attack.CurrentValue, 0.01f);
         }
 
         // ── 비보유 Defender가 퇴장 시 SpellPowerEffect가 해제된다 ──
@@ -139,9 +153,11 @@ namespace Tests.Editor
             var unitDef = ScriptableObject.CreateInstance<UnitAsset>();
             _createdAssets.Add(unitDef);
             SetPrivateField(unitDef, "id", unitId);
+            defender.AssignSpawnId(unitId);
             if (synergy != null)
             {
-                SetPrivateField(unitDef, "summonerEffect", synergy);
+                // 전장에서는 소환할 때 편성에서 정한 시너지를 이렇게 넣는다.
+                defender.SetSynergies(new[] { synergy });
             }
 
             // UnitLoadoutAsset 설정

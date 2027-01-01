@@ -19,6 +19,7 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: 944622c245541444db1c9f77285e8152, type: 3}
   statusEffectDefinition: {fileID: 11400000, guid: e006e07db2d7ca54c80701ba57ba868a, type: 2}
   synergyType: 0
+  behaviorId: Arcanist
   tiers:
   - tier: 1
     requiredCount: 2

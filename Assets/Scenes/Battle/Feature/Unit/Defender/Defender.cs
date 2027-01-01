@@ -22,13 +22,14 @@ namespace Scenes.Battle.Feature.Unit.Defenders
         /// <summary>런타임에 부여된 시너지 목록. 시너지 시스템이 조회한다.</summary>
         public IReadOnlyList<SynergyAsset> Synergies => _synergies;
 
-        /// <summary>시너지를 추가한다. 소환수 스폰 시 SynergyCoordinator가 호출한다.</summary>
-        public void AddSynergy(SynergyAsset synergy)
+        /// <summary>
+        /// 이번 스폰의 시너지 전체를 정한다. 소환수 스폰 시 SynergyCoordinator가 호출한다.
+        /// 풀에서 다시 나온 객체에 이전 소환수의 시너지가 섞이지 않도록 추가하지 않고 바꾼다.
+        /// </summary>
+        public void SetSynergies(IEnumerable<SynergyAsset> synergies)
         {
-            if (synergy != null && !_synergies.Contains(synergy))
-            {
-                _synergies.Add(synergy);
-            }
+            _synergies.Clear();
+            _synergies.AddRange(synergies);
         }
 
         /// <summary>지정한 시너지를 보유하고 있는지 확인한다.</summary>
@@ -47,6 +48,9 @@ namespace Scenes.Battle.Feature.Unit.Defenders
         protected override void OnDisable()
         {
             base.OnDisable();
+
+            // 풀로 돌아간 뒤에도 칸의 점유자로 남으면 다음에 놓는 소환수가 이 객체와 교환하려 한다.
+            draggable.LeaveDropZone();
             draggable.OnDragStart -= NotifyDragStart;
             draggable.OnDragEnd -= NotifyDragEnd;
             ActionStateController.UnregisterListener(this);
@@ -77,10 +81,11 @@ namespace Scenes.Battle.Feature.Unit.Defenders
             GlobalEventBus.Publish(new OnDefenderDragEventDto(this, DragState.DragEnd));
         }
 
-        public void OnDrop(Placement placement)
+        /// <param name="isSwapPending">이 자리에 있던 소환수의 이동이 바로 이어지면 true.</param>
+        public void OnDrop(Placement placement, bool isSwapPending = false)
         {
             Placement = placement;
-            GlobalEventBus.Publish(new OnDefenderPlacementChangedEventDto(this, placement));
+            GlobalEventBus.Publish(new OnDefenderPlacementChangedEventDto(this, placement, isSwapPending));
         }
     }
 }

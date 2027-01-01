@@ -1,92 +1,35 @@
-using System;
-using System.Collections.Generic;
 using Common.Data.Synergies;
 using Common.Scripts.Rxs;
+using Tatica.Battle.Synergies.Application.Contracts;
 
 namespace Scenes.Battle.Feature.Synergy
 {
     /// <summary>
-    /// 시너지 1개의 카운트·티어 상태를 관리한다.
-    /// Recalculate 호출 시 티어 변경을 감지하여 활성화/변경/비활성화 이벤트를 발행한다.
+    /// 시너지 하나의 수와 활성 티어를 에셋의 티어로 보여 준다. 화면, QA와 효과는 읽고 구독하기만 한다.
+    /// 판정은 SynergySession이 하고, 확정된 상태는 ISynergyStateView로만 들어온다.
     /// </summary>
-    public class SynergyActivation
+    public sealed class SynergyActivation : ISynergyStateView
     {
-        private readonly SynergyAsset _definition;
-        private int _count;
         private readonly RxValue<SynergyTier?> _activeTier = new(null);
-
-        /// <summary>이 시너지의 정의 데이터.</summary>
-        public SynergyAsset Definition => _definition;
-
-        /// <summary>현재 유니크 유닛 카운트.</summary>
-        public int Count => _count;
-
-        /// <summary>현재 활성 티어. RxValue로 OnChange 구독이 가능하다. 임계치 미달 시 Value가 null.</summary>
-        public RxValue<SynergyTier?> ActiveTier => _activeTier;
-
-        /// <summary>시너지가 비활성에서 활성으로 전환될 때 발행된다. null → tier</summary>
-        public event Action<SynergyTier> OnTierActivated;
-
-        /// <summary>시너지가 활성 상태에서 티어만 변경될 때 발행된다. tier → 다른 tier</summary>
-        public event Action<SynergyTier> OnTierChanged;
-
-        /// <summary>시너지가 활성에서 비활성으로 전환될 때 발행된다. tier → null</summary>
-        public event Action OnTierDeactivated;
 
         public SynergyActivation(SynergyAsset definition)
         {
-            _definition = definition;
+            Definition = definition;
         }
 
-        /// <summary>
-        /// 유니크 카운트를 받아 임계치를 갱신한다.
-        /// RxValue.OnChange로 SSE에 알린 뒤, 티어 변경 이벤트를 발행한다.
-        /// </summary>
-        /// <param name="uniqueCount">UnitAsset.ID 기준 중복 제거된 유닛 수.</param>
-        public void Recalculate(int uniqueCount)
+        /// <summary>이 시너지의 정의 데이터.</summary>
+        public SynergyAsset Definition { get; }
+
+        /// <summary>전장에 있는 서로 다른 소환수 종류의 수.</summary>
+        public int Count { get; private set; }
+
+        /// <summary>현재 활성 티어. 필요 수에 못 미치면 Value가 null이다.</summary>
+        public IReadOnlyRxValue<SynergyTier?> ActiveTier => _activeTier;
+
+        void ISynergyStateView.Show(ISynergyState state)
         {
-            _count = uniqueCount;
-            SynergyTier? previousTier = _activeTier.Value;
-            _activeTier.Value = FindActiveTier(_count);
-
-            bool tierChanged = previousTier?.Tier != _activeTier.Value?.Tier;
-            if (tierChanged)
-            {
-                if (!previousTier.HasValue && _activeTier.Value.HasValue)
-                {
-                    OnTierActivated?.Invoke(_activeTier.Value.Value);
-                }
-                else if (previousTier.HasValue && !_activeTier.Value.HasValue)
-                {
-                    OnTierDeactivated?.Invoke();
-                }
-                else if (previousTier.HasValue && _activeTier.Value.HasValue)
-                {
-                    OnTierChanged?.Invoke(_activeTier.Value.Value);
-                }
-            }
-        }
-
-        /// <summary>
-        /// 카운트에 해당하는 최고 활성 티어를 판정한다.
-        /// tiers는 requiredCount 오름차순이어야 한다. 임계치 미달 시 null.
-        /// </summary>
-        private SynergyTier? FindActiveTier(int count)
-        {
-            IReadOnlyList<SynergyTier> tiers = _definition.Tiers;
-            if (tiers == null) return null;
-
-            SynergyTier? result = null;
-
-            foreach (SynergyTier tier in tiers)
-            {
-                if (count >= tier.RequiredCount)
-                    result = tier;
-                else
-                    break;
-            }
-
-            return result;
+            Count = state.Count;
+            _activeTier.Value = state.IsActive ? Definition.Tiers[state.ActiveTierIndex] : (SynergyTier?)null;
         }
     }
 }
