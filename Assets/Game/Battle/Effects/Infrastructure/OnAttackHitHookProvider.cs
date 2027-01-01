@@ -1,27 +1,28 @@
+using System;
 using Common.Scripts.StatusEffect.HookProvider;
 using Tatica.Battle.Combat.Infrastructure.Contracts;
+using Tatica.Battle.Effects.Application;
 
 namespace Tatica.Battle.Effects.Infrastructure
 {
-    /// <summary>
-    /// AttackSource의 공격 적중 이벤트를 IOnAttackHitHook SE들에게 전달하는 Provider.
-    /// </summary>
+    /// <summary>AttackSource의 공격 적중 이벤트를 IOnAttackHitHook SE들의 반응 대기열로 넘기는 Provider.</summary>
     public class OnAttackHitHookProvider : StatusEffectHookProvider<IOnAttackHitHook>
     {
         private readonly AttackSource _attacker;
+        private readonly Func<EffectReactionQueue> _getReactions;
 
-        public OnAttackHitHookProvider(AttackSource attacker)
+        public OnAttackHitHookProvider(AttackSource attacker, Func<EffectReactionQueue> getReactions)
         {
             _attacker = attacker;
+            _getReactions = getReactions;
             _attacker.OnAttackHitEvent += HandleAttackHit;
         }
 
-        /// <summary>공격 적중 시 캐싱된 SE들에게 훅을 전달한다.</summary>
         private void HandleAttackHit(AttackContext context)
         {
-            foreach (var hook in StatusEffects)
+            if (StatusEffects.Count > 0)
             {
-                hook.OnAttackHit(context);
+                _getReactions().Publish<AttackContext>(StatusEffects, context);
             }
         }
 

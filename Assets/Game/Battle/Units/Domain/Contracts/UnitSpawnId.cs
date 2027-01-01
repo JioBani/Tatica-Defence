@@ -5,7 +5,7 @@ namespace Tatica.Battle.Units.Domain.Contracts
     /// <summary>
     /// 유닛을 한 번 꺼내 풀로 돌려보낼 때까지를 구분하는 번호. 같은 객체를 다시 꺼내면 번호가 달라진다.
     /// </summary>
-    public readonly struct UnitSpawnId : IEquatable<UnitSpawnId>
+    public readonly struct UnitSpawnId : IEquatable<UnitSpawnId>, IComparable<UnitSpawnId>
     {
         private readonly long _value;
 
@@ -22,6 +22,12 @@ namespace Tatica.Battle.Units.Domain.Contracts
         public static UnitSpawnId None => default;
 
         public bool IsValid => _value > 0;
+
+        /// <summary>먼저 꺼낸 유닛이 앞에 온다.</summary>
+        public int CompareTo(UnitSpawnId other)
+        {
+            return _value.CompareTo(other._value);
+        }
 
         public bool Equals(UnitSpawnId other)
         {

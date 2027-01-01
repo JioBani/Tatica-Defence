@@ -34,6 +34,9 @@ namespace Scenes.Battle.Feature.Units.ActionStates
 
         public UnitActionState CurrentState => Flow.CurrentState;
 
+        /// <summary>이 상태를 가진 유닛의 생성 번호. 풀로 돌아가면 None이 된다.</summary>
+        public UnitSpawnId UnitId => self.SpawnId;
+
         private void OnEnable()
         {
             _roundCoordinator = RoundCoordinator.Instance;

@@ -146,7 +146,7 @@ Rounds의 Application이 전이 순서를 관리하고 Domain이 전이 가능 �
 
 ### 연쇄와 정리
 
-시전·타격·피해 적용을 각각 식별하고 기본 공격·스킬·추가 피해를 구분한다. 현재 [기본 공격](../../../Assets/Game/Battle/Combat/Infrastructure/AttackStrike.cs)과 스킬 모두 출처를 생략해 공격 문맥을 생성할 수 있다. 새 규칙에서 출처가 비어 있다는 이유로 기본 공격이라고 추정하지 않는다.
+[공격 원인](../../../Assets/Game/Battle/Combat/Domain/Contracts/AttackCause.cs)으로 기본 공격·스킬·추가 피해를 구분한다. [적중 사건](../../../Assets/Game/Battle/Combat/Domain/Contracts/AttackHit.cs)은 공격자와 대상의 스폰 ID, 피해량, 원인을 전달한다. 추가 피해만 출처 효과 키를 갖는다. 출처가 비어 있다는 이유로 기본 공격이라고 추정하지 않는다.
 
 같은 원인 경로에서 같은 효과가 자기 자신에게 돌아오는 재발동은 기본 차단한다. 의도된 재발동은 횟수나 종료 조건을 명시한다. 형제 타격이나 독립 대상까지 일괄 차단하지 않는다. 연쇄의 원인과 발동 단계를 추적할 수 있어야 한다.
 

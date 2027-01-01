@@ -16,7 +16,7 @@ namespace Tatica.Battle.Combat.Infrastructure
 
         public override void Hit(AttackContext context)
         {
-            unit.TakeDamage(context.Damage);
+            unit.TakeDamage(context.Hit.Damage);
             context.Attacker?.NotifyAttackHit(context);
         }
     }

@@ -4,10 +4,11 @@
 // HookProvider가 이 인터페이스를 감지하여 자동으로 캐싱/해제한다.
 // ─────────────────────────────────────────────
 using System.Collections.Generic;
+using System.Linq;
 using Common.Data.StatusEffects;
 using Common.Data.Synergies;
-using Scenes.Battle.Feature.Units;
 using Tatica.Battle.Combat.Infrastructure.Contracts;
+using Tatica.Battle.Effects.Application.Contracts;
 using Tatica.Battle.Effects.Infrastructure;
 using UnitType = Scenes.Battle.Feature.Units.Unit;
 
@@ -25,8 +26,8 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
         private float _slowPercent;
         private float _slowDuration;
 
-        /// <summary>피해자별 활성 둔화 효과 추적. 재적중 시 Refresh, 비활성화 시 일괄 제거.</summary>
-        private readonly Dictionary<UnitType, FreljordFrostEffect> _activeFrostEffects = new();
+        /// <summary>피해자별로 이 효과가 마지막에 건 둔화. 대상이 풀로 돌아가면 걷히므로 쓰기 전에 IsFrostActive를 확인한다.</summary>
+        private readonly Dictionary<UnitType, FreljordFrostEffect> _frostEffects = new();
 
         public FreljordSynergyStatusEffect(StatusEffectAsset definition) : base(definition) { }
 
@@ -39,43 +40,48 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
         {
             CacheTierValues(newTier);
 
-            foreach (var frostEffect in _activeFrostEffects.Values)
+            // 끝난 둔화는 목록에 남아 있어도 다시 적용하지 않는다. 적용하면 걷을 시점이 없다.
+            foreach (FreljordFrostEffect frostEffect in _frostEffects.Values.Where(IsFrostActive).ToArray())
             {
-                // 끝난 둔화는 목록에 남아 있어도 다시 적용하지 않는다. 적용하면 걷을 시점이 없다.
-                if (IsActive(frostEffect))
-                {
-                    frostEffect.UpdateSlowPercent(_slowPercent);
-                }
+                frostEffect.UpdateSlowPercent(_slowPercent);
             }
         }
 
+        /// <summary>둔화는 이 효과에 종속되므로 함께 걷는다.</summary>
         protected override void OnSynergyDeactivated()
         {
-            RemoveAllFrostEffects();
-        }
-
-        public override void OnRemove()
-        {
-            base.OnRemove();
-            RemoveAllFrostEffects();
-        }
-
-        /// <summary>공격 적중 시 호출된다. 대상에게 서리 둔화를 부여하거나 리프레시한다.</summary>
-        public void OnAttackHit(AttackContext context)
-        {
-            var victim = context.Victim;
-            var victimUnit = victim.Unit;
-
-            if (_activeFrostEffects.TryGetValue(victimUnit, out var existing) && IsActive(existing))
+            FreljordFrostEffect[] active = _frostEffects.Values.Where(IsFrostActive).ToArray();
+            _frostEffects.Clear();
+            foreach (FreljordFrostEffect frostEffect in active)
             {
-                existing.Refresh(_slowDuration);
-                return;
+                frostEffect.Controller.RemoveImmediate(frostEffect);
             }
+        }
 
-            var frostEffect = new FreljordFrostEffect(Definition.StatusEffectDefinition, _slowPercent, _slowDuration);
-            var frostContext = new FreljordFrostEffectContext(victimUnit.StatSheet);
-            victimUnit.StatusEffectController.Apply(frostEffect, frostContext);
-            _activeFrostEffects[victimUnit] = frostEffect;
+        /// <summary>적중한 대상에게 둔화를 걸거나 지속시간을 되돌리도록 요청한다.</summary>
+        public void React(AttackContext context, IEffectRequests requests)
+        {
+            if (IsActive)
+            {
+                UnitType victim = context.Victim.Unit;
+                float percent = _slowPercent;
+                float duration = _slowDuration;
+                requests.Add(new UnitEffectAction(victim, () => ApplyFrost(victim, percent, duration)));
+            }
+        }
+
+        private void ApplyFrost(UnitType victim, float percent, float duration)
+        {
+            if (_frostEffects.TryGetValue(victim, out FreljordFrostEffect existing) && IsFrostActive(existing))
+            {
+                existing.Refresh(duration);
+            }
+            else
+            {
+                var frostEffect = new FreljordFrostEffect(Definition.StatusEffectDefinition, percent, duration);
+                victim.StatusEffectController.Apply(frostEffect, new FreljordFrostEffectContext(victim.StatSheet));
+                _frostEffects[victim] = frostEffect;
+            }
         }
 
         /// <summary>티어 상수를 캐싱한다.</summary>
@@ -85,23 +91,8 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
             _slowDuration = tier.Get(SlowDurationKey) ?? 3f;
         }
 
-        /// <summary>추적 중인 모든 둔화 효과를 제거한다.</summary>
-        private void RemoveAllFrostEffects()
-        {
-            foreach (var kvp in _activeFrostEffects)
-            {
-                var frostEffect = kvp.Value;
-                if (IsActive(frostEffect))
-                {
-                    frostEffect.Controller.RemoveImmediate(frostEffect);
-                }
-            }
-
-            _activeFrostEffects.Clear();
-        }
-
         /// <summary>대상이 풀로 돌아가면 만료 전에도 걷히므로 적용 중인 컨트롤러가 있는지 함께 본다.</summary>
-        private static bool IsActive(FreljordFrostEffect frostEffect)
+        private static bool IsFrostActive(FreljordFrostEffect frostEffect)
         {
             return !frostEffect.IsExpired && frostEffect.Controller != null;
         }

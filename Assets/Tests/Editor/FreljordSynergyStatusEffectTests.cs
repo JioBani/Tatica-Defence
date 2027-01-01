@@ -7,7 +7,8 @@ using Scenes.Battle.Feature.Synergy;
 using Scenes.Battle.Feature.Synergy.SynergyEffects;
 using Scenes.Battle.Feature.Units;
 using Tatica.Battle.Combat.Infrastructure;
-using Tatica.Battle.Combat.Infrastructure.Contracts;
+using Tatica.Battle.Effects.Application;
+using Tatica.Battle.Rounds.Domain.Contracts;
 using Tatica.Content.Units;
 using Tatica.Shared.Infrastructure;
 using Tatica.Tests.Editor.Battle.Units;
@@ -17,7 +18,7 @@ namespace Tests.Editor
 {
     /// <summary>
     /// FreljordSynergyStatusEffect(프렐요드)의 둔화 적용/갱신/해제를 검증한다.
-    /// IOnAttackHitHook.OnAttackHit을 직접 호출하여 HookProvider 없이 SSE 로직만 테스트한다.
+    /// 적중을 반응 대기열에 직접 알려 HookProvider 없이 SSE 로직만 테스트한다.
     /// </summary>
     public class FreljordSynergyStatusEffectTests
     {
@@ -31,6 +32,8 @@ namespace Tests.Editor
         private Victim _victim;
         private StatusEffectController _victimStatusEffectController;
         private GameObject _victimGo;
+
+        private EffectReactionQueue _reactions;
 
         private const float Tier1SlowPercent = 0.2f;
         private const float Tier2SlowPercent = 0.35f;
@@ -64,6 +67,9 @@ namespace Tests.Editor
 
             _victim = _victimGo.AddComponent<Victim>();
             SetPrivateField(_victim, "unit", _victimUnit);
+            _victimUnit.AssignSpawnId(2);
+
+            _reactions = new EffectReactionQueue(() => BattleAttempt.None);
         }
 
         [TearDown]
@@ -82,7 +88,7 @@ namespace Tests.Editor
             _activation.Recalculate(2);
             var effect = CreateAndApplyEffect();
 
-            effect.OnAttackHit(new AttackContext(0, null, _victim));
+            _reactions.PublishHit(_victim, effect);
 
             float expected = BaseMoveSpeed * (1f - Tier1SlowPercent);
             Assert.AreEqual(expected, _victimUnit.StatSheet.MoveSpeed.CurrentValue, 0.01f);
@@ -96,8 +102,8 @@ namespace Tests.Editor
             _activation.Recalculate(2);
             var effect = CreateAndApplyEffect();
 
-            effect.OnAttackHit(new AttackContext(0, null, _victim));
-            effect.OnAttackHit(new AttackContext(0, null, _victim));
+            _reactions.PublishHit(_victim, effect);
+            _reactions.PublishHit(_victim, effect);
 
             float expected = BaseMoveSpeed * (1f - Tier1SlowPercent);
             Assert.AreEqual(expected, _victimUnit.StatSheet.MoveSpeed.CurrentValue, 0.01f);
@@ -110,7 +116,7 @@ namespace Tests.Editor
         {
             _activation.Recalculate(2);
             var effect = CreateAndApplyEffect();
-            effect.OnAttackHit(new AttackContext(0, null, _victim));
+            _reactions.PublishHit(_victim, effect);
 
             _activation.Recalculate(0);
 
@@ -124,7 +130,7 @@ namespace Tests.Editor
         {
             _activation.Recalculate(2);
             var effect = CreateAndApplyEffect();
-            effect.OnAttackHit(new AttackContext(0, null, _victim));
+            _reactions.PublishHit(_victim, effect);
 
             _activation.Recalculate(4);
 
@@ -145,7 +151,7 @@ namespace Tests.Editor
             _activation = new SynergyActivation(_definition);
             _activation.Recalculate(2);
             var effect = CreateAndApplyEffect();
-            effect.OnAttackHit(new AttackContext(0, null, _victim));
+            _reactions.PublishHit(_victim, effect);
             Assert.That(_victimUnit.StatSheet.MoveSpeed.CurrentValue, Is.LessThan(BaseMoveSpeed));
             typeof(StatusEffectController).GetMethod("Update", BindingFlags.NonPublic | BindingFlags.Instance)
                 .Invoke(_victimStatusEffectController, null);
@@ -162,12 +168,12 @@ namespace Tests.Editor
         {
             _activation.Recalculate(2);
             var effect = CreateAndApplyEffect();
-            effect.OnAttackHit(new AttackContext(0, null, _victim));
+            _reactions.PublishHit(_victim, effect);
             ReturnVictimToPool();
             Assert.That(_victimUnit.StatSheet.MoveSpeed.CurrentValue, Is.EqualTo(BaseMoveSpeed), "반환할 때 걷힌다.");
             _victimUnit.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MoveSpeed, BaseMoveSpeed)));
 
-            effect.OnAttackHit(new AttackContext(0, null, _victim));
+            _reactions.PublishHit(_victim, effect);
 
             Assert.That(_victimUnit.StatSheet.MoveSpeed.CurrentValue,
                 Is.EqualTo(BaseMoveSpeed * (1f - Tier1SlowPercent)).Within(0.01f));
@@ -178,7 +184,7 @@ namespace Tests.Editor
         {
             _activation.Recalculate(2);
             var effect = CreateAndApplyEffect();
-            effect.OnAttackHit(new AttackContext(0, null, _victim));
+            _reactions.PublishHit(_victim, effect);
             ReturnVictimToPool();
             _victimUnit.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MoveSpeed, BaseMoveSpeed)));
 
@@ -198,7 +204,7 @@ namespace Tests.Editor
             _activation.Recalculate(4);
 
             // 티어 변경 후 첫 적중
-            effect.OnAttackHit(new AttackContext(0, null, _victim));
+            _reactions.PublishHit(_victim, effect);
 
             float expected = BaseMoveSpeed * (1f - Tier2SlowPercent);
             Assert.AreEqual(expected, _victimUnit.StatSheet.MoveSpeed.CurrentValue, 0.01f);
@@ -211,7 +217,7 @@ namespace Tests.Editor
         {
             _activation.Recalculate(2);
             var effect = CreateAndApplyEffect();
-            effect.OnAttackHit(new AttackContext(0, null, _victim));
+            _reactions.PublishHit(_victim, effect);
 
             effect.OnRemove();
 
@@ -225,7 +231,7 @@ namespace Tests.Editor
         {
             var effect = CreateAndApplyEffect();
 
-            effect.OnAttackHit(new AttackContext(0, null, _victim));
+            _reactions.PublishHit(_victim, effect);
 
             Assert.AreEqual(BaseMoveSpeed, _victimUnit.StatSheet.MoveSpeed.CurrentValue, 0.01f);
         }

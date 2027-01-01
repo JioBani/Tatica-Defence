@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using System.Reflection;
 using Common.Scripts.StatusEffect;
 using Common.Scripts.StatusEffect.HookProvider;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace Tests.Editor
 {
@@ -227,5 +229,95 @@ namespace Tests.Editor
             Assert.AreEqual(1, effect2.EventCount);
         }
 
+        // ── StatusEffectController 보유·제거 테스트 ──
+
+        /// <summary>걷히는 도중에 자신을 다시 걷으려 하는 SE.</summary>
+        private class ReentrantEffect : StatusEffect
+        {
+            private readonly StatusEffectController _controller;
+
+            public ReentrantEffect(StatusEffectController controller) : base(null)
+            {
+                _controller = controller;
+            }
+
+            public int RemovedCount;
+
+            public override void OnRemove()
+            {
+                RemovedCount++;
+                _controller.RemoveImmediate(this);
+            }
+        }
+
+        private class RemovingEffect : StatusEffect
+        {
+            private readonly StatusEffect _target;
+
+            public RemovingEffect(StatusEffect target) : base(null)
+            {
+                _target = target;
+            }
+
+            public override void OnUpdate()
+            {
+                Controller.RemoveImmediate(_target);
+            }
+        }
+
+        private GameObject _root;
+        private StatusEffectController _controller;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _root = new GameObject("StatusEffectController(Test)");
+            _controller = _root.AddComponent<StatusEffectController>();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            Object.DestroyImmediate(_root);
+        }
+
+        [Test]
+        public void RemoveImmediate_RequestedAgainInOnRemove_CleansUpOnce()
+        {
+            var provider = new TestHookProvider();
+            _controller.AddHookProvider(provider);
+            var effect = new ReentrantEffect(_controller);
+            _controller.Apply(effect, new StatusEffectContext());
+
+            _controller.RemoveImmediate(effect);
+            _controller.RemoveImmediate(effect);
+
+            Assert.That(effect.RemovedCount, Is.EqualTo(1));
+            Assert.That(provider.Removed, Has.Count.EqualTo(1));
+        }
+
+        [Test]
+        public void Apply_AlreadyApplied_Throws()
+        {
+            var effect = new TestStatusEffect();
+            _controller.Apply(effect, new StatusEffectContext());
+
+            Assert.That(() => _controller.Apply(effect, new StatusEffectContext()), Throws.InvalidOperationException);
+
+            Assert.That(effect.CallLog, Is.EqualTo(new[] { "OnApply" }));
+        }
+
+        [Test]
+        public void Update_EffectRemovedByEarlierEffect_IsNotUpdated()
+        {
+            var removed = new TestStatusEffect();
+            _controller.Apply(new RemovingEffect(removed), new StatusEffectContext());
+            _controller.Apply(removed, new StatusEffectContext());
+
+            typeof(StatusEffectController).GetMethod("Update", BindingFlags.NonPublic | BindingFlags.Instance)
+                .Invoke(_controller, null);
+
+            Assert.That(removed.CallLog, Is.EqualTo(new[] { "OnApply", "OnRemove" }));
+        }
     }
 }

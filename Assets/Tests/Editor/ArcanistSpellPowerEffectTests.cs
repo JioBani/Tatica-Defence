@@ -114,7 +114,7 @@ namespace Tests.Editor
 
         private void ApplyEffect(ArcanistSpellPowerEffect effect)
         {
-            var context = new TierLinkedStatusEffectContext(_activation, _definition, _unit);
+            var context = new SynergyStatusEffectContext(_activation, _definition, _unit);
             effect.OnApply(context);
         }
 

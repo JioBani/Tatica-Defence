@@ -1,5 +1,6 @@
 using System;
 using Tatica.Battle.Combat.Application.Contracts;
+using Tatica.Battle.Combat.Domain.Contracts;
 using Tatica.Battle.Skills.Application.Contracts;
 using Tatica.Battle.Units.Application.Contracts;
 using Tatica.Skills.FireArrow.Domain;
@@ -23,7 +24,7 @@ namespace Tatica.Skills.FireArrow.Application
 
         public ShotRequest CreateShot()
         {
-            return new ShotRequest(ReadBaseDamage);
+            return new ShotRequest(AttackCause.Skill, ReadBaseDamage);
         }
 
         private float ReadBaseDamage(IUnitStats attacker)

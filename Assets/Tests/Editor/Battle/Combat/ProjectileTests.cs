@@ -232,10 +232,26 @@ namespace Tatica.Tests.Editor.Battle.Combat
             Assert.That(endedCount, Is.EqualTo(1));
         }
 
+        [Test]
+        public void StrikeHit_Shot_ReportsUnitsDamageAndCause()
+        {
+            var hits = new List<AttackHit>();
+            _attacker.OnAttackHitEvent += context => hits.Add(context.Hit);
+
+            CreateStrike().Hit(true);
+
+            Assert.That(hits, Has.Count.EqualTo(1));
+            Assert.That(hits[0].Attacker, Is.EqualTo(_attacker.Unit.SpawnId));
+            Assert.That(hits[0].Target, Is.EqualTo(_victim.Unit.SpawnId));
+            Assert.That(hits[0].Damage, Is.EqualTo(MaxHealth - _victim.Unit.StatSheet.Health.Value).Within(0.001f));
+            Assert.That(hits[0].Cause, Is.EqualTo(AttackCause.Skill));
+            Assert.That(hits[0].Source, Is.Null);
+        }
+
         private AttackStrike CreateStrike(System.Action onEnded = null)
         {
             return new AttackStrike(
-                _attacker, _victim, new ShotRequest(stats => stats.Attack.CurrentValue), onEnded);
+                _attacker, _victim, new ShotRequest(AttackCause.Skill, stats => stats.Attack.CurrentValue), onEnded);
         }
 
         private Projectile Launch(IShotExecution execution)

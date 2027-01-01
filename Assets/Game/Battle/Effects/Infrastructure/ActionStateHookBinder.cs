@@ -4,11 +4,8 @@ using UnityEngine;
 
 namespace Tatica.Battle.Effects.Infrastructure
 {
-    /// <summary>
-    /// OnActionStateChangedHookProvider를 StatusEffectController에 등록하는 바인더 컴포넌트.
-    /// 프리팹의 HookProviders 오브젝트에 부착한다.
-    /// </summary>
-    public class ActionStateHookBinder : MonoBehaviour
+    /// <summary>유닛의 행동 상태 변화를 그 유닛에 걸린 효과에 연결한다. 미리보기 침략자처럼 상태 관리자가 없는 프리팹은 연결하지 않는다.</summary>
+    public class ActionStateHookBinder : EffectHookBinder
     {
         [SerializeField] private StatusEffectController statusEffectController;
         [SerializeField] private ActionStateController actionStateController;
@@ -18,7 +15,7 @@ namespace Tatica.Battle.Effects.Infrastructure
             if (statusEffectController != null && actionStateController != null)
             {
                 statusEffectController.AddHookProvider(
-                    new OnActionStateChangedHookProvider(actionStateController));
+                    new OnActionStateChangedHookProvider(actionStateController, GetReactions));
             }
         }
     }

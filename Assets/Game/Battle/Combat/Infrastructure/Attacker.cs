@@ -16,7 +16,8 @@ namespace Tatica.Battle.Combat.Infrastructure
     /// <summary>사거리 안의 대상을 고르고 공격 상태인 동안 공격 속도에 맞춰 투사체를 쏜다.</summary>
     public class Attacker : AttackSource, IStateListener<UnitActionState>
     {
-        private static readonly ShotRequest NormalShot = new ShotRequest(stats => stats.Attack.CurrentValue);
+        private static readonly ShotRequest NormalShot =
+            new ShotRequest(AttackCause.BasicAttack, stats => stats.Attack.CurrentValue);
 
         [SerializeField] private float range;
         [SerializeField] private float attackSpeed;

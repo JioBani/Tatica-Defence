@@ -4,10 +4,10 @@
 // 구체 시너지 구현체는 OnSynergyActivated/OnSynergyDeactivated/OnSynergyTierChanged를 오버라이드한다.
 // TContext 제네릭으로 확장 Context를 타입 안전하게 사용할 수 있다.
 // ─────────────────────────────────────────────
-using System;
 using Common.Data.StatusEffects;
 using Common.Data.Synergies;
 using Common.Scripts.StatusEffect;
+using Tatica.Battle.Effects.Domain.Contracts;
 
 namespace Scenes.Battle.Feature.Synergy
 {
@@ -37,50 +37,67 @@ namespace Scenes.Battle.Feature.Synergy
         /// <summary>Apply 시 전달된 Context. 서브클래스가 확장 데이터에 접근할 때 사용.</summary>
         protected TContext SynergyContext { get; private set; }
 
+        /// <summary>효과를 켠 뒤 아직 끄지 않았는지 나타낸다.</summary>
+        protected bool IsActive { get; private set; }
+
+        /// <summary>사건에 반응할 때 쓰는 식별자. 시너지 하나는 한 소환수에게 보유 효과나 부수 효과 중 하나만 건다.</summary>
+        public EffectKey Key => new EffectKey(_definitionId, SynergyContext.Unit.SpawnId);
+
+        /// <summary>사건에 반응하는 순서. 지금의 시너지 효과는 순서를 바꿔도 결과가 같다.</summary>
+        public int Priority => 0;
+
+        private string _definitionId;
+
         /// <summary>SE가 Defender에 부여될 때 호출된다.</summary>
         public override void OnApply(StatusEffectContext context)
         {
             SynergyContext = (TContext)context;
             Definition = SynergyContext.Definition;
             Activation = SynergyContext.Activation;
+            _definitionId = $"Synergy/{(int)Definition.Id}";
 
             Activation.ActiveTier.OnChange += OnActiveTierChanged;
-
-            if (Activation.ActiveTier.Value.HasValue)
-                OnSynergyActivated(Activation.ActiveTier.Value.Value);
+            OnActiveTierChanged(Activation.ActiveTier.Value);
         }
 
         /// <summary>SE가 제거될 때 호출된다.</summary>
         public override void OnRemove()
         {
-            // 외부에서 RemoveImmediate로 제거된 경우(시너지가 아직 활성 상태),
-            // 스탯 수정자를 정리한다.
-            if (Activation.ActiveTier.Value.HasValue)
-            {
-                OnSynergyDeactivated();
-            }
-
             Activation.ActiveTier.OnChange -= OnActiveTierChanged;
+            Deactivate();
         }
 
-        /// <summary>ActiveTier 변경 시 호출. 비활성화면 자기만료, 아니면 티어 변경 콜백.</summary>
+        /// <summary>티어에 맞춰 효과를 켜고 끈다. 꺼져도 SE를 걷는 것은 이 효과를 건 SynergyController가 한다.</summary>
         private void OnActiveTierChanged(SynergyTier? newTier)
         {
             if (newTier == null)
             {
-                OnSynergyDeactivated();
-                RequestRemove();
+                Deactivate();
+            }
+            else if (IsActive)
+            {
+                OnSynergyTierChanged(newTier.Value);
             }
             else
             {
-                OnSynergyTierChanged(newTier.Value);
+                IsActive = true;
+                OnSynergyActivated(newTier.Value);
+            }
+        }
+
+        private void Deactivate()
+        {
+            if (IsActive)
+            {
+                IsActive = false;
+                OnSynergyDeactivated();
             }
         }
 
         /// <summary>시너지가 활성화될 때 호출된다.</summary>
         protected virtual void OnSynergyActivated(SynergyTier tier) { }
 
-        /// <summary>시너지가 비활성화될 때 호출된다.</summary>
+        /// <summary>켠 효과를 끌 때 한 번 호출된다. 티어가 꺼지거나 SE가 걷힐 때이며, 적용한 것을 모두 되돌린다.</summary>
         protected virtual void OnSynergyDeactivated() { }
 
         /// <summary>시너지가 활성 상태에서 티어가 변경될 때 호출된다.</summary>

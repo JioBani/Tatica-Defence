@@ -4,7 +4,10 @@ using Common.Data.Summoners.SummonerLoadOuts;
 using Common.Data.Units.UnitLoadOuts;
 using Common.Scripts.ObjectPool;
 using Common.Scripts.Timers;
+using Scenes.Battle.Feature.Rounds;
 using Tatica.Battle.Bootstrap;
+using Tatica.Battle.Effects.Application;
+using Tatica.Battle.Effects.Infrastructure;
 using Tatica.Battle.Skills.Infrastructure;
 using Tatica.Battle.Units.Domain.Contracts;
 using UnityEngine;
@@ -25,7 +28,9 @@ namespace Scenes.Battle.Feature.Units
         [SerializeField] private ObjectPooler objectPooler;
         [SerializeField] private TimerScheduler timerScheduler;
         [SerializeField] private SkillFactory skillFactory;
+        [SerializeField] private RoundCoordinator roundCoordinator;
 
+        private EffectReactionQueue _reactions;
         private long _lastSpawnNumber;
 
         /// <summary>스폰할 수 있는 유닛의 스킬 설정과 실행 구현을 미리 확인한다. 잘못된 스킬이 있으면 예외를 던진다.</summary>
@@ -60,6 +65,13 @@ namespace Scenes.Battle.Feature.Units
             if (newUnit.TryGetComponent(out SkillCaster skillCaster))
             {
                 skillCaster.SetDependencies(timerScheduler, skillFactory);
+            }
+
+            // 한 유닛의 효과가 일으킨 사건에 다른 유닛의 효과가 이어서 반응할 수 있어 모든 유닛이 대기열 하나를 쓴다.
+            _reactions ??= new EffectReactionQueue(() => roundCoordinator.CurrentBattle);
+            foreach (EffectHookBinder binder in newUnit.GetComponentsInChildren<EffectHookBinder>(true))
+            {
+                binder.SetDependencies(_reactions);
             }
 
             _lastSpawnNumber++;

@@ -9,6 +9,7 @@ using NUnit.Framework;
 using Scenes.Battle.Feature.Rounds;
 using Scenes.Battle.Feature.Units.ActionStates;
 using Tatica.Battle.Combat.Application.Contracts;
+using Tatica.Battle.Combat.Domain.Contracts;
 using Tatica.Battle.Combat.Infrastructure.Contracts;
 using Tatica.Battle.Rounds.Application;
 using Tatica.Battle.Rounds.Application.Contracts;
@@ -303,7 +304,7 @@ namespace Tatica.Tests.Editor
 
             public ShotRequest CreateShot()
             {
-                return new ShotRequest(_ => 0f);
+                return new ShotRequest(AttackCause.Skill, _ => 0f);
             }
         }
 

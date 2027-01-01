@@ -1,7 +1,10 @@
 using System.Reflection;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Unit.Defenders;
 using Scenes.Battle.Feature.Units;
+using Tatica.Battle.Combat.Domain.Contracts;
+using Tatica.Battle.Combat.Infrastructure.Contracts;
+using Tatica.Battle.Effects.Application;
+using Tatica.Battle.Effects.Infrastructure;
 using Tatica.Battle.Synergies.Application;
 using Tatica.Battle.Synergies.Application.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
@@ -20,10 +23,17 @@ namespace Tests.Editor
         }
 
         /// <summary>풀에서 꺼낸 것처럼 스폰 번호를 준다.</summary>
-        public static void AssignSpawnId(this Defender defender, long value)
+        public static void AssignSpawnId(this Unit unit, long value)
         {
             PropertyInfo property = typeof(Unit).GetProperty(nameof(Unit.SpawnId));
-            property.SetValue(defender, new UnitSpawnId(value));
+            property.SetValue(unit, new UnitSpawnId(value));
+        }
+
+        /// <summary>피해가 없는 적중 한 번을 실제 반응 순서로 효과에 알린다. 효과가 준 추가 피해는 다시 알리지 않는다.</summary>
+        public static void PublishHit(this EffectReactionQueue reactions, AttackTarget victim, IOnAttackHitHook effect)
+        {
+            var hit = new AttackHit(UnitSpawnId.None, victim.Unit.SpawnId, 0f, AttackCause.BasicAttack);
+            reactions.Publish<AttackContext>(new[] { effect }, new AttackContext(hit, null, victim));
         }
     }
 }

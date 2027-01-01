@@ -4,6 +4,7 @@ using System.Linq;
 using NUnit.Framework;
 using Tatica.Battle.Bootstrap;
 using Tatica.Battle.Combat.Application.Contracts;
+using Tatica.Battle.Combat.Domain.Contracts;
 using Tatica.Battle.Skills.Application.Contracts;
 using Tatica.Battle.Units.Application;
 using Tatica.Content.Skills;
@@ -57,6 +58,7 @@ namespace Tatica.Tests.Editor.Skills.FireArrow
             casting.Cast();
 
             Assert.That(host.Calls, Is.EqualTo(new[] { "발사", "불화살" }));
+            Assert.That(host.Request.Cause, Is.EqualTo(AttackCause.Skill));
             Assert.That(host.Request.ReadBaseDamage(CreateStats(attack: 100f)), Is.EqualTo(200f));
             Assert.That(host.Request.ReadBaseDamage(CreateStats(attack: 10f)), Is.EqualTo(65f));
         }

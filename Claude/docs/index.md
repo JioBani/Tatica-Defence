@@ -97,7 +97,7 @@
 | `IUnitStats` / `UnitStatSheet` | 유닛 공통 | `Assets/Game/Battle/Units/Application/` | 능력치와 체력 조회, 출처별 수정, 피해·회복, 승급·강화 |
 | `UnitGenerator.Generate*` | 유닛 공통 | `Assets/Scenes/Battle/Feature/Unit/Unit/UnitGenerator.cs` | 종류별 유닛 인스턴스 풀 스폰 |
 | `SynergySession` / `BattleSynergies.Registrations` | 시너지 | `Assets/Game/Battle/Synergies/Application/`, `Assets/Game/Battle/Synergies/Infrastructure/` | 전장 구성과 효과 적용, 동작 키별 구현 추적 |
-| `SynergyStatusEffect<T>` / `TierLinkedStatusEffect<T>` | 시너지 | `Assets/Scenes/Battle/Feature/Synergy/Scripts/` | 시너지 소속/비소속 효과 작성 시 상속 |
+| `EffectReactionQueue` / `IEffectReaction<TEvent>` | 상태효과 | `Assets/Game/Battle/Effects/Application/` | 효과 순서와 연쇄 행동, 재귀 발동 방지 |
 | `SynergyCoordinator.SynergyActivations/SynergyMembers` | 시너지 | `Assets/Scenes/Battle/Feature/Synergy/Scripts/SynergyCoordinator.cs` | UI에서 시너지 티어·소속 조회 |
 | `SummonTraitDistributor.Distribute` | 소환수 특성 | `Assets/Scenes/Battle/Feature/SummonTrait/SummonTraitDistributor.cs` | 소환수 풀에 특성 균등 랜덤 배정 |
 | `SummonerRoster` | 소환술사 | `Assets/Scenes/Battle/Feature/Unit/Summoner/SummonerRoster.cs` | 편성 주입·소환술사 목록 조회(`SetFormation`·`Summoners`) |

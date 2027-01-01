@@ -34,12 +34,6 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
             RemoveModifier();
         }
 
-        public override void OnRemove()
-        {
-            base.OnRemove();
-            RemoveModifier();
-        }
-
         /// <summary>
         /// 티어 상수에서 healthPercent를 읽어 MaxHealth의 Percent 수정자로 설정한다. 값이 없는 티어면 수정자를 걷는다.
         /// 이전 수정자를 먼저 걷으면 최대 체력이 잠시 줄어 현재 체력이 깎이므로 한 번에 바꾼다.

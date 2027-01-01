@@ -12654,6 +12654,7 @@ MonoBehaviour:
   objectPooler: {fileID: 379441943}
   timerScheduler: {fileID: 502835345}
   skillFactory: {fileID: 502835342}
+  roundCoordinator: {fileID: 502835344}
 --- !u!1001 &1395122079
 PrefabInstance:
   m_ObjectHideFlags: 0

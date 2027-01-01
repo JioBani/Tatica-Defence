@@ -65,19 +65,50 @@ namespace Tests.Editor
             Assert.AreEqual(2, effect.TierChangedTiers[0].Tier);
         }
 
-        // ── 비활성화 시 OnSynergyDeactivated 호출 + IsExpired ──
+        // ── 비활성화와 제거가 겹쳐도 정리는 한 번 ──
 
+        /// <summary>효과를 걷는 쪽은 SynergyController 하나다. 스스로 만료까지 하면 다시 켜졌을 때 걸린 것으로 기록된 효과가 사라진다.</summary>
         [Test]
-        public void Deactivation_CallsOnSynergyDeactivated_AndRequestsRemove()
+        public void DeactivatedThenRemoved_CleansUpOnceWithoutExpiring()
         {
             _activation.Recalculate(2); // 1티어
             var effect = new RecordingSynergyStatusEffect();
             ApplyEffect(effect);
 
             _activation.Recalculate(0); // 비활성화
+            bool isExpired = effect.IsExpired;
+            effect.OnRemove();
 
             Assert.AreEqual(1, effect.DeactivatedCount);
-            Assert.IsTrue(effect.IsExpired);
+            Assert.IsFalse(isExpired);
+        }
+
+        [Test]
+        public void OnRemove_WhileActive_DeactivatesOnce()
+        {
+            _activation.Recalculate(2);
+            var effect = new RecordingSynergyStatusEffect();
+            ApplyEffect(effect);
+
+            effect.OnRemove();
+            _activation.Recalculate(0);
+
+            Assert.AreEqual(1, effect.DeactivatedCount);
+        }
+
+        [Test]
+        public void Reactivation_AfterDeactivation_ActivatesAgain()
+        {
+            _activation.Recalculate(2);
+            var effect = new RecordingSynergyStatusEffect();
+            ApplyEffect(effect);
+
+            _activation.Recalculate(0);
+            _activation.Recalculate(4);
+
+            Assert.AreEqual(2, effect.ActivatedTiers.Count);
+            Assert.AreEqual(2, effect.ActivatedTiers[1].Tier);
+            Assert.AreEqual(0, effect.TierChangedTiers.Count);
         }
 
         // ── OnRemove 후 ActiveTier 변경해도 콜백 미호출 ──

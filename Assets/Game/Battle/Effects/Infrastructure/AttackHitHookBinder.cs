@@ -4,11 +4,8 @@ using UnityEngine;
 
 namespace Tatica.Battle.Effects.Infrastructure
 {
-    /// <summary>
-    /// OnAttackHitHookProvider를 StatusEffectController에 등록하는 바인더 컴포넌트.
-    /// 프리팹의 HookProviders 오브젝트에 부착한다.
-    /// </summary>
-    public class AttackHitHookBinder : MonoBehaviour
+    /// <summary>유닛의 공격 적중을 그 유닛에 걸린 효과에 연결한다. 미리보기 침략자처럼 공격기가 없는 프리팹은 연결하지 않는다.</summary>
+    public class AttackHitHookBinder : EffectHookBinder
     {
         [SerializeField] private StatusEffectController statusEffectController;
         [SerializeField] private AttackSource attacker;
@@ -17,7 +14,7 @@ namespace Tatica.Battle.Effects.Infrastructure
         {
             if (statusEffectController != null && attacker != null)
             {
-                statusEffectController.AddHookProvider(new OnAttackHitHookProvider(attacker));
+                statusEffectController.AddHookProvider(new OnAttackHitHookProvider(attacker, GetReactions));
             }
         }
     }

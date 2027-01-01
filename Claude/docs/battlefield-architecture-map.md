@@ -258,7 +258,7 @@
 | SynergyController | Template Method 패턴. SSE 부여를 보장하고 자식이 추가 효과를 확장 | Synergy/Scripts/SynergyController.cs |
 | SynergyControllerFactory | 동작 키로 등록된 효과 구현 생성 | Synergy/Scripts/SynergyControllerFactory.cs |
 | SynergyStatusEffect\<T\> | 시너지 전용 SE 추상 클래스. ActiveTier 구독으로 티어 변경/비활성화 자체 처리 | Synergy/Scripts/SynergyStatusEffect.cs |
-| TierLinkedStatusEffect\<T\> | 비보유 유닛용 부수 SE. SSE와 동일한 티어 구독 생명주기 | Synergy/Scripts/TierLinkedStatusEffect.cs |
+| EffectReactionQueue | 사건별 우선순위와 후속 행동 관리 | Assets/Game/Battle/Effects/Application/EffectReactionQueue.cs |
 
 ### 6.3 SE HookProvider (공격 적중 훅)
 
@@ -266,7 +266,6 @@
 |--------|------|------|
 | IOnAttackHitHook | 공격 적중 시 SE에 전달되는 훅 인터페이스 | Assets/Game/Battle/Effects/Infrastructure/IOnAttackHitHook.cs |
 | OnAttackHitHookProvider | Attacker 이벤트를 구독하여 IOnAttackHitHook SE에 전달 | Assets/Game/Battle/Effects/Infrastructure/OnAttackHitHookProvider.cs |
-| DefenderStatusEffectController | Defender용 SE Controller. OnAttackHitHookProvider 등록 | Unit/Unit/Scripts/DefenderStatusEffectController.cs |
 
 ---
 

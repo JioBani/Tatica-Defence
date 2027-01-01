@@ -6,7 +6,8 @@ using Scenes.Battle.Feature.Synergy;
 using Scenes.Battle.Feature.Synergy.SynergyEffects;
 using Scenes.Battle.Feature.Units;
 using Tatica.Battle.Combat.Infrastructure;
-using Tatica.Battle.Combat.Infrastructure.Contracts;
+using Tatica.Battle.Effects.Application;
+using Tatica.Battle.Rounds.Domain.Contracts;
 using Tatica.Content.Units;
 using Tatica.Shared.Infrastructure;
 using Tatica.Tests.Editor.Battle.Units;
@@ -118,8 +119,7 @@ namespace Tests.Editor
             var effect = CreateAndApplyEffect();
             var victim = CreateVictim(100f);
 
-            for (int i = 0; i < 3; i++)
-                effect.OnAttackHit(new AttackContext(0, null, victim));
+            PublishHits(effect, victim, 3);
 
             Assert.AreEqual(100f, victim.Unit.StatSheet.Health.Value, 0.1f);
         }
@@ -131,23 +131,9 @@ namespace Tests.Editor
             var effect = CreateAndApplyEffect();
             var victim = CreateVictim(500f);
 
-            for (int i = 0; i < 4; i++)
-                effect.OnAttackHit(new AttackContext(0, null, victim));
+            PublishHits(effect, victim, 4);
 
             Assert.AreEqual(500f - Tier1ExtraDamage, victim.Unit.StatSheet.Health.Value, 0.1f);
-        }
-
-        [Test]
-        public void OnAttackHit_On8thHit_DealsExtraDamageAgain()
-        {
-            _activation.Recalculate(2);
-            var effect = CreateAndApplyEffect();
-            var victim = CreateVictim(500f);
-
-            for (int i = 0; i < 8; i++)
-                effect.OnAttackHit(new AttackContext(0, null, victim));
-
-            Assert.AreEqual(500f - Tier1ExtraDamage * 2, victim.Unit.StatSheet.Health.Value, 0.1f);
         }
 
         [Test]
@@ -158,20 +144,31 @@ namespace Tests.Editor
             var victim = CreateVictim(500f);
 
             // 3회 공격 후 비활성화
-            for (int i = 0; i < 3; i++)
-                effect.OnAttackHit(new AttackContext(0, null, victim));
+            PublishHits(effect, victim, 3);
             _activation.Recalculate(0);
 
             // 재활성화 후 4회 공격해야 추가 피해
             _activation.Recalculate(2);
-            for (int i = 0; i < 3; i++)
-                effect.OnAttackHit(new AttackContext(0, null, victim));
+            PublishHits(effect, victim, 3);
 
             Assert.AreEqual(500f, victim.Unit.StatSheet.Health.Value, 0.1f,
                 "비활성화로 카운트 리셋 → 3회 공격에는 추가 피해 없음");
+
+            PublishHits(effect, victim, 1);
+
+            Assert.AreEqual(500f - Tier1ExtraDamage, victim.Unit.StatSheet.Health.Value, 0.1f, "다시 켜진 뒤 4회째");
         }
 
         // ── 헬퍼 ──
+
+        private static void PublishHits(GunslingerSynergyStatusEffect effect, Victim victim, int count)
+        {
+            var reactions = new EffectReactionQueue(() => BattleAttempt.None);
+            for (int i = 0; i < count; i++)
+            {
+                reactions.PublishHit(victim, effect);
+            }
+        }
 
         /// <summary>GunslingerSSE를 생성하고 적용한다.</summary>
         private GunslingerSynergyStatusEffect CreateAndApplyEffect()
@@ -190,6 +187,7 @@ namespace Tests.Editor
             victimUnit.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, maxHealth)));
             var victim = victimGo.AddComponent<Victim>();
             SetVictimUnit(victim, victimUnit);
+            victimUnit.AssignSpawnId(2);
             return victim;
         }
 

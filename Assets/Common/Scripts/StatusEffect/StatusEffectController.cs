@@ -2,6 +2,7 @@
 // StatusEffectController: MonoBehaviour. SE 컬렉션과 생명주기를 관리한다.
 // 서브클래스가 Awake에서 자기 유닛 유형에 맞는 HookProvider 조합을 등록한다.
 // ─────────────────────────────────────────────
+using System;
 using System.Collections.Generic;
 using Common.Scripts.SafeIterationList;
 using Common.Scripts.StatusEffect.HookProvider;
@@ -22,37 +23,49 @@ namespace Common.Scripts.StatusEffect
         [SerializeField] private List<string> debugActiveEffects = new();
 
         /// <summary>
-        /// SE를 부여한다. OnApply 호출 후 HookProvider에 알림한다.
+        /// SE를 부여한다. OnApply 호출 후 HookProvider에 알림한다. SE 하나는 한 번에 한 유닛에만 걸 수 있다.
         /// </summary>
         public void Apply(StatusEffect statusEffect, StatusEffectContext context)
         {
+            if (statusEffect.Controller != null)
+            {
+                throw new InvalidOperationException(
+                    $"{statusEffect.GetType().Name}는 이미 '{statusEffect.Controller.name}'에 걸려 있다.");
+            }
+
             statusEffect.Controller = this;
             _statusEffects.Add(statusEffect);
-            statusEffect.OnApply(context);
             debugActiveEffects.Add(statusEffect.GetType().Name);
+            statusEffect.OnApply(context);
 
-            foreach (var hookProvider in _hookProviders)
-                hookProvider.OnStatusEffectAdded(statusEffect);
+            // OnApply가 스스로를 걷었으면 사건에 반응하도록 등록하지 않는다.
+            if (statusEffect.Controller == this)
+            {
+                foreach (var hookProvider in _hookProviders)
+                {
+                    hookProvider.OnStatusEffectAdded(statusEffect);
+                }
+            }
         }
 
         /// <summary>
-        /// SE를 즉시 제거한다. OnRemove 호출 후 HookProvider에 알림한다.
-        /// 지금 이 유닛에 걸려 있는 SE만 제거한다. 이미 제거된 SE의 OnRemove를 두 번 부르지 않는다.
+        /// SE를 즉시 제거하고 OnRemove를 한 번 호출한다. 이 유닛에 걸려 있지 않으면 아무것도 하지 않는다.
+        /// OnRemove가 일으킨 변화로 다시 제거를 요청받거나 사건이 일어나도 겹치지 않도록 보유와 훅부터 푼다.
         /// </summary>
         public void RemoveImmediate(StatusEffect statusEffect)
         {
             if (statusEffect.Controller == this)
             {
-                statusEffect.OnRemove();
+                statusEffect.Controller = null;
+                _statusEffects.Remove(statusEffect);
+                debugActiveEffects.Remove(statusEffect.GetType().Name);
 
                 foreach (var hookProvider in _hookProviders)
                 {
                     hookProvider.OnStatusEffectRemoved(statusEffect);
                 }
 
-                _statusEffects.Remove(statusEffect);
-                debugActiveEffects.Remove(statusEffect.GetType().Name);
-                statusEffect.Controller = null;
+                statusEffect.OnRemove();
             }
         }
 
@@ -79,7 +92,11 @@ namespace Common.Scripts.StatusEffect
         {
             foreach (var statusEffect in _statusEffects)
             {
-                statusEffect.OnUpdate();
+                // 앞선 SE의 갱신으로 걷힌 SE는 순회가 끝날 때까지 목록에 남는다.
+                if (statusEffect.Controller == this)
+                {
+                    statusEffect.OnUpdate();
+                }
             }
 
             RemoveExpiredEffects();

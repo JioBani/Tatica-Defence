@@ -35,12 +35,6 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
             RemoveModifier();
         }
 
-        public override void OnRemove()
-        {
-            base.OnRemove();
-            RemoveModifier();
-        }
-
         /// <summary>티어 상수에서 arcanistSpellPower를 읽어 공격력의 Flat 수정자로 설정한다. 값이 없는 티어면 수정자를 걷는다.</summary>
         private void ApplyModifier(SynergyTier tier)
         {

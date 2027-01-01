@@ -4,7 +4,12 @@ using Common.Data.Synergies;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Synergy;
 using Scenes.Battle.Feature.Synergy.SynergyEffects;
+using Scenes.Battle.Feature.Unit.Defenders;
 using Scenes.Battle.Feature.Units;
+using Tatica.Battle.Effects.Application;
+using Tatica.Battle.Effects.Infrastructure;
+using Tatica.Battle.Rounds.Domain.Contracts;
+using Tatica.Battle.Units.Domain.Contracts;
 using Tatica.Content.Units;
 using Tatica.Shared.Infrastructure;
 using Tatica.Tests.Editor.Battle.Units;
@@ -129,6 +134,76 @@ namespace Tests.Editor
             Assert.AreEqual(Tier1HighReduction, _unit.StatSheet.Defense.CurrentValue, 0.01f);
         }
 
+        // ── 최대 체력만 변할 때 임계값 재평가 ──
+
+        /// <summary>현재 체력이 그대로여도 최대 체력이 바뀌면 비율이 50%를 넘나든다.</summary>
+        [Test]
+        public void OnMaxHealthChanged_HealthUnchanged_ReevaluatesThreshold()
+        {
+            _unit.StatSheet.TakeDamage(BaseMaxHealth * 0.4f);
+            _activation.Recalculate(2);
+            CreateAndApplyEffect();
+            var source = new StatModifierSource();
+
+            _unit.StatSheet.SetModifier(UnitStatKind.MaxHealth, source, StatModifierType.Percent, 1f);
+
+            Assert.That(_unit.StatSheet.Health.Value, Is.EqualTo(BaseMaxHealth * 0.6f).Within(0.01f), "시험 전제: 현재 체력은 그대로");
+            Assert.That(_unit.StatSheet.Defense.CurrentValue, Is.EqualTo(Tier1LowReduction).Within(0.001f));
+
+            _unit.StatSheet.RemoveModifiers(source);
+
+            Assert.That(_unit.StatSheet.Defense.CurrentValue, Is.EqualTo(Tier1HighReduction).Within(0.001f));
+        }
+
+        [Test]
+        public void OnMaxHealthChanged_AfterRemove_DoesNotRestoreModifier()
+        {
+            _activation.Recalculate(2);
+            var effect = CreateAndApplyEffect();
+            effect.OnRemove();
+
+            _unit.StatSheet.TakeDamage(BaseMaxHealth * 0.4f);
+            _unit.StatSheet.SetModifier(UnitStatKind.MaxHealth, new StatModifierSource(), StatModifierType.Percent, 1f);
+
+            Assert.That(_unit.StatSheet.Defense.CurrentValue, Is.EqualTo(BaseDamageReduction));
+        }
+
+        // ── 다운 시 회복 대상 ──
+
+        /// <summary>회복 대상은 유닛 에셋이 아니라 이번 판에 배정된 시너지와 실제 배치로 고른다.</summary>
+        [Test]
+        public void OnDowned_HealsOtherDeployedHoldersOnly()
+        {
+            SummonedUnitRoster roster = _gameObject.AddComponent<SummonedUnitRoster>();
+            Defender downed = CreateDefender(1, Placement.BattleArea, isHolder: true);
+            Defender ally = CreateDefender(2, Placement.BattleArea, isHolder: true);
+            Defender other = CreateDefender(3, Placement.BattleArea, isHolder: false);
+            Defender benched = CreateDefender(4, Placement.WaitingArea, isHolder: true);
+            typeof(SummonedUnitRoster).GetField("units", BindingFlags.NonPublic | BindingFlags.Instance)
+                .SetValue(roster, new List<Defender> { downed, ally, other, benched });
+            _activation.Recalculate(2);
+            var effect = new WarmongerSynergyStatusEffect(null, roster);
+            effect.OnApply(new SynergyStatusEffectContext(_activation, _definition, downed));
+            var reactions = new EffectReactionQueue(() => BattleAttempt.None);
+
+            Publish(UnitActionState.Attack, isEntered: true);
+            Publish(UnitActionState.Downed, isEntered: false);
+            Assert.That(ally.StatSheet.Health.Value, Is.EqualTo(BaseMaxHealth / 2), "다운에 들어갈 때만 회복한다.");
+
+            Publish(UnitActionState.Downed, isEntered: true);
+
+            Assert.That(ally.StatSheet.Health.Value, Is.EqualTo(BaseMaxHealth / 2 + BaseMaxHealth * HealPercent).Within(0.01f));
+            Assert.That(downed.StatSheet.Health.Value, Is.EqualTo(BaseMaxHealth / 2), "자신");
+            Assert.That(other.StatSheet.Health.Value, Is.EqualTo(BaseMaxHealth / 2), "시너지가 없는 소환수");
+            Assert.That(benched.StatSheet.Health.Value, Is.EqualTo(BaseMaxHealth / 2), "대기석 소환수");
+
+            void Publish(UnitActionState state, bool isEntered)
+            {
+                reactions.Publish<UnitStateChange>(
+                    new IOnActionStateChangedHook[] { effect }, new UnitStateChange(downed.SpawnId, state, isEntered));
+            }
+        }
+
         // ── 티어 변경 시 수정자 값 갱신 ──
 
         [Test]
@@ -169,6 +244,20 @@ namespace Tests.Editor
         }
 
         // ── 헬퍼 ──
+
+        /// <summary>체력이 절반인 소환수를 만든다. _gameObject의 자식이므로 함께 정리된다.</summary>
+        private Defender CreateDefender(long spawnId, Placement placement, bool isHolder)
+        {
+            var root = new GameObject($"Defender({spawnId})");
+            root.transform.SetParent(_gameObject.transform);
+            Defender defender = root.AddComponent<Defender>();
+            defender.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, BaseMaxHealth)));
+            defender.StatSheet.TakeDamage(BaseMaxHealth / 2);
+            defender.AssignSpawnId(spawnId);
+            typeof(Defender).GetProperty(nameof(Defender.Placement)).SetValue(defender, placement);
+            defender.SetSynergies(isHolder ? new[] { _definition } : new SynergyAsset[0]);
+            return defender;
+        }
 
         /// <summary>WarmongerSSE를 생성하고 Context와 함께 Apply한다. SummonedUnitRoster는 null (사망 회복 미테스트).</summary>
         private WarmongerSynergyStatusEffect CreateAndApplyEffect()

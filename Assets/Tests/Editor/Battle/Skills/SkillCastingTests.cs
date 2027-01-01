@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using Tatica.Battle.Combat.Application.Contracts;
+using Tatica.Battle.Combat.Domain.Contracts;
 using Tatica.Battle.Skills.Application;
 using Tatica.Battle.Skills.Application.Contracts;
 
@@ -107,7 +108,7 @@ namespace Tatica.Tests.Editor.Battle.Skills
 
             public ShotRequest CreateShot()
             {
-                return new ShotRequest(_ => 0f);
+                return new ShotRequest(AttackCause.Skill, _ => 0f);
             }
         }
 

@@ -31,7 +31,7 @@ namespace Scenes.Battle.Feature.Synergy.SynergyControllers
         protected override StatusEffect ApplyToOther(Defender defender)
         {
             var effect = new ArcanistSpellPowerEffect(_spellPowerEffectDefinition);
-            defender.StatusEffectController.Apply(effect, new TierLinkedStatusEffectContext(Activation, Definition, defender));
+            defender.StatusEffectController.Apply(effect, new SynergyStatusEffectContext(Activation, Definition, defender));
             return effect;
         }
     }
