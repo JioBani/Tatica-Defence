@@ -15,7 +15,7 @@
 
 Unity 6000.4.5f1, C# 9 기준이다. 개명 직후에는 직접 관리하는 asmdef·asmref가 없었고 컴파일 목록은 런타임 211개와 에디터 68개였다. [이관 전 검증](regression-baseline.md)에서 라운드 전환 테스트를 추가하고 Unity로 다시 빌드했다.
 
-[시범 이관](pilot.md)에서 `Tatica.Battle.Values`, `Contracts`, `Domain`, `Application`, `Domain.Tests` 다섯 개를 도입한다. 정의와 소스 폴더는 GUID 기반 asmref로 연결한다. [시스템별 이관 상태](README.md#시스템별-이관-상태)에 기본 어셈블리의 임시 참조와 제거 조건을 기록한다.
+[시범 이관](pilot.md)에서 `Tatica.Battle.Values`, `Contracts`, `Domain`, `Application`, `Domain.Tests` 다섯 개를 도입했다. 정의와 소스 폴더는 GUID 기반 asmref로 연결한다. [시스템별 이관 상태](README.md#시스템별-이관-상태)에 기본 어셈블리의 임시 참조와 제거 조건을 기록한다.
 
 | 확인한 결합 | 유지보수 문제 | 끊을 경계 |
 |---|---|---|
@@ -99,7 +99,7 @@ Assets/Game/
 
 - 개별 콘텐츠 루트인 `Summoners`, `Summons`, `Invaders`, `Skills`, `Effects`, `Synergies`, `TacticalSupport`는 순수 실행 코드를 기본값으로 삼는다. 해당 루트에 이관된 코드만 있을 때 공용 asmref 하나를 둔다. Unity 코드가 있는 하위 폴더만 다시 지정한다. 에셋만 있는 폴더에는 asmref가 필요 없다.
 - 공용 정의의 Infrastructure는 Content.Unity, 전용 설정의 Infrastructure는 Battle.Abilities.Unity다. 파일을 찾는 위치와 어셈블리 경계가 달라도 [네임스페이스는 소유 경로](naming.md#파일과-네임스페이스)를 따른다.
-- 기존 `SkillCast` 등 기본 어셈블리 타입을 상속하는 코드에는 아직 루트 asmref를 적용할 수 없다. 이관된 하위 폴더부터 소속을 지정한다. 루트 전체가 준비되면 같은 대상을 가리키는 중복 asmref를 없앤다. Editor 및 테스트 코드는 전용 루트에 둔다.
+- 기본 어셈블리 타입을 상속하는 코드에는 루트 asmref를 적용할 수 없다. 이관된 하위 폴더부터 소속을 지정한다. 루트 전체가 준비되면 같은 대상을 가리키는 중복 asmref를 없앤다. Editor 및 테스트 코드는 전용 루트에 둔다.
 
 ## 5. 설정과 전환 규칙
 
@@ -120,6 +120,8 @@ Assets/Game/
 ## 6. 콘텐츠를 추가하는 경로
 
 ### 불화살
+
+성급표와 스킬을 이관하면서 `Tatica.Content`, `Tatica.Content.Unity`, `Tatica.Shared.Unity`, `Tatica.Battle.Abilities`, `Tatica.Battle.Abilities.Unity`, `Tatica.Bootstrap`을 추가했다. `Game/Skills`는 Abilities를 기본으로 하고 하위 Infrastructure와 Presentation은 Abilities.Unity를 참조한다. [직렬화 딕셔너리](../../../Assets/Game/Shared/Infrastructure/SerializableDictionary.cs)는 Shared.Unity에, 편집기 드로어는 `Assets/Editor/Shared/`에 둔다.
 
 [불화살의 제작·실행 경로](../system/스킬.md)는 다음 경계로 나눈다.
 

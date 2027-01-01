@@ -38,6 +38,10 @@ Assets/
 
 | 찾는 대상 | 소유 경로 | 연결 |
 |---|---|---|
+| 유닛 행동과 능력치 | `Game/Battle/Units/Domain/`과 `Application/` | [행동](../system/행동상태.md)의 원본은 `UnitActionProgress`, [능력치](../system/유닛공통.md)의 원본은 `UnitStats`다. 성급표와 변환은 `Game/Content/Units/`가 소유한다. |
+| 대상 선택, 피해와 비행 | `Game/Battle/Combat/` | 판정은 Domain, 진행은 Application, 프리팹·물리 연결은 Infrastructure에 둔다. [투사체 수명](units-and-combat.md#풀과-투사체)은 전투 시도와 유닛 생성 건을 함께 구별한다. |
+| 공용 스킬의 실제 사례 | `Game/Skills/불화살/` | [불화살](../system/스킬.md)의 설정은 Domain, 실행은 Application, 전용 에셋 변환은 Infrastructure, 말풍선은 Presentation에 있다. 스킬 공통 코드는 `Game/Battle/Skills/`에 있다. |
+| 스킬 동작 등록 | `Game/Battle/Bootstrap/BattleSkills.cs` | 구현 연결은 `Registrations`를 사용한다. 수치만 바꾸는 경우 에셋만 추가한다. |
 | 페이즈 열거형 `RoundPhase` | `Game/Battle/Rounds/Domain/Contracts/` | 여러 기능이 읽는 Battle.Values. 회차를 바꾸는 구현은 상위 Domain에 둔다. |
 | 진행 순서와 화면 관측값 | `Game/Battle/Rounds/Application/`과 그 아래 `Contracts/` | `RoundFlow`가 진행을 조율한다. `IRoundHost` 구현은 기존 씬의 `RoundCoordinator`에 남아 있다. |
 | 회차와 페이즈 | `Game/Battle/Rounds/Domain/RoundProgress.cs` | 회차와 시도는 1부터 센다. 배열 위치는 0부터 센다. `RoundCoordinator`는 `IStateListener`를 연결하고 진행 상태는 Domain에서 읽는다. |
@@ -60,7 +64,7 @@ Assets/
 [시스템별 이관 상태](README.md#시스템별-이관-상태)에서 사용할 계약을 확인한다. 기존 동작 수정은 원래 파일에서 한다. 기능을 이관할 때 정의·코드·테스트·참조를 함께 옮긴다. 새 콘텐츠 파일은 처음부터 목표 경로에 둔다.
 
 - 기존 데이터로 표현할 수 있으면 정의만 추가한다. 새 실행 코드가 필요하고 해당 시스템의 공개 계약이 아직 없을 때만 기존 기반 클래스와 팩토리에 연결한다. 기존 `Assembly-CSharp` 타입을 사용하는 코드는 그 어셈블리 쪽에 두고 순수 규칙 어셈블리에서 참조하지 않는다.
-- 임시 연결은 상태표에 대상과 제거 조건을 기록한다. 해당 계약이 준비되면 구현을 전환하고 기존 분기를 제거한 뒤 등록과 동작을 테스트한다. 아래의 동작 ID 등록은 전환 후의 기준이다.
+- 임시 연결은 상태표에 대상과 제거 조건을 기록한다. 해당 계약이 준비되면 구현을 전환하고 기존 분기를 제거한 뒤 등록과 동작을 테스트한다. 스킬은 동작 ID 등록으로 전환했다. 새 스킬 동작은 `BattleSkills.Registrations`에서 연결한다.
 
 ### 소유자가 헷갈릴 때
 
