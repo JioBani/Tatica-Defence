@@ -63,6 +63,20 @@ namespace Scenes.Battle.Feature.Units
                 enemyField
             );
 
+            try
+            {
+                return Initialize(newUnit, data, star);
+            }
+            catch
+            {
+                // 초기화를 마치지 못한 유닛이 전장에 남지 않게 한다.
+                objectPooler.DeSpawn(newUnit.GetComponent<Poolable>());
+                throw;
+            }
+        }
+
+        private Unit Initialize(GameObject newUnit, UnitLoadoutAsset data, int star)
+        {
             var unitComponent = newUnit.GetComponent<Unit>();
 
             // SetSpawn이 스킬을 만들므로 그 전에 전달한다. 침략자처럼 SkillCaster가 없는 유닛도 있다.

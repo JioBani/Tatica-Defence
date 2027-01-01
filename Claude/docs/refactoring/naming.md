@@ -72,7 +72,7 @@
 |---|---|
 | `RoundManager` | 페이즈·회차·시도는 `RoundProgress`, 진행 순서는 `RoundFlow`, Unity 시간과 리스너 연결은 `RoundCoordinator`가 맡는다. |
 | `RoundCounterUiManager` | 회차 표시만 남긴 `RoundCounterView`로 옮긴다. |
-| `MarketManager` | 소환 목록은 `SummonOffer`의 집합으로, 마나 상태는 `ManaBalance`로 분리하고 여러 기능에 걸친 요청은 `SummonCoordinator`가 조율한다. |
+| `MarketManager` | 소환 목록은 `SummonOffer`의 집합으로, 마나 상태는 `ManaBalance`로 분리하고 여러 기능에 걸친 요청은 `SummonTerminalFlow`가 조율한다. `SummonCoordinator`는 정비 입력을 연결한다. |
 | `SummonTraitService.Distribute` | 특성 배정을 담당하는 `SummonTraitDistributor`로 표현한다. |
 | `SynergyIndicatorService.CalculateRatios` | 비율 계산은 `SynergyIndicatorRatioCalculator`, 표시는 `SynergyIndicatorView`가 맡는다. |
 | `ActionStateTransitionService` | 행동 상태 전이를 판정하는 `ActionStateTransitionRule`로 표현한다. |
@@ -132,7 +132,7 @@
 ### 사용처를 확인할 기존 타입
 
 - `LifeCrystalManager`, `WaveManager`는 비어 있고 `UnitManager`는 생성기 필드만 보유한다. 세 타입 모두 기준 커밋의 조사 범위에서 직접 연결된 에셋을 찾지 못했다. 각각 `LifeCrystalMarker`, WaveMarker, UnitGeneratorBinding으로 개명했다. 기능 이관 시 남길지 결정한다. 소환술사 패배 이벤트와 과거 생명 크리스탈 이벤트는 각각 추적한다.
-- `ShopUiEventHandler`와 `ButtonHandler`는 Battle 씬에 연결돼 있다. 직렬화된 `OnClickDefenderBuyButton`과 `OnClickShowEnemySideButton` 호출은 검색되지 않았다. 실제 구매 버튼과 카메라 전환을 실행해 남길 경로를 결정한다.
+- `ShopUiEventHandler`는 이전 전장의 임시 구매 경로였다. 현재 구매는 `SummonOfferView`에서 `ISummonTerminal.TrySummon`으로 연결한다. `ButtonHandler`의 카메라 전환은 화면 이관 때 확인한다.
 - `QaDispatch.cs`에는 명세·라우터·도구가 함께 있다. 독립적으로 변경되는 부분을 기준으로 파일 분리를 판단한다. 파일명과 같은 타입이 없다는 이유만으로 오류로 분류하지 않는다.
 
 ## 정적 조사와 이관 검증

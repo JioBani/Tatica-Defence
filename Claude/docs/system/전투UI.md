@@ -28,10 +28,10 @@
 | 정산 표시 데이터 계약(DTO) | `BattleSettlementResult` | `Ui/RoundInfos/BattleSettlementResult.cs` | 전투 정보(총 클리어 라운드·도달 엑스트라 회차)와 확정 기본 보상을 불변으로 보유. 엑스트라 배수·최종 보상은 `HasFinalReward` 플래그로 게이팅(SubFeature-29 연동 전에는 false) |
 | 정산 데이터 조립 계층 | `BattleSettlementAssembler` (순수 C#) | `Ui/RoundInfos/BattleSettlementAssembler.cs` | 최종 클리어 수와 도달한 엑스트라 서수, 확정 기본 보상을 받아 `BattleSettlementResult`를 조립. SF-29 최종 보상은 선택 입력(`ExtraFinalReward?`)으로 소비 — 값 계산은 하지 않는다 |
 | 전장 패배 화면 | `BattleDefeatView` | `Ui/RoundInfos/BattleDefeatView.cs` | `LateUpdate`에서 `RoundCoordinator.Result`의 패배 확인 → 패배 패널 표시. 재도전(`OnRetryButtonClick`) / 로비(`OnLobbyButtonClick`) 두 선택지 제공 |
-| 소환 터미널 UI | `SummonTerminalView` | `Ui/Market/SummonTerminalView.cs` | 마나·배치 상한·재스캔·스캔 잠금·터미널 열기/닫기 표시·위임 |
-| 소환수 구매 슬롯 | `DefenderSlot` | `Ui/Market/DefenderSlot.cs` | 리롤된 마켓 슬롯(유닛·성급·역할군) 카드 표시 |
-| 성급별 등장 확률 패널 | `StarRatesPanel` | `Ui/Market/StarRatesPanel.cs` | 레벨별 `StarProbabilityConfig` 확률 표시 |
-| 배치 상한 표시 | `DefenderPlacementLimitText` | `Ui/Market/DefenderPlacementLimitText.cs` | 현재 배치 수 / 상한 표시(배치·라운드 변경 구독) |
+| 소환 터미널 UI | `SummonTerminalView` | `Assets/Game/Battle/SummonTerminal/Presentation/SummonTerminalView.cs` | 마나·배치 상한·재스캔·스캔 잠금·터미널 열기/닫기 표시·위임 |
+| 소환수 구매 슬롯 | `SummonOfferView` | `Assets/Game/Battle/SummonTerminal/Presentation/SummonOfferView.cs` | 리롤된 마켓 슬롯(유닛·성급·역할군) 카드 표시 |
+| 성급별 등장 확률 패널 | `StarRatesPanel` | `Assets/Game/Battle/SummonTerminal/Presentation/StarRatesPanel.cs` | 레벨별 `StarRateAsset` 확률 표시 |
+| 배치 상한 표시 | `DeploymentLimitText` | `Assets/Game/Battle/SummonTerminal/Presentation/DeploymentLimitText.cs` | 현재 배치 수 / 상한 표시(배치·라운드 변경 구독) |
 | 카메라 전환·미리보기 | `BattlePerspectiveView` / `ButtonHandler` | `Ui/BattlePerspectiveView.cs`, `Ui/ButtonHandler.cs` | 아군/적군 진영 카메라 전환 버튼, 페이즈별 활성 제어. 라운드 카운터 표시는 `RoundCounterView`로 이관되어 뷰 전환과 분리됨 |
 
 > 순수 기술 구성요소(`SynergyIndicatorRatioCalculator` — 비율 계산, `AlertLogger` — 알림 표시 stub)는 도메인 개념이 없어 §3 구조 맵에만 둔다.
@@ -43,7 +43,7 @@
 - **시너지 정보 UI** (`Ui/SynergyInfo/`): 루트 `SynergyInfoPanel` → `SynergyListPanel`(인디케이터 바인딩) → 클릭 → `SynergyDetailPanel.Show(SynergyActivation)`. 상세는 UIToolkit(UXML/USS, `SynergyInfo/Uxml/`) 기반이며 `SynergyDetailEffectSection`(효과·티어 진행도) + `SynergyDetailMemberList`(보유 소환수) 두 일반 클래스 섹션 뷰로 분할.
 - **유닛 정보 패널** (`Ui/StatInfoPanel/`): 진입점 `StatInfoPanel.Show(Unit)` — `OnObjectSelectedEvent` 수신으로 표시, `OnDefenderFusedEventDto` 로 갱신. `MainStats`/서브 스탯을 `StatCell` 프리팹으로 인스턴스화. 스킬 섹션(`skillSection` GO)은 `UnitLoadoutAsset.Skill`이 null이면 비활성, 있으면 아이콘·이름·설명 바인딩(`BindSkill`). 일러스트 미설정 시 아이콘으로 폴백(`preserveAspect`).
 - **라운드 정보** (`Ui/RoundInfos/`): `RoundPhaseView`(페이즈 배너, `IStateListener<RoundPhase>`), `RoundFailCountView`(남은 패배 횟수), `RoundCounterView`(현재/전체 라운드 카운터 — 정규 구간 상시 노출, 엑스트라·종료 숨김, `RoundCounterFormatter`로 분수 문자열 조립, 전장 정의 결손 시 `Debug.LogError`+숨김), `RemainingInvaderCountView`(전투 중 남은 침략자 수 HUD — Combat 진입 시 노출·`RemainingWaveAggressorCount` 구독, 이탈 시 해제, `waveSpawner`는 Inspector 주입), `BattleVictoryView`(정산 화면·로비 — 저장된 결과를 조회해 `BattleSettlementAssembler`로 조립·표시), `BattleDefeatView`(저장된 패배 결과 표시와 재도전·로비 선택), `ClearAndExitView`(엑스트라 퇴장 버튼·확인 다이얼로그, `IsExtraRoundActive.OnChange` 구독). 정산 조립 순수 C# 계층 — `BattleSettlementAssembler`(조립), `BattleSettlementResult`(불변 DTO), `ExtraFinalReward`(SF-29 결과 나르는 값 타입).
-- **소환 터미널 UI** (`Ui/Market/`): `SummonTerminalView`(마나·**다음 수입 예상치**·레벨업·리롤·스캔잠금·슬라이드 토글 — `Mana`·`NextRoundIncomeEstimate` 구독), `DefenderSlot`(구매 카드), `StarRatesPanel`(확률), `DefenderPlacementLimitText`(배치 수), `ShopUiEventHandler`(구매 버튼 위임). 프리팹은 `Ui/Market/Prefebs/`.
+- [소환 터미널](소환터미널.md)의 화면은 `Assets/Game/Battle/SummonTerminal/Presentation/`에 있다. 카드 프리팹도 같은 폴더 아래 `Prefabs/`에 둔다.
 - **카메라/뷰 전환** (`Ui/`): `BattlePerspectiveView`(진영 전환·라운드 적군 편성 정보, `IStateListener<RoundPhase>` — 라운드 카운터 표시는 `RoundCounterView`로 이관됨), `ButtonHandler`(적 진영 미리보기 카메라 트윈).
 - **알림 stub**: `AlertLogger`(`SceneSingleton`) — `Ui/AlertLogger.cs`. 현재 `Debug.Log` 만 하는 placeholder.
 
@@ -59,14 +59,14 @@
 ### 3.2 의존 관계
 
 - **밖으로 의존**:
-  - 도메인 매니저(읽기/위임): `SynergyCoordinator`·`SynergyActivation`(시너지 — [구현](./시너지.md)), `SummonCoordinator`(소환 터미널, `Mana`/`Level`/`IsScanLocked`/`DefenderPlacementLimit` 등 `RxValue`), `RoundCoordinator`(라운드·페이즈), `SummonedUnitRoster`·`UnitGenerator`(소환수 배치)
-  - 횡단 인프라: `GlobalEventBus`(선택·합성·승패·배치 변경 이벤트), `StateBase`/`IStateListener<RoundPhase>`(페이즈 전환), `SceneSingleton`, `Common.Data`(`SynergyAsset`·`UnitStatKind`·`StarProbabilityConfig`·`UnitLoadoutAsset`)
+  - 도메인 매니저(읽기/위임): `SynergyCoordinator`·`SynergyActivation`(시너지 — [구현](./시너지.md)), `ISummonTerminal`과 `IEconomy`(소환 터미널과 마나 조회), `RoundCoordinator`(라운드·페이즈), `SummonedUnitRoster`·`UnitGenerator`(소환수 배치)
+  - 횡단 인프라: `GlobalEventBus`(선택·합성·승패·배치 변경 이벤트), `IStateListener<RoundPhase>`(페이즈 전환), `SceneSingleton`, `Common.Data`(`SynergyAsset`·`UnitStatKind`·`StarRateAsset`·`UnitLoadoutAsset`)
   - 외부 패키지: UnityEngine.UI / TMPro / UIToolkit(UIElements), DG.Tweening(연출), Cysharp UniTask(승패 확인 대기)
 - **밖에서 의존**: 거의 없음 — 뷰 종단점이라 다른 시스템이 이 디렉토리를 참조하지 않는다. 다른 UI가 위 §3.1 헬퍼(스탯 서식·상세 패널 Show)를 가져다 쓰는 정도.
 
 ## 4. +α — 코드만 봐선 모르는 것
 
-- **분할 의도 (뷰 ↔ 도메인)**: 이 디렉토리는 일관되게 *얇은 뷰* 다. 마나·티어·확률·배치 상한 등 어떤 수치/판정도 여기서 계산하지 않고 도메인 매니저의 `RxValue.OnChange` / 이벤트를 구독해 표시만 한다(각 파일 주석에 "비즈니스 로직은 …Manager가 담당" 명시). 클릭 핸들러(`OnClickLevelUp`, `OnClickReroll` 등)는 곧장 매니저 메서드로 위임한다.
+- 화면은 마나, 티어, 확률과 배치 한도를 조회해 표시한다. 클릭은 기능별 공개 행동에 전달하고 결과가 확정되면 화면을 갱신한다.
 - **분할 의도 (Service 분리)**: `SynergyIndicatorRatioCalculator` 는 비율 계산만 떼어내 MonoBehaviour 밖으로 빼서 유닛 테스트를 가능하게 한 의도적 분리(주석 명시). UI 본체는 테스트 어려운 표시만 남긴다.
 - **분할 의도 (시너지 상세 UIToolkit)**: 시너지 상세만 UGUI가 아닌 UIToolkit(UXML/USS)로 구현되어, 진행도 노드/connector 의 시각 상태를 USS 클래스(`progress-node--passed/active/next` 등) 토글로 표현한다. 나머지 전투 UI는 UGUI(TMP/Image) 기반 — 혼용 상태.
 - **도메인적 의도 (시너지 표시 규칙)**: 인디케이터는 카운트 1 이상인 시너지만 노출하고, 카운트는 매니저 측 유니크 기준을 그대로 따른다. 상세의 보유 소환수 목록은 시너지 종류(소환술사 효과/소환수 특성) 분기 없이 역참조 통로만 읽어, 누적 정보 없는 시너지는 자연히 빈 목록이 된다(`SynergyDetailMemberList` 주석).
@@ -79,7 +79,6 @@
 - **비자명한 제약/관례**:
   - `AlertLogger` 는 현재 `Debug.Log` 만 하는 placeholder — 실제 토스트/알림 UI는 미구현.
   - `ShopUiEventHandler` 는 임시 데이터(`tempUnitLoadout`)로 소환수를 생성하며 대기석 확인 위치에 대한 TODO 가 남아 있다(실험/임시 경로).
-  - `Ui/Market/Prefebs/` 폴더명은 오타(Prefabs)지만 실제 경로이므로 그대로 사용한다.
   - 다수 패널이 `[DefaultExecutionOrder(100)]` 로 도메인 매니저(`SynergyCoordinator` 등) 초기화 이후 `Start`/`OnEnable` 가 돌도록 실행 순서를 강제한다.
 
 ## 5. 레이어 링크

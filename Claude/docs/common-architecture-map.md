@@ -227,4 +227,4 @@ Inspector 확장 및 에디터 유틸리티. 런타임에는 사용되지 않는
 | 데미지 | DamageType | Common/Data/Damage/ |
 | 시너지 | SynergyAsset, SynergyTier, SynergyType | Common/Data/Synergies/ |
 | 전장 | BattlefieldAsset (RoundDefinition, SpawnEntry, RewardDefinition) | Common/Data/Battlefields/ |
-| 설정 | ManaIncomeConfig, PlacementConfig, StarProbabilityConfig | Common/Data/Configs/ |
+| 설정 | ManaIncomeAsset, DeploymentLimitAsset, StarRateAsset | Game/Content/Economy/, Game/Content/SummonTerminal/ |

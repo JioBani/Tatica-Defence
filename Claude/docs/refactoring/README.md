@@ -43,7 +43,8 @@ main이 리뷰 의견을 근거와 대조해 채택 여부를 판단한다. 설�
 | [유닛·전투](units-and-combat.md) | 행동 상태, 대상 선택, 피해 계산, 능력치·체력과 투사체 수명을 검증했다. `Tatica.Content`와 `Tatica.Content.Unity`는 기본 어셈블리에서 임시 자동 참조한다. | 유닛 생성과 개별 유닛 연결부를 이관한 뒤 기본 어셈블리 자동 참조를 끈다. |
 | 전장 자동 참조 | 기본 어셈블리의 페이즈 리스너는 `Tatica.Battle.Values`, 관측값·연동부는 `Tatica.Battle.Contracts`, `RoundCoordinator`의 조립 코드는 `Tatica.Battle.Application`을 참조한다. | 소비자를 명시 참조 어셈블리로 옮길 때 각 자동 참조를 끈다. Domain은 처음부터 자동 참조 금지. |
 | 배치 | 시범 이관 · `DeploymentCell`과 프리팹을 함께 둔다. 기존 드래그와 전장 타입을 참조하는 동안 기본 어셈블리에 남긴다. | 배치 판정을 Domain으로 옮기고 화면 입력이 Application 계약을 사용하게 되면 Battle.Unity에 포함한다. |
-| 캐릭터·전장 자료 | 소환수 32종, 소환술사 4명과 테스트용 소환술사, 침략자 공뇽은 [각 소유자의 폴더](architecture.md#폴더-구조)에 둔다. 전장과 공용 능력치 표는 Content에서 관리한다. | 터미널 이관 때 유닛 정의가 사라진 구형 출전 구성 5개의 참조를 확인하고 정리한다. |
+| 캐릭터·전장 자료 | 소환수 32종, 소환술사 4명과 테스트용 소환술사, 침략자 공뇽은 [각 소유자의 폴더](architecture.md#폴더-구조)에 둔다. 전장과 공용 능력치 표는 Content에서 관리한다. | 유닛 정의가 사라진 출전 구성 5개와 사용하지 않는 상점 컴포넌트를 보관하고 전장에서 제거했다. |
+| [소환 터미널과 경제](../system/소환터미널.md) | `SummonTerminalFlow`가 거래를 확정하고 `BattleEconomy`가 잔액을 관리한다. | 배치 이관과 씬 조립 때 정비 입력, 대기석과 로스터를 주입한다. |
 | 전장 HUD | `BattleUiQueue`를 기존 화면과 함께 기본 어셈블리에 둔다. | 화면을 공개 계약으로 연결하고 큐와 화면을 함께 Battle.Unity로 옮긴다. |
 | 스킬 | 스폰별로 `SkillCaster`가 스킬과 타이머를 해제한다. [스킬](../system/스킬.md)은 `BattleSkills.Registrations`와 `SkillRegistry`를 사용한다. | 씬 조립부 이관 때 등록 목록을 전달하는 `SkillFactory` 컴포넌트를 정리하고 소환술사 스킬도 진입 시 검사한다. |
 | 시너지 | [시너지](../system/시너지.md) 단계와 적용 대상은 `SynergySession`이 관리한다. 동작 키를 등록하고 임의 대체 효과를 제거했다. | [전용 구현](../system/시너지.md#항목별-구현)과 등록을 분리했다. 씬 조립을 이관하면서 `SynergyControllerFactory`의 전역 접근을 제거한다. |

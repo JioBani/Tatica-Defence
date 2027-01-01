@@ -136,40 +136,19 @@
 
 소환(구매), 스캔(리롤), 잠금, 환원(판매), 배치상한 증가, 마나 충전 관련 클래스.
 
-### 3.1 상점 로직
+### 3.1 소환 터미널과 경제
 
-| 클래스 | 역할 | 경로 |
-|--------|------|------|
-| SummonCoordinator | 소환 터미널의 경제 로직 총괄 (마나, 스캔, 소환수 구매, 배치상한 증가, 판매) | Market/Scripts/SummonCoordinator.cs |
-| MarketDefenderSlot | 상점 슬롯에 등장한 소환수 데이터 (유닛, 성급, 판매 여부) | Market/Scripts/MarketDefenderSlot.cs |
-| MarketUnitRoller | 리롤 시 소환수 성급과 코스트를 확률에 따라 결정 | Market/Scripts/MarketUnitRoller.cs |
+[거래 절차와 통지](system/소환터미널.md)를 참고한다. 경로는 `Assets/Game/` 아래다.
 
-### 3.2 판매
-
-| 클래스 | 역할 | 경로 |
-|--------|------|------|
-| DefenderSellZone | 드래그 끝 지점이 판매 영역인지 판정하고 판매 처리 | Market/Scripts/DefenderSellZone.cs |
-| DeploymentCell | 아군 배치 영역에서 배치 룰 검사 및 강화 합성 처리 | Assets/Game/Battle/Deployment/Presentation/DeploymentCell.cs |
-| AggressorSideSell | 적군 판매 슬롯에 점유하는 유닛 관리 | Sell/Scripts/AggressorSideSell.cs |
-| InvaderGrid | 적군 판매 슬롯 목록 관리 및 빈 슬롯 조회 | Sell/Scripts/InvaderGrid.cs |
-
-### 3.3 설정 데이터 (ScriptableObject)
-
-| 클래스 | 역할 | 경로 |
-|--------|------|------|
-| ManaIncomeConfig | 라운드별 기본 마나, 이자, 연승/연패 보너스 설정 | Common/Data/Configs/ManaIncomeConfig.cs |
-| PlacementConfig | 초기 배치상한 및 레벨업 테이블 (배치상한과 비용 정의) | Common/Data/Configs/PlacementConfig.cs |
-| StarProbabilityConfig | 배치상한 레벨별 소환수 성급(1/2/3성) 등장 확률 설정 | Common/Data/Configs/StarProbabilityConfig.cs |
-
-### 3.4 상점 UI
-
-| 클래스 | 역할 | 경로 |
-|--------|------|------|
-| SummonTerminalView | 마나 표시, 배치 증가/재스캔/스캔 잠금 버튼, 터미널 열기/닫기 관리 | Ui/Scripts/SummonTerminalView.cs |
-| DefenderSlot | 상점 슬롯의 소환수 이미지, 성급, 마나 표시 및 구매 처리 | Ui/Scripts/DefenderSlot.cs |
-| ShopUiEventHandler | 상점의 소환수 구매 버튼 클릭 처리 및 배치 제약 검증 | Ui/Scripts/ShopUiEventHandler.cs |
-| StarRatesPanel | 마켓 레벨에 따른 성급별 등장 확률 표시 UI | Ui/Scripts/StarRatesPanel.cs |
-| DefenderPlacementLimitText | "현재 배치/최대 배치" 표시 텍스트 갱신 | Ui/Scripts/DefenderPlacementLimitText.cs |
+| 책임 | 타입 | 경로 |
+|---|---|---|
+| 스캔·구매·환원·배치 한도 | SummonTerminalFlow | Battle/SummonTerminal/Application/ |
+| 카드와 추첨 | SummonOffer, SummonDraw | Battle/SummonTerminal/Domain/ |
+| 라운드 연결과 보유 유닛 연동 | SummonCoordinator, RosterSummonedUnits | Battle/SummonTerminal/Infrastructure/ |
+| 마나, 가격, 수입 | BattleEconomy, ManaIncomeRule, UnitPriceRule | Battle/Economy/ |
+| 설정 원본 | ManaIncomeAsset, DeploymentLimitAsset, StarRateAsset | Content/Economy/, Content/SummonTerminal/ |
+| 카드와 환원 영역 | SummonOfferView, RefundDropZone | Battle/SummonTerminal/Presentation/ |
+| 터미널, 배치 상한과 확률 표시 | SummonTerminalView, DeploymentLimitText, StarRatesPanel | Battle/SummonTerminal/Presentation/ |
 
 ---
 

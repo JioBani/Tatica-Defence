@@ -79,8 +79,8 @@
 | `OnMissionCompletedEventDto` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Events/RoundEvents/OnMissionCompletedEventDto.cs` | 임무 완수(승리 확정) 구독. 확정 보상(`ConfirmedMana`·`ConfirmedExperience`) 수신 시 |
 | `RoundCoordinator.IsExtraRoundActive` (읽기 전용) | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/RoundCoordinator.cs` | 엑스트라 구간 진입/종료 구독(UI 버튼 노출 제어 등) |
 | `RoundCoordinator.ConfirmExtraClearAndExit()` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/RoundCoordinator.cs` | 플레이어 '클리어 확정 후 퇴장' 확인 시 BattleWin 전이 트리거 |
-| `SummonCoordinator` | 소환 터미널 | `Assets/Scenes/Battle/Feature/Market/Scripts/SummonCoordinator.cs` | 소환 터미널 접근·액션(`Mana`·`BuyDefender`·`Sell`·`Reroll`·`LevelUp`·`ToggleScanLock`·`DefenderPlacementLimit`) |
-| `MarketUnitRoller` | 소환 터미널 | `Assets/Scenes/Battle/Feature/Market/Scripts/MarketUnitRoller.cs` | 등장 확률·추첨 상태 조회 |
+| `ISummonTerminal` / `ISummonOffers` | 소환 터미널 | `Assets/Game/Battle/SummonTerminal/Application/Contracts/` | 구매·스캔·잠금·배치 한도·환원과 판매 가능 목록 변경 |
+| `IEconomy` | 전장 경제 | `Assets/Game/Battle/Economy/Application/Contracts/` | 마나·다음 수입·소환 비용·환원액 조회 |
 | `SummonedUnitRoster` | 소환수 | `Assets/Scenes/Battle/Feature/Unit/Defender/SummonedUnitRoster.cs` | 전장 소환수 조회/생성/제거(`Defenders`·`GetBattleAreaDefenders`·`GetPlacementCount`·`GenerateDefender`·`IsAllDefenderDowned`) |
 | `Defender.AddSynergy/HasSynergy/Synergies` | 소환수 | `Assets/Scenes/Battle/Feature/Unit/Defender/Defender.cs` | 개별 소환수 시너지 부여·조회 |
 | `WaitingAreaReferences.Instance.waitingAreas` | 대기석 | `Assets/Scenes/Battle/Feature/WaitingArea/Scripts/WaitingAreaReferences.cs` | 대기석 슬롯 순회·빈 슬롯 탐색 |

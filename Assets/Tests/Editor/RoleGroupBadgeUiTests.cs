@@ -3,8 +3,8 @@ using System.Reflection;
 using Common.Data.Units.RoleGroups;
 using Common.Data.Units.UnitDefinitions;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Markets;
 using Scenes.Battle.Feature.Units.HealthBars;
+using Tatica.Battle.SummonTerminal.Presentation;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -74,22 +74,22 @@ namespace Tests.Editor
             return healthBar;
         }
 
-        // DefenderSlot 인스턴스 + 역할군 아이콘 Image 슬롯을 연결해 생성한다.
-        private DefenderSlot CreateDefenderSlot(out Image iconSlot)
+        // SummonOfferView 인스턴스 + 역할군 아이콘 Image 슬롯을 연결해 생성한다.
+        private SummonOfferView CreateOfferView(out Image iconSlot)
         {
-            var go = new GameObject("DefenderSlot");
+            var go = new GameObject("SummonOfferView");
             _spawned.Add(go);
-            DefenderSlot slot = go.AddComponent<DefenderSlot>();
+            SummonOfferView slot = go.AddComponent<SummonOfferView>();
             iconSlot = go.AddComponent<Image>();
             SetPrivateField(slot, "roleGroupIcon", iconSlot);
             return slot;
         }
 
-        private static void InvokeSetRoleGroupIcon(DefenderSlot slot, UnitAsset unit)
+        private static void InvokeSetRoleGroupIcon(SummonOfferView slot, UnitAsset unit)
         {
-            MethodInfo method = typeof(DefenderSlot)
+            MethodInfo method = typeof(SummonOfferView)
                 .GetMethod("SetRoleGroupIcon", BindingFlags.NonPublic | BindingFlags.Instance);
-            Assert.IsNotNull(method, "DefenderSlot.SetRoleGroupIcon(UnitAsset) 를 찾지 못했습니다.");
+            Assert.IsNotNull(method, "SummonOfferView.SetRoleGroupIcon(UnitAsset) 를 찾지 못했습니다.");
             method.Invoke(slot, new object[] { unit });
         }
 
@@ -121,7 +121,7 @@ namespace Tests.Editor
         [Test]
         public void RoleGroup_SummonCardShowsRoleGroupIconWhenProvided()
         {
-            DefenderSlot slot = CreateDefenderSlot(out Image iconSlot);
+            SummonOfferView slot = CreateOfferView(out Image iconSlot);
             Sprite icon = CreateSprite();
             UnitAsset unit = CreateUnit(CreateRoleGroup(RoleGroup.Tank, icon));
 
@@ -135,7 +135,7 @@ namespace Tests.Editor
         [Test]
         public void RoleGroup_SummonCardLeavesIconSlotEmptyWhenRoleGroupIconMissing()
         {
-            DefenderSlot slot = CreateDefenderSlot(out Image iconSlot);
+            SummonOfferView slot = CreateOfferView(out Image iconSlot);
             UnitAsset unit = CreateUnit(CreateRoleGroup(RoleGroup.Supporter, null));
 
             InvokeSetRoleGroupIcon(slot, unit);
@@ -147,7 +147,7 @@ namespace Tests.Editor
         [Test]
         public void RoleGroup_SummonCardLeavesIconSlotEmptyWhenRoleGroupMissing()
         {
-            DefenderSlot slot = CreateDefenderSlot(out Image iconSlot);
+            SummonOfferView slot = CreateOfferView(out Image iconSlot);
             UnitAsset unit = CreateUnit(null);
 
             InvokeSetRoleGroupIcon(slot, unit);

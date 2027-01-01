@@ -1,5 +1,6 @@
 ﻿using Common.Data.Units.UnitDefinitions;
 using Tatica.Content.Skills.Infrastructure;
+using Tatica.Content.Units;
 using Tatica.Content.Units.Infrastructure;
 using UnityEngine;
 
@@ -34,26 +35,10 @@ namespace Common.Data.Units.UnitLoadOuts
         [Tooltip("성급별 환원 마나. 인덱스 = 성급 (0성은 미사용). 강화 보너스는 별도 가산된다.")]
         [SerializeField] private int[] refundByStar = { 0, 1, 2, 8 };
 
-        /// <summary>해당 성급의 소환 비용을 반환한다. 범위 밖이면 1성 비용을 반환한다.</summary>
-        public int GetCostByStar(int star)
+        /// <summary>현재 입력한 성급별 비용과 환원 마나를 복사한다. 실제로 내고 돌려받을 마나는 전장 경제가 계산한다.</summary>
+        public UnitPrices CreatePrices()
         {
-            if (star < 0 || star >= costByStar.Length)
-                return costByStar[1];
-            return costByStar[star];
-        }
-
-        /// <summary>
-        /// 해당 성급·강화 단계의 환원 마나를 반환한다.
-        /// 환원 마나 = refundByStar[star] + reinforcement.
-        /// 범위 밖이면 1성 환원 비용을 반환한다.
-        /// </summary>
-        public int GetRefundMana(int star, int reinforcement = 0)
-        {
-            //TODO : star < 0, star >= refundByStar.Length 인 경우는 에러 리포트하도록 처리
-            int baseRefund = (star < 0 || star >= refundByStar.Length)
-                ? refundByStar[1]
-                : refundByStar[star];
-            return baseRefund + reinforcement;
+            return new UnitPrices(costByStar, refundByStar);
         }
     }
 }

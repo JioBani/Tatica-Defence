@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Common.Data.Units.UnitLoadOuts;
+using Common.Scripts.Draggable;
 using Common.Scripts.GlobalEventBus;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Units;
@@ -49,41 +51,80 @@ namespace Scenes.Battle.Feature.Unit.Defenders
             return result;
         }
 
-        /// <summary>
-        /// 소환수를 생성하고 대기석에 배치한 뒤 관리 목록에 등록한다.
-        /// </summary>
+        public bool HasBenchSpace => FindEmptyBench() != null;
+
+        /// <summary>소환수를 만든다. 아직 보유한 것이 아니므로 이어서 AddToBench나 Discard를 호출한다.</summary>
         /// <param name="unitLoadout">유닛 설정 데이터.</param>
-        /// <param name="star">초기 성급. 마켓에서 결정된다.</param>
-        public bool GenerateDefender(UnitLoadoutAsset unitLoadout, int star = 1)
+        /// <param name="star">초기 성급. 소환 카드에서 정해진다.</param>
+        public Defender CreateDefender(UnitLoadoutAsset unitLoadout, int star)
         {
-            //TODO: 대기석이 비어있지 않는지 확인하는 것을 여기서 하는것이 맞는지 고려 필요
-            if (WaitingAreaReferences.Instance.waitingAreas.Find((zone) => zone.occupant == null))
+            return unitGenerator.GenerateDefender(unitLoadout, star).GetComponent<Defender>();
+        }
+
+        /// <summary>
+        /// 만든 소환수를 첫 번째 빈 대기석에 놓고 목록에 등록한다. 돌려준 동작을 호출해야 배치와 소환이 알려진다.
+        /// 함께 바뀌는 마나와 카드까지 확정한 뒤 알리기 위해 나눈다.
+        /// </summary>
+        public Action AddToBench(Defender defender)
+        {
+            ExclusiveDropZone2D bench = FindEmptyBench();
+            if (bench == null)
             {
-                var unit = unitGenerator.GenerateDefender(unitLoadout, star);
-                
-                unit.MoveToWaitingArea();
-
-                Defender defender = unit.GetComponent<Defender>();
-                
-                units.Add(defender);
-                
-                GlobalEventBus.Publish(new OnDefenderChangedEventDto(defender, DefenderChanges.Spawn));
-
-                return true;
+                throw new InvalidOperationException("[SummonedUnitRoster] 빈 대기석이 없다.");
             }
-            else
+
+            defender.PlaceOnBench(bench);
+            units.Add(defender);
+            return () =>
             {
-                Debug.Log("대기석이 가득찼습니다.");
+                try
+                {
+                    defender.NotifyPlacement();
+                }
+                finally
+                {
+                    GlobalEventBus.Publish(new OnDefenderChangedEventDto(defender, DefenderChanges.Spawn));
+                }
+            };
+        }
 
-                return false;
+        /// <summary>AddToBench로 등록하지 않은 소환수를 알리지 않고 풀로 돌려보낸다.</summary>
+        public void Discard(Defender defender)
+        {
+            unitGenerator.RemoveUnit(defender);
+        }
+
+        /// <summary>소환수를 목록과 칸에서 뺀다. 돌려준 동작을 호출해야 제거가 알려지고 객체가 풀로 돌아간다.</summary>
+        public Action Release(Defender defender)
+        {
+            if (!units.Remove(defender))
+            {
+                throw new InvalidOperationException($"[SummonedUnitRoster] '{defender.name}'은 보유 목록에 없다.");
             }
+
+            defender.LeaveBoard();
+            return () =>
+            {
+                // 제거를 듣는 쪽이 생성 번호로 소환수를 찾으므로 알린 뒤에 풀로 돌려보낸다.
+                try
+                {
+                    GlobalEventBus.Publish(new OnDefenderChangedEventDto(defender, DefenderChanges.Despawn));
+                }
+                finally
+                {
+                    unitGenerator.RemoveUnit(defender);
+                }
+            };
         }
 
         public void RemoveDefender(Defender defender)
         {
-            units.Remove(defender);
-            GlobalEventBus.Publish(new OnDefenderChangedEventDto(defender, DefenderChanges.Despawn));
-            unitGenerator.RemoveUnit(defender);
+            Release(defender)();
+        }
+
+        private static ExclusiveDropZone2D FindEmptyBench()
+        {
+            return WaitingAreaReferences.Instance.waitingAreas.Find(zone => zone.occupant == null);
         }
 
         public bool IsAllDefenderDowned()

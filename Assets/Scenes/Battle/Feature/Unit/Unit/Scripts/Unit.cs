@@ -1,14 +1,11 @@
 using System;
-using System.Collections.Generic;
 using Common.Data.Units.UnitLoadOuts;
-using Common.Scripts.Draggable;
 using Common.Scripts.Enums;
 using Common.Scripts.GlobalEventBus;
 using Common.Scripts.StatusEffect;
 using Scenes.Battle.Feature.Events.RoundEvents;
 using Scenes.Battle.Feature.Units.ActionStates;
 using Scenes.Battle.Feature.Units.HealthBars;
-using Scenes.Battle.Feature.WaitingAreas;
 using Tatica.Battle.Units.Application;
 using Tatica.Battle.Units.Application.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
@@ -28,8 +25,6 @@ namespace Scenes.Battle.Feature.Units
 
         /// <summary>이 유닛의 SE 관리자. 시너지 효과 등 SE를 부여받을 때 사용.</summary>
         public StatusEffectController StatusEffectController => statusEffectController;
-
-        protected Draggable2D Draggable;
 
         [SerializeField] private UnitLoadoutAsset loadout;
         public UnitLoadoutAsset Loadout
@@ -52,8 +47,6 @@ namespace Scenes.Battle.Feature.Units
 
         protected virtual void Awake()
         {
-            Draggable = GetComponent<Draggable2D>();
-
             // 최대 체력만 바뀌어도 남은 비율이 달라지므로 둘 다 구독한다.
             StatSheet.MaxHealth.OnChange += OnHealthRateChanged;
             StatSheet.Health.OnChange += OnHealthRateChanged;
@@ -99,27 +92,6 @@ namespace Scenes.Battle.Feature.Units
         private void OnGradeChanged(GradeChangedInfo info)
         {
             healthBar.SetStarGrade(info.Star);
-        }
-
-        
-
-        public void MoveToWaitingArea()
-        {
-            List<ExclusiveDropZone2D> areas = WaitingAreaReferences.Instance.waitingAreas;
-
-            // TODO: ?
-            areas.Find((zone) =>
-            {
-                if (zone.occupant == null)
-                {
-                    Draggable.MoveToDropZone(zone);
-                    return true;
-                }
-                else
-                {
-                    return false;
-                }
-            });
         }
 
         /// <summary>

@@ -124,7 +124,7 @@ namespace Tatica.Tests.Editor
                 }
             }
 
-            Assert.That(features, Is.SupersetOf(new[] { "Rounds", "Units", "Combat" }), "검사한 기능");
+            Assert.That(features, Is.SupersetOf(new[] { "Rounds", "Units", "Combat", "Economy", "SummonTerminal" }), "검사한 기능");
             Assert.That(violations, Is.Empty, string.Join(Environment.NewLine, violations));
         }
 

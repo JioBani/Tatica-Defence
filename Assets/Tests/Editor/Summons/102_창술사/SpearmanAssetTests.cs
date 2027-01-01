@@ -68,9 +68,8 @@ namespace Tatica.Tests.Editor.Summons.Spearman
             Assert.That(AssetDatabase.GetAssetPath(loadout.Unit), Is.EqualTo(DefinitionPath));
             AssertGuid(loadout.Skill, "fe77c4cf241c97646a93f81ff353165b");
             AssertGuid(loadout.Stats, "1ec2092ffbdfd914292f8011b5e8e536");
-            Assert.That(Enumerable.Range(0, 4).Select(loadout.GetCostByStar), Is.EqualTo(new[] { 0, 1, 3, 9 }));
-            Assert.That(Enumerable.Range(0, 4).Select(star => loadout.GetRefundMana(star)),
-                Is.EqualTo(new[] { 0, 1, 2, 8 }));
+            Assert.That(loadout.CreatePrices().CostByStar, Is.EqualTo(new[] { 0, 1, 3, 9 }));
+            Assert.That(loadout.CreatePrices().RefundByStar, Is.EqualTo(new[] { 0, 1, 2, 8 }));
         }
 
         /// <summary>소속과 심상은 창술사가 아니라 데마시아 소환술사의 소환수 풀과 심상이 정한다.</summary>

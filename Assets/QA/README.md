@@ -46,7 +46,7 @@ LLM 에이전트가 게임을 **관측·제어·셋업**하도록 게임 내부�
 ## 4. 어셈블리 / 빌드 배제
 
 - QA 코드·`qa-spec.json` 은 `Assets/QA/Editor/` 에 둔다 → **`Assembly-CSharp-Editor`(에디터 전용)** → 플레이어 빌드에서 **Unity 가 자동 제외**. `#if`·별도 asmdef 불필요. 게임은 QA 를 0 참조.
-- 관측용으로 게임 매니저에 더한 **public read-only 게터**(예: `WaveSpawner.Aggressors`, `SummonCoordinator.CurrentSlots`, `SummonTerminalView.IsOpen`, `DefenderSlot.Index`, `SummonerRoster.SpawnedSummoners`)는 read 전용이라 게임 동작·빌드에 영향 없음(QA→게임 단방향 유지).
+- 관측용으로 게임 매니저에 더한 **public read-only 게터**(예: `WaveSpawner.Aggressors`, `SummonTerminalView.IsOpen`, `SummonOfferView.Index`, `SummonerRoster.SpawnedSummoners`)는 read 전용이라 게임 동작·빌드에 영향 없음(QA→게임 단방향 유지).
 - (이행 메모) 장차 **빌드 통로 QA(AR-3)** 부활 시 파사드를 런타임 어셈블리 + `#if DEVELOPMENT_BUILD`/`QA_ENABLED` 로 이전(게임 asmdef 화 동반).
 
 ## 5. 런타임 카탈로그 (D-5 — 에이전트용)

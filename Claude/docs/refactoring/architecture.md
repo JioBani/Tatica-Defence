@@ -50,6 +50,7 @@ Assets/
 | 소환수 32종 중 102번 창술사 | `Game/Summons/102_창술사/Definition/`과 `Visuals/` | 시트 입력은 `Visuals/Sprites`, 생성 결과는 `Visuals/Animation`, 초상화는 `Visuals/Portraits`에 둔다. |
 | 녹서스 소환술사 | `Game/Summoners/녹서스/` | `Definition/녹서스 출전구성.asset`에서 소환술사와 유닛을 찾는다. `녹서스 소환술사.asset`의 `summonerEffect`는 `Synergy/녹서스.asset`을 가리키고 `summonPool`은 소환수 8종을 가리킨다. |
 | 공뇽 | `Game/Invaders/공뇽/Definition/` | 출전 구성과 유닛, 이 침략자만 쓰는 능력치 표를 함께 둔다. |
+| 경제와 터미널 설정 | `Game/Content/Economy/`, `Game/Content/SummonTerminal/` | 수입은 `ManaIncome.asset`, 배치 한도와 성급 확률은 `DeploymentLimits.asset`과 `StarRates.asset`에서 조정한다. 유닛별 가격표는 출전 구성에서 읽는다. |
 | 공용 능력치와 전장 | `Game/Content/Units/StatTables/`, `Game/Content/Battlefields/` | 여러 소환수가 읽는 표와 전장별 웨이브 구성을 각각 관리한다. |
 
 각 경로는 `Assets/` 기준이다. [시범 이관](pilot.md)과 [시스템별 이관 상태](README.md#시스템별-이관-상태)에서 실제 적용 범위와 임시 의존을 확인한다.

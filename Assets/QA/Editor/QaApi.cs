@@ -8,15 +8,18 @@ using Newtonsoft.Json.Linq;
 using Common.Data.Summoners.SummonerDefinitions;
 using Common.Data.Synergies;
 using Common.Scripts.Draggable;
-using Scenes.Battle.Feature.Markets;
 using Scenes.Battle.Feature.Rounds;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Ui.Markets;
 using Scenes.Battle.Feature.Unit.Defenders;
 using Scenes.Battle.Feature.Unit.Summoners;
 using Scenes.Battle.Feature.Units;
 using Scenes.Battle.Feature.WaitingAreas;
+using Common.Data.Units.UnitLoadOuts;
 using Tatica.Battle.Deployment.Presentation;
+using Tatica.Battle.SummonTerminal.Application.Contracts;
+using Tatica.Battle.SummonTerminal.Domain.Contracts;
+using Tatica.Battle.SummonTerminal.Infrastructure.Contracts;
+using Tatica.Battle.SummonTerminal.Presentation;
 using Tatica.Battle.Units.Domain.Contracts;
 using UnityEngine;
 using UnityEngine.UI;
@@ -45,11 +48,11 @@ namespace QA.Editor
         public static object GetBattleState()
         {
             RoundCoordinator round = RoundCoordinator.Instance;
-            SummonCoordinator market = SummonCoordinator.Instance;
-            if (round == null || market == null)
+            if (round == null)
             {
-                throw new InvalidOperationException("RoundCoordinator/SummonCoordinator 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
+                throw new InvalidOperationException("RoundCoordinator 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
             }
+            SummonCoordinator summonCoordinator = FindSummonCoordinator();
 
             return new Dictionary<string, object>
             {
@@ -57,39 +60,34 @@ namespace QA.Editor
                 ["phase"] = round.CurrentState.ToString(),
                 ["round"] = round.RoundNumber,
                 ["livesLeft"] = round.RemainingFailCount,
-                ["mana"] = market.Mana.Value,
-                ["placementLimit"] = market.DefenderPlacementLimit.Value,
+                ["mana"] = summonCoordinator.Economy.Mana,
+                ["placementLimit"] = summonCoordinator.Terminal.DeploymentLimit,
             };
         }
 
         /// <summary>소환 터미널(상점) 슬롯과 스캔 잠금 상태를 반환한다.</summary>
         public static object GetTerminalState()
         {
-            SummonCoordinator market = SummonCoordinator.Instance;
-            if (market == null)
-            {
-                throw new InvalidOperationException("SummonCoordinator 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
-            }
+            SummonCoordinator summonCoordinator = FindSummonCoordinator();
 
             var slots = new List<object>();
-            IReadOnlyList<MarketDefenderSlot> current = market.CurrentSlots;
-            for (int index = 0; index < current.Count; index++)
+            foreach (SummonOffer offer in summonCoordinator.Terminal.Offers)
             {
-                MarketDefenderSlot slot = current[index];
+                UnitLoadoutAsset loadout = summonCoordinator.GetLoadout(offer.UnitDefinitionId);
                 slots.Add(new Dictionary<string, object>
                 {
-                    ["index"] = index,
-                    ["definitionId"] = slot.Loadout.ID.ToString(),
-                    ["name"] = slot.Loadout.Unit.DisplayName,
-                    ["cost"] = slot.Loadout.GetCostByStar(slot.Star),
-                    ["empty"] = slot.IsSold,
+                    ["index"] = offer.Id.SlotIndex,
+                    ["definitionId"] = loadout.ID.ToString(),
+                    ["name"] = loadout.Unit.DisplayName,
+                    ["cost"] = offer.Cost,
+                    ["empty"] = offer.IsSold,
                 });
             }
 
             return new Dictionary<string, object>
             {
                 ["slots"] = slots,
-                ["scanLocked"] = market.IsScanLocked.Value,
+                ["scanLocked"] = summonCoordinator.Terminal.IsScanLocked,
             };
         }
 
@@ -237,21 +235,17 @@ namespace QA.Editor
 
         // ── 입력 ──
 
-        /// <summary>소환 터미널 slotIndex 번 후보의 소환 버튼을 탭한다.</summary>
+        /// <summary>소환 터미널 slotIndex 번 후보를 소환한다(카드 버튼과 같은 터미널 행동).</summary>
         public static object SummonUnit(int slotIndex)
         {
-            DefenderSlot[] slots = UnityEngine.Object.FindObjectsByType<DefenderSlot>(FindObjectsInactive.Include);
-            DefenderSlot slot = slots.FirstOrDefault(s => s.Index == slotIndex);
-            if (slot == null)
+            ISummonTerminal terminal = FindSummonCoordinator().Terminal;
+            if (slotIndex < 0 || slotIndex >= terminal.Offers.Count)
             {
-                throw new InvalidOperationException($"터미널 슬롯 {slotIndex} 의 UI(DefenderSlot)를 찾지 못했습니다.");
+                throw new InvalidOperationException($"터미널 슬롯 {slotIndex} 에 카드가 없습니다.");
             }
 
-            // 소환 성공 여부는 구매로 대기석에 소환수가 추가되었는지(Defenders 수 증가)로 판정한다.
-            SummonedUnitRoster summonedUnitRoster = FindSummonedUnitRoster();
-            int before = summonedUnitRoster.Defenders.Count;
-            slot.OnClick(); // 슬롯 카드 버튼의 클릭 핸들러(실제 입력 경로)를 발동한다.
-            bool summoned = summonedUnitRoster.Defenders.Count > before;
+            bool summoned = terminal.TrySummon(terminal.Offers[slotIndex].Id, out SummonFailure failure);
+            WarnIfRejected("SummonUnit", failure);
 
             return new Dictionary<string, object> { ["summoned"] = summoned };
         }
@@ -328,73 +322,33 @@ namespace QA.Editor
             return SetTerminalOpen(false);
         }
 
-        /// <summary>재스캔(상점 새로고침) 버튼을 눌러 소환 후보를 다시 뽑는다.</summary>
+        /// <summary>마나를 내고 소환 후보를 다시 뽑는다(재스캔 버튼과 같은 터미널 행동).</summary>
         public static object Reroll()
         {
-            SummonCoordinator market = SummonCoordinator.Instance;
-            if (market == null)
-            {
-                throw new InvalidOperationException("SummonCoordinator 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
-            }
-            SummonTerminalView ui = FindMarketUi();
-
-            // 재스캔은 마나를 소모하므로 마나 감소를 성공 신호로 본다(실제 입력 경로: 재스캔 버튼 핸들러).
-            int manaBefore = market.Mana.Value;
-            ui.OnClickReroll();
-            bool rerolled = market.Mana.Value < manaBefore;
-
-            if (!rerolled)
-            {
-                Debug.LogWarning($"[QA] Reroll 거부 — available={market.IsMarketAvailable.Value}, mana={manaBefore}/{market.RerollMana.Value}(필요).");
-            }
+            bool rerolled = FindSummonCoordinator().Terminal.TryScan(out SummonFailure failure);
+            WarnIfRejected("Reroll", failure);
 
             return new Dictionary<string, object> { ["rerolled"] = rerolled };
         }
 
-        /// <summary>스캔 잠금 버튼을 눌러 자동 재스캔 잠금을 토글한다.</summary>
+        /// <summary>자동 재스캔 잠금을 토글한다(스캔 잠금 버튼과 같은 터미널 행동).</summary>
         public static object ToggleScanLock()
         {
-            SummonCoordinator market = SummonCoordinator.Instance;
-            if (market == null)
-            {
-                throw new InvalidOperationException("SummonCoordinator 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
-            }
-            SummonTerminalView ui = FindMarketUi();
+            ISummonTerminal terminal = FindSummonCoordinator().Terminal;
+            terminal.TryToggleScanLock(out SummonFailure failure);
+            WarnIfRejected("ToggleScanLock", failure);
 
-            bool before = market.IsScanLocked.Value;
-            ui.OnClickScanLock();
-            bool after = market.IsScanLocked.Value;
-
-            // 토글은 정비 페이즈(상점 가용)에서만 동작한다. 상태가 그대로면 거부된 것이므로 단서를 남긴다.
-            if (after == before)
-            {
-                Debug.LogWarning($"[QA] ToggleScanLock 무효 — available={market.IsMarketAvailable.Value}(정비 페이즈 외 거부).");
-            }
-
-            return new Dictionary<string, object> { ["scanLocked"] = after };
+            return new Dictionary<string, object> { ["scanLocked"] = terminal.IsScanLocked };
         }
 
-        /// <summary>배치 상한 증가(레벨업) 버튼을 눌러 배치 가능 수를 1 늘린다.</summary>
+        /// <summary>마나를 내고 배치 가능 수를 늘린다(배치 상한 증가 버튼과 같은 터미널 행동).</summary>
         public static object IncreasePlacementLimit()
         {
-            SummonCoordinator market = SummonCoordinator.Instance;
-            if (market == null)
-            {
-                throw new InvalidOperationException("SummonCoordinator 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
-            }
-            SummonTerminalView ui = FindMarketUi();
+            ISummonTerminal terminal = FindSummonCoordinator().Terminal;
+            bool increased = terminal.TryIncreaseDeploymentLimit(out SummonFailure failure);
+            WarnIfRejected("IncreasePlacementLimit", failure);
 
-            int limitBefore = market.DefenderPlacementLimit.Value;
-            ui.OnClickLevelUp();
-            int limitAfter = market.DefenderPlacementLimit.Value;
-            bool increased = limitAfter > limitBefore;
-
-            if (!increased)
-            {
-                Debug.LogWarning($"[QA] IncreasePlacementLimit 거부 — available={market.IsMarketAvailable.Value}, maxLevel={market.IsMaxLevel()}, mana={market.Mana.Value}/{market.LevelUpMana.Value}(필요).");
-            }
-
-            return new Dictionary<string, object> { ["increased"] = increased, ["placementLimit"] = limitAfter };
+            return new Dictionary<string, object> { ["increased"] = increased, ["placementLimit"] = terminal.DeploymentLimit };
         }
 
         /// <summary>그리드의 소환수를 다른 칸으로 이동한다(빈 칸=이동, 점유 칸=교환/동일 유닛 합성). 원래 드래그 동작.</summary>
@@ -447,11 +401,7 @@ namespace QA.Editor
         public static object SellUnit(int unitInstanceId)
         {
             SummonedUnitRoster summonedUnitRoster = FindSummonedUnitRoster();
-            SummonCoordinator market = SummonCoordinator.Instance;
-            if (market == null)
-            {
-                throw new InvalidOperationException("SummonCoordinator 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
-            }
+            SummonCoordinator summonCoordinator = FindSummonCoordinator();
 
             Defender defender = summonedUnitRoster.Defenders.FirstOrDefault(d => InstanceIdOf(d.gameObject) == unitInstanceId);
             if (defender == null)
@@ -459,12 +409,12 @@ namespace QA.Editor
                 throw new InvalidOperationException($"instanceId {unitInstanceId} 에 해당하는 소환수가 없습니다.");
             }
 
-            // 판매 입력의 종착점은 SummonCoordinator.Sell 이다. 판매존(DefenderSellZone)은 드래그 위치가 화면 rect 안인지의
-            // 히트테스트 게이트라 헤드리스로 재현 불가하므로, 드래그가 도달하는 동일 동작(Sell)을 직접 호출한다.
-            int manaBefore = market.Mana.Value;
-            market.Sell(defender);
-            bool sold = !summonedUnitRoster.Defenders.Contains(defender);
-            int refund = market.Mana.Value - manaBefore;
+            // 환원 영역(RefundDropZone)은 드래그 위치가 화면 rect 안인지의 히트테스트 게이트라 헤드리스로 재현 불가하므로,
+            // 드래그가 도달하는 동일 행동(TryRefund)을 직접 호출한다.
+            int manaBefore = summonCoordinator.Economy.Mana;
+            bool sold = summonCoordinator.Terminal.TryRefund(defender.SpawnId, out SummonFailure failure);
+            WarnIfRejected("SellUnit", failure);
+            int refund = summonCoordinator.Economy.Mana - manaBefore;
 
             return new Dictionary<string, object> { ["sold"] = sold, ["refund"] = refund };
         }
@@ -545,7 +495,7 @@ namespace QA.Editor
         /// <summary>터미널을 원하는 열림 상태로 만든다(현재와 다를 때만 토글 버튼 핸들러 발동).</summary>
         private static object SetTerminalOpen(bool open)
         {
-            SummonTerminalView ui = FindMarketUi();
+            SummonTerminalView ui = FindTerminalView();
 
             // 토글은 정비 페이즈(상점 이용 가능)에서만 동작한다. 현재 상태와 다를 때만 실제 입력 경로(OnClickToggle)를 탄다.
             if (ui.IsOpen != open)
@@ -747,8 +697,27 @@ namespace QA.Editor
             return summonedUnitRoster;
         }
 
+        private static SummonCoordinator FindSummonCoordinator()
+        {
+            SummonCoordinator summonCoordinator = SummonCoordinator.Instance;
+            if (summonCoordinator == null)
+            {
+                throw new InvalidOperationException("SummonCoordinator 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
+            }
+            return summonCoordinator;
+        }
+
+        /// <summary>터미널이 요청을 거절했으면 이유를 남긴다.</summary>
+        private static void WarnIfRejected(string command, SummonFailure failure)
+        {
+            if (failure != SummonFailure.None)
+            {
+                Debug.LogWarning($"[QA] {command} 거부 — {failure}.");
+            }
+        }
+
         /// <summary>씬의 SummonTerminalView 를 찾는다(패널 비종속 입력 핸들러 호출용). 없으면 예외.</summary>
-        private static SummonTerminalView FindMarketUi()
+        private static SummonTerminalView FindTerminalView()
         {
             SummonTerminalView ui = UnityEngine.Object.FindAnyObjectByType<SummonTerminalView>();
             if (ui == null)

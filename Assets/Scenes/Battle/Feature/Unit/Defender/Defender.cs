@@ -17,6 +17,10 @@ namespace Scenes.Battle.Feature.Unit.Defenders
         [SerializeField] private Draggable2D draggable;
         public Placement Placement { get; private set; }
 
+        public int Star => StatSheet.Star;
+
+        public int Reinforcement => StatSheet.Reinforcement;
+
         private readonly List<SynergyAsset> _synergies = new();
 
         /// <summary>런타임에 부여된 시너지 목록. 시너지 시스템이 조회한다.</summary>
@@ -51,6 +55,9 @@ namespace Scenes.Battle.Feature.Unit.Defenders
 
             // 풀로 돌아간 뒤에도 칸의 점유자로 남으면 다음에 놓는 소환수가 이 객체와 교환하려 한다.
             draggable.LeaveDropZone();
+
+            // 다음 소환이 알려지기 전에 이전 소환수의 시너지가 보이지 않게 한다.
+            _synergies.Clear();
             draggable.OnDragStart -= NotifyDragStart;
             draggable.OnDragEnd -= NotifyDragEnd;
             ActionStateController.UnregisterListener(this);
@@ -86,6 +93,24 @@ namespace Scenes.Battle.Feature.Unit.Defenders
         {
             Placement = placement;
             GlobalEventBus.Publish(new OnDefenderPlacementChangedEventDto(this, placement, isSwapPending));
+        }
+
+        /// <summary>빈 대기석에 놓는다. 알림은 NotifyPlacement로 따로 보낸다.</summary>
+        public void PlaceOnBench(ExclusiveDropZone2D bench)
+        {
+            draggable.PlaceIn(bench);
+            Placement = Placement.WaitingArea;
+        }
+
+        public void NotifyPlacement()
+        {
+            GlobalEventBus.Publish(new OnDefenderPlacementChangedEventDto(this, Placement, false));
+        }
+
+        /// <summary>놓인 칸을 알리지 않고 비운다.</summary>
+        public void LeaveBoard()
+        {
+            draggable.LeaveDropZone();
         }
     }
 }

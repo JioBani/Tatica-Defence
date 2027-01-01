@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Ui.Markets;
+using Tatica.Battle.SummonTerminal.Presentation;
 using TMPro;
 using UnityEngine;
 
@@ -63,11 +63,11 @@ namespace Tests.Editor
         private static void InvokeOnIncomeEstimateChange(SummonTerminalView terminalView, int estimate)
         {
             MethodInfo method = typeof(SummonTerminalView).GetMethod(
-                "OnIncomeEstimateChange",
+                "HandleNextRoundIncomeChanged",
                 BindingFlags.Instance | BindingFlags.NonPublic
             );
             Assert.That(method, Is.Not.Null,
-                "SummonTerminalView.OnIncomeEstimateChange 를 찾지 못했다. 메서드명이 변경됐을 수 있다.");
+                "SummonTerminalView.HandleNextRoundIncomeChanged 를 찾지 못했다. 메서드명이 변경됐을 수 있다.");
             method.Invoke(terminalView, new object[] { estimate });
         }
 
