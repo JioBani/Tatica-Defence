@@ -21,7 +21,7 @@ Unity 6000.4.5f1, C# 9 기준이다. 개명 직후에는 직접 관리하는 asm
 |---|---|---|
 | `Assembly-CSharp`가 DOTween, UniTask, NUnit, Newtonsoft.Json 등도 참조 | 순수 규칙에 프레임 대기나 플러그인 호출이 들어와도 컴파일됨 | 순수 어셈블리에서 엔진·패키지·플러그인 참조 제한 |
 | Common의 `ActionStateHookBinder`와 `AttackHitHookBinder`가 전장 유닛 타입을 참조 | Common 전체를 분리하면 전장과 상호 의존 | 전장용 바인더를 Battle.Unity로, 일반 도구만 Shared로 |
-| `SkillFactory`가 `FireArrowAsset`을 판별하고 `FireArrow`가 투사체 생성과 말풍선 표시를 호출 | 스킬 추가가 공통 팩토리 수정으로 이어짐 | 전용 구현과 공통 실행부가 계약만 공유 |
+| `SkillFactory`가 `FireArrowAsset`을 판별하고 `FireArrowCast`가 발사와 말풍선 표시를 연결 | 스킬 추가가 공통 팩토리 수정으로 이어짐 | 전용 구현과 공통 실행부가 계약만 공유 |
 | `WarmongerSynergyStatusEffect`가 실제 유닛 목록과 연출을 사용 | 전용 효과 판정 시험에 씬과 유닛 구현이 필요 | 읽기 전용 전투 값, 적용 요청, 연출을 분리 |
 
 Unity 6.4의 [스크립트 소속](https://docs.unity3d.com/6000.4/Documentation/Manual/assembly-definitions-intro.html), [어셈블리 참조 제약](https://docs.unity3d.com/6000.4/Documentation/Manual/assembly-definitions-referencing.html), [참조 설정](https://docs.unity3d.com/6000.4/Documentation/Manual/class-AssemblyDefinitionImporter.html), [파일 형식](https://docs.unity3d.com/6000.4/Documentation/Manual/assembly-definition-file-format.html)을 기준으로 설계했다. 아래 구성은 실제 Unity 컴파일과 플레이 검증을 거쳐 적용한다.
@@ -121,7 +121,7 @@ Assets/Game/
 
 ### 불화살
 
-현재 [FireArrow](../../../Assets/Scenes/Battle/Feature/Unit/Skills/Scripts/Skills/FireArrow/FireArrow.cs)는 시전 판단, 투사체 생성과 표시를 직접 처리한다. 다음 경계로 다시 작성한다.
+[FireArrowCast](../../../Assets/Game/Skills/불화살/Infrastructure/FireArrowCast.cs)가 발사와 표시를 연결한다. 다음 경계로 다시 작성한다.
 
 1. 전용 SO는 해당 스킬의 Infrastructure에서 불변 설정으로 변환한다. 공용 Content는 전용 타입을 가져오지 않는다.
 2. 스킬은 공개 조회에서 시전자와 목표의 값을 받아 발사 요청을 만든다. Unity 객체를 보관하지 않는다. Application이 진행을 조율하고 Battle.Unity가 실제 투사체와 충돌을 처리한다.

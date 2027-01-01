@@ -7,7 +7,7 @@ using NUnit.Framework;
 using Scenes.Battle.Feature.Synergy;
 using Scenes.Battle.Feature.Synergy.SynergyEffects;
 using Scenes.Battle.Feature.Units;
-using Scenes.Battle.Feature.Units.Attackables;
+using Tatica.Battle.Combat.Infrastructure.Contracts;
 using Tatica.Content.Units;
 using Tatica.Tests.Editor.Battle.Units;
 using UnityEngine;
@@ -155,6 +155,37 @@ namespace Tests.Editor
             Assert.That(_victimUnit.StatSheet.MoveSpeed.CurrentValue, Is.EqualTo(BaseMoveSpeed));
         }
 
+        /// <summary>만료 전에 풀로 돌아간 대상을 계속 추적하면, 다시 꺼낸 유닛을 때려도 둔화가 붙지 않는다.</summary>
+        [Test]
+        public void OnAttackHit_VictimRespawned_AppliesSlowAgain()
+        {
+            _activation.Recalculate(2);
+            var effect = CreateAndApplyEffect();
+            effect.OnAttackHit(new AttackContext(0, null, _victim));
+            ReturnVictimToPool();
+            Assert.That(_victimUnit.StatSheet.MoveSpeed.CurrentValue, Is.EqualTo(BaseMoveSpeed), "반환할 때 걷힌다.");
+            _victimUnit.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MoveSpeed, BaseMoveSpeed)));
+
+            effect.OnAttackHit(new AttackContext(0, null, _victim));
+
+            Assert.That(_victimUnit.StatSheet.MoveSpeed.CurrentValue,
+                Is.EqualTo(BaseMoveSpeed * (1f - Tier1SlowPercent)).Within(0.01f));
+        }
+
+        [Test]
+        public void OnSynergyTierChanged_VictimRespawned_DoesNotRestoreOldSlow()
+        {
+            _activation.Recalculate(2);
+            var effect = CreateAndApplyEffect();
+            effect.OnAttackHit(new AttackContext(0, null, _victim));
+            ReturnVictimToPool();
+            _victimUnit.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MoveSpeed, BaseMoveSpeed)));
+
+            _activation.Recalculate(4);
+
+            Assert.That(_victimUnit.StatSheet.MoveSpeed.CurrentValue, Is.EqualTo(BaseMoveSpeed));
+        }
+
         // ── 티어 변경 후 새 적중 시 새 수치 적용 ──
 
         [Test]
@@ -207,6 +238,13 @@ namespace Tests.Editor
             var context = new SynergyStatusEffectContext(_activation, _definition, _attackerUnit);
             effect.OnApply(context);
             return effect;
+        }
+
+        /// <summary>편집 모드에서는 OnDisable이 불리지 않으므로 풀 반환 때의 호출을 직접 재현한다.</summary>
+        private void ReturnVictimToPool()
+        {
+            typeof(StatusEffectController).GetMethod("OnDisable", BindingFlags.NonPublic | BindingFlags.Instance)
+                .Invoke(_victimStatusEffectController, null);
         }
 
         /// <summary>테스트용 Unit stub. Awake 호출 없이 StatSheet만 사용한다.</summary>

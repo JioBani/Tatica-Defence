@@ -7,7 +7,7 @@ using System.Collections.Generic;
 using Common.Data.StatusEffects;
 using Common.Data.Synergies;
 using Scenes.Battle.Feature.Units;
-using Scenes.Battle.Feature.Units.Attackables;
+using Tatica.Battle.Combat.Infrastructure.Contracts;
 using Tatica.Battle.Effects.Infrastructure;
 using UnitType = Scenes.Battle.Feature.Units.Unit;
 
@@ -42,7 +42,7 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
             foreach (var frostEffect in _activeFrostEffects.Values)
             {
                 // 끝난 둔화는 목록에 남아 있어도 다시 적용하지 않는다. 적용하면 걷을 시점이 없다.
-                if (!frostEffect.IsExpired)
+                if (IsActive(frostEffect))
                 {
                     frostEffect.UpdateSlowPercent(_slowPercent);
                 }
@@ -66,7 +66,7 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
             var victim = context.Victim;
             var victimUnit = victim.Unit;
 
-            if (_activeFrostEffects.TryGetValue(victimUnit, out var existing) && !existing.IsExpired)
+            if (_activeFrostEffects.TryGetValue(victimUnit, out var existing) && IsActive(existing))
             {
                 existing.Refresh(_slowDuration);
                 return;
@@ -91,11 +91,19 @@ namespace Scenes.Battle.Feature.Synergy.SynergyEffects
             foreach (var kvp in _activeFrostEffects)
             {
                 var frostEffect = kvp.Value;
-                if (frostEffect.IsExpired) continue;
-                frostEffect.Controller?.RemoveImmediate(frostEffect);
+                if (IsActive(frostEffect))
+                {
+                    frostEffect.Controller.RemoveImmediate(frostEffect);
+                }
             }
 
             _activeFrostEffects.Clear();
+        }
+
+        /// <summary>대상이 풀로 돌아가면 만료 전에도 걷히므로 적용 중인 컨트롤러가 있는지 함께 본다.</summary>
+        private static bool IsActive(FreljordFrostEffect frostEffect)
+        {
+            return !frostEffect.IsExpired && frostEffect.Controller != null;
         }
     }
 }

@@ -37,17 +37,23 @@ namespace Common.Scripts.StatusEffect
 
         /// <summary>
         /// SE를 즉시 제거한다. OnRemove 호출 후 HookProvider에 알림한다.
+        /// 지금 이 유닛에 걸려 있는 SE만 제거한다. 이미 제거된 SE의 OnRemove를 두 번 부르지 않는다.
         /// </summary>
         public void RemoveImmediate(StatusEffect statusEffect)
         {
-            statusEffect.OnRemove();
+            if (statusEffect.Controller == this)
+            {
+                statusEffect.OnRemove();
 
-            foreach (var hookProvider in _hookProviders)
-                hookProvider.OnStatusEffectRemoved(statusEffect);
+                foreach (var hookProvider in _hookProviders)
+                {
+                    hookProvider.OnStatusEffectRemoved(statusEffect);
+                }
 
-            _statusEffects.Remove(statusEffect);
-            debugActiveEffects.Remove(statusEffect.GetType().Name);
-            statusEffect.Controller = null;
+                _statusEffects.Remove(statusEffect);
+                debugActiveEffects.Remove(statusEffect.GetType().Name);
+                statusEffect.Controller = null;
+            }
         }
 
         /// <summary>HookProvider를 등록한다. 바인더 컴포넌트에서 호출한다.</summary>
@@ -89,14 +95,18 @@ namespace Common.Scripts.StatusEffect
             }
         }
 
-        private void OnDestroy()
+        /// <summary>풀로 돌아간 유닛의 SE가 다음에 꺼낸 유닛에 남지 않게 모두 걷는다.</summary>
+        private void OnDisable()
         {
             foreach (var statusEffect in _statusEffects)
             {
-                statusEffect.OnRemove();
-                statusEffect.Controller = null;
+                RemoveImmediate(statusEffect);
             }
+        }
 
+        private void OnDestroy()
+        {
+            // SE는 먼저 불리는 OnDisable이 모두 걷는다.
             foreach (var hookProvider in _hookProviders)
                 hookProvider.Dispose();
         }

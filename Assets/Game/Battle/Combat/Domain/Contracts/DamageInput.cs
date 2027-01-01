@@ -17,6 +17,12 @@ namespace Tatica.Battle.Combat.Domain.Contracts
             DamageDealtIncrease = damageDealtIncrease;
         }
 
+        /// <summary>공격 측 수치는 그대로 두고 피격자의 방어만 바꾼 입력을 만든다.</summary>
+        public DamageInput WithDefense(float defense)
+        {
+            return new DamageInput(BaseDamage, CriticalChance, CriticalDamageMultiplier, defense, DamageDealtIncrease);
+        }
+
         /// <summary>일반 공격은 공격력, 스킬은 스킬이 계산한 기초 피해다.</summary>
         public float BaseDamage { get; }
 

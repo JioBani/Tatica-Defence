@@ -30,7 +30,7 @@ namespace Tatica.Tests.Editor.Battle.Combat
         [TestCase(1f, 84f)]
         public void ResolveDamage_Attack_IsCriticalOnlyBelowChance(float roll, float expected)
         {
-            DamageInput input = DamageInputReader.ReadAttack(_attacker, _victim);
+            DamageInput input = ReadAttack();
 
             Assert.That(CombatResolver.ResolveDamage(input, roll), Is.EqualTo(expected));
         }
@@ -41,7 +41,7 @@ namespace Tatica.Tests.Editor.Battle.Combat
             _attacker = CreateSheet(
                 attack: 100f, criticalChance: 0f, criticalMultiplier: 1.5f, defense: 0.5f, increase: 0.2f);
 
-            float damage = CombatResolver.ResolveDamage(DamageInputReader.ReadAttack(_attacker, _victim), 0f);
+            float damage = CombatResolver.ResolveDamage(ReadAttack(), 0f);
 
             Assert.That(damage, Is.EqualTo(84f));
         }
@@ -49,10 +49,15 @@ namespace Tatica.Tests.Editor.Battle.Combat
         [Test]
         public void ResolveDamage_Skill_UsesSkillBaseDamageInsteadOfAttackPower()
         {
-            DamageInput input = DamageInputReader.ReadSkill(_attacker, _victim, baseDamage: 200f);
+            DamageInput input = DamageInputReader.Read(_attacker, _victim, baseDamage: 200f);
 
             Assert.That(CombatResolver.ResolveDamage(input, 0f), Is.EqualTo(252f));
             Assert.That(CombatResolver.ResolveDamage(input, 1f), Is.EqualTo(168f));
+        }
+
+        private DamageInput ReadAttack()
+        {
+            return DamageInputReader.Read(_attacker, _victim, _attacker.Attack.CurrentValue);
         }
 
         private static UnitStatSheet CreateSheet(

@@ -44,8 +44,9 @@ namespace Scenes.Battle.Feature.Unit.Defenders
             ActionStateController.RegisterListener(this);
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
+            base.OnDisable();
             draggable.OnDragStart -= NotifyDragStart;
             draggable.OnDragEnd -= NotifyDragEnd;
             ActionStateController.UnregisterListener(this);

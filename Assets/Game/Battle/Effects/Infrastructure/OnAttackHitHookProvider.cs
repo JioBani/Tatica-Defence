@@ -1,17 +1,16 @@
 using Common.Scripts.StatusEffect.HookProvider;
-using Scenes.Battle.Feature.Units.Attackables;
-using Scenes.Battle.Feature.Units.Attackers;
+using Tatica.Battle.Combat.Infrastructure.Contracts;
 
 namespace Tatica.Battle.Effects.Infrastructure
 {
     /// <summary>
-    /// Attacker의 공격 적중 이벤트를 IOnAttackHitHook SE들에게 전달하는 Provider.
+    /// AttackSource의 공격 적중 이벤트를 IOnAttackHitHook SE들에게 전달하는 Provider.
     /// </summary>
     public class OnAttackHitHookProvider : StatusEffectHookProvider<IOnAttackHitHook>
     {
-        private readonly Attacker _attacker;
+        private readonly AttackSource _attacker;
 
-        public OnAttackHitHookProvider(Attacker attacker)
+        public OnAttackHitHookProvider(AttackSource attacker)
         {
             _attacker = attacker;
             _attacker.OnAttackHitEvent += HandleAttackHit;

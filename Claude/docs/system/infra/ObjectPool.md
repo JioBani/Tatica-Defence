@@ -45,7 +45,7 @@
 ### 3.2 의존 관계
 
 - **밖으로 의존**: `SceneSingleton<T>` (`Assets/Common/Scripts/SceneSingleton/SceneSingleton.cs`) — 전역 단일 접근점, UnityEngine
-- **밖에서 의존**: 투사체(`Projectile`/`ProjectileGenerator`, `Assets/Scenes/Battle/Feature/Projectiles/Scripts/`), 침략자(`Aggressor`/`WaveSpawner`, `Assets/Scenes/Battle/Feature/...`), 소환수(`UnitGenerator`, `Assets/Scenes/Battle/Feature/Unit/Unit/`), 라운드 정리(`NextWaveView`), 말풍선(`BubbleMessage`/`BubbleMessageSpawner`, `Assets/Common/Scripts/BubbleMessage/`)
+- **밖에서 의존**: 투사체(`Projectile`/`ProjectileGenerator`, `Assets/Game/Battle/Combat/Infrastructure/`), 침략자(`Aggressor`/`WaveSpawner`, `Assets/Scenes/Battle/Feature/...`), 소환수(`UnitGenerator`, `Assets/Scenes/Battle/Feature/Unit/Unit/`), 라운드 정리(`NextWaveView`), 말풍선(`BubbleMessage`/`BubbleMessageSpawner`, `Assets/Common/Scripts/BubbleMessage/`)
 
 ## 4. +α — 코드만 봐선 모르는 것
 

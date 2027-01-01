@@ -1,7 +1,7 @@
 ﻿using Common.Scripts.SafeIterationList;
 using Common.Scripts.StateBase;
 using Scenes.Battle.Feature.Rounds;
-using Scenes.Battle.Feature.Units.Attackers;
+using Tatica.Battle.Combat.Infrastructure.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using Tatica.Battle.Units.Application;
 using Tatica.Battle.Units.Application.Contracts;
@@ -21,7 +21,7 @@ namespace Scenes.Battle.Feature.Units.ActionStates
         [SerializeField] private UnitActionState showState; // 인스펙터 노출용
 
         [SerializeField] private Unit self;
-        [SerializeField] private Attacker attacker;
+        [SerializeField] private AttackSource attacker;
         [SerializeField] private bool canMove;
 
         private readonly SafeIterationList<IStateListener<UnitActionState>> _listeners = new();

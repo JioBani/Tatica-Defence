@@ -2,8 +2,9 @@ using Common.Data.Summoners.SummonerLoadOuts;
 using Common.Data.Units.UnitLoadOuts;
 using Common.Scripts.ObjectPool;
 using Common.Scripts.Timers;
-using Scenes.Battle.Feature.Unit.Castables;
-using Scenes.Battle.Feature.Unit.Skills;
+using Tatica.Battle.Bootstrap;
+using Tatica.Battle.Skills.Infrastructure;
+using Tatica.Battle.Units.Domain.Contracts;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Units
@@ -23,6 +24,8 @@ namespace Scenes.Battle.Feature.Units
         [SerializeField] private TimerScheduler timerScheduler;
         [SerializeField] private SkillFactory skillFactory;
 
+        private long _lastSpawnNumber;
+
         private Unit Generate(UnitLoadoutAsset data, GameObject prefab, int star = 1)
         {
             GameObject newUnit = objectPooler.Spawn(
@@ -38,7 +41,8 @@ namespace Scenes.Battle.Feature.Units
                 skillCaster.SetDependencies(timerScheduler, skillFactory);
             }
 
-            unitComponent.SetSpawn(data, star);
+            _lastSpawnNumber++;
+            unitComponent.SetSpawn(new UnitSpawnId(_lastSpawnNumber), data, star);
 
             return unitComponent;
         }

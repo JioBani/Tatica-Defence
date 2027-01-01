@@ -1,5 +1,5 @@
 using Common.Scripts.StatusEffect;
-using Scenes.Battle.Feature.Units.Attackers;
+using Tatica.Battle.Combat.Infrastructure.Contracts;
 using UnityEngine;
 
 namespace Tatica.Battle.Effects.Infrastructure
@@ -11,7 +11,7 @@ namespace Tatica.Battle.Effects.Infrastructure
     public class AttackHitHookBinder : MonoBehaviour
     {
         [SerializeField] private StatusEffectController statusEffectController;
-        [SerializeField] private Attacker attacker;
+        [SerializeField] private AttackSource attacker;
 
         private void Awake()
         {

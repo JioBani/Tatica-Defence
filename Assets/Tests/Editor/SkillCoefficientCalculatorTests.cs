@@ -1,6 +1,6 @@
 using Common.Data.Skills;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Units.Damage;
+using Tatica.Battle.Skills.Infrastructure.Contracts;
 using Tatica.Battle.Units.Application;
 using Tatica.Content.Units;
 using Tatica.Tests.Editor.Battle.Units;

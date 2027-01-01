@@ -7,10 +7,10 @@ using Common.Scripts.GlobalEventBus;
 using Common.Scripts.StatusEffect;
 using Scenes.Battle.Feature.Events.RoundEvents;
 using Scenes.Battle.Feature.Units.ActionStates;
-using Scenes.Battle.Feature.Units.Attackers;
 using Scenes.Battle.Feature.Units.HealthBars;
 using Scenes.Battle.Feature.WaitingAreas;
 using Tatica.Battle.Units.Application;
+using Tatica.Battle.Units.Application.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
 using UnityEngine;
 
@@ -41,8 +41,14 @@ namespace Scenes.Battle.Feature.Units
         public Fraction fraction;
         public readonly UnitStatSheet StatSheet = new();
 
+        /// <summary>다른 기능이 능력치와 체력을 읽는 창구.</summary>
+        public IUnitStats Stats => StatSheet;
+
+        /// <summary>이번에 꺼낸 유닛을 구분하는 번호. 풀로 돌아가면 None이 된다. 다운된 채 전장에 남으면 유지한다.</summary>
+        public UnitSpawnId SpawnId { get; private set; }
+
         public Action<Unit> OnSpawnEvent;
-        
+
         protected virtual void Awake()
         {
             Draggable = GetComponent<Draggable2D>();
@@ -52,6 +58,17 @@ namespace Scenes.Battle.Feature.Units
             StatSheet.Health.OnChange += OnHealthRateChanged;
 
             StatSheet.OnGradeChanged += OnGradeChanged;
+        }
+
+        protected virtual void OnDisable()
+        {
+            SpawnId = UnitSpawnId.None;
+        }
+
+        /// <summary>방어까지 계산을 마친 피해만큼 체력을 깎는다.</summary>
+        public void TakeDamage(float amount)
+        {
+            StatSheet.TakeDamage(amount);
         }
 
         private void OnHealthRateChanged(float _)
@@ -90,10 +107,12 @@ namespace Scenes.Battle.Feature.Units
         /// UnitGenerator에 의해 소환되었을 때 호출된다.
         /// 성급/스탯/상태를 초기 세팅한다.
         /// </summary>
+        /// <param name="spawnId">이번 스폰의 번호. 스폰마다 달라야 이전 유닛을 노린 공격을 구분한다.</param>
         /// <param name="unitLoadout">유닛 설정 데이터.</param>
         /// <param name="star">초기 성급. 마켓 등장 시 결정된다.</param>
-        public void SetSpawn(UnitLoadoutAsset unitLoadout, int star = 1)
+        public void SetSpawn(UnitSpawnId spawnId, UnitLoadoutAsset unitLoadout, int star = 1)
         {
+            SpawnId = spawnId;
             Loadout = unitLoadout;
             StatSheet.Initialize(unitLoadout.Stats.CreateTable(), star);
             healthBar.SetStarGrade(StatSheet.Star);

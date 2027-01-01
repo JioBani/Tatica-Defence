@@ -34,13 +34,27 @@ namespace Tatica.Tests.Editor
         // 연결하는 유닛·공격·능력치 타입이 이관될 때까지 기본 어셈블리에 둔다. 새 파일이 함께 허용되지 않도록 파일마다 적는다.
         private static readonly string[] DefaultAssemblyFiles =
         {
+            "Assets/Game/Battle/Bootstrap/SkillFactory.cs",
+            "Assets/Game/Battle/Combat/Infrastructure/Attacker.cs",
             "Assets/Game/Battle/Combat/Infrastructure/DamageInputReader.cs",
+            "Assets/Game/Battle/Combat/Infrastructure/Projectile.cs",
+            "Assets/Game/Battle/Combat/Infrastructure/ProjectileGenerator.cs",
+            "Assets/Game/Battle/Combat/Infrastructure/Contracts/AttackContext.cs",
+            "Assets/Game/Battle/Combat/Infrastructure/Contracts/AttackSource.cs",
+            "Assets/Game/Battle/Combat/Infrastructure/Contracts/AttackStrike.cs",
+            "Assets/Game/Battle/Combat/Infrastructure/Contracts/Victim.cs",
             "Assets/Game/Battle/Effects/Infrastructure/ActionStateHookBinder.cs",
             "Assets/Game/Battle/Effects/Infrastructure/AttackHitHookBinder.cs",
             "Assets/Game/Battle/Effects/Infrastructure/IOnActionStateChangedHook.cs",
             "Assets/Game/Battle/Effects/Infrastructure/IOnAttackHitHook.cs",
             "Assets/Game/Battle/Effects/Infrastructure/OnActionStateChangedHookProvider.cs",
             "Assets/Game/Battle/Effects/Infrastructure/OnAttackHitHookProvider.cs",
+            "Assets/Game/Battle/Skills/Infrastructure/SkillCaster.cs",
+            "Assets/Game/Battle/Skills/Infrastructure/Contracts/ISkillFactory.cs",
+            "Assets/Game/Battle/Skills/Infrastructure/Contracts/SkillCoefficientCalculator.cs",
+            "Assets/Game/Battle/Units/Infrastructure/Mover.cs",
+            "Assets/Game/Skills/불화살/Infrastructure/FireArrowCast.cs",
+            "Assets/Game/Skills/불화살/Infrastructure/FireArrowExecutor.cs",
         };
 
         private static readonly string[] TestFrameworkAssemblies = { "UnityEngine.TestRunner", "UnityEditor.TestRunner" };

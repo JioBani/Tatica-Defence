@@ -12136,6 +12136,8 @@ MonoBehaviour:
   _dontDestroyOnLoad: 0
   projectilePrefab: {fileID: 8359980960431677335, guid: 1c50d45ad70b7e4439dc30b21997a4f6, type: 3}
   projectileParent: {fileID: 2002476533}
+  objectPooler: {fileID: 379441943}
+  roundCoordinator: {fileID: 502835344}
 --- !u!114 &1260296441 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8101773103967495397, guid: 6694a12b3cb83514aa9fb67429a2e5a6, type: 3}

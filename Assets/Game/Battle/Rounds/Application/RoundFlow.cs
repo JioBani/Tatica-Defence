@@ -37,6 +37,10 @@ namespace Tatica.Battle.Rounds.Application
 
         public int AttemptNumber => _progress.AttemptNumber;
 
+        public BattleAttempt CurrentBattle => CurrentPhase == RoundPhase.Combat
+            ? new BattleAttempt(RoundNumber, AttemptNumber)
+            : BattleAttempt.None;
+
         public int ExtraOrdinal => _progress.ExtraOrdinal;
 
         public int RemainingFailureCount => _progress.RemainingFailureCount;

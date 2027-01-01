@@ -1,5 +1,5 @@
 using Common.Scripts.StatusEffect.HookProvider;
-using Scenes.Battle.Feature.Units.Attackables;
+using Tatica.Battle.Combat.Infrastructure.Contracts;
 
 namespace Tatica.Battle.Effects.Infrastructure
 {

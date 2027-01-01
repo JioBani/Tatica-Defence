@@ -49,6 +49,9 @@ namespace Scenes.Battle.Feature.Rounds
         /// <summary>현재 회차에서 1부터 세는 시도. 재도전할 때만 오른다.</summary>
         public int AttemptNumber => Flow.AttemptNumber;
 
+        /// <summary>진행 중인 전투. 전투 단계가 아니면 None이다.</summary>
+        public BattleAttempt CurrentBattle => Flow.CurrentBattle;
+
         public IRoundValue<int> RoundFailCount => Flow.FailureCount;
 
         /// <summary>엑스트라 구간에 진입했는지 여부. 엑스트라 전용 UI('클리어 확정 후 퇴장' 버튼 등)의 노출 제어에 구독된다.</summary>

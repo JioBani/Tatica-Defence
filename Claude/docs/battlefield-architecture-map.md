@@ -37,57 +37,48 @@
 | 클래스 | 역할 | 경로 |
 |--------|------|------|
 | DamageCalculator | 기획서 기반 데미지 공식 실행 | Assets/Game/Battle/Combat/Domain/DamageCalculator.cs |
-| SkillCoefficientCalculator | 스킬 계수와 스탯으로부터 최종 계수값 계산 | Unit/Damage/SkillCoefficientCalculator.cs |
-| DamageType | 데미지 종류 enum (Physical/Magical) | Common/Data/Damage/DamageType.cs |
+| SkillCoefficientCalculator | 스킬 계수와 스탯으로부터 최종 계수값 계산 | Assets/Game/Battle/Skills/Infrastructure/Contracts/SkillCoefficientCalculator.cs |
 
 ### 1.4 공격 시스템
 
-공격은 캐스팅 시스템(Castable/Executable)을 통해 처리된다.
-공격 적중 시 `Victim.Hit` → `Attacker.NotifyAttackHit` → `OnAttackHitHookProvider` → SE 훅 순으로 이벤트가 전파된다. 적중·행동 상태의 바인더, 공급자와 훅 인터페이스는 `Assets/Game/Battle/Effects/Infrastructure/`에 있다.
+[공격과 타겟팅](system/공격과타겟팅.md)에서 일반 공격과 불화살이 공유하는 발사·피해 경로를 확인한다. 발사 당시의 공격자가 유효할 때만 적중 훅을 전달한다.
 
 | 클래스 | 역할 | 경로 |
 |--------|------|------|
-| Attacker | 대상 감지 및 공격 실행. DynamicRepeater로 공격 루프 관리. OnAttackHitEvent로 적중 이벤트 발행 | Unit/Attacker/Attacker.cs |
-| Victim | 피해를 받는 대상 컴포넌트. Hit 시 Attacker에 적중 알림 | Unit/Attacker/Victim.cs |
-| Castable | 캐스트 가능한 능력의 추상 기본 클래스 | Unit/Casting/Castable/Castable.cs |
-| AttackCast | 일반 공격을 Castable로 래핑. 발사체 생성 및 Executor 연결 | Unit/Casting/Castable/AttackCast.cs |
-| Executable | 캐스트 결과로 실행되는 액션의 추상 기본 클래스 | Unit/Casting/Executable/Executable.cs |
-| RangeAttackExecutor | 원거리 공격 실행. 데미지 계산 후 Victim.Hit 호출 | Unit/Casting/Executable/RangeAttackExecutor.cs |
-| SkillCaster | [스폰별 스킬과 쿨다운](refactoring/battle-lifetime.md#생성과-재사용)을 관리하고 시전을 실행한다. | Unit/Casting/Caster/SkillCaster.cs |
+| Attacker | 대상 감지 및 공격 실행. DynamicRepeater로 공격 루프 관리. OnAttackHitEvent로 적중 이벤트 발행 | Assets/Game/Battle/Combat/Infrastructure/Attacker.cs |
+| Victim | 피해를 받는 대상 컴포넌트. Hit 시 Attacker에 적중 알림 | Assets/Game/Battle/Combat/Infrastructure/Contracts/Victim.cs |
+| AttackStrike | 발사자 유무에 따라 피해 입력 선택과 적중 처리 | Assets/Game/Battle/Combat/Infrastructure/Contracts/AttackStrike.cs |
+| ProjectileFlight | 대상과 전투 시도, 도달과 만료 판정 | Assets/Game/Battle/Combat/Application/ProjectileFlight.cs |
 
 ### 1.6 스킬 시스템
 
 | 클래스 | 역할 | 경로 |
-|--------|------|------|
-| SkillFactory | SkillAsset 타입에 따라 SkillCast 인스턴스 생성 | Unit/Skills/Scripts/SkillFactory.cs |
-| SkillCast | 스킬 캐스트의 추상 기본 클래스 (Castable 상속) | Unit/Skills/Scripts/Skills/SkillCast.cs |
-| SkillCreateContext | 스킬 생성에 필요한 DTO | Unit/Skills/Scripts/SkillCreateContext.cs |
-| InitializeContext | 스킬 초기화 시 전달 정보 | Unit/Skills/Scripts/Contexts/InitializeContext.cs |
-| CanExecuteContext | 스킬 실행 가능 여부 판정 시 전달 정보 | Unit/Skills/Scripts/Contexts/CanExecuteContext.cs |
-| ExecuteContext | 스킬 실행 시 전달 정보 | Unit/Skills/Scripts/Contexts/ExecuteContext.cs |
-| FireArrow | 화살 발사 스킬 구현 (SkillCast 상속) | Unit/Skills/Scripts/Skills/FireArrow/FireArrow.cs |
-| FireArrowExecutor | 화살 발사 스킬의 실행 로직 (Executable 상속) | Unit/Skills/Scripts/Skills/FireArrow/FireArrowExecutor.cs |
+|---|---|---|
+| SkillCaster | 스폰별 스킬과 대기 시간 | Assets/Game/Battle/Skills/Infrastructure/SkillCaster.cs |
+| SkillFactory | 구체 스킬 조립 | Assets/Game/Battle/Bootstrap/SkillFactory.cs |
+| SkillCast, SkillExecution | 시전과 발사 건별 적중·취소 | Assets/Game/Battle/Skills/Application/Contracts/ |
+| FireArrowCast, FireArrowExecutor | 불화살 전용 동작 | Assets/Game/Skills/불화살/Infrastructure/ |
 
 ### 1.7 행동 상태
 
 | 클래스 | 역할 | 경로 |
 |--------|------|------|
 | UnitActionState | 유닛 행동 상태 enum (Idle/Move/Attack/Downed/Freeze/Waiting) | Assets/Game/Battle/Units/Domain/Contracts/UnitActionState.cs |
-| ActionStateController | 유닛 행동 상태 전환 관리 (StateBase 패턴) | Unit/ActionState/ActionStateController.cs |
+| ActionStateController | 유닛 행동과 Unity 리스너 연결 | Unit/ActionState/ActionStateController.cs |
 | UnitActionProgress | 행동 상태 전환 판정 로직 (순수 C# 클래스) | Assets/Game/Battle/Units/Domain/UnitActionProgress.cs |
 
 ### 1.8 이동
 
 | 클래스 | 역할 | 경로 |
 |--------|------|------|
-| Mover | 유닛의 이동 로직 및 Rigidbody2D 속도 제어 | Unit/Mover/Mover.cs |
+| Mover | 유닛의 이동 로직 및 Rigidbody2D 속도 제어 | Assets/Game/Battle/Units/Infrastructure/Mover.cs |
 
 ### 1.9 발사체
 
 | 클래스 | 역할 | 경로 |
 |--------|------|------|
-| Projectile | 목표를 추적하며 충돌 판정 후 풀에 반환 | Projectiles/Scripts/Projectile.cs |
-| ProjectileGenerator | ObjectPooler를 통해 발사체 인스턴스를 생성하는 싱글톤 | Projectiles/Scripts/ProjectileGenerator.cs |
+| Projectile | 목표를 추적하며 충돌 판정 후 풀에 반환 | Assets/Game/Battle/Combat/Infrastructure/Projectile.cs |
+| ProjectileGenerator | ObjectPooler를 통해 발사체 인스턴스를 생성하는 싱글톤 | Assets/Game/Battle/Combat/Infrastructure/ProjectileGenerator.cs |
 
 ### 1.10 체력바
 

@@ -10,22 +10,13 @@ namespace Scenes.Battle.Feature.Aggressors
 {
     public class Aggressor : MonoBehaviour, IStateListener<UnitActionState>
     {
-        private Rigidbody2D _rigidbody2d;
-
         [SerializeField] private Poolable poolable;
         [SerializeField] private ActionStateController actionStateController;
 
         private void Awake()
         {
-            _rigidbody2d = GetComponent<Rigidbody2D>();
-
             // IStateListener 등록
             actionStateController.RegisterListener(this);
-        }
-
-        private void OnDisable()
-        {
-            _rigidbody2d.linearVelocity = Vector2.zero;
         }
 
         // IStateListener 명시적 구현

@@ -6,7 +6,7 @@ using NUnit.Framework;
 using Scenes.Battle.Feature.Synergy;
 using Scenes.Battle.Feature.Synergy.SynergyEffects;
 using Scenes.Battle.Feature.Units;
-using Scenes.Battle.Feature.Units.Attackables;
+using Tatica.Battle.Combat.Infrastructure.Contracts;
 using Tatica.Content.Units;
 using Tatica.Tests.Editor.Battle.Units;
 using UnityEngine;

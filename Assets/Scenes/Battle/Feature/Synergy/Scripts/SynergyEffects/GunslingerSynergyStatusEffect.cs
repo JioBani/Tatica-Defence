@@ -5,7 +5,7 @@
 using Common.Data.StatusEffects;
 using Common.Data.Synergies;
 using Common.Scripts.BubbleMessage;
-using Scenes.Battle.Feature.Units.Attackables;
+using Tatica.Battle.Combat.Infrastructure.Contracts;
 using Tatica.Battle.Effects.Infrastructure;
 using Tatica.Battle.Units.Domain.Contracts;
 using Tatica.Content.Units;

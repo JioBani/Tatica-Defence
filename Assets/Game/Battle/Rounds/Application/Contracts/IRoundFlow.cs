@@ -17,6 +17,9 @@ namespace Tatica.Battle.Rounds.Application.Contracts
         /// <summary>현재 회차에서 1부터 세는 시도. 재도전할 때만 오르고 시작 전에는 0이다.</summary>
         int AttemptNumber { get; }
 
+        /// <summary>진행 중인 전투. 전투 단계가 아니면 None이다.</summary>
+        BattleAttempt CurrentBattle { get; }
+
         /// <summary>엑스트라의 0부터 시작하는 순번. 정규 구간이면 -1이다.</summary>
         int ExtraOrdinal { get; }
 

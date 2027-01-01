@@ -67,6 +67,28 @@ namespace Tatica.Tests.Editor.Battle.Rounds
         }
 
         [Test]
+        public void CurrentBattle_RetryAndNextRound_DiffersEachCombat()
+        {
+            Assert.That(_flow.CurrentBattle, Is.EqualTo(BattleAttempt.None));
+            _flow.TryStart(NormalRoundCount, false);
+            Assert.That(_flow.CurrentBattle.IsActive, Is.False, "정비는 전투가 아니다.");
+
+            _flow.RequestReady();
+            _flow.CompleteReady();
+            BattleAttempt first = _flow.CurrentBattle;
+            _flow.LoseCombat();
+            Assert.That(_flow.CurrentBattle.IsActive, Is.False, "승패가 정해지면 전투가 끝난다.");
+            _flow.CompleteDefeat();
+            _flow.RequestReady();
+            _flow.CompleteReady();
+            BattleAttempt retry = _flow.CurrentBattle;
+
+            Assert.That(first, Is.EqualTo(new BattleAttempt(1, 1)));
+            Assert.That(retry, Is.EqualTo(new BattleAttempt(1, 2)));
+            Assert.That(retry, Is.Not.EqualTo(first));
+        }
+
+        [Test]
         public void TryExitWithVictory_RepeatedDuringBattleEnd_PublishesOnce()
         {
             StartExtra();

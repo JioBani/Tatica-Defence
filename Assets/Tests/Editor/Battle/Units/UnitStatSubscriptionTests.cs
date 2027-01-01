@@ -2,10 +2,12 @@ using System;
 using System.Reflection;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Units;
-using Scenes.Battle.Feature.Units.Attackers;
+using Scenes.Battle.Feature.Units.ActionStates;
 using Scenes.Battle.Feature.Units.HealthBars;
+using Tatica.Battle.Combat.Infrastructure;
 using Tatica.Battle.Units.Application.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Battle.Units.Infrastructure;
 using Tatica.Content.Units;
 using UnityEngine;
 
@@ -67,6 +69,23 @@ namespace Tatica.Tests.Editor.Battle.Units
 
             Assert.That(CountListeners(_unit.StatSheet.AttackRange), Is.EqualTo(1));
             Assert.That(CountListeners(_unit.StatSheet.AttackSpeed), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Mover_SpawnedAgainAndReturned_SubscribesOnceThenReleases()
+        {
+            Mover mover = _root.AddComponent<Mover>();
+            SetField(mover, typeof(Mover), "unit", _unit);
+            SetField(mover, typeof(Mover), "actionStateController", _root.AddComponent<ActionStateController>());
+            SetField(mover, typeof(Mover), "_rigidbody2D", _root.AddComponent<Rigidbody2D>());
+            MethodInfo onSpawn = typeof(Mover).GetMethod("OnSpawn", PrivateInstance);
+
+            onSpawn.Invoke(mover, new object[] { _unit });
+            onSpawn.Invoke(mover, new object[] { _unit });
+            Assert.That(CountListeners(_unit.StatSheet.MoveSpeed), Is.EqualTo(1));
+
+            typeof(Mover).GetMethod("OnDisable", PrivateInstance).Invoke(mover, null);
+            Assert.That(CountListeners(_unit.StatSheet.MoveSpeed), Is.Zero);
         }
 
         private SpriteRenderer CreateBarSprite()
