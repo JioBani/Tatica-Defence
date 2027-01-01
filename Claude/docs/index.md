@@ -6,6 +6,8 @@
 
 **새 파일과 이동 경로는 [아키텍처와 폴더 구조](./refactoring/architecture.md#폴더-구조)에서 결정한다.** 현재 파일은 아래 헬퍼 인덱스와 [전장 맵](./battlefield-architecture-map.md), [공통 기반 맵](./common-architecture-map.md)에서 찾는다. 이관 중에는 실제 코드와 에셋으로 연결을 확인한다.
 
+캐릭터의 연결을 확인할 때는 [소환술사별 출전 구성](../../Assets/Game/Summoners)에서 시작한다. [소환수](../../Assets/Game/Summons)와 [침략자](../../Assets/Game/Invaders)는 각 폴더의 `Definition`에서 설정과 표시 자료를 따라간다. [공용 능력치 표](../../Assets/Game/Content/Units/StatTables)와 [전장 구성](../../Assets/Game/Content/Battlefields)은 Content에 있다.
+
 ## 설계와 이관
 
 - [전체 아키텍처 설계 및 리팩토링 계획서](./refactoring/README.md) — 진행 단계, 설계 결정, 용어 이관과 검증 기준

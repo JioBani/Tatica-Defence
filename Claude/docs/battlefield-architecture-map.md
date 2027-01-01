@@ -1,5 +1,7 @@
 # 전장 아키텍처 맵
 
+캐릭터별 자료는 [출전 구성의 참조 경로](refactoring/architecture.md#폴더-구조)를 따른다. 전장에서 사용할 웨이브는 [전장 에셋](../../Assets/Game/Content/Battlefields/Battlefield.asset)에서 확인한다.
+
 [폴더 구조와 소유권](refactoring/architecture.md#폴더-구조) · [라운드와 훅](refactoring/round-and-effect-hooks.md) · [기존 파일 대조](refactoring/folder-preview.html)
 
 현재 동작을 찾을 때 아래 클래스 목록을 사용한다. 새 파일을 배치할 때는 작업 대상이 공통 실행 규칙인지, 특정 캐릭터나 독립 콘텐츠인지 먼저 구분한다.
@@ -90,7 +92,7 @@
 
 | 클래스 | 역할 | 경로 |
 |--------|------|------|
-| UnitAsset | 유닛 식별 정보 (ID, 이름, 비용, 아이콘, 시너지 정의) | Common/Data/Units/UnitDefinitions/UnitAsset.cs |
+| UnitAsset | 유닛 식별 정보 (ID, 이름, 비용, 아이콘). 심상은 소환술사 정의에서 스폰 시 결정한다. | Common/Data/Units/UnitDefinitions/UnitAsset.cs |
 | UnitStatTableAsset | 성급별 능력치 10종의 제작 원본 | Assets/Game/Content/Units/Infrastructure/UnitStatTableAsset.cs |
 | UnitLoadoutAsset | 유닛 완전 설정 번들 (정의 + 스킬 + 스탯 + 성급별 비용) | Common/Data/Units/UnitLoadOuts/UnitLoadoutAsset.cs |
 | SkillAsset | 스킬 정의 ScriptableObject | Assets/Game/Content/Skills/Infrastructure/SkillAsset.cs |

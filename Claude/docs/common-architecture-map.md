@@ -1,5 +1,7 @@
 # 공통 기반 아키텍처 맵
 
+아래의 `Common/Data` 경로는 타입을 찾는 데 쓴다. 소환수와 소환술사별 에셋은 각 소유자 폴더, 공유 데이터는 [Game/Content](../../Assets/Game/Content)에서 찾는다. [캐릭터 연결 예시](refactoring/architecture.md#폴더-구조)를 참고한다.
+
 [폴더 구조와 소유권](refactoring/architecture.md#폴더-구조) · [의존 방향](refactoring/design-principles.md) · [전장 맵](battlefield-architecture-map.md)
 
 기존 `Assets/Common`의 코드를 옮길 때 각 파일이 알고 있는 게임 타입과 실제 변경 권한을 먼저 확인한다.
