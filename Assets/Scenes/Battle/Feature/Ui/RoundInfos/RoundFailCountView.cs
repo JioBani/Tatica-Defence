@@ -8,19 +8,21 @@ namespace Scenes.Battle.Feature.Ui.RoundInfos
     {
         [SerializeField] private TextMeshProUGUI failCountText;
 
+        private RoundCoordinator _roundCoordinator; // 구독한 라운드. 해제도 이 객체에 요청한다.
+
         private void OnEnable()
         {
-            RoundCoordinator.Instance.RoundFailCount.OnChange += OnRoundFailCountChange;
+            _roundCoordinator = RoundCoordinator.Instance;
+            _roundCoordinator.RoundFailCount.OnChange += OnRoundFailCountChange;
+            // 엑스트라에 들어가면 누적 패배가 그대로여도 남은 횟수가 0이 된다.
+            _roundCoordinator.IsExtraRoundActive.OnChange += OnExtraRoundActiveChange;
             UpdateText();
         }
 
         private void OnDisable()
         {
-            // 씬 언로드(재도전 재로드 등) 시 RoundCoordinator가 먼저 파괴될 수 있어 존재를 확인한다.
-            if (RoundCoordinator.Instance != null)
-            {
-                RoundCoordinator.Instance.RoundFailCount.OnChange -= OnRoundFailCountChange;
-            }
+            _roundCoordinator.RoundFailCount.OnChange -= OnRoundFailCountChange;
+            _roundCoordinator.IsExtraRoundActive.OnChange -= OnExtraRoundActiveChange;
         }
 
         private void OnRoundFailCountChange(int _)
@@ -28,9 +30,14 @@ namespace Scenes.Battle.Feature.Ui.RoundInfos
             UpdateText();
         }
 
+        private void OnExtraRoundActiveChange(bool _)
+        {
+            UpdateText();
+        }
+
         private void UpdateText()
         {
-            failCountText.text = $"남은 패배 횟수 : {RoundCoordinator.Instance.RemainingFailCount}";
+            failCountText.text = $"남은 패배 횟수 : {_roundCoordinator.RemainingFailCount}";
         }
     }
 }

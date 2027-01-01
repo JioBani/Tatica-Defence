@@ -38,12 +38,12 @@ namespace Tests.Editor
         [TestCase(0, 0, 3, TestName = "라운드0 보유마나0: 기본 마나만(이자 없음)")]
         [TestCase(0, 10, 4, TestName = "라운드0 보유마나10: 기본 마나3 + 이자1")]
         [TestCase(1, 20, 6, TestName = "라운드1 보유마나20: 기본 마나4 + 이자2")]
-        public void Test_TC101_GetRoundStartIncome_BaseManaAndInterest(int roundIndex, int currentMana, int expectedIncome)
+        public void Test_TC101_GetRoundStartIncome_BaseManaAndInterest(int roundNumber, int currentMana, int expectedIncome)
         {
-            int income = _config.GetRoundStartIncome(roundIndex, currentMana, 0, 0);
+            int income = _config.GetRoundStartIncome(roundNumber, currentMana, 0, 0);
 
             Assert.That(income, Is.EqualTo(expectedIncome),
-                $"라운드={roundIndex}, 보유마나={currentMana} → 기대 수입={expectedIncome} (기본 마나 + 이자)");
+                $"라운드={roundNumber}, 보유마나={currentMana} → 기대 수입={expectedIncome} (기본 마나 + 이자)");
         }
 
         // TC-S1-102: 이자 상한(maxInterest) 초과 시 이자가 상한 단계로 고정된다.
@@ -65,13 +65,13 @@ namespace Tests.Editor
         [Test]
         public void Test_TC103_GetRoundStartIncome_RoundIndexOutOfRange_ClampsToLastBaseMana()
         {
-            const int outOfRangeRoundIndex = 999;
+            const int outOfRangeRoundNumber = 999;
             const int expectedBaseMana = 5; // baseManaPerRound 마지막 값
 
-            int income = _config.GetRoundStartIncome(outOfRangeRoundIndex, 0, 0, 0);
+            int income = _config.GetRoundStartIncome(outOfRangeRoundNumber, 0, 0, 0);
 
             Assert.That(income, Is.EqualTo(expectedBaseMana),
-                "라운드 인덱스가 baseManaPerRound 범위를 초과하면 마지막 기본 마나 값으로 클램프되어야 한다.");
+                "회차가 baseManaPerRound 범위를 초과하면 마지막 기본 마나 값으로 클램프되어야 한다.");
         }
 
         // TC-S1-104: winStreak=0, loseStreak=0 전달 시 보너스가 가산되지 않는다 — 예상치·실지급 공통 경로 확인.
@@ -90,24 +90,24 @@ namespace Tests.Editor
                 "(예상치=실지급 공통 경로: 연승/연패 미포함).");
         }
 
-        // TC-S1-105: 예상치(nextRoundIndex)와 실지급(currentRoundIndex)은 동일 함수로 계산되며 인덱스만 다르다.
+        // TC-S1-105: 예상치(다음 회차)와 실지급(현재 회차)은 동일 함수로 계산되며 회차만 다르다.
         [Test]
         public void Test_TC105_Estimate_AndActualPayment_UseSameFormula_DifferingOnlyInRoundIndex()
         {
-            const int currentRoundIndex = 0;
+            const int currentRoundNumber = 0;
             const int currentMana = 10;
-            // 실지급: roundIndex=0, baseMana=3, 이자=1 → 4
+            // 실지급: roundNumber=0, baseMana=3, 이자=1 → 4
             const int expectedActualPayment = 4;
-            // 예상치: roundIndex=1, baseMana=4, 이자=1 → 5
+            // 예상치: roundNumber=1, baseMana=4, 이자=1 → 5
             const int expectedEstimate = 5;
 
-            int actualPayment = _config.GetRoundStartIncome(currentRoundIndex, currentMana, 0, 0);
-            int estimate = _config.GetRoundStartIncome(currentRoundIndex + 1, currentMana, 0, 0);
+            int actualPayment = _config.GetRoundStartIncome(currentRoundNumber, currentMana, 0, 0);
+            int estimate = _config.GetRoundStartIncome(currentRoundNumber + 1, currentMana, 0, 0);
 
             Assert.That(actualPayment, Is.EqualTo(expectedActualPayment),
-                "현재 회차 실지급은 GetRoundStartIncome(currentIndex, mana, 0, 0)으로 산출한다.");
+                "현재 회차 실지급은 GetRoundStartIncome(현재 회차, mana, 0, 0)으로 산출한다.");
             Assert.That(estimate, Is.EqualTo(expectedEstimate),
-                "다음 회차 예상치는 동일 함수에 roundIndex+1을 넣어 산출한다 — 단일 계산 출처 확인.");
+                "다음 회차 예상치는 동일 함수에 회차+1을 넣어 산출한다 — 단일 계산 출처 확인.");
         }
     }
 }

@@ -18,18 +18,19 @@ namespace Common.Data.Configs
         public int[] winStreakBonusByCount;    // 인덱스 = 연승길이
         public int[] loseStreakBonusByCount;   // 인덱스 = 연패길이
 
-        public int GetBaseMana(int roundIndex)
+        public int GetBaseMana(int roundNumber)
         {
             if (baseManaPerRound == null || baseManaPerRound.Length == 0)
                 return 0;
 
-            int index = Mathf.Clamp(roundIndex, 0, baseManaPerRound.Length - 1);
+            // 표는 1회차를 1번 칸에 둔다. 0번 칸은 쓰지 않는다.
+            int index = Mathf.Clamp(roundNumber,0, baseManaPerRound.Length - 1);
             return baseManaPerRound[index];
         }
 
-        public int GetRoundStartIncome(int roundIndex, int currentMana, int winStreak, int loseStreak)
+        public int GetRoundStartIncome(int roundNumber, int currentMana, int winStreak, int loseStreak)
         {
-            int income = GetBaseMana(roundIndex);
+            int income = GetBaseMana(roundNumber);
 
             // 이자
             int steps = Mathf.Min(currentMana / manaPerInterestStep, maxInterest);

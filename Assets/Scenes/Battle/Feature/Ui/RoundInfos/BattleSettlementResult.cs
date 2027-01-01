@@ -10,7 +10,7 @@ namespace Scenes.Battle.Feature.Ui.RoundInfos
     /// </summary>
     public class BattleSettlementResult
     {
-        /// <summary>총 클리어(도달) 라운드 수(정규+엑스트라).</summary>
+        /// <summary>실제로 이긴 라운드 수(정규+엑스트라). 도달했지만 이기지 못한 회차는 빠진다.</summary>
         public int TotalClearedRounds { get; }
 
         /// <summary>도달 엑스트라 회차(0-기반). 엑스트라 미진행이면 음수.</summary>

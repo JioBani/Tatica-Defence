@@ -6,7 +6,9 @@ using Common.Scripts.SceneTransfer;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using Scenes.Battle.Feature.Events.RoundEvents;
+using Scenes.Battle.Feature.Rounds;
 using Tatica.Battle.Hud.Presentation;
+using Tatica.Battle.Rounds.Domain.Contracts;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -15,16 +17,27 @@ namespace Scenes.Battle.Feature.Ui.RoundInfos
     public class BattleDefeatView : MonoBehaviour
     {
         [SerializeField] GameObject gameOverPanel;
+        [SerializeField] private RoundCoordinator roundCoordinator;
         [SerializeField] private BattleUiQueue uiQueue;
 
         private const float ShowAnimationDuration = 0.5f;
 
         private IDisposable _battleLoseSubscription;
 
+        /// <summary>이번에 켜진 뒤 표시를 요청했는지 나타낸다. 꺼지면 큐도 비워지므로 다시 켤 때 초기화한다.</summary>
+        private bool _isQueued;
+
         private void OnEnable()
         {
             _battleLoseSubscription = GlobalEventBus.Subscribe<OnBattleLoseEventDto>(OnBattleLose);
             gameOverPanel.SetActive(false);
+            _isQueued = false;
+        }
+
+        /// <summary>꺼진 동안 끝났거나 다시 켠 전장의 결과를 표시한다. 함께 켜지는 큐가 준비된 뒤여야 하므로 OnEnable에서 하지 않는다.</summary>
+        private void LateUpdate()
+        {
+            ShowDefeat();
         }
 
         private void OnDisable()
@@ -49,7 +62,17 @@ namespace Scenes.Battle.Feature.Ui.RoundInfos
 
         private void OnBattleLose(OnBattleLoseEventDto _)
         {
-            uiQueue.Enqueue(ShowUntilClearedAsync);
+            ShowDefeat();
+        }
+
+        private void ShowDefeat()
+        {
+            BattleResult result = roundCoordinator.Result;
+            if (!_isQueued && result != null && !result.IsVictory)
+            {
+                _isQueued = true;
+                uiQueue.Enqueue(ShowUntilClearedAsync);
+            }
         }
 
         /// <summary>패널을 표시하고 큐가 비워질 때까지 자리를 지킨다. 버튼은 모두 씬을 떠나므로 다음 표시로 넘어가지 않는다.</summary>

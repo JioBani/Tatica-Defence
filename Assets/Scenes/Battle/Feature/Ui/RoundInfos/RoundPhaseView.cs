@@ -73,7 +73,7 @@ namespace Scenes.Battle.Feature.Ui.RoundInfos
                     break;
 
                 case RoundPhase.End:
-                    int currentRound = roundCoordinator.RoundIndex;
+                    int currentRound = roundCoordinator.RoundNumber;
                     EnqueueShowAndHide($"라운드 {currentRound} 클리어!");
                     break;
 

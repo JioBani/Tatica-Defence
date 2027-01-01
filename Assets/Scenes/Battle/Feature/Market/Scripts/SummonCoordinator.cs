@@ -134,8 +134,8 @@ namespace Scenes.Battle.Feature.Markets
             IsMarketAvailable.Value = true;
             Mana.Value += GetRoundStartIncome();
 
-            // 라운드 인덱스가 다음 회차로 확정된 뒤이므로 예상치를 갱신한다.
-            // 지급액이 0이면 Mana.OnChange가 울리지 않아 인덱스 전환이 반영되지 않으므로 여기서 명시적으로 재계산한다.
+            // 회차가 확정된 뒤이므로 예상치를 갱신한다.
+            // 지급액이 0이면 Mana.OnChange가 울리지 않아 회차 전환이 반영되지 않으므로 여기서 명시적으로 재계산한다.
             RecalculateNextRoundIncomeEstimate();
 
             if (IsScanLocked.Value)
@@ -270,15 +270,15 @@ namespace Scenes.Battle.Feature.Markets
         /// <summary>정비 진입 시 현재 회차 기준으로 실제 지급할 마나 수입을 산출한다.</summary>
         private int GetRoundStartIncome()
         {
-            return ComputeRoundStartIncome(RoundCoordinator.Instance.RoundIndex);
+            return ComputeRoundStartIncome(RoundCoordinator.Instance.RoundNumber);
         }
 
-        /// <summary>주어진 회차 인덱스의 마나 수입을 계산한다 — 실제 지급·예상치가 공유하는 단일 계산 진입점.</summary>
-        private int ComputeRoundStartIncome(int roundIndex)
+        /// <summary>주어진 회차의 마나 수입을 계산한다 — 실제 지급·예상치가 공유하는 단일 계산 진입점.</summary>
+        private int ComputeRoundStartIncome(int roundNumber)
         {
             // 실제 지급과 예상치는 이 래퍼 하나로 ManaIncomeConfig 순수 계산을 공유해 산식 불일치를 원천 차단한다.
             // 연승/연패 보너스는 현재 미반영이므로 0을 전달한다(인자가 0이면 보너스 가산 분기가 성립하지 않음).
-            return manaIncomeConfig.GetRoundStartIncome(roundIndex, Mana.Value, 0, 0);
+            return manaIncomeConfig.GetRoundStartIncome(roundNumber, Mana.Value, 0, 0);
         }
 
         /// <summary>보유 마나가 바뀔 때 호출된다 — 이자분 변화를 다음 라운드 수입 예상치에 반영한다.</summary>
@@ -287,10 +287,10 @@ namespace Scenes.Battle.Feature.Markets
             RecalculateNextRoundIncomeEstimate();
         }
 
-        /// <summary>다음 라운드 수입 예상치를 현재 입력(다음 회차 인덱스·보유 마나)으로 재계산한다.</summary>
+        /// <summary>다음 라운드 수입 예상치를 현재 입력(다음 회차·보유 마나)으로 재계산한다.</summary>
         private void RecalculateNextRoundIncomeEstimate()
         {
-            // 현재 라운드 수입은 정비 진입 시 이미 지급되었으므로, 앞으로 지급될 가장 가까운 수입은 다음 회차(RoundIndex + 1)의 것이다.
+            // 현재 라운드 수입은 정비 진입 시 이미 지급되었으므로, 앞으로 지급될 가장 가까운 수입은 다음 회차(RoundNumber + 1)의 것이다.
             //
             // [불변식 — 재도전 경로] "승리 진행" 기준으로 +1을 사용한다. 패배 후 재도전은 회차가 증가하지 않아
             // 다음 실제 지급이 현재 회차 기준이 되지만, 이 예상치는 재도전을 반영하지 않는다(항상 +1).
@@ -298,8 +298,8 @@ namespace Scenes.Battle.Feature.Markets
             // 터미널이 열리는 정비 페이즈에선 +1이 항상 정확하다 — 즉 "관측 가능한 모든 상태에서 정확".
             // ⚠ 이월 의무: 향후 재도전-대기 상태에서 터미널이 보이도록 바뀌면, 예상치를 재도전-인지로 만들거나
             //    그 상태에서 숨겨야 한다(안 그러면 관측 불가하던 오차가 관측 가능한 오차가 된다).
-            int nextRoundIndex = RoundCoordinator.Instance.RoundIndex + 1;
-            NextRoundIncomeEstimate.Value = ComputeRoundStartIncome(nextRoundIndex);
+            int nextRoundNumber = RoundCoordinator.Instance.RoundNumber + 1;
+            NextRoundIncomeEstimate.Value = ComputeRoundStartIncome(nextRoundNumber);
         }
     }
 }

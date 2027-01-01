@@ -14,18 +14,18 @@ namespace Tests.Editor
             _assembler = new BattleSettlementAssembler();
         }
 
-        // TC-010: finalReward=null → roundIndex→TotalClearedRounds, currentExtraOrdinal→ExtraOrdinalReached, HasFinalReward=false
+        // TC-010: finalReward=null → clearedRounds→TotalClearedRounds, currentExtraOrdinal→ExtraOrdinalReached, HasFinalReward=false
         [Test]
         public void Test_TC010_Assemble_NoFinalReward_MapsCombatInfoAndHasFinalRewardFalse()
         {
-            int roundIndex = 3;
+            int clearedRounds = 3;
             int currentExtraOrdinal = -1;
             int baseMana = 100;
             int baseExperience = 50;
 
-            BattleSettlementResult result = _assembler.Assemble(roundIndex, currentExtraOrdinal, baseMana, baseExperience, null);
+            BattleSettlementResult result = _assembler.Assemble(clearedRounds, currentExtraOrdinal, baseMana, baseExperience, null);
 
-            Assert.That(result.TotalClearedRounds, Is.EqualTo(roundIndex));
+            Assert.That(result.TotalClearedRounds, Is.EqualTo(clearedRounds));
             Assert.That(result.ExtraOrdinalReached, Is.EqualTo(currentExtraOrdinal));
             Assert.That(result.BaseMana, Is.EqualTo(baseMana));
             Assert.That(result.BaseExperience, Is.EqualTo(baseExperience));
@@ -36,15 +36,15 @@ namespace Tests.Editor
         [Test]
         public void Test_TC011_Assemble_WithFinalReward_MapsAllFieldsAndHasFinalRewardTrue()
         {
-            int roundIndex = 4;
+            int clearedRounds = 4;
             int currentExtraOrdinal = 1;
             int baseMana = 100;
             int baseExperience = 50;
             var finalReward = new ExtraFinalReward(1.5f, 150, 75);
 
-            BattleSettlementResult result = _assembler.Assemble(roundIndex, currentExtraOrdinal, baseMana, baseExperience, finalReward);
+            BattleSettlementResult result = _assembler.Assemble(clearedRounds, currentExtraOrdinal, baseMana, baseExperience, finalReward);
 
-            Assert.That(result.TotalClearedRounds, Is.EqualTo(roundIndex));
+            Assert.That(result.TotalClearedRounds, Is.EqualTo(clearedRounds));
             Assert.That(result.ExtraOrdinalReached, Is.EqualTo(currentExtraOrdinal));
             Assert.That(result.HasFinalReward, Is.True);
             Assert.That(result.ExtraRewardMultiplier, Is.EqualTo(1.5f).Within(0.001f));
@@ -56,10 +56,10 @@ namespace Tests.Editor
         [Test]
         public void Test_TC012_Assemble_NoExtraProgress_ExtraOrdinalNegativeAndNoFinalReward()
         {
-            int roundIndex = 2;
+            int clearedRounds = 2;
             int noExtraOrdinal = -1;
 
-            BattleSettlementResult result = _assembler.Assemble(roundIndex, noExtraOrdinal, 100, 50, null);
+            BattleSettlementResult result = _assembler.Assemble(clearedRounds, noExtraOrdinal, 100, 50, null);
 
             Assert.That(result.ExtraOrdinalReached, Is.LessThan(0));
             Assert.That(result.HasFinalReward, Is.False);

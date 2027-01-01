@@ -7065,6 +7065,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   gameOverPanel: {fileID: 720305580}
+  roundCoordinator: {fileID: 502835344}
   uiQueue: {fileID: 629689427}
 --- !u!114 &629689422
 MonoBehaviour:
@@ -7095,6 +7096,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   battleWinPanel: {fileID: 513231045}
+  roundCoordinator: {fileID: 502835344}
   uiQueue: {fileID: 629689427}
   totalRoundsText: {fileID: 1703228845}
   extraOrdinalRow: {fileID: 538579218}

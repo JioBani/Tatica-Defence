@@ -79,7 +79,7 @@ namespace Scenes.Battle.Feature.Ui.RoundInfos
                 else
                 {
                     counterRoot.SetActive(true);
-                    counterText.text = _formatter.Build(RoundCoordinator.Instance.RoundIndex, battlefield.Rounds.Count);
+                    counterText.text = _formatter.Build(RoundCoordinator.Instance.RoundNumber, battlefield.Rounds.Count);
                 }
             }
         }

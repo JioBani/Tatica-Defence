@@ -1,11 +1,15 @@
 using System;
+using System.Collections.Generic;
 using Tatica.Battle.Rounds.Application.Contracts;
 using Tatica.Battle.Rounds.Domain;
 using Tatica.Battle.Rounds.Domain.Contracts;
 
 namespace Tatica.Battle.Rounds.Application
 {
-    /// <summary>라운드 판정을 호출하고 상태 변경, 단계 전환과 통지의 순서를 정한다.</summary>
+    /// <summary>
+    /// 라운드 입력을 판정하고 단계 전환의 순서를 정한다. 임무 보상과 전장 결과를 확정해 전장이 사라질 때까지 보관한다.
+    /// Exit는 이전 상태를, 값 변경 통지와 Enter는 모두 확정된 새 상태를 읽는다.
+    /// </summary>
     public sealed class RoundFlow : IRoundDriver
     {
         /// <summary>전장 패배로 끝나는 누적 패배 횟수.</summary>
@@ -16,6 +20,12 @@ namespace Tatica.Battle.Rounds.Application
         private readonly RoundValue<int> _failureCount;
         private readonly RoundValue<bool> _isExtraActive;
 
+        /// <summary>실행할 요청. 통지 중에 들어온 요청은 현재 처리가 끝난 뒤 들어온 순서대로 실행한다.</summary>
+        private readonly Queue<Action> _requests = new Queue<Action>();
+
+        private bool _isProcessing;
+        private BattleReward? _confirmedReward;
+
         public RoundFlow(IRoundHost host)
         {
             _host = host ?? throw new ArgumentNullException(nameof(host));
@@ -23,147 +33,197 @@ namespace Tatica.Battle.Rounds.Application
             _isExtraActive = new RoundValue<bool>(() => _progress.IsExtraActive);
         }
 
-        public int RoundIndex => _progress.RoundIndex;
+        public RoundPhase CurrentPhase => _progress.Phase;
 
-        public int ExtraOrdinal => _progress.GetExtraOrdinal(_host.NormalRoundCount);
+        public int RoundNumber => _progress.RoundNumber;
 
-        public int RemainingFailureCount => _progress.GetRemainingFailureCount(_host.NormalRoundCount);
+        public int AttemptNumber => _progress.AttemptNumber;
+
+        public int ExtraOrdinal => _progress.ExtraOrdinal;
+
+        public int RemainingFailureCount => _progress.RemainingFailureCount;
 
         public IRoundValue<int> FailureCount => _failureCount;
 
         public IRoundValue<bool> IsExtraActive => _isExtraActive;
 
-        public void ResetRecords()
+        public BattleResult Result { get; private set; }
+
+        public bool HasStarted => _progress.HasStarted;
+
+        public int DefinitionIndex => _progress.DefinitionIndex;
+
+        public bool TryStart(int normalRoundCount, bool isExtraEnabled)
         {
-            int previousFailures = _progress.FailureCount;
-            _progress.ResetFailures();
-            _failureCount.NotifyIfChanged(previousFailures);
-
-            DeactivateExtra();
-        }
-
-        public void Start()
-        {
-            AdvanceToMaintenance();
-            _host.StartPhase(RoundPhase.Maintenance);
-        }
-
-        public void RequestReady()
-        {
-            if (_host.CurrentPhase == RoundPhase.Maintenance)
-            {
-                _host.ChangePhase(RoundPhase.Ready);
-            }
-        }
-
-        public void CompleteReady()
-        {
-            if (_host.CurrentPhase == RoundPhase.Ready)
-            {
-                _host.ChangePhase(RoundPhase.Combat);
-            }
-        }
-
-        public void WinCombat()
-        {
-            if (_host.CurrentPhase == RoundPhase.Combat)
-            {
-                _host.ChangePhase(RoundPhase.End);
-            }
-        }
-
-        public void LoseCombat()
-        {
-            if (_host.CurrentPhase == RoundPhase.Combat)
-            {
-                _host.ChangePhase(_progress.ResolveDefeat(_host.NormalRoundCount));
-            }
-        }
-
-        public void CompleteVictory()
-        {
-            if (_host.CurrentPhase != RoundPhase.End)
-            {
-                return;
-            }
-
-            int normalRoundCount = _host.NormalRoundCount;
-            RoundPhase next = _progress.ResolveVictory(normalRoundCount, _host.IsExtraEnabled);
-
-            // 완수 통지를 받는 쪽은 방금 이긴 회차를 읽어야 하므로 회차를 올리기 전에 알린다.
-            if (_progress.IsLastNormalRound(normalRoundCount))
-            {
-                _host.PublishMissionCompleted();
-            }
-
-            MoveOn(next);
-        }
-
-        public void CompleteDefeat()
-        {
-            if (_host.CurrentPhase == RoundPhase.RoundLose)
-            {
-                MoveOn(_progress.ResolveRecordedFailure());
-            }
-        }
-
-        public bool TryExitWithVictory()
-        {
-            if (!_progress.CanExitWithVictory(_host.CurrentPhase, _host.NormalRoundCount))
+            if (_progress.HasStarted)
             {
                 return false;
             }
 
-            _host.ChangePhase(RoundPhase.BattleWin);
+            Process(() =>
+            {
+                _progress.Start(normalRoundCount, isExtraEnabled);
+                _host.NotifyPhaseEntered(_progress.Phase);
+            });
             return true;
         }
 
-        public void HandlePhaseEntered(RoundPhase phase)
+        public void RequestReady()
         {
-            switch (phase)
+            RequestMove(RoundPhase.Maintenance, () => RoundPhase.Ready);
+        }
+
+        public void CompleteReady()
+        {
+            RequestMove(RoundPhase.Ready, () => RoundPhase.Combat);
+        }
+
+        public void WinCombat()
+        {
+            RequestMove(RoundPhase.Combat, () => RoundPhase.End);
+        }
+
+        public void LoseCombat()
+        {
+            RequestMove(RoundPhase.Combat, _progress.ResolveDefeat);
+        }
+
+        public void CompleteVictory()
+        {
+            RequestMove(RoundPhase.End, _progress.ResolveVictory);
+        }
+
+        public void CompleteDefeat()
+        {
+            RequestMove(RoundPhase.RoundLose, _progress.ResolveRecordedFailure);
+        }
+
+        public bool TryExitWithVictory()
+        {
+            if (!_progress.IsExtraActive)
             {
-                case RoundPhase.RoundLose:
-                    int previousFailures = _progress.FailureCount;
-                    _progress.RecordFailure();
-                    _failureCount.NotifyIfChanged(previousFailures);
-                    break;
+                return false;
+            }
 
-                case RoundPhase.BattleWin:
-                    // 종료 통지를 받는 화면이 엑스트라 진행 중으로 읽지 않도록 표시를 먼저 내린다.
-                    DeactivateExtra();
-                    _host.PublishBattleWon();
-                    break;
+            // 퇴장은 어느 단계에서든 유효하므로 차례가 왔을 때 전장이 끝나지 않았는지만 다시 확인한다.
+            Process(() =>
+            {
+                if (_progress.IsExtraActive)
+                {
+                    MoveTo(RoundPhase.BattleWin);
+                }
+            });
+            return true;
+        }
 
-                case RoundPhase.BattleLose:
-                    DeactivateExtra();
-                    _host.PublishBattleLost();
-                    break;
+        /// <summary>
+        /// 기대한 단계에서 들어온 요청만 받는다. 차례를 기다리는 동안 단계, 회차나 시도가 바뀌었으면 실행하지 않는다.
+        /// 이전 단계의 Exit에서 들어온 중복·늦은 완료가 다음 단계나 시도를 끝내지 않게 하기 위해서다.
+        /// </summary>
+        private void RequestMove(RoundPhase expected, Func<RoundPhase> resolveNext)
+        {
+            if (!_progress.HasStarted || _progress.Phase != expected)
+            {
+                return;
+            }
+
+            int roundNumber = _progress.RoundNumber;
+            int attemptNumber = _progress.AttemptNumber;
+            Process(() =>
+            {
+                if (_progress.Phase == expected
+                    && _progress.RoundNumber == roundNumber
+                    && _progress.AttemptNumber == attemptNumber)
+                {
+                    MoveTo(resolveNext());
+                }
+            });
+        }
+
+        private void Process(Action request)
+        {
+            _requests.Enqueue(request);
+            if (_isProcessing)
+            {
+                return;
+            }
+
+            _isProcessing = true;
+            try
+            {
+                while (_requests.Count > 0)
+                {
+                    _requests.Dequeue()();
+                }
+            }
+            finally
+            {
+                // 통지가 예외로 끊겨도 남은 요청은 버리지 않는다. 다음 요청과 함께 현재 상태를 다시 확인하고 실행한다.
+                _isProcessing = false;
             }
         }
 
-        private void MoveOn(RoundPhase next)
+        private void MoveTo(RoundPhase next)
         {
-            // 단계 통지를 받는 수입·미리보기·카운터가 곧 진행할 회차를 읽도록 회차를 먼저 확정한다.
-            if (next == RoundPhase.Maintenance)
+            if (_progress.CanCompleteMission)
             {
-                AdvanceToMaintenance();
+                CompleteMission();
             }
 
-            _host.ChangePhase(next);
+            int previousFailures = _progress.FailureCount;
+            bool wasExtraActive = _progress.IsExtraActive;
+
+            _host.NotifyPhaseExited(_progress.Phase);
+            _progress.MoveTo(next);
+            if (_progress.IsBattleOver)
+            {
+                Result = CreateResult();
+            }
+
+            _failureCount.NotifyIfChanged(previousFailures);
+            _isExtraActive.NotifyIfChanged(wasExtraActive);
+            _host.NotifyPhaseEntered(_progress.Phase);
+            if (Result != null)
+            {
+                PublishResult();
+            }
         }
 
-        private void AdvanceToMaintenance()
+        /// <summary>보상을 확정하고 임무 완수를 알린다. 받는 쪽이 방금 이긴 회차를 읽도록 회차를 올리기 전에 호출한다.</summary>
+        private void CompleteMission()
         {
-            bool wasExtraActive = _progress.IsExtraActive;
-            _progress.AdvanceToMaintenance(_host.NormalRoundCount);
-            _isExtraActive.NotifyIfChanged(wasExtraActive);
+            // 보상을 읽지 못하면 완수를 기록하지 않는다.
+            BattleReward reward = _host.ReadReward();
+            _progress.CompleteMission();
+            _confirmedReward = reward;
+            _host.PublishMissionCompleted(reward);
         }
 
-        private void DeactivateExtra()
+        private BattleResult CreateResult()
         {
-            bool wasExtraActive = _progress.IsExtraActive;
-            _progress.DeactivateExtra();
-            _isExtraActive.NotifyIfChanged(wasExtraActive);
+            if (_progress.Phase == RoundPhase.BattleLose)
+            {
+                return BattleResult.Lose(_progress.RoundNumber, _progress.ClearedRoundCount);
+            }
+            if (!_confirmedReward.HasValue)
+            {
+                throw new InvalidOperationException("임무를 완수하지 않고 전장 승리에 도달했다.");
+            }
+
+            return BattleResult.Win(
+                _progress.RoundNumber, _progress.ClearedRoundCount, _progress.ExtraOrdinal, _confirmedReward.Value);
+        }
+
+        private void PublishResult()
+        {
+            if (Result.IsVictory)
+            {
+                _host.PublishBattleWon();
+            }
+            else
+            {
+                _host.PublishBattleLost();
+            }
         }
     }
 }

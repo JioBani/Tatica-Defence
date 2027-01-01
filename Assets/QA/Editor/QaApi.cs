@@ -54,7 +54,7 @@ namespace QA.Editor
             {
                 // 실제 게임 페이즈를 그대로 노출한다(스펙 phase enum = 7종 RoundPhase).
                 ["phase"] = round.CurrentState.ToString(),
-                ["round"] = round.RoundIndex,
+                ["round"] = round.RoundNumber,
                 ["livesLeft"] = round.RemainingFailCount,
                 ["mana"] = market.Mana.Value,
                 ["placementLimit"] = market.DefenderPlacementLimit.Value,

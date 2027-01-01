@@ -34,14 +34,9 @@ namespace Scenes.Battle.Feature.Ui.RoundInfos
     public class BattleSettlementAssembler
     {
         /// <summary>승리 종료 시점의 진행 스냅샷·확정 기본 보상과 (있으면) SF-29 최종 보상을 정산 표시 데이터로 조립한다.</summary>
-        public BattleSettlementResult Assemble(int roundIndex, int currentExtraOrdinal, int baseMana, int baseExperience,
+        public BattleSettlementResult Assemble(int totalClearedRounds, int extraOrdinalReached, int baseMana, int baseExperience,
             ExtraFinalReward? finalReward)
         {
-            // 라운드 인덱스는 도달(클리어)한 마지막 회차를 가리키므로 총 클리어 라운드 수로 해석한다.
-            // 현재 회차의 엑스트라 서수(정규 구간이면 음수)를 도달 엑스트라 회차로 그대로 옮긴다.
-            int totalClearedRounds = roundIndex;
-            int extraOrdinalReached = currentExtraOrdinal;
-
             BattleSettlementResult result;
             if (finalReward.HasValue)
             {

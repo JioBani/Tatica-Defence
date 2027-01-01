@@ -21,13 +21,14 @@ using UnityEngine.TestTools;
 namespace Tatica.Tests.Editor.Battle.Rounds
 {
     /// <summary>
-    /// 라운드 판정을 이관하기 전 RoundCoordinator의 전환 순서와 관측값을 고정한다.
+    /// RoundCoordinator의 전환 순서와 관측값을 고정한다. Exit는 이전 값을, Enter는 확정된 새 값을 읽어야 한다.
     /// 전투 결과는 이벤트로 주입하므로 실제 전투·화면·입력은 검증하지 않는다.
     /// </summary>
     public class RoundCoordinatorTransitionTests
     {
         private const int NormalRoundCount = 3;
-        private const int LastNormalRound = NormalRoundCount - 1;
+        private const int LastNormalRound = NormalRoundCount;
+        private const int FirstExtraRound = NormalRoundCount + 1;
         private const int RewardMana = 70;
         private const int RewardExperience = 30;
         private const float PhaseDurationSeconds = 0.01f;
@@ -73,8 +74,9 @@ namespace Tatica.Tests.Editor.Battle.Rounds
             _originalStore = _storeInstanceField.GetValue(null);
 
             _battlefield = ScriptableObject.CreateInstance<BattlefieldAsset>();
+            // 회차는 목록 순서로 정한다. roundIndex는 실제 에셋처럼 순서와 어긋나게 둔다.
             SetField(_battlefield, "rounds", Enumerable.Range(0, NormalRoundCount)
-                .Select(index => new RoundDefinition { roundIndex = index })
+                .Select(index => new RoundDefinition { roundIndex = NormalRoundCount - index })
                 .ToList());
             SetField(_battlefield, "reward", new RewardDefinition { mana = RewardMana, experience = RewardExperience });
 
@@ -122,8 +124,94 @@ namespace Tatica.Tests.Editor.Battle.Rounds
             Assert.That(_coordinator.RemainingFailCount, Is.EqualTo(RoundCoordinator.MaxFailCount));
         }
 
+        [Test]
+        public void StartRound_AlreadyStarted_ReportsAndKeepsState()
+        {
+            StartBattle();
+            _trace.Clear();
+
+            LogAssert.Expect(LogType.Error, new Regex("이미 시작한 전장"));
+            _coordinator.StartRound();
+
+            AssertTrace();
+            Assert.That(_coordinator.RoundNumber, Is.EqualTo(1));
+            Assert.That(_coordinator.AttemptNumber, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void RoundNumber_BeforeStart_IsZeroWithoutDefinition()
+        {
+            Assert.That(_coordinator.RoundNumber, Is.Zero);
+            Assert.That(_coordinator.CurrentExtraOrdinal, Is.EqualTo(-1));
+            Assert.That(_coordinator.RemainingFailCount, Is.EqualTo(RoundCoordinator.MaxFailCount));
+            Assert.That(() => _coordinator.GetCurrentRoundDefinition(), Throws.InvalidOperationException);
+        }
+
         [UnityTest]
-        public IEnumerator CombatResult_NormalWin_AdvancesRoundBeforeEndExit()
+        public IEnumerator GetCurrentRoundDefinition_EachRound_FollowsListOrderThenExtra()
+        {
+            return Run(Steps());
+
+            IEnumerator Steps()
+            {
+                EnableExtraRounds();
+                RoundDefinition baseRound = _battlefield.ExtraRounds.baseRound;
+                baseRound.spawnEntries.Add(new SpawnEntry());
+                StartBattle();
+
+                for (int position = 0; position < NormalRoundCount; position++)
+                {
+                    Assert.That(_coordinator.GetCurrentRoundDefinition(), Is.SameAs(_battlefield.Rounds[position]), $"{position + 1}회차");
+
+                    yield return EnterCombat();
+                    Assert.That(_coordinator.GetCurrentRoundDefinition(), Is.SameAs(_battlefield.Rounds[position]),
+                        $"{position + 1}회차 전투는 정비에서 본 구성을 쓴다.");
+
+                    PublishWin();
+                    yield return WaitFor(RoundPhase.Maintenance);
+                }
+
+                Assert.That(_coordinator.RoundNumber, Is.EqualTo(FirstExtraRound));
+                Assert.That(_coordinator.GetCurrentRoundDefinition(), Is.SameAs(baseRound));
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator CombatResult_SingleRoundWin_CompletesMissionThenWins()
+        {
+            return Run(Steps());
+
+            IEnumerator Steps()
+            {
+                SetField(_battlefield, "rounds", new List<RoundDefinition> { new RoundDefinition() });
+                StartBattle();
+
+                yield return FinishCombat(PublishWin, RoundPhase.BattleWin);
+                yield return Settle();
+
+                Assert.That(_coordinator.RoundNumber, Is.EqualTo(1));
+                AssertNotificationCounts(missionCompleted: 1, battleWin: 1, battleLose: 0);
+            }
+        }
+
+        [Test]
+        public void SetReady_DuringMaintenanceEnter_RunsAfterAllListenersAreNotified()
+        {
+            _coordinator.RegisterListener(new PhaseReaction(RoundPhase.Maintenance, () => _coordinator.SetReady()));
+
+            StartBattle();
+
+            AssertTrace(
+                "앞 Enter Maintenance | Maintenance R1 F0",
+                "뒤 Enter Maintenance | Maintenance R1 F0",
+                "앞 Exit Maintenance | Maintenance R1 F0",
+                "뒤 Exit Maintenance | Maintenance R1 F0",
+                "앞 Enter Ready | Ready R1 F0",
+                "뒤 Enter Ready | Ready R1 F0");
+        }
+
+        [UnityTest]
+        public IEnumerator CombatResult_NormalWin_AdvancesRoundAfterEndExit()
         {
             return Run(Steps());
 
@@ -141,8 +229,8 @@ namespace Tatica.Tests.Editor.Battle.Rounds
                     "뒤 Exit Combat | Combat R1 F0",
                     "앞 Enter End | End R1 F0",
                     "뒤 Enter End | End R1 F0",
-                    "앞 Exit End | End R2 F0",
-                    "뒤 Exit End | End R2 F0",
+                    "앞 Exit End | End R1 F0",
+                    "뒤 Exit End | End R1 F0",
                     "앞 Enter Maintenance | Maintenance R2 F0",
                     "뒤 Enter Maintenance | Maintenance R2 F0");
                 AssertNotificationCounts(missionCompleted: 0, battleWin: 0, battleLose: 0);
@@ -163,11 +251,11 @@ namespace Tatica.Tests.Editor.Battle.Rounds
                 PublishLoss();
                 yield return WaitFor(RoundPhase.Maintenance);
 
-                // 패배 수는 RoundCoordinator의 Enter 콜백에서 오르므로 먼저 등록한 관측자는 이전 값을 읽는다.
+                // 패배 수는 Enter보다 먼저 확정되므로 등록 순서와 관계없이 같은 값을 읽는다.
                 AssertTrace(
                     "앞 Exit Combat | Combat R1 F0",
                     "뒤 Exit Combat | Combat R1 F0",
-                    "앞 Enter RoundLose | RoundLose R1 F0",
+                    "앞 Enter RoundLose | RoundLose R1 F1",
                     "뒤 Enter RoundLose | RoundLose R1 F1",
                     "앞 Exit RoundLose | RoundLose R1 F1",
                     "뒤 Exit RoundLose | RoundLose R1 F1",
@@ -189,14 +277,16 @@ namespace Tatica.Tests.Editor.Battle.Rounds
                 {
                     yield return FinishCombat(PublishLoss, RoundPhase.Maintenance);
 
-                    Assert.That(_coordinator.RoundIndex, Is.EqualTo(1), "재도전은 같은 회차여야 한다.");
+                    Assert.That(_coordinator.RoundNumber, Is.EqualTo(1), "재도전은 같은 회차여야 한다.");
+                    Assert.That(_coordinator.AttemptNumber, Is.EqualTo(loss + 1), "재도전마다 시도가 한 번 올라야 한다.");
                     Assert.That(_coordinator.RoundFailCount.Value, Is.EqualTo(loss));
                     Assert.That(_coordinator.RemainingFailCount, Is.EqualTo(RoundCoordinator.MaxFailCount - loss));
                 }
 
                 yield return FinishCombat(PublishWin, RoundPhase.Maintenance);
 
-                Assert.That(_coordinator.RoundIndex, Is.EqualTo(2), "재도전 뒤 승리는 회차를 한 번만 올려야 한다.");
+                Assert.That(_coordinator.RoundNumber, Is.EqualTo(2), "재도전 뒤 승리는 회차를 한 번만 올려야 한다.");
+                Assert.That(_coordinator.AttemptNumber, Is.EqualTo(1), "새 회차는 첫 시도부터 센다.");
                 Assert.That(_coordinator.RoundFailCount.Value, Is.EqualTo(lossCount));
             }
         }
@@ -221,13 +311,13 @@ namespace Tatica.Tests.Editor.Battle.Rounds
                 AssertTrace(
                     "앞 Exit Combat | Combat R1 F2",
                     "뒤 Exit Combat | Combat R1 F2",
-                    "앞 Enter RoundLose | RoundLose R1 F2",
+                    "앞 Enter RoundLose | RoundLose R1 F3",
                     "뒤 Enter RoundLose | RoundLose R1 F3",
                     "앞 Exit RoundLose | RoundLose R1 F3",
                     "뒤 Exit RoundLose | RoundLose R1 F3",
                     "앞 Enter BattleLose | BattleLose R1 F3",
-                    "통지 BattleLose",
-                    "뒤 Enter BattleLose | BattleLose R1 F3");
+                    "뒤 Enter BattleLose | BattleLose R1 F3",
+                    "통지 BattleLose");
                 Assert.That(_coordinator.RemainingFailCount, Is.Zero);
                 AssertNotificationCounts(missionCompleted: 0, battleWin: 0, battleLose: 1);
             }
@@ -250,16 +340,16 @@ namespace Tatica.Tests.Editor.Battle.Rounds
                 yield return Settle();
 
                 AssertTrace(
-                    "앞 Exit Combat | Combat R2 F0",
-                    "뒤 Exit Combat | Combat R2 F0",
-                    "앞 Enter End | End R2 F0",
-                    "뒤 Enter End | End R2 F0",
+                    "앞 Exit Combat | Combat R3 F0",
+                    "뒤 Exit Combat | Combat R3 F0",
+                    "앞 Enter End | End R3 F0",
+                    "뒤 Enter End | End R3 F0",
                     "통지 MissionCompleted 마나70 경험치30",
-                    "앞 Exit End | End R2 F0",
-                    "뒤 Exit End | End R2 F0",
-                    "앞 Enter BattleWin | BattleWin R2 F0",
-                    "통지 BattleWin",
-                    "뒤 Enter BattleWin | BattleWin R2 F0");
+                    "앞 Exit End | End R3 F0",
+                    "뒤 Exit End | End R3 F0",
+                    "앞 Enter BattleWin | BattleWin R3 F0",
+                    "뒤 Enter BattleWin | BattleWin R3 F0",
+                    "통지 BattleWin");
                 AssertNotificationCounts(missionCompleted: 1, battleWin: 1, battleLose: 0);
             }
         }
@@ -281,15 +371,15 @@ namespace Tatica.Tests.Editor.Battle.Rounds
                 yield return WaitFor(RoundPhase.Maintenance);
 
                 AssertTrace(
-                    "앞 Exit Combat | Combat R2 F0",
-                    "뒤 Exit Combat | Combat R2 F0",
-                    "앞 Enter End | End R2 F0",
-                    "뒤 Enter End | End R2 F0",
+                    "앞 Exit Combat | Combat R3 F0",
+                    "뒤 Exit Combat | Combat R3 F0",
+                    "앞 Enter End | End R3 F0",
+                    "뒤 Enter End | End R3 F0",
                     "통지 MissionCompleted 마나70 경험치30",
                     "앞 Exit End | End R3 F0",
                     "뒤 Exit End | End R3 F0",
-                    "앞 Enter Maintenance | Maintenance R3 F0",
-                    "뒤 Enter Maintenance | Maintenance R3 F0");
+                    "앞 Enter Maintenance | Maintenance R4 F0",
+                    "뒤 Enter Maintenance | Maintenance R4 F0");
                 Assert.That(_coordinator.CurrentExtraOrdinal, Is.Zero);
                 Assert.That(_coordinator.IsExtraRoundActive.Value, Is.True);
                 Assert.That(_coordinator.RemainingFailCount, Is.Zero);
@@ -311,7 +401,7 @@ namespace Tatica.Tests.Editor.Battle.Rounds
                 EnableExtraRounds();
                 StartBattle();
                 yield return FinishCombat(PublishLoss, RoundPhase.Maintenance);
-                yield return WinUntilRound(NormalRoundCount);
+                yield return WinUntilRound(FirstExtraRound);
                 yield return EnterCombat();
                 _trace.Clear();
 
@@ -319,11 +409,11 @@ namespace Tatica.Tests.Editor.Battle.Rounds
                 yield return Settle();
 
                 AssertTrace(
-                    "앞 Exit Combat | Combat R3 F1",
-                    "뒤 Exit Combat | Combat R3 F1",
-                    "앞 Enter BattleWin | BattleWin R3 F1",
-                    "통지 BattleWin",
-                    "뒤 Enter BattleWin | BattleWin R3 F1");
+                    "앞 Exit Combat | Combat R4 F1",
+                    "뒤 Exit Combat | Combat R4 F1",
+                    "앞 Enter BattleWin | BattleWin R4 F1",
+                    "뒤 Enter BattleWin | BattleWin R4 F1",
+                    "통지 BattleWin");
                 Assert.That(_wasExtraActiveAtBattleWin, Is.False, "승리 통지 전에 엑스트라 표시를 내려야 한다.");
                 Assert.That(_coordinator.IsExtraRoundActive.Value, Is.False);
                 AssertNotificationCounts(missionCompleted: 1, battleWin: 1, battleLose: 0);
@@ -340,7 +430,7 @@ namespace Tatica.Tests.Editor.Battle.Rounds
             {
                 EnableExtraRounds();
                 StartBattle();
-                yield return WinUntilRound(NormalRoundCount);
+                yield return WinUntilRound(FirstExtraRound);
                 if (exitPhase != RoundPhase.Maintenance)
                 {
                     _coordinator.SetReady();
@@ -359,11 +449,11 @@ namespace Tatica.Tests.Editor.Battle.Rounds
 
                 // Ready에서 퇴장해도 남아 있던 대기가 전투를 시작하지 않아야 한다.
                 AssertTrace(
-                    $"앞 Exit {exitPhase} | {exitPhase} R3 F0",
-                    $"뒤 Exit {exitPhase} | {exitPhase} R3 F0",
-                    "앞 Enter BattleWin | BattleWin R3 F0",
-                    "통지 BattleWin",
-                    "뒤 Enter BattleWin | BattleWin R3 F0");
+                    $"앞 Exit {exitPhase} | {exitPhase} R4 F0",
+                    $"뒤 Exit {exitPhase} | {exitPhase} R4 F0",
+                    "앞 Enter BattleWin | BattleWin R4 F0",
+                    "뒤 Enter BattleWin | BattleWin R4 F0",
+                    "통지 BattleWin");
                 Assert.That(_wasExtraActiveAtBattleWin, Is.False);
                 Assert.That(_coordinator.IsExtraRoundActive.Value, Is.False);
                 AssertNotificationCounts(missionCompleted: 1, battleWin: 1, battleLose: 0);
@@ -413,25 +503,45 @@ namespace Tatica.Tests.Editor.Battle.Rounds
             {
                 StartBattle();
 
-                for (int attempt = 0; attempt < 2; attempt++)
+                _coordinator.SetReady();
+                yield return ToggleTwice(RoundPhase.Ready);
+                yield return WaitFor(RoundPhase.Combat);
+
+                PublishWin();
+                yield return ToggleTwice(RoundPhase.End);
+                yield return WaitFor(RoundPhase.Maintenance);
+                Assert.That(_coordinator.RoundNumber, Is.EqualTo(2));
+
+                yield return EnterCombat();
+                PublishLoss();
+                yield return ToggleTwice(RoundPhase.RoundLose);
+                yield return WaitFor(RoundPhase.Maintenance);
+                _trace.Clear();
+                yield return Settle();
+
+                AssertTrace();
+                Assert.That(_coordinator.RoundNumber, Is.EqualTo(2));
+                Assert.That(_coordinator.AttemptNumber, Is.EqualTo(2));
+                Assert.That(_coordinator.RoundFailCount.Value, Is.EqualTo(1), "다시 켜도 패배 기록을 지우지 않는다.");
+            }
+
+            IEnumerator ToggleTwice(RoundPhase phase)
+            {
+                _trace.Clear();
+                for (int count = 0; count < 2; count++)
                 {
-                    _coordinator.SetReady();
                     DisableCoordinator();
                     yield return Settle();
-                    Assert.That(_coordinator.CurrentState, Is.EqualTo(RoundPhase.Ready), "취소한 대기가 전투를 시작하면 안 된다.");
+                    Assert.That(_coordinator.CurrentState, Is.EqualTo(phase), "취소한 대기가 다음 페이즈로 넘기면 안 된다.");
 
-                    Invoke("OnEnable");
-                    _isEnabled = true;
-                    _coordinator.StartStateBase(RoundPhase.Maintenance);
+                    EnableCoordinator();
+                    AssertTrace();
                 }
-
-                yield return FinishCombat(PublishWin, RoundPhase.Maintenance);
-                Assert.That(_coordinator.RoundIndex, Is.EqualTo(2));
             }
         }
 
         [UnityTest]
-        public IEnumerator FailureCountChange_Loss_IsNotifiedBetweenEnterObservers()
+        public IEnumerator FailureCountChange_Loss_IsNotifiedBeforeEnter()
         {
             return Run(Steps());
 
@@ -448,8 +558,8 @@ namespace Tatica.Tests.Editor.Battle.Rounds
                 AssertTrace(
                     "앞 Exit Combat | Combat R1 F0",
                     "뒤 Exit Combat | Combat R1 F0",
-                    "앞 Enter RoundLose | RoundLose R1 F0",
                     "변경 FailureCount 1",
+                    "앞 Enter RoundLose | RoundLose R1 F1",
                     "뒤 Enter RoundLose | RoundLose R1 F1",
                     "앞 Exit RoundLose | RoundLose R1 F1",
                     "뒤 Exit RoundLose | RoundLose R1 F1",
@@ -476,16 +586,16 @@ namespace Tatica.Tests.Editor.Battle.Rounds
                 yield return WaitFor(RoundPhase.Maintenance);
 
                 AssertTrace(
-                    "앞 Exit Combat | Combat R2 F0",
-                    "뒤 Exit Combat | Combat R2 F0",
-                    "앞 Enter End | End R2 F0",
-                    "뒤 Enter End | End R2 F0",
+                    "앞 Exit Combat | Combat R3 F0",
+                    "뒤 Exit Combat | Combat R3 F0",
+                    "앞 Enter End | End R3 F0",
+                    "뒤 Enter End | End R3 F0",
                     "통지 MissionCompleted 마나70 경험치30",
-                    "변경 IsExtraActive True",
                     "앞 Exit End | End R3 F0",
                     "뒤 Exit End | End R3 F0",
-                    "앞 Enter Maintenance | Maintenance R3 F0",
-                    "뒤 Enter Maintenance | Maintenance R3 F0");
+                    "변경 IsExtraActive True",
+                    "앞 Enter Maintenance | Maintenance R4 F0",
+                    "뒤 Enter Maintenance | Maintenance R4 F0");
 
                 _trace.Clear();
                 yield return FinishCombat(PublishWin, RoundPhase.Maintenance);
@@ -497,12 +607,12 @@ namespace Tatica.Tests.Editor.Battle.Rounds
                 yield return Settle();
 
                 AssertTrace(
-                    "앞 Exit Combat | Combat R4 F0",
-                    "뒤 Exit Combat | Combat R4 F0",
-                    "앞 Enter BattleWin | BattleWin R4 F0",
+                    "앞 Exit Combat | Combat R5 F0",
+                    "뒤 Exit Combat | Combat R5 F0",
                     "변경 IsExtraActive False",
-                    "통지 BattleWin",
-                    "뒤 Enter BattleWin | BattleWin R4 F0");
+                    "앞 Enter BattleWin | BattleWin R5 F0",
+                    "뒤 Enter BattleWin | BattleWin R5 F0",
+                    "통지 BattleWin");
             }
         }
 
@@ -543,20 +653,24 @@ namespace Tatica.Tests.Editor.Battle.Rounds
             Assert.That(ValueChanges(), Is.Empty, reason);
         }
 
-        /// <summary>편집 모드에서는 Unity 메시지가 오지 않으므로 Awake → OnEnable → StartRound 순서를 직접 재현한다.</summary>
+        /// <summary>편집 모드에서는 Unity 메시지가 오지 않으므로 OnEnable → StartRound 순서를 직접 재현한다.</summary>
         private void StartBattle()
         {
             _coordinator.RegisterListener(new PhaseObserver("앞", _coordinator, _trace));
-            Invoke("Awake");
             _coordinator.RegisterListener(new PhaseObserver("뒤", _coordinator, _trace));
-            Invoke("OnEnable");
-            _isEnabled = true;
+            EnableCoordinator();
 
             GlobalEventBus.Subscribe<OnMissionCompletedEventDto>(HandleMissionCompleted);
             GlobalEventBus.Subscribe<OnBattleWinEventDto>(HandleBattleWin);
             GlobalEventBus.Subscribe<OnBattleLoseEventDto>(HandleBattleLose);
 
             _coordinator.StartRound();
+        }
+
+        private void EnableCoordinator()
+        {
+            Invoke("OnEnable");
+            _isEnabled = true;
         }
 
         private void DisableCoordinator()
@@ -586,15 +700,15 @@ namespace Tatica.Tests.Editor.Battle.Rounds
             yield return WaitFor(nextPhase);
         }
 
-        private IEnumerator WinUntilRound(int roundIndex)
+        private IEnumerator WinUntilRound(int roundNumber)
         {
-            while (_coordinator.RoundIndex < roundIndex)
+            while (_coordinator.RoundNumber < roundNumber)
             {
-                int previousRound = _coordinator.RoundIndex;
+                int previousRound = _coordinator.RoundNumber;
                 yield return FinishCombat(PublishWin, RoundPhase.Maintenance);
 
                 // 회차가 오르지 않으면 반복이 끝나지 않으므로 바로 실패시킨다.
-                Assert.That(_coordinator.RoundIndex, Is.EqualTo(previousRound + 1), "승리마다 회차가 한 번 올라야 한다.");
+                Assert.That(_coordinator.RoundNumber, Is.EqualTo(previousRound + 1), "승리마다 회차가 한 번 올라야 한다.");
             }
         }
 
@@ -705,7 +819,36 @@ namespace Tatica.Tests.Editor.Battle.Rounds
             return field;
         }
 
-        /// <summary>RoundCoordinator 자신보다 먼저 또는 나중에 등록해 콜백 시점의 공개 상태를 기록한다.</summary>
+        /// <summary>지정한 페이즈에 들어갈 때 통지 안에서 다른 요청을 보낸다.</summary>
+        private sealed class PhaseReaction : IStateListener<RoundPhase>
+        {
+            private readonly RoundPhase _phase;
+            private readonly Action _react;
+
+            public PhaseReaction(RoundPhase phase, Action react)
+            {
+                _phase = phase;
+                _react = react;
+            }
+
+            public void OnStateEnter(RoundPhase stateType)
+            {
+                if (stateType == _phase)
+                {
+                    _react();
+                }
+            }
+
+            public void OnStateRun(RoundPhase stateType)
+            {
+            }
+
+            public void OnStateExit(RoundPhase stateType)
+            {
+            }
+        }
+
+        /// <summary>먼저 또는 나중에 등록해 콜백 시점의 공개 상태를 기록한다.</summary>
         private sealed class PhaseObserver : IStateListener<RoundPhase>
         {
             private readonly string _position;
@@ -736,7 +879,7 @@ namespace Tatica.Tests.Editor.Battle.Rounds
             private void Record(string callback, RoundPhase phase)
             {
                 _trace.Add($"{_position} {callback} {phase} | {_coordinator.CurrentState} " +
-                           $"R{_coordinator.RoundIndex} F{_coordinator.RoundFailCount.Value}");
+                           $"R{_coordinator.RoundNumber} F{_coordinator.RoundFailCount.Value}");
             }
         }
     }
