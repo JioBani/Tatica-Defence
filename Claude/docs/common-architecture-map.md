@@ -16,7 +16,7 @@
 
 ## 1. StateBase 프레임워크
 
-상태 머신 패턴의 공용 기반. 행동 상태(ActionState), 라운드(RoundCoordinator) 등에서 상속하여 사용한다.
+유닛 행동 상태는 `StateBaseController`를 상속한다. 라운드는 [RoundProgress](system/라운드와페이즈.md)가 페이즈를 보유하고 공통 리스너 인터페이스를 사용한다.
 
 | 클래스 | 역할 | 경로 |
 |--------|------|------|

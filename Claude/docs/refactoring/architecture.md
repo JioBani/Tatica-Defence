@@ -40,6 +40,8 @@ Assets/
 |---|---|---|
 | 페이즈 열거형 `RoundPhase` | `Game/Battle/Rounds/Domain/Contracts/` | 여러 기능이 읽는 Battle.Values. 회차를 바꾸는 구현은 상위 Domain에 둔다. |
 | 진행 순서와 화면 관측값 | `Game/Battle/Rounds/Application/`과 그 아래 `Contracts/` | `RoundFlow`가 진행을 조율한다. `IRoundHost` 구현은 기존 씬의 `RoundCoordinator`에 남아 있다. |
+| 회차와 페이즈 | `Game/Battle/Rounds/Domain/RoundProgress.cs` | 회차와 시도는 1부터 센다. 배열 위치는 0부터 센다. `RoundCoordinator`는 `IStateListener`를 연결하고 진행 상태는 Domain에서 읽는다. |
+| 전장 종료 결과와 기본 보상 | `Game/Battle/Rounds/Domain/Contracts/BattleResult.cs`, `BattleReward.cs` | 전장 바깥으로 넘길 결과 값이다. UI 레이블이나 연출 정보는 화면이 소유한다. |
 | 배치 칸과 프리팹 | `Game/Battle/Deployment/Presentation/`과 그 아래 `Prefabs/` | 배치 입력과 화면이 소유한다. 침략자 칸은 아직 기존 위치에 있다. |
 | 102번 창술사 | `Game/Summons/102_창술사/Definition/`과 `Visuals/` | 시트 입력은 `Visuals/Sprites`, 생성 결과는 `Visuals/Animation`, 초상화는 `Visuals/Portraits`에 둔다. |
 
@@ -194,6 +196,8 @@ Battle/Bootstrap → 개별 실행 구현 → Battle 기능의 공개 계약 →
 | 스킬과 효과 | 시전과 대기, 효과 인스턴스와 중첩 | 개별 구현은 공개 계약에 따라 결과를 요청한다. 상태 변경은 각 시스템이 확정한다. |
 | 팀 강화 | 심상 효과, 소환수 특성, 시너지 활성 단계, 이번 판에 선택한 전술 지원 | 발동 조건과 대상을 정한다. 공통 전투 효과 경로로 적용하고 해제한다. |
 | 정산 | 임무 완수 시 확정 보상, 추가 성과, 최종 결과 | 라운드 기록을 받아 결과를 한 번 확정한다. 화면의 활성 여부와 독립적으로 보관한다. |
+
+[현재 라운드 이관 범위](../system/라운드와페이즈.md)에서는 `RoundFlow`가 전장 종료 결과를 보관하고 기존 `BattleSettlementAssembler`가 화면 표시용 값으로 바꾼다. 별도 정산 기능으로 분리할 때도 승패와 보상의 확정은 한 번만 실행한다.
 
 이 표는 변경 권한을 나타낸다. 각 행을 단일 Manager나 독립 어셈블리로 만들지 않는다. 예를 들어 합성은 자신만의 유닛 목록 없이 현재 배치와 유닛 정보를 받아 합성 결과만 계산할 수 있다.
 

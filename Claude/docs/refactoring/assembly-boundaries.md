@@ -163,7 +163,7 @@ Domain은 훅의 구체 타입이나 호출 인터페이스를 직접 참조하�
 
 ### 페이즈 원본과 통지 순서
 
-현재 [RoundCoordinator](../../../Assets/Scenes/Battle/Feature/Round/RoundCoordinator.cs)는 회차를 확정한 뒤 정비 진입을 알린다. 첫 진입은 `RoundIndex`가 0에서 증가해 배열 위치 1을 조회하는 경로다. [전장 설정](../../../Assets/Common/Data/Battlefields/Battlefield.asset)의 `roundIndex` 값, 실제 배열 위치와 화면 회차가 일치한다고 가정하지 않는다. 실행 결과를 기록하고 기존 문제의 수정 여부를 별도 결정한다.
+시범 이관에서는 [RoundCoordinator](../../../Assets/Scenes/Battle/Feature/Round/RoundCoordinator.cs)가 배열 위치 1부터 조회했다. [Phase 6](../system/라운드와페이즈.md)에서 회차와 배열 위치를 분리하고 아래 표의 페이즈 전환 단계로 진행했다. [전장 설정](../../../Assets/Common/Data/Battlefields/Battlefield.asset)의 기존 `roundIndex` 필드는 진행 상태로 사용하지 않는다.
 
 | 단계 | 상태 원본 | 수행할 작업 |
 |---|---|---|

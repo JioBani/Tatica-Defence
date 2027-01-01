@@ -24,7 +24,7 @@
 | 상태-애니메이션 연동 베이스 | `StateAnimator<T>` | `Assets/Common/Scripts/StateBase/StateAnimator.cs` | 상태 머신을 구독해 상태별 애니메이션을 자동 전환하고 1루프를 목표 시간에 맞춘다 |
 | 전환 조건 확장점 | `CheckStateTransition(T)` (virtual) | `Assets/Common/Scripts/StateBase/StateBaseController.cs` | 파생 클래스가 상태별 전환 규칙을 구현하는 오버라이드 지점 |
 
-> 상태 머신 자체에는 게임 도메인 개념이 없다. 도메인 의미는 파생 클래스의 상태 열거형(예: `ActionStateType`, `RoundPhase`)에서 부여된다.
+> `ActionStateController`가 유닛의 행동 단계를 소유한다. [라운드](../라운드와페이즈.md)는 `IStateListener<RoundPhase>` 통지 형식만 공유한다.
 
 ## 3. 구조 맵 (위치 중심)
 
@@ -54,12 +54,12 @@
 ### 3.2 의존 관계
 
 - **밖으로 의존**: `Common.Scripts.SafeIterationList.SafeIterationList<T>` (순회 중 리스너 add/remove 안전 처리), UnityEngine (`MonoBehaviour`, `Animator`, `AnimatorOverrideController`).
-- **밖에서 의존**: 유닛 행동·페이즈·라운드·마켓·카메라·UI 등 다수의 컨트롤러가 상속해 사용한다. 대표 소비처 — `Assets/Scenes/Battle/Feature/Unit/ActionState/ActionStateController.cs` (`StateBaseController<ActionStateType>`), `Assets/Scenes/Battle/Feature/Round/RoundCoordinator.cs`, `Assets/Scenes/Battle/Feature/Unit/Animation/UnitAnimator.cs` (`StateAnimator<T>`). 전장 효과는 `Assets/Game/Battle/Effects/Infrastructure/ActionStateHookBinder.cs`가 등록한 공급자를 통해 행동 상태를 관찰한다.
+- `ActionStateController`가 `StateBaseController<ActionStateType>`을 상속한다. `UnitAnimator`와 `ActionStateHookBinder`가 연결한 공급자가 행동 상태를 관찰한다. `RoundCoordinator`는 `RoundProgress`의 현재 페이즈를 읽어서 라운드 리스너에게 전달한다.
 
 ## 4. +α — 코드만 봐선 모르는 것
 
 - **분할 의도**: 상태 머신(전환·라이프사이클)과 그에 반응하는 동작을 분리했다. 머신은 "지금 어떤 상태인가"만 책임지고, HP 회복·외형 변경·애니메이션 같은 부수 동작은 `IStateListener` 구독자가 머신 밖에서 붙인다 — 한 머신을 여러 관심사가 비침투적으로 확장하기 위함이다.
-- **도메인적 의도**: 상태를 열거형으로 강제해 타입 안전성을 얻고, 같은 베이스를 유닛 행동·전투 페이즈·UI 전환 등 도메인이 다른 영역에 공통으로 재사용한다. 도메인 의미는 베이스가 아니라 파생 측 열거형에 산다.
+- 상태 저장과 전이를 함께 제공하는 베이스를 상속하면 현재 상태의 원본도 이 클래스에 생긴다. 순수 C# 규칙에서 이미 상태를 보유하는 기능은 리스너 인터페이스만 쓴다.
 - **비자명한 제약/관례**: `StateAnimator<T>` 는 상태 이름(`Enum.ToString()`)을 애니메이터 스테이트명으로, `placeholder_<상태소문자>` 를 OverrideController 클립 키로 쓰는 네이밍 관례에 의존한다 — 상태 열거형 값과 애니메이션 에셋 명명이 합의돼 있어야 한다. 리스너 순회 중 등록/해제가 가능하도록 `SafeIterationList` 를 쓴다.
 
 ## 5. 레이어 링크

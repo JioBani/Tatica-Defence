@@ -58,7 +58,7 @@
 | 매개변수·지역 변수 | camelCase | `targetId`, `damageMultiplier` |
 | 약어·단위 | 약어를 단어처럼 쓰고 수치 단위를 표시 | `UnitId`, `HudView`, `QaDispatch`, `durationSeconds`, `chancePercent` |
 | 참·거짓 | 긍정형 질문 | `IsLocked`, `HasTarget`, `CanStartCombat` |
-| 순번과 식별자 | Number는 1부터, Index는 0부터, Id는 식별용 | `RoundNumber`, `RoundIndex`, `AttemptId` |
+| 순번과 식별자 | Number는 1부터, Index는 0부터, Id는 식별용 | `RoundNumber`, `AttemptNumber`, `DefinitionIndex`, `AttemptId` |
 | 테스트 | `<대상>Tests.cs`와 `동작_조건_기대결과` | `RoundProgressTests.cs`, `TryStartCombat_AwaitingChoice_RejectsRequest` |
 
 - `Get`은 값이 있어야 하는 조회, `Find`는 없으면 null을 반환하는 조회다. `TryGet`은 bool과 out 값으로 성공 여부를 전달한다. `Can`과 `Preview`는 상태·횟수·난수를 소비하지 않는다.
@@ -70,7 +70,7 @@
 
 | 현재 구현 | 역할에 따른 이관 방향 |
 |---|---|
-| `RoundManager` | 회차·시도 상태는 `RoundProgress`, 순서 조율은 `RoundCoordinator`, 시간 연결은 `UnityRoundTimer`로 나눈다. |
+| `RoundManager` | 페이즈·회차·시도는 `RoundProgress`, 진행 순서는 `RoundFlow`, Unity 시간과 리스너 연결은 `RoundCoordinator`가 맡는다. |
 | `RoundCounterUiManager` | 회차 표시만 남긴 `RoundCounterView`로 옮긴다. |
 | `MarketManager` | 소환 목록은 `SummonOffer`의 집합으로, 마나 상태는 `ManaBalance`로 분리하고 여러 기능에 걸친 요청은 `SummonCoordinator`가 조율한다. |
 | `SummonTraitService.Distribute` | 특성 배정을 담당하는 `SummonTraitDistributor`로 표현한다. |
@@ -80,7 +80,7 @@
 
 ### 변경한 타입 전체
 
-기준 커밋의 이름은 과거 기록 검색용이다. 아래 표는 이름 변경 결과다. 예를 들어 RoundCoordinator에는 아직 판정과 Unity 연동이 남아 있다. 역할별 분리는 라운드 이관에서 진행한다.
+기준 커밋의 이름은 과거 기록 검색용이다. 아래 표는 이름 변경 결과다. 역할 분리 후의 현재 위치는 [이관 상태표](README.md#시스템별-이관-상태)에서 확인한다.
 
 | 이전 타입 | 현재 타입 |
 |---|---|

@@ -188,7 +188,7 @@
 
 | 클래스 | 역할 | 경로 |
 |--------|------|------|
-| RoundCoordinator | StateBase 페이즈와 Unity 시간·이벤트 연결 | Round/RoundCoordinator.cs |
+| RoundCoordinator | 라운드 진행 계약과 Unity 시간·에셋·리스너 연결 | Round/RoundCoordinator.cs |
 | RoundProgress | 회차, 누적 패배, 재도전, 종료와 엑스트라 판정 | Assets/Game/Battle/Rounds/Domain/RoundProgress.cs |
 | RoundFlow | 행동 요청과 시스템 입력 처리, 정비 진입과 통지 순서 | Assets/Game/Battle/Rounds/Application/RoundFlow.cs |
 | RoundPhase | 라운드 페이즈 enum (Maintenance/Ready/Combat/End/RoundLose/BattleWin/BattleLose) | Assets/Game/Battle/Rounds/Domain/Contracts/RoundPhase.cs |

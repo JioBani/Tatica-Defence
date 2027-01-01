@@ -17,6 +17,7 @@
 - [Phase 3 회귀 기준](./refactoring/regression-baseline.md) — 대표 전장, 회차와 재도전 순서, 이관 전 실행 기록
 - [Phase 4 시범 이관](./refactoring/pilot.md) — 회차와 페이즈의 소유자, 102번 창술사 자료, 배치 칸 개명과 이관 전후 검증
 - [Phase 5 전장 수명과 공통 코드](./refactoring/battle-lifetime.md) — 이벤트 소유자, 화면 대기열, 풀 재사용, 타이머와 훅 연결
+- [Phase 6 라운드와 웨이브](./system/라운드와페이즈.md) — 페이즈 소유권, 회차와 시도, 웨이브 선택과 승패 정산
 - [이관 사례](./refactoring/folder-layout.md) · [이관 경로 미리보기](./refactoring/folder-preview.html) — 실제 프로젝트 파일 696개 기준
 - 사용자 기능 계층(UR): [ur/game-system.md](./ur/game-system.md)
 
@@ -67,7 +68,7 @@
 
 | 헬퍼 | 소속 | 위치(파일 경로) | 이럴 때 쓴다 |
 |------|------|----------------|-------------|
-| `RoundProgress` | 라운드와 페이즈 | `Assets/Game/Battle/Rounds/Domain/RoundProgress.cs` | 회차, 재도전, 누적 패배와 정규·엑스트라 종료 규칙 |
+| `RoundProgress` | 라운드와 페이즈 | `Assets/Game/Battle/Rounds/Domain/RoundProgress.cs` | 페이즈, 회차와 시도, 누적 패배와 정규·엑스트라 종료 규칙 |
 | `RoundFlow` | 라운드와 페이즈 | `Assets/Game/Battle/Rounds/Application/RoundFlow.cs` | 회차 변경, 임무 완수, 승패 통지와 페이즈 전환의 순서 |
 | `RoundCoordinator` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/RoundCoordinator.cs` | Unity 시간 대기, 에셋 조회, 이벤트, 기존 화면의 행동 요청과 페이즈 구독 |
 | `WaveSpawner.IsAllAggressorsCompleted` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/WaveSpawner.cs` | 현재 라운드 침략자 완료 여부 조회 |
