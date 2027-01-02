@@ -2,13 +2,17 @@
     "name": "Tatica.Shared.Unity",
     "rootNamespace": "",
     "references": [
-        "GUID:c7d41e5a90b34f2e8a16d35bf02c974e"
+        "GUID:c7d41e5a90b34f2e8a16d35bf02c974e",
+        "GUID:f51ebe6a0ceec4240a699833d6309b23",
+        "GUID:2bafac87e7f4b9b418d9448d219b01ab"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
     "overrideReferences": true,
-    "precompiledReferences": [],
+    "precompiledReferences": [
+        "DOTween.dll"
+    ],
     "autoReferenced": true,
     "defineConstraints": [],
     "versionDefines": [],

@@ -1,6 +1,5 @@
 using System;
 using System.Threading;
-using Common.Scripts.Extensions;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using Tatica.Battle.Hud.Presentation.Contracts;
@@ -8,6 +7,7 @@ using Tatica.Battle.Rounds.Domain.Contracts;
 using TMPro;
 using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Shared;
+using Tatica.Shared.Infrastructure;
 using UnityEngine;
 
 namespace Tatica.Battle.Rounds.Presentation

@@ -41,7 +41,8 @@ main이 리뷰 의견을 근거와 대조해 채택 여부를 판단한다. 설�
 |---|---|---|
 | 라운드 | `RoundProgress`가 페이즈·회차·시도·패배를 소유한다. `RoundFlow`는 전환과 임무 완수, 승패 결과를 관리하고 `RoundCoordinator`는 Unity의 대기·입력과 연결한다. [웨이브](../system/침략자.md)는 `WaveSpawner`가 생성하고 전멸을 알린다. | 나머지 리스너와 씬 조립을 명시적 계약으로 전환하고 전역 조회를 제거한다. |
 | [유닛·전투](units-and-combat.md) | 행동 상태, 대상 선택, 피해 계산, 능력치·체력과 투사체 수명을 검증했다. `Tatica.Content`와 `Tatica.Content.Unity`는 기본 어셈블리에서 임시 자동 참조한다. | 유닛 생성과 개별 유닛 연결부를 이관한 뒤 기본 어셈블리 자동 참조를 끈다. |
-| [공통 도구와 콘텐츠](../common-architecture-map.md) | 순수 정의와 범용 도구는 Content와 Shared, 각 Unity 연결부는 하위 Infrastructure에 둔다. 소환수 32종의 동일한 수치표를 한 곳에서 관리한다. | 플러그인 연동과 씬 전환 코드를 분리하고 기본 어셈블리 참조를 제거한다. |
+| [공통 도구와 콘텐츠](../common-architecture-map.md) | 순수 정의와 범용 도구는 Content와 Shared, 각 Unity 연결부는 하위 Infrastructure에 둔다. 소환수 32종의 동일한 수치표를 한 곳에서 관리한다. | 공용 플러그인 연동을 Shared.Unity로 옮겼다. 소비자 이관 후 자동 참조를 끈다. |
+| [씬 진입과 복귀](../system/infra/씬수명과접근.md) | `BattleEntry`가 전장과 편성을 확정한다. GameFlow의 `BattleExit`가 확정 결과를 받아 씬을 연다. | 전장 직접 실행과 재시작은 같은 입력을 사용한다. 복귀 뒤에도 이전 구독과 예약을 이어받지 않는다. |
 | 전장 자동 참조 | 기본 어셈블리의 페이즈 리스너는 `Tatica.Battle.Values`, 관측값·연동부는 `Tatica.Battle.Contracts`, `RoundCoordinator`의 조립 코드는 `Tatica.Battle.Application`을 참조한다. | 소비자를 명시 참조 어셈블리로 옮길 때 각 자동 참조를 끈다. Domain은 처음부터 자동 참조 금지. |
 | [배치](../system/배치드롭존.md)와 [합성](../system/합성.md) | `DeploymentBoard`가 칸 점유를 보유한다. `DeploymentFlow`와 `FusionFlow`가 이동·교환·승급·강화를 조율한다. | 씬 조립에서 `DeploymentCoordinator`와 `FusionCoordinator`의 전역 참조를 제거한다. |
 | 캐릭터·전장 자료 | 소환수 32종, 소환술사 4명과 테스트용 소환술사, 침략자 공뇽은 [각 소유자의 폴더](architecture.md#폴더-구조)에 둔다. 전장과 공용 능력치 표는 Content에서 관리한다. | 유닛 정의가 사라진 출전 구성 5개와 사용하지 않는 상점 컴포넌트를 보관하고 전장에서 제거했다. |

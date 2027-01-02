@@ -10,6 +10,7 @@ using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Battle.Synergies.Application;
 using Tatica.Battle.Synergies.Application.Contracts;
 using Tatica.Battle.Units.Infrastructure.Contracts;
+using Tatica.Content.Battlefields.Infrastructure;
 using Tatica.Content.Summoners.Infrastructure;
 using Tatica.Content.Synergies;
 using Tatica.Content.Synergies.Infrastructure;
@@ -185,13 +186,18 @@ namespace Tests.Editor
             return registry;
         }
 
-        /// <summary>SummonerRoster 인스턴스 (편성 데이터 주입) 생성.</summary>
-        private SummonerRoster CreateSummonerRosterInScene(IReadOnlyList<SummonerLoadoutAsset> summoners)
+        /// <summary>편성을 담은 BattleEntry와 연결한 SummonerRoster 인스턴스 생성.</summary>
+        private SummonerRoster CreateSummonerRosterInScene(SummonerLoadoutAsset[] summoners)
         {
             var go = new GameObject("TestSummonerRoster");
             _createdGameObjects.Add(go);
+            var battlefield = ScriptableObject.CreateInstance<BattlefieldAsset>();
+            _createdAssets.Add(battlefield);
+            var battleEntry = go.AddComponent<BattleEntry>();
+            SetPrivateField(battleEntry, "battlefield", battlefield);
+            SetPrivateField(battleEntry, "summoners", summoners);
             var summonerRoster = go.AddComponent<SummonerRoster>();
-            summonerRoster.SetFormation(new SummonerFormation(summoners));
+            SetPrivateField(summonerRoster, "battleEntry", battleEntry);
             SetSceneSingletonInstance(summonerRoster);
             return summonerRoster;
         }

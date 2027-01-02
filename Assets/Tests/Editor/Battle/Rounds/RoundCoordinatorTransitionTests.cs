@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
-using Common.Scripts.SceneTransfer;
 using NUnit.Framework;
 using Tatica.Battle.Bootstrap;
 using Tatica.Battle.Rounds.Domain.Contracts;
@@ -15,7 +14,6 @@ using Tatica.Content.Battlefields;
 using Tatica.Content.Battlefields.Infrastructure;
 using Tatica.Content.Units.Infrastructure;
 using Tatica.Shared;
-using Tatica.Shared.Infrastructure;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -42,9 +40,6 @@ namespace Tatica.Tests.Editor.Battle.Rounds
         private readonly Dictionary<Type, Delegate> _originalHandlers = new Dictionary<Type, Delegate>();
 
         private Dictionary<Type, Delegate> _eventHandlers;
-        private FieldInfo _storeInstanceField;
-        private object _originalStore;
-        private GameObject _storeObject;
         private GameObject _coordinatorObject;
         private BattlefieldAsset _battlefield;
         private UnitAsset _invaderUnit;
@@ -75,9 +70,6 @@ namespace Tatica.Tests.Editor.Battle.Rounds
             }
             _eventHandlers.Clear();
 
-            _storeInstanceField = GetField(typeof(SceneSingleton<SceneTransferStore>), "_instance");
-            _originalStore = _storeInstanceField.GetValue(null);
-
             _battlefield = ScriptableObject.CreateInstance<BattlefieldAsset>();
             // 회차는 목록 순서로 정한다. roundIndex는 실제 에셋처럼 순서와 어긋나게 둔다.
             SetField(_battlefield, "rounds", Enumerable.Range(0, NormalRoundCount)
@@ -89,14 +81,12 @@ namespace Tatica.Tests.Editor.Battle.Rounds
             _invader = ScriptableObject.CreateInstance<UnitLoadoutAsset>();
             SetField(_invader, "unit", _invaderUnit);
 
-            _storeObject = new GameObject("SceneTransferStore(Test)");
-            SceneTransferStore store = _storeObject.AddComponent<SceneTransferStore>();
-            store.selectedBattlefield.Set(_battlefield);
-            _storeInstanceField.SetValue(null, store);
-
             _coordinatorObject = new GameObject("RoundCoordinator(Test)");
             _coordinatorObject.AddComponent<BattleFlowFactory>();
+            var battleEntry = _coordinatorObject.AddComponent<BattleEntry>();
+            SetField(battleEntry, "battlefield", _battlefield);
             _coordinator = _coordinatorObject.AddComponent<RoundCoordinator>();
+            SetField(_coordinator, "battleEntry", battleEntry);
             SetField(_coordinator, "readyPhaseDuration", PhaseDurationSeconds);
             SetField(_coordinator, "endPhaseDuration", PhaseDurationSeconds);
         }
@@ -115,10 +105,8 @@ namespace Tatica.Tests.Editor.Battle.Rounds
                 {
                     _eventHandlers.Add(handler.Key, handler.Value);
                 }
-                _storeInstanceField.SetValue(null, _originalStore);
 
                 UnityEngine.Object.DestroyImmediate(_coordinatorObject);
-                UnityEngine.Object.DestroyImmediate(_storeObject);
                 UnityEngine.Object.DestroyImmediate(_battlefield);
                 UnityEngine.Object.DestroyImmediate(_invader);
                 UnityEngine.Object.DestroyImmediate(_invaderUnit);

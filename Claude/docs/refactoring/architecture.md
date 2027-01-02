@@ -2,7 +2,7 @@
 
 2027-01-01 · 승인한 목표 구조 · [현재 구현 인덱스](../index.md) · [이관 계획](README.md) · [설계 원칙](design-principles.md) · [라운드와 훅](round-and-effect-hooks.md)
 
-**새 파일을 만들거나 옮길 때 이 문서에서 소유자와 경로를 결정한다.** [파일명과 네임스페이스](naming.md#파일과-네임스페이스)는 소유자에 맞춰 정한다. 기존 파일은 이관 전까지 `Assets/Common`과 `Assets/Scenes` 등에 남아 있다. 현재 연결은 코드·에셋과 [이관 사례](folder-layout.md)에서 확인한다. 기존 디렉터리와 [경로 미리보기](folder-preview.html)는 신규 배치 기준으로 쓰지 않는다.
+**새 파일을 만들거나 옮길 때 이 문서에서 소유자와 경로를 결정한다.** [파일명과 네임스페이스](naming.md#파일과-네임스페이스)는 소유자에 맞춰 정한다. 현재 연결은 `Assets/Game`의 코드와 에셋에서 확인한다. [이관 사례](folder-layout.md)와 [경로 미리보기](folder-preview.html)는 변경 전후를 비교하는 자료다.
 
 ## 폴더 구조
 
@@ -45,6 +45,8 @@ Assets/
 | 페이즈 열거형 `RoundPhase` | `Game/Battle/Rounds/Domain/Contracts/` | 여러 기능이 읽는 Battle.Values. 회차를 바꾸는 구현은 상위 Domain에 둔다. |
 | 진행 순서와 화면 관측값 | `Game/Battle/Rounds/Application/`과 그 아래 `Contracts/` | `RoundFlow`가 진행을 조율한다. `IRoundHost` 구현은 `Rounds/Infrastructure/Contracts/RoundCoordinator.cs`에 있다. |
 | 회차와 페이즈 | `Game/Battle/Rounds/Domain/RoundProgress.cs` | 회차와 시도는 1부터 센다. 배열 위치는 0부터 센다. `RoundCoordinator`는 `IStateListener`를 연결하고 진행 상태는 Domain에서 읽는다. |
+| 전장 시작 입력 | `Game/Battle/Rounds/Application/Contracts/BattleStart.cs` | 전장과 편성 정의를 한 판에 고정한다. 입력을 만드는 `BattleEntry`는 `Rounds/Infrastructure/Contracts`에 둔다. |
+| 전장 재시작과 복귀 | `Game/GameFlow/Infrastructure/BattleExit.cs` | 전장이 소유한 `IBattleExit`를 구현한다. 로드할 씬 이름과 이동 방식은 GameFlow가 결정한다. |
 | 전장 종료 결과와 기본 보상 | `Game/Battle/Rounds/Domain/Contracts/BattleResult.cs`, `BattleReward.cs` | 전장 바깥으로 넘길 결과 값이다. UI 레이블이나 연출 정보는 화면이 소유한다. |
 | 유닛과 프리팹 | `Game/Battle/Units/Infrastructure/` | `Contracts/`에는 다른 Unity 연결부가 참조하는 유닛과 로스터, `Prefabs/`에는 공통 유닛과 진영별 프리팹을 둔다. |
 | 웨이브 | `Game/Battle/Waves/` | `WavePlan`은 이번 회차의 구성을 제공한다. 실제 생성은 `Infrastructure/WaveSpawner`, 정비 미리보기는 `Presentation/NextWaveView`에서 처리한다. |
@@ -63,6 +65,7 @@ Assets/
 ### 공용 정의와 도구
 
 - `Game/Content/<기능>/`의 순수 정의와 ID는 `Tatica.Content`가 소유한다. 같은 폴더 아래 `Infrastructure/`의 에셋 타입과 변환기는 `Tatica.Content.Unity`에 속한다. 예를 들어 `Battlefields/Infrastructure/BattlefieldAsset.cs`와 `Battlefields/BattlefieldDefinition.cs`를 함께 본다.
+- 전장 지형은 `Content/Battlefields/Terrain`, 여러 효과가 쓰는 원화는 `Content/Effects/Sprites`에 둔다. HUD, 유닛 체력 바, 투사체 등 단일 기능이 소유한 그림과 프리팹은 그 기능의 표시 또는 생성 코드와 함께 둔다.
 - 공유 도구는 `Game/Shared/`에 둔다. Unity 연결이 필요하면 `Game/Shared/Infrastructure/`, 인스펙터와 드로어는 `Assets/Editor/Shared/`에서 찾는다. [공통 기반 맵](../common-architecture-map.md)에 실제 타입과 사용처를 정리했다.
 - 소환수 공용 표는 `Content/Units/StatTables/소환수 스탯.asset` 하나다. 고유 설정이 필요한 항목은 해당 정의의 참조를 바꾼다.
 
@@ -199,7 +202,7 @@ Battle/Bootstrap → 개별 실행 구현 → Battle 기능의 공개 계약 →
 4. **BattleResult**에 전장 식별자, 임무 완수 여부, 정규·엑스트라 클리어 기록, 확정 보상을 담는다. 전장 밖으로 씬 객체나 가변 유닛 목록을 전달하지 않는다.
 5. GameFlow가 결과를 전달해 캠페인 기록과 획득 보상을 반영한다. 정산 화면은 확정 결과를 읽는다. 화면을 다시 열어도 보상이 중복 지급되지 않아야 한다.
 
-지금은 Battle 씬의 전장 설정과 테스트 편성에서 BattleStart를 만든다. 이후 출전 편성이 연결되면 입력을 만드는 경로만 교체한다. 전장 직접 실행은 개발과 QA에서 같은 진입 절차를 사용한다.
+현재 [씬 진입과 재시작](../system/infra/씬수명과접근.md)에서는 `BattleEntry`가 씬의 전장 설정과 소환술사 편성에서 `BattleStart`를 만든다. `BattleExit`는 확정 결과를 받아 재시작하거나 `BattleFront`로 돌아간다. 캠페인·편성 선택·성장 반영은 아직 구현 전이다.
 
 ## 2. 전장 안에서 상태를 나누는 기준
 

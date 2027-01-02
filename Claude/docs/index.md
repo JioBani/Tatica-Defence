@@ -55,7 +55,7 @@
 | StateBase (상태 머신 베이스) | [infra](./system/infra/StateBase.md) |
 | ObjectPool (오브젝트 풀) | [infra](./system/infra/ObjectPool.md) |
 | Rx (관찰 가능 값) | [infra](./system/infra/Rx.md) |
-| 씬 수명과 접근 (SceneSingleton·SceneTransferSlot) | [infra](./system/infra/씬수명과접근.md) |
+| 씬 진입과 재시작 (BattleStart·BattleExit) | [infra](./system/infra/씬수명과접근.md) |
 | Draggable (드래그 앤 드롭/드롭존) | [infra](./system/infra/Draggable.md) |
 | 비동기와 타이밍 (Timer·BattleUiQueue·Repeater 등) | [infra](./system/infra/비동기와타이밍.md) |
 | 공용 유틸리티 (직렬화·인스펙터·확장 등 묶음) | [infra](./system/infra/공용유틸리티.md) |
@@ -116,8 +116,8 @@
 | `IStateSource<T>` / `IStateListener<T>` / `StateAnimator<T>` | StateBase | `Assets/Game/Shared/` | 현재 상태 조회, 상태 구독과 애니메이션 연결 |
 | `ObjectPooler.Spawn/SpawnUI/DeSpawn` / `Poolable` | ObjectPool | `Assets/Game/Shared/Infrastructure/` | 오브젝트 풀 대여/반납 |
 | `RxValue<T>` (`OnChange`·`Value`) | Rx | `Assets/Game/Shared/RxValue.cs` | 상태 값 보유·변경 통지(반응형) |
-| `SceneSingleton<T>` (`Instance`·`OnAwakeSingleton`) / `SceneTransferSlot<T>` | 씬 수명과 접근 | `Assets/Game/Shared/Infrastructure/`, `.../SceneTransfer/` | 씬 단일 매니저 작성·전역 접근·씬 간 데이터 전달 |
+| `BattleEntry` / `BattleStart` / `IBattleExit` | 씬 수명과 접근 | `Assets/Game/Battle/Rounds/`, `Assets/Game/GameFlow/Infrastructure/` | 편성·전장 입력과 정산 후 재시작·복귀 |
 | `Draggable2D` / `DropZone2D` / `ExclusiveDropZone2D` / `IDropRule` | Draggable | `Assets/Game/Shared/Infrastructure/` | 드래그 이동·드롭존·단일 점유 슬롯·수용 규칙 주입 |
-| `TimerScheduler` / `DynamicRepeater` / `RepeatX` / `CallbackLifetimeBinder` | 비동기와 타이밍 | `Assets/Game/Shared/Infrastructure/`, `Assets/Common/Scripts/DynamicRepeater/` | 타이머와 주기·횟수 반복, 활성화 수명 관리 |
+| `TimerScheduler` / `DynamicRepeater` | 비동기와 타이밍 | `Assets/Game/Shared/Infrastructure/` | 타이머와 주기 반복, 취소와 해제 |
 | `BattleUiQueue` | 전투 UI | `Assets/Game/Battle/Hud/Presentation/Contracts/BattleUiQueue.cs` | 한 HUD 안에서 배너와 승패 화면을 순서대로 표시하고 종료 시 취소 |
 | `SafeIterationList<T>` / `SerializableDictionary` / `BubbleMessageSpawner` / `Selectable2D` / `Fraction` 외 | 공용 유틸리티 | [공통 기반 맵](common-architecture-map.md) | 순회 중 수정 안전 리스트·직렬화·말풍선·선택·진영 enum 등 (전체는 문서 참조) |

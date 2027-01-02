@@ -82,6 +82,7 @@ namespace Tatica.Tests.Editor
             "Assets/Game/Battle/Fusion/Infrastructure/RosterFusionUnits.cs",
             "Assets/Game/Battle/Fusion/Infrastructure/Contracts/FusionCoordinator.cs",
             "Assets/Game/Battle/Fusion/Infrastructure/Contracts/SummonedUnitFused.cs",
+            "Assets/Game/Battle/Rounds/Infrastructure/Contracts/BattleEntry.cs",
             "Assets/Game/Battle/Rounds/Infrastructure/Contracts/BattleLost.cs",
             "Assets/Game/Battle/Rounds/Infrastructure/Contracts/BattleWon.cs",
             "Assets/Game/Battle/Rounds/Infrastructure/Contracts/MissionCompleted.cs",
@@ -143,12 +144,25 @@ namespace Tatica.Tests.Editor
             "Assets/Game/Battle/Waves/Presentation/InvaderPreview.cs",
             "Assets/Game/Battle/Waves/Presentation/NextWaveView.cs",
             "Assets/Game/Battle/Waves/Presentation/RemainingInvaderCountView.cs",
+            "Assets/Game/GameFlow/Infrastructure/BattleExit.cs",
         };
 
         private static readonly string[] TestFrameworkAssemblies = { "UnityEngine.TestRunner", "UnityEditor.TestRunner" };
 
         // 엔진을 참조하는 어셈블리에는 Unity가 설정과 상관없이 붙인다. 실제로 쓰는지는 컴파일된 DLL에서 확인한다.
         private static readonly string[] ImplicitUnityAssemblies = { "UnityEngine.UI", "UnityEditor.UI" };
+
+        // 플러그인 연동과 공용 입력 도구를 모은 Shared.Unity만 직접 지정한다. 다른 경계 어셈블리로 번지면 실패한다.
+        private static readonly Dictionary<string, string[]> AllowedPackages = new Dictionary<string, string[]>
+        {
+            [SharedUnity] = new[] { "UniTask", "UnityEngine.UI" },
+        };
+
+        private static readonly Dictionary<string, string[]> AllowedPlugins = new Dictionary<string, string[]>
+        {
+            [DomainTests] = new[] { "nunit.framework.dll" },
+            [SharedUnity] = new[] { "DOTween.dll" },
+        };
 
         private static readonly Dictionary<string, string[]> AllowedReferences = new Dictionary<string, string[]>
         {
@@ -227,7 +241,7 @@ namespace Tatica.Tests.Editor
                     }
                     else if (EngineAssemblies.Contains(assembly.name))
                     {
-                        expected = allowed.Concat(ImplicitUnityAssemblies);
+                        expected = allowed.Concat(ImplicitUnityAssemblies).Concat(FindAllowed(AllowedPackages, assembly.name));
                     }
                     violations.AddRange(references.Except(expected)
                         .Select(reference => $"{assembly.name} → {reference}"));
@@ -266,6 +280,8 @@ namespace Tatica.Tests.Editor
         {
             string[] unexpected = FindUsedAssemblies(name)
                 .Except(AllowedReferences[name])
+                .Except(FindAllowed(AllowedPackages, name))
+                .Except(FindAllowed(AllowedPlugins, name).Select(Path.GetFileNameWithoutExtension))
                 .Where(reference => reference != "UnityEngine"
                     && !(reference.StartsWith("UnityEngine.", StringComparison.Ordinal)
                         && reference.EndsWith("Module", StringComparison.Ordinal)))
@@ -328,7 +344,7 @@ namespace Tatica.Tests.Editor
                 Assert.That((bool)settings["overrideReferences"], Is.True, path + ": 플러그인 직접 지정");
                 Assert.That((bool)settings["autoReferenced"], Is.EqualTo(AutoReferencedAssemblies.Contains(name)), path + ": 자동 참조");
                 Assert.That(settings["precompiledReferences"].Values<string>(),
-                    Is.EqualTo(isTest ? new[] { "nunit.framework.dll" } : new string[0]), path + ": 플러그인");
+                    Is.EqualTo(FindAllowed(AllowedPlugins, name)), path + ": 플러그인");
                 Assert.That(settings["includePlatforms"].Values<string>(),
                     Is.EqualTo(isTest ? new[] { "Editor" } : new string[0]), path + ": 플랫폼");
 
@@ -342,6 +358,11 @@ namespace Tatica.Tests.Editor
             {
                 AssertResolvableGuid(path, (string)JObject.Parse(File.ReadAllText(path))["reference"]);
             }
+        }
+
+        private static string[] FindAllowed(Dictionary<string, string[]> exceptions, string name)
+        {
+            return exceptions.TryGetValue(name, out string[] allowed) ? allowed : new string[0];
         }
 
         private static string FindExpectedOwner(string path)

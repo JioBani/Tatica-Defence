@@ -79,15 +79,8 @@ namespace Scenes.Battle.Feature.Synergy
 
         private void Start()
         {
-            IReadOnlyList<SummonerLoadoutAsset> summoners = SummonerRoster.Instance.Summoners;
-
             // 시너지 시스템 일괄 초기화. SummonerEffect·SummonTrait 두 종류를 동일 흐름으로 처리한다.
-            //
-            // TODO: 전장 초기화 로직(편성 주입·씬 데이터 로드 등)이 본 호출보다 늦게 완료되어야 하는
-            //       라이프사이클 의존성이 추가되면, RoundCoordinator 같은 전장 라이프사이클 주관 클래스에서
-            //       적절한 시점에 이벤트(BattleStarted 류)를 발행하고 본 초기화 호출을
-            //       해당 이벤트 구독 핸들러로 이동하여 명시적 라이프사이클 결합으로 전환한다.
-            InitializeAllSynergies(summoners);
+            InitializeAllSynergies(SummonerRoster.Instance.Formation, SummonerRoster.Instance.Summoners);
 
             _rounds = RoundCoordinator.Instance;
             if (_rounds == null)
@@ -171,18 +164,16 @@ namespace Scenes.Battle.Feature.Synergy
         ///   Phase 3. 유니크 시너지마다 SynergyActivation 및 SynergyController 생성.
         ///   Phase 4. 외부 노출용 readonly 뷰 재구성.
         /// </summary>
-        private void InitializeAllSynergies(IReadOnlyList<SummonerLoadoutAsset> summoners)
+        private void InitializeAllSynergies(IReadOnlyList<SummonerDefinition> formation, IReadOnlyList<SummonerLoadoutAsset> summoners)
         {
             // ── Phase 1: 데이터 결정 ──
 
             // SummonerEffect: 편성에서 결정적으로 unit → effect 매핑 구축
             _unitSummonerEffectMap.Clear();
-            var definitions = new List<SummonerDefinition>();
             var loadouts = new Dictionary<int, UnitLoadoutAsset>();
             foreach (SummonerLoadoutAsset summoner in summoners)
             {
-                // 빠진 시너지와 소환수는 정의를 만들 때 에셋 이름과 함께 드러난다.
-                definitions.Add(summoner.Summoner.CreateDefinition());
+                // 빠진 시너지와 소환수는 편성 정의를 만들 때 이미 에셋 이름과 함께 드러났다.
                 foreach (UnitLoadoutAsset unit in summoner.Summoner.SummonPool)
                 {
                     if (!loadouts.TryAdd(unit.Unit.ID, unit) && loadouts[unit.Unit.ID] != unit)
@@ -209,7 +200,7 @@ namespace Scenes.Battle.Feature.Synergy
                 }
 
                 IReadOnlyList<SynergyAsset> traits = summonTraitRegistry.Traits;
-                foreach ((int summonId, int traitIndex) in _summonTraitDistributor.Distribute(definitions, traits.Count))
+                foreach ((int summonId, int traitIndex) in _summonTraitDistributor.Distribute(formation, traits.Count))
                 {
                     summonTraitMap[loadouts[summonId]] = traits[traitIndex];
                 }

@@ -697,7 +697,7 @@ GameObject:
   - component: {fileID: 74425182}
   - component: {fileID: 74425181}
   m_Layer: 0
-  m_Name: SceneTransferStore
+  m_Name: BattleEntry
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -714,11 +714,13 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cc98c0c5b695bfb499fbf298903f684f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Common.Scripts.SceneTransfer.SceneTransferStore
-  _dontDestroyOnLoad: 1
-  selectedBattlefield:
-    _data: {fileID: 11400000, guid: 64c2b50c05358b1429482307a00b02f7, type: 2}
-    _hasData: 0
+  m_EditorClassIdentifier: Assembly-CSharp::Tatica.Battle.Rounds.Infrastructure.Contracts.BattleEntry
+  battlefield: {fileID: 11400000, guid: 64c2b50c05358b1429482307a00b02f7, type: 2}
+  summoners:
+  - {fileID: 11400000, guid: f9d1836b36d2d1d46aecf2260ebabb3c, type: 2}
+  - {fileID: 11400000, guid: 44ab050447b522c42ac10071e2cde85b, type: 2}
+  - {fileID: 11400000, guid: 73127974a9ae8e44eadfce838aebfd10, type: 2}
+  - {fileID: 11400000, guid: 29bae55ed3fed3f49a64bd0c090fb2c4, type: 2}
 --- !u!4 &74425182
 Transform:
   m_ObjectHideFlags: 0
@@ -4630,17 +4632,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _dontDestroyOnLoad: 0
+  battleEntry: {fileID: 74425181}
   unitGenerator: {fileID: 1387143021}
   spawnPoints:
   - {fileID: 885786122}
   - {fileID: 1131278686}
   - {fileID: 378056829}
   - {fileID: 47990460}
-  testSummoners:
-  - {fileID: 11400000, guid: f9d1836b36d2d1d46aecf2260ebabb3c, type: 2}
-  - {fileID: 11400000, guid: 44ab050447b522c42ac10071e2cde85b, type: 2}
-  - {fileID: 11400000, guid: 73127974a9ae8e44eadfce838aebfd10, type: 2}
-  - {fileID: 11400000, guid: 29bae55ed3fed3f49a64bd0c090fb2c4, type: 2}
 --- !u!1 &469706578
 GameObject:
   m_ObjectHideFlags: 0
@@ -5386,6 +5384,7 @@ GameObject:
   - component: {fileID: 502835349}
   - component: {fileID: 502835350}
   - component: {fileID: 502835351}
+  - component: {fileID: 502835352}
   m_Layer: 0
   m_Name: SceneSingleton
   m_TagString: Untagged
@@ -5432,6 +5431,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 50d491294adc00344ae19b2c013b3113, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  battleEntry: {fileID: 74425181}
   showState: 0
   readyPhaseDuration: 3
   endPhaseDuration: 3
@@ -5508,6 +5508,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c3f8a16e7d9b42058e4fb6d21a70c985, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &502835352
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 502835341}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e4b19d2c85f4a63b0d1f69a3c27e508, type: 3}
   m_Name:
   m_EditorClassIdentifier:
 --- !u!114 &502835350

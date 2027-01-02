@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using Tatica.Battle.Rounds.Infrastructure.Contracts;
+using Tatica.Content.Summoners;
 using Tatica.Content.Summoners.Infrastructure;
 using Tatica.Shared.Infrastructure;
 using UnityEngine;
@@ -8,61 +10,39 @@ namespace Tatica.Battle.Units.Infrastructure.Contracts
     /// <summary>소환술사의 생성·배치·정리를 관리한다.</summary>
     public class SummonerRoster : SceneSingleton<SummonerRoster>
     {
+        [SerializeField] private BattleEntry battleEntry;
         [SerializeField] private UnitGenerator unitGenerator;
         [SerializeField] private List<Transform> spawnPoints;
 
-        [Header("테스트용 (편성 시스템 구현 전까지 사용)")]
-        [SerializeField] private SummonerLoadoutAsset[] testSummoners;
-
-        private SummonerFormation _formation;
         private readonly List<Summoner> _summoners = new();
 
-        /// <summary>편성에 포함된 소환술사 로드아웃 목록.</summary>
-        public IReadOnlyList<SummonerLoadoutAsset> Summoners => _formation.Summoners;
+        /// <summary>이번 전장의 편성. 순서가 배치 순서(위→아래)다.</summary>
+        public IReadOnlyList<SummonerDefinition> Formation => battleEntry.BattleStart.Summoners;
+
+        /// <summary>편성한 소환술사의 출전 구성. 순서는 Formation과 같다.</summary>
+        public IReadOnlyList<SummonerLoadoutAsset> Summoners => battleEntry.SummonerLoadouts;
 
         /// <summary>스폰된 소환술사 인스턴스 목록(QA 관측용 read-only).</summary>
         public IReadOnlyList<Summoner> SpawnedSummoners => _summoners;
-
-        protected override void OnAwakeSingleton()
-        {
-            // 편성 데이터가 외부에서 주입되지 않았으면 테스트 데이터로 생성한다.
-            if (_formation == null && testSummoners is { Length: > 0 })
-            {
-                _formation = new SummonerFormation(testSummoners);
-            }
-        }
 
         private void Start()
         {
             SpawnSummoners();
         }
 
-        /// <summary>외부에서 편성 데이터를 주입한다. 편성 선택 UI 완성 시 사용.</summary>
-        public void SetFormation(SummonerFormation formation)
-        {
-            _formation = formation;
-        }
-
         // ── 스폰 ──
 
-        /// <summary>편성 데이터를 기반으로 소환술사를 스폰 포인트에 배치한다.</summary>
+        /// <summary>편성 순서대로 소환술사를 스폰 포인트에 배치한다.</summary>
         private void SpawnSummoners()
         {
-            if (_formation == null)
+            if (Formation.Count == 0)
             {
-                Debug.LogError("[SummonerRoster] SummonerFormation이 설정되지 않았습니다.");
-                return;
+                Debug.LogError("[SummonerRoster] 편성에 소환술사가 없습니다. BattleEntry의 편성을 확인하세요.");
             }
 
-            for (int i = 0; i < _formation.Summoners.Count && i < spawnPoints.Count; i++)
+            for (int i = 0; i < Formation.Count && i < spawnPoints.Count; i++)
             {
-                SummonerLoadoutAsset loadOut = _formation.Summoners[i];
-                if (loadOut == null)
-                {
-                    continue;
-                }
-
-                Unit unit = unitGenerator.GenerateSummoner(loadOut);
+                Unit unit = unitGenerator.GenerateSummoner(Summoners[i]);
 
                 unit.transform.position = new Vector3(
                     spawnPoints[i].position.x,

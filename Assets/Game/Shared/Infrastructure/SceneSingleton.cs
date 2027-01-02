@@ -24,9 +24,7 @@ namespace Tatica.Shared.Infrastructure
             }
         }
 
-        // 중복 방지 및 DontDestroyOnLoad 옵션
-        [SerializeField] bool _dontDestroyOnLoad = true;
-
+        // 씬과 함께 사라진다. 다음 전장이 이전 씬의 객체를 이어받지 않도록 씬을 넘어 유지하는 선택지를 두지 않는다.
         protected virtual void Awake()
         {
             if (_instance != null && _instance != this)
@@ -36,9 +34,6 @@ namespace Tatica.Shared.Infrastructure
                 return;
             }
             _instance = this as T;
-
-            if (_dontDestroyOnLoad)
-                DontDestroyOnLoad(gameObject);
 
             OnAwakeSingleton(); // 파생 클래스 초기화 훅
         }

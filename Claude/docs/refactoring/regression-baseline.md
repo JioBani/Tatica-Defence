@@ -4,7 +4,7 @@
 
 ## 대표 전장
 
-[Battle 씬](../../../Assets/Scenes/Battle/Battle.unity)의 `SceneTransferStore.selectedBattlefield`가 가리키는 [개성 방어전](../../../Assets/Game/Content/Battlefields/Battlefield.asset)을 기준으로 한다. 씬에 저장된 `_hasData`는 0이지만 [Get()](../../../Assets/Common/Scripts/SceneTransfer/SceneTransferSlot.cs)은 저장된 참조를 그대로 돌려준다. 진입 경로를 바꿀 때 `TryGet()`으로 교체하면 이 씬에서 다른 결과가 나올 수 있다.
+[Battle 씬](../../../Assets/Scenes/Battle/Battle.unity)의 [개성 방어전](../../../Assets/Game/Content/Battlefields/Battlefield.asset)을 기준으로 한다. 측정 당시 `SceneTransferStore.selectedBattlefield`는 `_hasData`가 0이어도 저장한 참조를 돌려줬다. 현재는 [BattleEntry](../../../Assets/Game/Battle/Rounds/Infrastructure/Contracts/BattleEntry.cs)에 같은 에셋을 직접 연결한다.
 
 ### 코드와 에셋에서 확인한 값
 

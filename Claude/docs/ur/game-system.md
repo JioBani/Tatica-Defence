@@ -34,7 +34,7 @@
   - **출격 모듈 (전장 적용)** — 보유한 모든 모듈이 전장 시작 시 자동 적용되는 영구 강화(인게임 측면). · [시스템기획](../../../../tactica-defense-resources/docs/기획서/07%20게임%20시스템%20기획서.md) §7 · system: 미구현 (코드 없음 — 개발 예정)
   - **침략자 & 웨이브** — 레인을 따라 진군하는 적의 등장·웨이브 규칙·웨이브 프리뷰. · [시스템기획](../../../../tactica-defense-resources/docs/기획서/07%20게임%20시스템%20기획서.md) §4.5 · system: [침략자](../system/침략자.md)
   - **전투 UI (횡단)** — 전투 화면의 시너지 정보·스탯 패널·라운드 정보 등 표시 레이어. · system: [전투UI](../system/전투UI.md)
-- **출전 편성 (덱 빌딩)** — 전장 입장 전 소환술사 4명을 선택해 등장 소환수 풀과 역할군 분포를 설계하는 단계. · [전체기획](../../../../tactica-defense-resources/docs/기획서/00%20기획서.md) §2.1.3 · system: 미구현 (편성 데이터만 존재: `Assets/Common/Data/Summoners/SummonerFormations`)
+- **출전 편성 (덱 빌딩)** — 전장 입장 전 소환술사 4명을 선택해 등장 소환수 풀과 역할군 분포를 설계하는 단계. · [전체기획](../../../../tactica-defense-resources/docs/기획서/00%20기획서.md) §2.1.3 · system: 미구현 (편성 데이터만 존재: `Assets/Game/Content/Summoners/Infrastructure/`)
 - **메타 (수집 · 육성)** — 전장 밖에서 전력을 영구히 키우는 4개 강화 축. · [전체기획](../../../../tactica-defense-resources/docs/기획서/00%20기획서.md) §2.1.1, §3.2 · system: 미구현 (코드 없음 — 개발 예정)
   - 가챠 / 모집 — 단일 가챠로 소환술사·전술 지원·재화를 획득, 중복 시 심상조각. · §3.2.1 · system: 미구현
   - 소환술사 육성 — 레벨업(수치)·심상 각성(추가 효과), 최대 60레벨. · §3.2.2 · system: 미구현
@@ -59,7 +59,7 @@
 - **상태 머신 베이스** (`StateBase`) — 열거형 기반 범용 상태 머신(행동 상태·페이즈 등). · [infra](../system/infra/StateBase.md)
 - **오브젝트 풀** (`ObjectPool`) — 투사체·침략자·UI 등 재사용 풀링. · [infra](../system/infra/ObjectPool.md)
 - **관찰 가능 값** (`Rx`/`RxValue`) — 마나·티어·체력 등 변경 통지. · [infra](../system/infra/Rx.md)
-- **씬 수명과 접근** (`SceneSingleton`·`SceneTransferSlot`) — 매니저 싱글톤·씬 간 데이터 전달. · [infra](../system/infra/씬수명과접근.md)
+- **씬 진입과 재시작** (`BattleStart`·`BattleExit`) — 전장과 편성 입력, 정산 뒤 복귀. · [infra](../system/infra/씬수명과접근.md)
 - **드래그 앤 드롭** (`Draggable`) — 배치·대기석·드롭존 상호작용. · [infra](../system/infra/Draggable.md)
 - **비동기와 타이밍** (Timer·BattleUiQueue·DynamicRepeater 등) — 타이머·순차 비동기·주기 반복. · [infra](../system/infra/비동기와타이밍.md)
 - **공용 유틸리티** (직렬화·인스펙터·확장 등 묶음) — 소규모 범용 헬퍼 색인. · [infra](../system/infra/공용유틸리티.md)

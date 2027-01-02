@@ -18,6 +18,7 @@ namespace Tatica.Tests.Editor
     public class FeatureBoundaryTests
     {
         private const string BattleRoot = "Tatica.Battle";
+        private const string GameFlowRoot = "Tatica.GameFlow";
         private const string ComponentNamespace = "Tatica.Battle.Effects.Components";
         private const string ComponentAssembly = "Tatica.Battle.Abilities";
         private const string SampleRoot = "Tatica.Tests.Editor.BoundarySamples";
@@ -101,6 +102,20 @@ namespace Tatica.Tests.Editor
             }
 
             Assert.That(violations, Is.Empty, string.Join(Environment.NewLine, violations));
+        }
+
+        /// <summary>전장 밖의 진행은 어느 전장 기능에도 속하지 않으므로 전장은 공개 계약으로만 쓴다.</summary>
+        [Test]
+        public void CompiledCode_GameFlow_UsesBattleOnlyThroughContracts()
+        {
+            using (ModuleDefinition module = ReadModule(DefaultAssembly))
+            {
+                TypeDefinition[] types = module.Types
+                    .Where(type => type.Namespace.StartsWith(GameFlowRoot + ".", StringComparison.Ordinal)).ToArray();
+
+                Assert.That(types, Is.Not.Empty);
+                Assert.That(types.SelectMany(type => FindViolations(type, BattleRoot)), Is.Empty);
+            }
         }
 
         [Test]

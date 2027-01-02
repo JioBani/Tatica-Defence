@@ -1,13 +1,11 @@
 using System.Threading;
-using Common.Scripts.Extensions;
-using Common.Scripts.SceneTransfer;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using Tatica.Battle.Hud.Presentation.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using Tatica.Battle.Rounds.Infrastructure.Contracts;
+using Tatica.Shared.Infrastructure;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace Tatica.Battle.Settlement.Presentation
 {
@@ -74,20 +72,18 @@ namespace Tatica.Battle.Settlement.Presentation
             return gameOverPanel.transform.DOScale(Vector3.one, ShowAnimationDuration).SetEase(Ease.OutBack);
         }
 
-        /// <summary>재도전 버튼 클릭 시 호출된다(인스펙터 onClick 연결). 선택 전장을 유지한 채 전투 씬을 재로드해 처음부터 다시 시작한다.</summary>
+        /// <summary>재도전 버튼 클릭 시 호출된다(인스펙터 onClick 연결). 같은 전장을 처음부터 다시 시작한다.</summary>
         public void OnRetryButtonClick()
         {
+            roundCoordinator.Exit.Restart(roundCoordinator.Result);
             uiQueue.Clear();
-            // 선택 전장 데이터는 초기화하지 않는다(같은 전장 승계). 전투 씬 재로드로 전투 전용 매니저가 파괴·재생성되며 자연 초기화된다.
-            SceneManager.LoadScene("Battle");
         }
 
-        /// <summary>로비 버튼 클릭 시 호출된다(인스펙터 onClick 연결). 씬 데이터를 초기화하고 전장 선택 화면으로 나간다.</summary>
+        /// <summary>로비 버튼 클릭 시 호출된다(인스펙터 onClick 연결). 전장을 떠나 전선 화면으로 나간다.</summary>
         public void OnLobbyButtonClick()
         {
+            roundCoordinator.Exit.ReturnToBattleFront(roundCoordinator.Result);
             uiQueue.Clear();
-            SceneTransferStore.Instance.ClearAll();
-            SceneManager.LoadScene("BattleFront");
         }
     }
 }

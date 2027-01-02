@@ -53,7 +53,7 @@ LLM 에이전트가 게임을 **관측·제어·셋업**하도록 게임 내부�
 
 - **`qa_index`**(무인자): 사용 가능한 커맨드 압축 목록(`Name(p:type) [slice] — 설명`). **`qa_index{command}`**: 그 커맨드 풀 스키마(parameters·returns).
 - **`qa_call{command, args}`**: 인덱스의 이름으로 호출. `args` 는 인덱스/상세가 알려준 인자 맵.
-- 사용 흐름: `qa_index` 발견 → 관측 → 행동 → 재관측 → (필요 시)`Screenshot`. **전장 진입·Play 는 사람이 수동**(SceneTransferSlot 셋업 필요). 전체 덤프보다 요약 스냅샷 우선, 도구로 없는 자유 디버깅만 `execute_code`/리플렉션.
+- 사용 흐름: `qa_index` 발견 → 관측 → 행동 → 재관측 → (필요 시)`Screenshot`. **전장 진입·Play 는 사람이 수동**(전장과 편성은 Battle 씬의 `BattleEntry` 에 지정). 전체 덤프보다 요약 스냅샷 우선, 도구로 없는 자유 디버깅만 `execute_code`/리플렉션.
 
 ---
 

@@ -1,14 +1,12 @@
 using System.Threading;
-using Common.Scripts.Extensions;
-using Common.Scripts.SceneTransfer;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using Tatica.Battle.Hud.Presentation.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using TMPro;
 using Tatica.Battle.Rounds.Infrastructure.Contracts;
+using Tatica.Shared.Infrastructure;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace Tatica.Battle.Settlement.Presentation
 {
@@ -137,13 +135,12 @@ namespace Tatica.Battle.Settlement.Presentation
         }
 
         /// <summary>
-        /// 확인 버튼 클릭 시 BattleFront 씬으로 이동
+        /// 확인 버튼 클릭 시 호출된다(인스펙터 onClick 연결). 전장을 떠나 전선 화면으로 나간다.
         /// </summary>
         public void OnConfirmButtonClick()
         {
+            roundCoordinator.Exit.ReturnToBattleFront(roundCoordinator.Result);
             uiQueue.Clear();
-            SceneTransferStore.Instance.ClearAll();
-            SceneManager.LoadScene("BattleFront");
         }
     }
 }

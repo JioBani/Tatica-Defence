@@ -1,14 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using Common.Scripts.SceneTransfer;
 using Cysharp.Threading.Tasks;
 using Tatica.Battle.Rounds.Application.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Battle.Waves.Infrastructure.Contracts;
 using Tatica.Content.Battlefields;
-using Tatica.Content.Battlefields.Infrastructure;
 using Tatica.Content.Units.Infrastructure;
 using Tatica.Shared;
 using UnityEngine;
@@ -16,7 +14,7 @@ using UnityEngine;
 namespace Tatica.Battle.Rounds.Infrastructure.Contracts
 {
     /// <summary>
-    /// 라운드 진행을 씬에 연결한다. 전장 에셋, 대기 시간, 전역 이벤트와 페이즈 리스너를 맡는다.
+    /// 라운드 진행을 씬에 연결한다. 대기 시간, 전역 이벤트와 페이즈 리스너를 맡는다.
     /// 페이즈·회차·패배의 원본과 전환 순서는 RoundFlow에 있다.
     /// </summary>
     public class RoundCoordinator : MonoBehaviour, IRoundHost
@@ -24,6 +22,7 @@ namespace Tatica.Battle.Rounds.Infrastructure.Contracts
         static RoundCoordinator _instance;
         static bool _quitting;
 
+        [SerializeField] private BattleEntry battleEntry;
         [SerializeField] private RoundPhase showState; // 인스펙터 노출용
 
         [Header("Phase Transition Times")]
@@ -89,13 +88,14 @@ namespace Tatica.Battle.Rounds.Infrastructure.Contracts
             }
         }
 
-        private BattlefieldDefinition _battlefield;
         private IReadOnlyDictionary<int, UnitLoadoutAsset> _invaderLoadouts;
 
-        /// <summary>이번 전장의 정의. 처음 읽을 때 SceneTransferStore가 전달한 에셋에서 한 번 만들어 전장이 끝날 때까지 쓴다.</summary>
-        public BattlefieldDefinition Battlefield => _battlefield ??= BattlefieldSource.CreateDefinition();
+        /// <summary>이번 전장의 정의. 전장이 끝날 때까지 같은 값을 쓴다.</summary>
+        public BattlefieldDefinition Battlefield => battleEntry.BattleStart.Battlefield;
 
-        private static BattlefieldAsset BattlefieldSource => SceneTransferStore.Instance.selectedBattlefield.Get();
+        /// <summary>끝난 전장을 떠나는 요청. 정산·패배 화면이 Result와 함께 쓴다.</summary>
+        public IBattleExit Exit => GetComponent<IBattleExit>()
+            ?? throw new InvalidOperationException($"[RoundCoordinator] '{name}'에 IBattleExit 컴포넌트가 없어 전장을 떠날 수 없다.");
 
         private IRoundControl CreateFlow()
         {
@@ -222,7 +222,7 @@ namespace Tatica.Battle.Rounds.Infrastructure.Contracts
             }
 
             // 침략자 ID가 겹친 전장은 정비에 들어가기 전에 막는다. 전투 중에 드러나면 스폰이 모두 실패해 승리로 처리될 수 있다.
-            _invaderLoadouts = BattlefieldSource.CreateInvaderLoadouts();
+            _invaderLoadouts = battleEntry.CreateInvaderLoadouts();
 
             if (!Flow.TryStart(normalRoundCount, Battlefield.ExtraRounds.IsEnabled))
             {
