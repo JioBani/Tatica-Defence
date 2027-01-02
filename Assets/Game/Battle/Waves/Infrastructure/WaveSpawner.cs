@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using Tatica.Battle.Rounds.Application.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
@@ -20,7 +21,7 @@ using Random = UnityEngine.Random;
 namespace Tatica.Battle.Waves.Infrastructure
 {
     /// <summary>전투마다 웨이브의 침략자를 내보내고 모두 처치되었는지 확인한다.</summary>
-    public class WaveSpawner : MonoBehaviour
+    public class WaveSpawner : MonoBehaviour, IWaveStatus
     {
         [SerializeField] private UnitGenerator unitGenerator;
         [SerializeField] private List<Transform> spawnPoints;
@@ -40,12 +41,15 @@ namespace Tatica.Battle.Waves.Infrastructure
         /// <summary>이번 라운드 누적 처치 수. 처치 이벤트마다 1회 증가하며(풀 재사용 무관) 단조 감소 계약을 보장한다.</summary>
         private int _defeatedCount;
 
+        private readonly RxValue<int> _remainingWaveInvaderCount = new RxValue<int>(0);
+
         /// <summary>처치 이벤트 구독 여부. 전투 진입/이탈에 대칭 구독·해제하며 중복을 막는다.</summary>
         private bool _defeatedSubscribed;
 
         // 한 라운드(Combat 페이즈) 동안의 스폰 작업을 제어할 취소 토큰 소스
         private CancellationTokenSource _roundContext;
-        private RoundCoordinator _roundCoordinator;
+        private IRoundStatus _round;
+        private IRoundContent _content;
         private EventBus _events;
         private readonly List<Unit> _invaders = new ();
         private readonly List<UniTaskHandle> _invaderTaskHandles = new();
@@ -58,16 +62,14 @@ namespace Tatica.Battle.Waves.Infrastructure
         /// <summary>아직 살아있는(활성) 침략자 수(QA 관측용).</summary>
         public int RemainingInvaderCount => _invaders.Count(invader => invader.gameObject.activeInHierarchy);
 
-        /// <summary>
-        /// UI가 구독하는 남은 침략자 수(잔여 처치 총량 = 웨이브 총량 − 누적 처치 수) 관측 표면.
-        /// 활성 수(RemainingInvaderCount)와 달리 스폰 시차와 무관하게 단조 감소해 0(전멸)까지 카운트다운한다.
-        /// </summary>
-        public RxValue<int> RemainingWaveInvaderCount { get; } = new RxValue<int>(0);
+        /// <inheritdoc/>
+        public IReadOnlyRxValue<int> RemainingWaveInvaderCount => _remainingWaveInvaderCount;
 
         /// <summary>전장을 조립할 때 첫 전투보다 먼저 한 번 부른다.</summary>
-        public void SetDependencies(RoundCoordinator roundCoordinator, EventBus events)
+        public void SetDependencies(IRoundStatus round, IRoundContent content, EventBus events)
         {
-            _roundCoordinator = roundCoordinator;
+            _round = round;
+            _content = content;
             _events = events;
         }
 
@@ -87,7 +89,7 @@ namespace Tatica.Battle.Waves.Infrastructure
 
             // 스폰 완료 후 모든 침략자가 비활성화되었는지 확인
             if (
-                _roundCoordinator.CurrentState == RoundPhase.Combat &&
+                _round.CurrentPhase == RoundPhase.Combat &&
                 WaveState == WaveState.Spawned &&
                 _invaders.All(invader => !invader.gameObject.activeInHierarchy)
             )
@@ -104,10 +106,10 @@ namespace Tatica.Battle.Waves.Infrastructure
             WaveState = WaveState.Spawning;
 
             // 남은 침략자 수 카운트다운의 시작값 = 이번 웨이브 총량(정비 프리뷰와 동일 출처). 처치 누적은 0에서 시작.
-            RoundDefinition roundDefinition = _roundCoordinator.GetCurrentRoundDefinition();
+            RoundDefinition roundDefinition = _content.GetCurrentRoundDefinition();
             _waveTotal = _planAssembler.Assemble(roundDefinition).TotalCount;
             _defeatedCount = 0;
-            RemainingWaveInvaderCount.Value = _waveTotal;
+            _remainingWaveInvaderCount.Value = _waveTotal;
             SubscribeDefeated();
 
             GenerateInvaderByRound();
@@ -126,7 +128,7 @@ namespace Tatica.Battle.Waves.Infrastructure
             // 남은 침략자 수 표시를 리셋한다(다음 라운드 진입 시 총량으로 다시 초기화된다).
             _waveTotal = 0;
             _defeatedCount = 0;
-            RemainingWaveInvaderCount.Value = 0;
+            _remainingWaveInvaderCount.Value = 0;
         }
 
         /// <summary>전투 진입 시 침략자 처치 이벤트 구독을 시작한다.</summary>
@@ -153,7 +155,7 @@ namespace Tatica.Battle.Waves.Infrastructure
         private void HandleInvaderDefeated(InvaderDefeated evt)
         {
             _defeatedCount++;
-            RemainingWaveInvaderCount.Value = _waveTotal - _defeatedCount;
+            _remainingWaveInvaderCount.Value = _waveTotal - _defeatedCount;
         }
 
         private void DeSpawnActiveInvaders()
@@ -178,7 +180,7 @@ namespace Tatica.Battle.Waves.Infrastructure
             _roundContext = new CancellationTokenSource();
             
             // 현재 라운드 정보 조회 (각 엔트리에는 지연시간, 수량, 유닛 로드아웃 포함)
-            RoundDefinition roundDefinition = _roundCoordinator.GetCurrentRoundDefinition();
+            RoundDefinition roundDefinition = _content.GetCurrentRoundDefinition();
 
             // 각 스폰 엔트리별로 비동기 예약 실행 (완료를 기다리지 않음)
             foreach (SpawnDefinition spawn in roundDefinition.Spawns)
@@ -208,7 +210,7 @@ namespace Tatica.Battle.Waves.Infrastructure
 
                 // 스폰포인트를 셔플하여 겹치지 않게 분배
                 var shuffledSpawnPoints = GetShuffledSpawnPointIndices(spawn.Count);
-                UnitLoadoutAsset loadout = _roundCoordinator.GetInvaderLoadout(spawn.Invader.Id);
+                UnitLoadoutAsset loadout = _content.GetInvaderLoadout(spawn.Invader.Id);
 
                 for (int i = 0; i < spawn.Count; i++)
                 {
@@ -258,11 +260,11 @@ namespace Tatica.Battle.Waves.Infrastructure
         /// <summary>엑스트라 라운드에서 스폰된 침략자에 회차별 난이도 배수를 적용한다. 정규 라운드면 아무것도 하지 않는다.</summary>
         private void ApplyExtraRoundDifficulty(Unit unit)
         {
-            int extraOrdinal = _roundCoordinator.CurrentExtraOrdinal;
+            int extraOrdinal = _round.ExtraOrdinal;
             // 정규 라운드(-1)면 배수를 적용하지 않는다(정상 분기).
             if (extraOrdinal >= 0)
             {
-                ExtraRoundDefinition extraRounds = _roundCoordinator.Battlefield.ExtraRounds;
+                ExtraRoundDefinition extraRounds = _content.Battlefield.ExtraRounds;
                 float difficultyPercent = _difficultyScaler.GetDifficultyPercent(extraRounds, extraOrdinal);
 
                 // 핵심 위협 능력치(최대 체력·공격력)에 비율 수정자로 배수를 부여한다.

@@ -22,6 +22,7 @@ namespace Tatica.Battle.Bootstrap
     /// <summary>보유한 소환수를 바꾸는 경제, 소환 터미널, 합성, 배치와 시너지를 조립한다. 서로의 상태를 쓰므로 함께 만든다.</summary>
     internal sealed class SummoningComposition
     {
+        private readonly SummonedUnitRoster _roster;
         private readonly SummonCoordinator _summons;
         private readonly DeploymentCoordinator _cells;
         private readonly BattleEconomy _economy;
@@ -29,7 +30,7 @@ namespace Tatica.Battle.Bootstrap
 
         public SummoningComposition(BattleSceneParts parts, EventBus events)
         {
-            var roster = parts.GetSingle<SummonedUnitRoster>();
+            _roster = parts.GetSingle<SummonedUnitRoster>();
             var messages = parts.GetSingle<BubbleMessageSpawner>();
             _summons = parts.GetSingle<SummonCoordinator>();
             _cells = parts.GetSingle<DeploymentCoordinator>();
@@ -38,23 +39,23 @@ namespace Tatica.Battle.Bootstrap
             _economy = new BattleEconomy(parts.GetSingle<EconomyProvider>().CreateIncome());
             Terminal = new SummonTerminalFlow(
                 _economy,
-                new RosterSummonedUnits(roster, _summons.GetLoadout),
+                new RosterSummonedUnits(_roster, _summons.GetLoadout),
                 _summons.CreateCandidates(),
                 _summons.CreateDeploymentLimit(),
                 _summons.CreateStarRates(),
                 new UnitySummonRandom());
-            Fusion = new FusionFlow(new RosterFusionUnits(roster, messages, events));
+            Fusion = new FusionFlow(new RosterFusionUnits(_roster, messages, events));
             _deployment = new DeploymentFlow(
                 _cells.CreateCells(),
-                new RosterDeployedUnits(roster, _cells.GetPosition, events),
+                new RosterDeployedUnits(_roster, _cells.GetPosition, events),
                 new DeploymentConditions(parts.GetSingle<RoundCoordinator>(), Terminal),
                 Fusion);
 
-            roster.SetDependencies(_deployment, events);
+            _roster.SetDependencies(_deployment, events);
             _cells.SetDependencies(_deployment);
             _summons.SetDependencies(Terminal, _economy);
             Synergies.SetDependencies(
-                new SynergyFactory(), parts.GetSingle<UnitGenerator>().SpawnedUnits, roster, messages, events);
+                new SynergyFactory(), parts.GetSingle<UnitGenerator>().SpawnedUnits, _roster, messages, events);
             events.Subscribe<SummonedUnitRosterChanged>(HandleRosterChanged);
         }
 
@@ -67,8 +68,12 @@ namespace Tatica.Battle.Bootstrap
         public void Provide(DependencyConnections connections)
         {
             connections.Provide<IEconomy>(_economy);
+            connections.Provide<ISummonTerminalStatus>(Terminal);
+            connections.Provide<ISummonOffers>(Terminal);
             connections.Provide<ISummonTerminal>(Terminal);
             connections.Provide<ISummonLoadouts>(_summons);
+            connections.Provide<ISummonedUnitList>(_roster);
+            connections.Provide<IDeploymentStatus>(_deployment);
             connections.Provide<IDeployment>(_deployment);
             connections.Provide<IDeploymentCells>(_cells);
             connections.Provide<ISynergyOverview>(Synergies);

@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Tatica.Battle.SummonTerminal.Presentation
 {
     /// <summary>현재 배치 레벨의 성급별 등장 확률을 표시하는 패널.</summary>
-    public class StarRatesPanel : MonoBehaviour, IDependencyReceiver<ISummonTerminal>
+    public class StarRatesPanel : MonoBehaviour, IDependencyReceiver<ISummonTerminalStatus>
     {
         /// <summary>1성 등장 확률 텍스트.</summary>
         [SerializeField] private TextMeshProUGUI oneStarRateText;
@@ -18,9 +18,9 @@ namespace Tatica.Battle.SummonTerminal.Presentation
         /// <summary>3성 등장 확률 텍스트.</summary>
         [SerializeField] private TextMeshProUGUI threeStarRateText;
 
-        private ISummonTerminal _terminal;
+        private ISummonTerminalStatus _terminal;
 
-        public void SetDependency(ISummonTerminal terminal)
+        public void SetDependency(ISummonTerminalStatus terminal)
         {
             _terminal = terminal;
         }

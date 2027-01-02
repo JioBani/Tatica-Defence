@@ -2,23 +2,36 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using Tatica.Battle.Hud.Presentation.Contracts;
+using Tatica.Battle.Rounds.Application.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
-using Tatica.Battle.Rounds.Infrastructure.Contracts;
+using Tatica.Shared;
 using Tatica.Shared.Infrastructure;
 using UnityEngine;
 
 namespace Tatica.Battle.Settlement.Presentation
 {
-    public class BattleDefeatView : MonoBehaviour
+    public class BattleDefeatView : MonoBehaviour, IDependencyReceiver<IRoundStatus>, IDependencyReceiver<IBattleExit>
     {
         [SerializeField] GameObject gameOverPanel;
-        [SerializeField] private RoundCoordinator roundCoordinator;
         [SerializeField] private BattleUiQueue uiQueue;
 
         private const float ShowAnimationDuration = 0.5f;
 
         /// <summary>이번에 켜진 뒤 표시를 요청했는지 나타낸다. 꺼지면 큐도 비워지므로 다시 켤 때 초기화한다.</summary>
         private bool _isQueued;
+
+        private IRoundStatus _round;
+        private IBattleExit _exit;
+
+        public void SetDependency(IRoundStatus round)
+        {
+            _round = round;
+        }
+
+        public void SetDependency(IBattleExit exit)
+        {
+            _exit = exit;
+        }
 
         private void OnEnable()
         {
@@ -32,7 +45,7 @@ namespace Tatica.Battle.Settlement.Presentation
         /// </summary>
         private void LateUpdate()
         {
-            BattleResult result = roundCoordinator.Result;
+            BattleResult result = _round.Result;
             if (!_isQueued && result != null && !result.IsVictory)
             {
                 _isQueued = true;
@@ -75,14 +88,14 @@ namespace Tatica.Battle.Settlement.Presentation
         /// <summary>재도전 버튼 클릭 시 호출된다(인스펙터 onClick 연결). 같은 전장을 처음부터 다시 시작한다.</summary>
         public void OnRetryButtonClick()
         {
-            roundCoordinator.Exit.Restart(roundCoordinator.Result);
+            _exit.Restart(_round.Result);
             uiQueue.Clear();
         }
 
         /// <summary>로비 버튼 클릭 시 호출된다(인스펙터 onClick 연결). 전장을 떠나 전선 화면으로 나간다.</summary>
         public void OnLobbyButtonClick()
         {
-            roundCoordinator.Exit.ReturnToBattleFront(roundCoordinator.Result);
+            _exit.ReturnToBattleFront(_round.Result);
             uiQueue.Clear();
         }
     }

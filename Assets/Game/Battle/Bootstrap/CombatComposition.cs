@@ -29,8 +29,6 @@ namespace Tatica.Battle.Bootstrap
             _projectiles = parts.GetSingle<ProjectileGenerator>();
             _timers = parts.GetSingle<TimerScheduler>();
 
-            _projectiles.SetDependencies(_combat);
-
             // 구현이 없는 스킬은 소환할 때가 아니라 전장을 시작하기 전에 드러낸다.
             var units = parts.GetSingle<UnitGenerator>();
             units.SetDependencies(_skills);

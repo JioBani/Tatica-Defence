@@ -16,7 +16,8 @@ namespace Tatica.Battle.Synergies.Presentation
     /// 표시 콘텐츠 책임은 각 섹션 뷰에 위임한다.
     /// </summary>
     [DefaultExecutionOrder(100)]
-    public class SynergyDetailPanel : MonoBehaviour, IDependencyReceiver<ISynergyOverview>, IDependencyReceiver<EventBus>
+    public class SynergyDetailPanel : MonoBehaviour,
+        IDependencyReceiver<ISynergyOverview>, IDependencyReceiver<ISummonedUnitList>, IDependencyReceiver<EventBus>
     {
         private const string HiddenUssClass = "synergy-detail-overlay--hidden";
         private const string IconHasSpriteClass = "synergy-card__icon--has-sprite";
@@ -28,7 +29,6 @@ namespace Tatica.Battle.Synergies.Presentation
         private const string SynergyIconName = "synergy-icon";
 
         [SerializeField] private UIDocument document;
-        [SerializeField] private SummonedUnitRoster summonedUnitRoster;
 
         private VisualElement _root;
         private VisualElement _card;
@@ -52,11 +52,17 @@ namespace Tatica.Battle.Synergies.Presentation
         public SynergyActivation Current => _current;
 
         private ISynergyOverview _overview;
+        private ISummonedUnitList _summonedUnits;
         private EventBus _events;
 
         public void SetDependency(ISynergyOverview overview)
         {
             _overview = overview;
+        }
+
+        public void SetDependency(ISummonedUnitList summonedUnits)
+        {
+            _summonedUnits = summonedUnits;
         }
 
         public void SetDependency(EventBus events)
@@ -123,7 +129,7 @@ namespace Tatica.Battle.Synergies.Presentation
             }
 
             _effectSection = new SynergyDetailEffectSection(effectRoot, _events);
-            _memberList = new SynergyDetailMemberList(memberRoot, summonedUnitRoster, _overview, _events);
+            _memberList = new SynergyDetailMemberList(memberRoot, _summonedUnits, _overview, _events);
 
             if (_closeButton != null)
             {

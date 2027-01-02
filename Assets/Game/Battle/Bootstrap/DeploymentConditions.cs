@@ -9,9 +9,9 @@ namespace Tatica.Battle.Bootstrap
     internal sealed class DeploymentConditions : IDeploymentConditions
     {
         private readonly IStateSource<RoundPhase> _phases;
-        private readonly ISummonTerminal _terminal;
+        private readonly ISummonTerminalStatus _terminal;
 
-        public DeploymentConditions(IStateSource<RoundPhase> phases, ISummonTerminal terminal)
+        public DeploymentConditions(IStateSource<RoundPhase> phases, ISummonTerminalStatus terminal)
         {
             _phases = phases;
             _terminal = terminal;

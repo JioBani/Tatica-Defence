@@ -157,10 +157,21 @@ Game/Battle/
 
 | 변경 내용 | 먼저 열 파일 | 변경 범위 |
 |---|---|---|
+| 전투 중 남은 침략자 표시 | [RemainingInvaderCountView](../../../Assets/Game/Battle/Waves/Presentation/RemainingInvaderCountView.cs) | 화면이 페이즈와 [IWaveStatus](../../../Assets/Game/Battle/Waves/Infrastructure/Contracts/IWaveStatus.cs)를 받고 표시 요소만 씬에 연결한다. |
 | 기존 라운드 값을 보여 주는 화면 추가 | [RoundCounterView](../../../Assets/Game/Battle/Rounds/Presentation/RoundCounterView.cs) | 필요한 계약을 `IDependencyReceiver<T>`로 선언하고 화면을 씬에 배치한다. |
 | 전투·스킬·투사체에 새 계약 제공 | [CombatComposition](../../../Assets/Game/Battle/Bootstrap/CombatComposition.cs) | 구현을 생성하고 다른 구성 요소에 제공할 계약을 지정한다. |
 | 거래·경제·배치·합성 연결 변경 | [SummoningComposition](../../../Assets/Game/Battle/Bootstrap/SummoningComposition.cs) | 상태 소유자를 한 번만 만들어 참여 기능에 전달한다. |
 | 페이즈·시도·웨이브 연결 변경 | [RoundComposition](../../../Assets/Game/Battle/Bootstrap/RoundComposition.cs) | 화면이 관찰하는 상태와 전투 결과를 입력하는 주체를 구분한다. |
+
+**화면이 허용하는 행동에 맞춰 계약을 고른다.** 조회 전용 계약과 행동 계약은 같은 구현을 공유한다. 조회 때문에 별도의 상태 사본을 만들지 않는다.
+
+| 역할 | 표시·관찰에 필요한 계약 | 행동을 실행할 때의 계약 |
+|---|---|---|
+| 라운드 | [IRoundStatus](../../../Assets/Game/Battle/Rounds/Application/Contracts/IRoundStatus.cs) | `IRoundFlow`의 준비와 퇴장 요청 |
+| 배치 | [IDeploymentStatus](../../../Assets/Game/Battle/Deployment/Application/Contracts/IDeploymentStatus.cs) | `IDeployment`의 칸 점유 변경 |
+| 소환 터미널 | [ISummonTerminalStatus](../../../Assets/Game/Battle/SummonTerminal/Application/Contracts/ISummonTerminalStatus.cs) | `ISummonTerminal`의 구매·스캔·잠금·환원 |
+
+보유 소환수만 조회하는 효과와 화면은 [ISummonedUnitList](../../../Assets/Game/Battle/Units/Infrastructure/Contracts/ISummonedUnitList.cs)를 받는다. 판매 목록만 읽을 때는 `ISummonOffers`를 쓴다.
 
 **받는 쪽에서 필요한 타입을 선언한다.** 일반 C# 객체는 생성자로 받는다. Unity가 만드는 컴포넌트는 [IDependencyReceiver<T>](../../../Assets/Game/Shared/IDependencyReceiver.cs)를 구현한다. `SetDependency`는 받은 참조를 보관한다. 다른 계약이 먼저 들어왔다고 가정하는 처리는 초기화 이후에 수행한다. 새 계약을 제공할 때만 기능별 조립 코드에 `Provide<T>`를 추가한다. 제공하는 타입과 받는 타입은 정확히 일치해야 한다.
 

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using Tatica.Battle.Rounds.Domain.Contracts;
-using Tatica.Battle.Waves.Infrastructure;
+using Tatica.Battle.Waves.Infrastructure.Contracts;
 using Tatica.Battle.Waves.Presentation;
 using TMPro;
 using Tatica.Shared;
@@ -19,7 +19,7 @@ namespace Tests.Editor
         private readonly List<Object> _spawned = new List<Object>();
 
         private RemainingInvaderCountView _counterView;
-        private WaveSpawner _waveSpawner;
+        private FakeWave _wave;
         private GameObject _displayRoot;
         private TextMeshProUGUI _remainingCountText;
 
@@ -32,10 +32,8 @@ namespace Tests.Editor
             _counterView = counterViewGo.AddComponent<RemainingInvaderCountView>();
             _spawned.Add(counterViewGo);
 
-            var waveSpawnerGo = new GameObject("WaveSpawner(Test)");
-            waveSpawnerGo.SetActive(false);
-            _waveSpawner = waveSpawnerGo.AddComponent<WaveSpawner>();
-            _spawned.Add(waveSpawnerGo);
+            _wave = new FakeWave();
+            _counterView.SetDependency(_wave);
 
             _displayRoot = new GameObject("DisplayRoot");
             // Awake가 회피되었으므로, Awake가 했을 초기 비활성화를 여기서 수동으로 수행한다.
@@ -46,7 +44,6 @@ namespace Tests.Editor
             _remainingCountText = textGo.AddComponent<TextMeshProUGUI>();
             _spawned.Add(textGo);
 
-            SetPrivateField(_counterView, "waveSpawner", _waveSpawner);
             SetPrivateField(_counterView, "displayRoot", _displayRoot);
             SetPrivateField(_counterView, "remainingCountText", _remainingCountText);
         }
@@ -84,8 +81,8 @@ namespace Tests.Editor
         [Test]
         public void Test_TC501_CombatEnter_InitializesTextWithCurrentCount()
         {
-            // 구독 전에 값을 설정해도 UpdateText()가 진입 시점에 현재 값으로 초기화한다.
-            _waveSpawner.RemainingWaveInvaderCount.Value = 5;
+            // 구독 전에 정해진 값도 전투에 들어갈 때 읽어 표시한다.
+            _wave.Remaining.Value =5;
 
             ((IStateListener<RoundPhase>)_counterView).OnStateEnter(RoundPhase.Combat);
 
@@ -102,7 +99,7 @@ namespace Tests.Editor
         {
             ((IStateListener<RoundPhase>)_counterView).OnStateEnter(RoundPhase.Combat);
 
-            _waveSpawner.RemainingWaveInvaderCount.Value = 3;
+            _wave.Remaining.Value =3;
 
             Assert.That(
                 _remainingCountText.text,
@@ -136,7 +133,7 @@ namespace Tests.Editor
             ((IStateListener<RoundPhase>)_counterView).OnStateExit(RoundPhase.Combat);
 
             string textAfterExit = _remainingCountText.text;
-            _waveSpawner.RemainingWaveInvaderCount.Value = 7;
+            _wave.Remaining.Value =7;
 
             Assert.That(
                 _remainingCountText.text,
@@ -171,6 +168,13 @@ namespace Tests.Editor
             Assert.That(field, Is.Not.Null,
                 $"리플렉션 픽스처: {target.GetType().Name}.{fieldName} 필드를 찾지 못했다. 필드명이 변경됐을 수 있다.");
             field.SetValue(target, value);
+        }
+
+        private sealed class FakeWave : IWaveStatus
+        {
+            public RxValue<int> Remaining { get; } = new RxValue<int>(0);
+
+            public IReadOnlyRxValue<int> RemainingWaveInvaderCount => Remaining;
         }
     }
 }

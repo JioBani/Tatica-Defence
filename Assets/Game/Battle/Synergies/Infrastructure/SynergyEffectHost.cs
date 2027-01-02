@@ -23,7 +23,7 @@ namespace Tatica.Battle.Synergies.Infrastructure
         private readonly StatusEffectAsset _definition;
         private readonly Unit _unit;
         private readonly SpawnedUnits _units;
-        private readonly SummonedUnitRoster _roster;
+        private readonly ISummonedUnitList _roster;
         private readonly BubbleMessageSpawner _messages;
 
         /// <param name="definition">이 효과가 다른 유닛에 남기는 상태 효과의 표시 정보.</param>
@@ -31,7 +31,7 @@ namespace Tatica.Battle.Synergies.Infrastructure
         /// <param name="messages">효과 문구를 띄울 곳. 화면이 없으면 null이고 문구를 표시하지 않는다.</param>
         public SynergyEffectHost(
             SynergyAsset synergy, StatusEffectAsset definition, Unit unit,
-            SpawnedUnits units, SummonedUnitRoster roster, BubbleMessageSpawner messages)
+            SpawnedUnits units, ISummonedUnitList roster, BubbleMessageSpawner messages)
         {
             _messages = messages;
             _synergy = synergy;

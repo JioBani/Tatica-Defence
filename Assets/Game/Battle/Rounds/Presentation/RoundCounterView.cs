@@ -12,7 +12,7 @@ using UnityEngine;
 namespace Tatica.Battle.Rounds.Presentation
 {
     public class RoundCounterView : MonoBehaviour, IStateListener<RoundPhase>,
-        IDependencyReceiver<IStateSource<RoundPhase>>, IDependencyReceiver<IRoundFlow>, IDependencyReceiver<IRoundContent>
+        IDependencyReceiver<IStateSource<RoundPhase>>, IDependencyReceiver<IRoundStatus>, IDependencyReceiver<IRoundContent>
     {
         /// <summary>카운터 전체(라운드 라벨 + 분수)를 담는 루트. 가시성 토글 대상.</summary>
         [SerializeField] private GameObject counterRoot;
@@ -23,7 +23,7 @@ namespace Tatica.Battle.Rounds.Presentation
         private readonly RoundCounterFormatter _formatter = new RoundCounterFormatter();
 
         private IStateSource<RoundPhase> _phases;
-        private IRoundFlow _round;
+        private IRoundStatus _round;
         private IRoundContent _content;
 
         public void SetDependency(IStateSource<RoundPhase> phases)
@@ -31,7 +31,7 @@ namespace Tatica.Battle.Rounds.Presentation
             _phases = phases;
         }
 
-        public void SetDependency(IRoundFlow round)
+        public void SetDependency(IRoundStatus round)
         {
             _round = round;
         }

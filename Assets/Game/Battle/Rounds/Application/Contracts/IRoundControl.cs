@@ -1,6 +1,6 @@
 namespace Tatica.Battle.Rounds.Application.Contracts
 {
-    /// <summary>전투 결과와 대기 완료를 아는 씬 연결부만 쓰는 라운드 입력. 다른 기능에는 IRoundFlow만 제공한다.</summary>
+    /// <summary>전투 결과와 대기 완료를 아는 씬 연결부만 쓰는 라운드 입력. 다른 기능에는 IRoundStatus와 IRoundFlow만 제공한다.</summary>
     public interface IRoundControl : IRoundFlow
     {
         bool HasStarted { get; }

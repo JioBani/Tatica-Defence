@@ -1,46 +1,48 @@
 using Tatica.Battle.Rounds.Domain.Contracts;
+using Tatica.Battle.Waves.Infrastructure.Contracts;
 using TMPro;
-using Tatica.Battle.Waves.Infrastructure;
 using Tatica.Shared;
 using UnityEngine;
 
 namespace Tatica.Battle.Waves.Presentation
 {
     /// <summary>
-    /// 전투 페이즈에 화면 우상단에 '남은 침략자 수: n'을 표시하는 HUD.
-    /// 전투 진입 시 노출·구독, 이탈 시 미노출·구독 해제한다(전투 페이즈에만 노출).
+    /// 전투 중에만 남은 침략자 수를 표시한다.
+    /// 읽기만 하는 화면의 본보기다. 쓰는 계약을 IDependencyReceiver로 선언하면 전장을 조립할 때 연결되고, 씬에는 표시할 객체만 연결한다.
     /// </summary>
     public class RemainingInvaderCountView : MonoBehaviour,
-        IStateListener<RoundPhase>, IDependencyReceiver<IStateSource<RoundPhase>>
+        IStateListener<RoundPhase>, IDependencyReceiver<IStateSource<RoundPhase>>, IDependencyReceiver<IWaveStatus>
     {
-        /// <summary>남은 침략자 수 관측 표면의 소유자.</summary>
-        [SerializeField] private WaveSpawner waveSpawner;
-        /// <summary>노출/미노출 토글 대상(우상단 표시 패널의 루트).</summary>
+        /// <summary>전투 중에만 켜는 표시 전체.</summary>
         [SerializeField] private GameObject displayRoot;
-        /// <summary>'남은 침략자 수: n' 텍스트.</summary>
+
         [SerializeField] private TextMeshProUGUI remainingCountText;
 
-        /// <summary>관측 표면 구독 여부. 중복 구독/해제를 막는다.</summary>
-        private bool _subscribed;
-
         private IStateSource<RoundPhase> _phases;
+        private IWaveStatus _wave;
 
         public void SetDependency(IStateSource<RoundPhase> phases)
         {
             _phases = phases;
         }
 
+        public void SetDependency(IWaveStatus wave)
+        {
+            _wave = wave;
+        }
+
         private void Awake()
         {
             _phases.RegisterListener(this);
-            // 전투 페이즈 전에는 표시하지 않는다.
             displayRoot.SetActive(false);
         }
 
         private void OnDestroy()
         {
             _phases.UnregisterListener(this);
-            Unsubscribe();
+
+            // 전투 중에 파괴되면 OnStateExit를 받지 못한다. 이미 해제했으면 아무 일도 하지 않는다.
+            _wave.RemainingWaveInvaderCount.OnChange -= ShowCount;
         }
 
         void IStateListener<RoundPhase>.OnStateEnter(RoundPhase phaseType)
@@ -48,9 +50,10 @@ namespace Tatica.Battle.Waves.Presentation
             if (phaseType == RoundPhase.Combat)
             {
                 displayRoot.SetActive(true);
-                Subscribe();
-                // RxValue는 구독 시점의 현재 값을 통지하지 않으므로 초기 1회 수동 갱신한다.
-                UpdateText();
+                _wave.RemainingWaveInvaderCount.OnChange += ShowCount;
+
+                // 구독할 때 현재 값을 알리지 않으므로 처음 한 번은 직접 읽는다.
+                ShowCount(_wave.RemainingWaveInvaderCount.Value);
             }
         }
 
@@ -62,39 +65,14 @@ namespace Tatica.Battle.Waves.Presentation
         {
             if (phaseType == RoundPhase.Combat)
             {
-                Unsubscribe();
+                _wave.RemainingWaveInvaderCount.OnChange -= ShowCount;
                 displayRoot.SetActive(false);
             }
         }
 
-        /// <summary>전투 진입 시 남은 침략자 수 변화 구독을 시작한다.</summary>
-        private void Subscribe()
+        private void ShowCount(int count)
         {
-            if (!_subscribed)
-            {
-                waveSpawner.RemainingWaveInvaderCount.OnChange += OnRemainingCountChange;
-                _subscribed = true;
-            }
-        }
-
-        /// <summary>전투 이탈·파괴 시 구독을 해제한다.</summary>
-        private void Unsubscribe()
-        {
-            if (_subscribed)
-            {
-                waveSpawner.RemainingWaveInvaderCount.OnChange -= OnRemainingCountChange;
-                _subscribed = false;
-            }
-        }
-
-        private void OnRemainingCountChange(int _)
-        {
-            UpdateText();
-        }
-
-        private void UpdateText()
-        {
-            remainingCountText.text = $"남은 침략자 수: {waveSpawner.RemainingWaveInvaderCount.Value}";
+            remainingCountText.text = $"남은 침략자 수: {count}";
         }
     }
 }

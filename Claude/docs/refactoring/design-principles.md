@@ -124,6 +124,8 @@ GameFlow, Progression, Campaign, Formation, Battle은 게임 전체의 모듈이
 - **수신 계약**은 변경되는 지점에 둔다. 같은 상태를 읽는 화면은 같은 계약으로 연결할 수 있어야 한다. 새로운 의존성이 필요해지면 제공하는 쪽과 받는 쪽이 코드에서 드러나야 한다.
 - **수명**은 조립의 일부다. 비활성 화면도 첫 사용 전에 연결하고, 풀 객체는 처음 만들 때 연결한다. 스폰마다 바뀌는 상태는 별도로 초기화한다. 비활성화에 따라 반복되는 구독과 해제는 각 소비자가 맡는다.
 
+예를 들어 [RoundComposition](../../../Assets/Game/Battle/Bootstrap/RoundComposition.cs)은 한 `RoundFlow`를 조회용 `IRoundStatus`와 행동용 `IRoundFlow`로 제공한다. [RoundCounterView](../../../Assets/Game/Battle/Rounds/Presentation/RoundCounterView.cs)는 조회만 받는다. `IRoundControl`은 승패와 대기 완료를 입력하는 연결부에만 직접 넘긴다. 같은 객체를 공유해도 화면이 할 수 있는 일은 선언한 계약으로 제한된다.
+
 ### 콘텐츠 정의와 Unity 에셋의 경계
 
 성장·편성·전장이 같은 유닛과 효과를 사용하므로 공통 정의의 소유자를 처음부터 Content로 정한다. 각 기능이 에셋을 직접 해석하면 기획을 바꿀 때 변환 로직을 여러 곳에서 수정해야 한다.

@@ -27,7 +27,7 @@ namespace Tatica.Battle.Synergies.Infrastructure.Contracts
         private SynergyBinder _binder;
         private ISynergyFactory _factory;
         private SpawnedUnits _units;
-        private SummonedUnitRoster _roster;
+        private ISummonedUnitList _roster;
         private BubbleMessageSpawner _messages;
         private EventBus _events;
 
@@ -80,7 +80,7 @@ namespace Tatica.Battle.Synergies.Infrastructure.Contracts
 
         /// <summary>전장을 조립할 때 다른 메서드보다 먼저 한 번 부른다.</summary>
         public void SetDependencies(
-            ISynergyFactory factory, SpawnedUnits units, SummonedUnitRoster roster, BubbleMessageSpawner messages, EventBus events)
+            ISynergyFactory factory, SpawnedUnits units, ISummonedUnitList roster, BubbleMessageSpawner messages, EventBus events)
         {
             _factory = factory;
             _units = units;

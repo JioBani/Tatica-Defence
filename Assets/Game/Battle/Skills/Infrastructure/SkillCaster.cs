@@ -20,7 +20,7 @@ namespace Tatica.Battle.Skills.Infrastructure
 {
     public class SkillCaster : MonoBehaviour,
         IStateListener<RoundPhase>, IStateListener<UnitActionState>, ISkillHost,
-        IDependencyReceiver<IStateSource<RoundPhase>>, IDependencyReceiver<IRoundFlow>, IDependencyReceiver<TimerScheduler>,
+        IDependencyReceiver<IStateSource<RoundPhase>>, IDependencyReceiver<IRoundStatus>, IDependencyReceiver<TimerScheduler>,
         IDependencyReceiver<ISkillFactory>, IDependencyReceiver<BubbleMessageSpawner>
     {
         [SerializeField] private Unit unit; // 이 스킬 실행기를 가진 유닛 참조
@@ -35,7 +35,7 @@ namespace Tatica.Battle.Skills.Infrastructure
         private TimerScheduler _timerScheduler;
         private ISkillFactory _skillFactory;
         private IStateSource<RoundPhase> _phases;
-        private IRoundFlow _round;
+        private IRoundStatus _round;
         private BubbleMessageSpawner _messages;
 
         public void SetDependency(IStateSource<RoundPhase> phases)
@@ -43,7 +43,7 @@ namespace Tatica.Battle.Skills.Infrastructure
             _phases = phases;
         }
 
-        public void SetDependency(IRoundFlow round)
+        public void SetDependency(IRoundStatus round)
         {
             _round = round;
         }

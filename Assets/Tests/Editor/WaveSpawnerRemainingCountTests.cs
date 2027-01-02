@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
-using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Battle.Waves.Infrastructure;
 using Tatica.Shared;
@@ -24,7 +23,8 @@ namespace Tests.Editor
             _waveSpawnerGo = new GameObject("WaveSpawner(Test)");
             _waveSpawnerGo.SetActive(false);
             _waveSpawner = _waveSpawnerGo.AddComponent<WaveSpawner>();
-            _waveSpawner.SetDependencies(_waveSpawnerGo.AddComponent<RoundCoordinator>(), new EventBus());
+            // 처치 수와 정리만 시험하므로 회차의 상태와 구성은 읽지 않는다.
+            _waveSpawner.SetDependencies(null, null, new EventBus());
             _spawned.Add(_waveSpawnerGo);
         }
 
@@ -48,7 +48,7 @@ namespace Tests.Editor
             const int waveTotal = 5;
             SetPrivateField(_waveSpawner, "_waveTotal", waveTotal);
             SetPrivateField(_waveSpawner, "_defeatedCount", 0);
-            _waveSpawner.RemainingWaveInvaderCount.Value = waveTotal;
+            SetRemainingCount(waveTotal);
 
             InvokeOnInvaderDefeated(_waveSpawner);
 
@@ -66,7 +66,7 @@ namespace Tests.Editor
             const int waveTotal = 3;
             SetPrivateField(_waveSpawner, "_waveTotal", waveTotal);
             SetPrivateField(_waveSpawner, "_defeatedCount", 0);
-            _waveSpawner.RemainingWaveInvaderCount.Value = waveTotal;
+            SetRemainingCount(waveTotal);
 
             var observedValues = new List<int>();
             _waveSpawner.RemainingWaveInvaderCount.OnChange += v => observedValues.Add(v);
@@ -89,7 +89,7 @@ namespace Tests.Editor
             const int waveTotal = 2;
             SetPrivateField(_waveSpawner, "_waveTotal", waveTotal);
             SetPrivateField(_waveSpawner, "_defeatedCount", 0);
-            _waveSpawner.RemainingWaveInvaderCount.Value = waveTotal;
+            SetRemainingCount(waveTotal);
 
             InvokeOnInvaderDefeated(_waveSpawner);
             InvokeOnInvaderDefeated(_waveSpawner);
@@ -105,7 +105,7 @@ namespace Tests.Editor
         [Test]
         public void Test_TC404_CombatPhaseExit_ResetsRemainingCountToZero()
         {
-            _waveSpawner.RemainingWaveInvaderCount.Value = 3;
+            SetRemainingCount(3);
             Assume.That(_waveSpawner.RemainingWaveInvaderCount.Value, Is.EqualTo(3),
                 "사전 조건: 리셋 전 값이 0 이 아니어야 한다.");
 
@@ -119,6 +119,15 @@ namespace Tests.Editor
         }
 
         // ── helpers ──
+
+        /// <summary>값은 WaveSpawner만 바꿀 수 있으므로 시험의 시작 값은 내부 필드에 직접 넣는다.</summary>
+        private void SetRemainingCount(int count)
+        {
+            FieldInfo field = typeof(WaveSpawner).GetField(
+                "_remainingWaveInvaderCount", BindingFlags.NonPublic | BindingFlags.Instance);
+            Assert.That(field, Is.Not.Null, "WaveSpawner._remainingWaveInvaderCount 필드를 찾지 못했다.");
+            ((RxValue<int>)field.GetValue(_waveSpawner)).Value = count;
+        }
 
         private static void InvokeOnInvaderDefeated(WaveSpawner waveSpawner)
         {

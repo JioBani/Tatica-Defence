@@ -12,21 +12,21 @@ namespace Tatica.Battle.SummonTerminal.Presentation
 {
     /// <summary>전장에 놓은 소환수 수와 배치 상한을 표시한다.</summary>
     public class DeploymentLimitText : MonoBehaviour, IStateListener<RoundPhase>,
-        IDependencyReceiver<IDeployment>, IDependencyReceiver<ISummonTerminal>,
+        IDependencyReceiver<IDeploymentStatus>, IDependencyReceiver<ISummonTerminalStatus>,
         IDependencyReceiver<IStateSource<RoundPhase>>, IDependencyReceiver<EventBus>
     {
         private TextMeshProUGUI _text;
-        private IDeployment _deployment;
-        private ISummonTerminal _terminal;
+        private IDeploymentStatus _deployment;
+        private ISummonTerminalStatus _terminal;
         private IStateSource<RoundPhase> _phases;
         private EventBus _events;
 
-        public void SetDependency(IDeployment deployment)
+        public void SetDependency(IDeploymentStatus deployment)
         {
             _deployment = deployment;
         }
 
-        public void SetDependency(ISummonTerminal terminal)
+        public void SetDependency(ISummonTerminalStatus terminal)
         {
             _terminal = terminal;
         }

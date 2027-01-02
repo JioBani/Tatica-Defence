@@ -9,7 +9,7 @@ namespace Tatica.Battle.Rounds.Application
     /// <summary>
     /// 라운드 입력을 판정하고 단계 전환의 순서를 정한다. 임무 보상과 전장 결과를 확정해 전장이 사라질 때까지 보관한다.
     /// Exit는 이전 상태를, 값 변경 통지와 Enter는 모두 확정된 새 상태를 읽는다.
-    /// 전투 결과와 대기 완료를 아는 연결부만 이 타입을 보유하고, 다른 기능에는 IRoundFlow만 제공한다.
+    /// 전투 결과와 대기 완료를 아는 연결부만 이 타입을 보유하고, 다른 기능에는 IRoundStatus와 IRoundFlow만 제공한다.
     /// </summary>
     public sealed class RoundFlow : IRoundControl
     {

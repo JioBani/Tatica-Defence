@@ -46,38 +46,20 @@ namespace Tatica.Battle.Rounds.Infrastructure.Contracts
         /// <summary>1부터 세는 현재 회차. 시작 전에는 0이고, 엑스트라는 정규 마지막 회차에 이어서 센다.</summary>
         public int RoundNumber => _flow.RoundNumber;
 
-        /// <summary>현재 회차에서 1부터 세는 시도. 재도전할 때만 오른다.</summary>
-        public int AttemptNumber => _flow.AttemptNumber;
-
         /// <summary>진행 중인 전투. 전투 단계가 아니면 None이다.</summary>
         public BattleAttempt CurrentBattle => _flow.CurrentBattle;
-
-        public IRoundValue<int> RoundFailCount => _flow.FailureCount;
-
-        /// <summary>엑스트라 구간에 진입했는지 여부. 엑스트라 전용 UI('클리어 확정 후 퇴장' 버튼 등)의 노출 제어에 구독된다.</summary>
-        public IRoundValue<bool> IsExtraRoundActive => _flow.IsExtraActive;
 
         /// <summary>이번 전장에서 앞으로 더 허용되는 패배 횟수를 반환한다. 엑스트라 구간에서는 0이다.</summary>
         public int RemainingFailCount => _flow.RemainingFailureCount;
 
-        /// <summary>현재 라운드가 엑스트라면 0-기반 서수를, 정규면 -1 을 반환한다.</summary>
-        public int CurrentExtraOrdinal => _flow.ExtraOrdinal;
-
-        /// <summary>전장이 끝날 때 확정한 결과. 끝나기 전에는 null이다. 화면을 다시 열 때도 이 값을 읽는다.</summary>
-        public BattleResult Result => _flow.Result;
-
         /// <summary>이번 전장의 정의. 전장이 끝날 때까지 같은 값을 쓴다.</summary>
         public BattlefieldDefinition Battlefield => battleEntry.BattleStart.Battlefield;
 
-        /// <summary>끝난 전장을 떠나는 요청. 정산·패배 화면이 Result와 함께 쓴다.</summary>
-        public IBattleExit Exit { get; private set; }
-
         /// <summary>전장을 조립할 때 다른 컴포넌트의 Awake보다 먼저 한 번 부른다.</summary>
-        public void SetDependencies(IRoundControl flow, EventBus events, IBattleExit exit)
+        public void SetDependencies(IRoundControl flow, EventBus events)
         {
             _flow = flow ?? throw new ArgumentNullException(nameof(flow));
             _events = events ?? throw new ArgumentNullException(nameof(events));
-            Exit = exit ?? throw new ArgumentNullException(nameof(exit));
         }
 
         private void OnEnable()
@@ -140,7 +122,7 @@ namespace Tatica.Battle.Rounds.Infrastructure.Contracts
 
         void IRoundHost.NotifyPhaseEntered(RoundPhase phase)
         {
-            Debug.Log($"[RoundCoordinator] 페이즈 진입: {phase}(회차={RoundNumber}, 시도={AttemptNumber}, 누적 패배={RoundFailCount.Value})");
+            Debug.Log($"[RoundCoordinator] 페이즈 진입: {phase}(회차={RoundNumber}, 시도={_flow.AttemptNumber}, 누적 패배={_flow.FailureCount.Value})");
             RestartPhaseDelay();
 
             foreach (IStateListener<RoundPhase> listener in _listeners)

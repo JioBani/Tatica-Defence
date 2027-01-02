@@ -3,7 +3,7 @@ using Tatica.Content.Units.Infrastructure;
 
 namespace Tatica.Battle.Rounds.Infrastructure.Contracts
 {
-    /// <summary>이번 전장과 현재 회차의 구성. 진행 상태는 IRoundFlow에서 읽는다.</summary>
+    /// <summary>이번 전장과 현재 회차의 구성. 진행 상태는 IRoundStatus에서 읽는다.</summary>
     public interface IRoundContent
     {
         /// <summary>이번 전장의 정의. 전장이 끝날 때까지 같은 값을 쓴다.</summary>

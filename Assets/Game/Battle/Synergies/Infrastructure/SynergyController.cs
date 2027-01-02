@@ -21,13 +21,13 @@ namespace Tatica.Battle.Synergies.Infrastructure
         private readonly Dictionary<UnitSpawnId, AppliedEffect> _applied = new();
         private readonly ISynergyBehavior _behavior;
         private readonly SpawnedUnits _units;
-        private readonly SummonedUnitRoster _roster;
+        private readonly ISummonedUnitList _roster;
         private readonly BubbleMessageSpawner _messages;
 
         /// <param name="messages">효과 문구를 띄울 곳. 화면이 없으면 null이고 문구를 표시하지 않는다.</param>
         public SynergyController(
             SynergyActivation activation, ISynergyBehavior behavior,
-            SpawnedUnits units, SummonedUnitRoster roster, BubbleMessageSpawner messages)
+            SpawnedUnits units, ISummonedUnitList roster, BubbleMessageSpawner messages)
         {
             _messages = messages;
             Activation = activation ?? throw new ArgumentNullException(nameof(activation));

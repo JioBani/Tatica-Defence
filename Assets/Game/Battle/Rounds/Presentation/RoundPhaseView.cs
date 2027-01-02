@@ -3,20 +3,20 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using Tatica.Battle.Hud.Presentation.Contracts;
+using Tatica.Battle.Rounds.Application.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using TMPro;
-using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Shared;
 using Tatica.Shared.Infrastructure;
 using UnityEngine;
 
 namespace Tatica.Battle.Rounds.Presentation
 {
-    public class RoundPhaseView : MonoBehaviour, IStateListener<RoundPhase>
+    public class RoundPhaseView : MonoBehaviour, IStateListener<RoundPhase>,
+        IDependencyReceiver<IStateSource<RoundPhase>>, IDependencyReceiver<IRoundStatus>
     {
         [SerializeField] private GameObject roundPanel;
         [SerializeField] private TextMeshProUGUI phaseText;
-        [SerializeField] private RoundCoordinator roundCoordinator;
         [SerializeField] private BattleUiQueue uiQueue;
 
         private const float ShowAnimationDuration = 0.5f;
@@ -26,16 +26,28 @@ namespace Tatica.Battle.Rounds.Presentation
         /// <summary>큐를 거치지 않고 바로 실행한 마지막 트윈. 큐의 취소가 닿지 않아 직접 끊는다.</summary>
         private Tween _directTween;
 
+        private IStateSource<RoundPhase> _phases;
+        private IRoundStatus _round;
+
+        public void SetDependency(IStateSource<RoundPhase> phases)
+        {
+            _phases = phases;
+        }
+
+        public void SetDependency(IRoundStatus round)
+        {
+            _round = round;
+        }
+
         private void OnEnable()
         {
             roundPanel.SetActive(false);
-            roundCoordinator.RegisterListener(this);
+            _phases.RegisterListener(this);
         }
 
         private void OnDisable()
         {
-            // 씬 언로드 시 RoundCoordinator가 먼저 파괴되어도 등록했던 그 객체에서 해제한다.
-            roundCoordinator.UnregisterListener(this);
+            _phases.UnregisterListener(this);
 
             // 큐가 실행한 트윈까지 끊으면 아직 닫히지 않은 큐가 다음 표시를 시작할 수 있어, 그쪽은 큐의 취소에 맡긴다.
             _directTween?.Kill();
@@ -73,8 +85,7 @@ namespace Tatica.Battle.Rounds.Presentation
                     break;
 
                 case RoundPhase.End:
-                    int currentRound = roundCoordinator.RoundNumber;
-                    EnqueueShowAndHide($"라운드 {currentRound} 클리어!");
+                    EnqueueShowAndHide($"라운드 {_round.RoundNumber} 클리어!");
                     break;
 
                 case RoundPhase.RoundLose:

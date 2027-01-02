@@ -70,6 +70,8 @@
 
 ### 전장 기능
 
+씬이나 풀에 화면을 추가할 때는 [의존성 주입 사례](refactoring/architecture.md#전장에-기능을-연결하는-법)를 참고한다. 값을 표시하는 컴포넌트는 조회 계약으로 상태를 받는다.
+
 | 헬퍼 | 소속 | 위치(파일 경로) | 이럴 때 쓴다 |
 |------|------|----------------|-------------|
 | `RoundProgress` | 라운드와 페이즈 | `Assets/Game/Battle/Rounds/Domain/RoundProgress.cs` | 페이즈, 회차와 시도, 누적 패배와 정규·엑스트라 종료 규칙 |
@@ -79,9 +81,9 @@
 | `WavePlanAssembler.Assemble` | 라운드와 페이즈 | `Assets/Game/Battle/Waves/Application/Contracts/WavePlanAssembler.cs` | `RoundDefinition`를 종류+성급 그룹·총 마릿수 DTO로 조립. 다음 웨이브 프리뷰·상세 창 공유 지점 (순수 C#) |
 | `ExtraRoundDifficultyScaler.GetDifficultyPercent` | 라운드와 페이즈 | `Assets/Game/Content/Battlefields/ExtraRoundDifficultyScaler.cs` | 엑스트라 회차 서수·구성으로 난이도 배수(비율 수정자 값) 산출 (순수 C#) |
 | `MissionCompleted` | 라운드와 페이즈 | `Assets/Game/Battle/Rounds/Infrastructure/Contracts/MissionCompleted.cs` | 임무 완수(승리 확정) 구독. 확정 보상(`ConfirmedMana`·`ConfirmedExperience`) 수신 시 |
-| `RoundCoordinator.IsExtraRoundActive` (읽기 전용) | 라운드와 페이즈 | `Assets/Game/Battle/Rounds/Infrastructure/Contracts/RoundCoordinator.cs` | 엑스트라 구간 진입/종료 구독(UI 버튼 노출 제어 등) |
-| `RoundCoordinator.ConfirmExtraClearAndExit()` | 라운드와 페이즈 | `Assets/Game/Battle/Rounds/Infrastructure/Contracts/RoundCoordinator.cs` | 플레이어 '클리어 확정 후 퇴장' 확인 시 BattleWin 전이 트리거 |
-| `ISummonTerminal` / `ISummonOffers` | 소환 터미널 | `Assets/Game/Battle/SummonTerminal/Application/Contracts/` | 구매·스캔·잠금·배치 한도·환원과 판매 가능 목록 변경 |
+| `IRoundStatus.IsExtraActive` | 라운드와 페이즈 | `Assets/Game/Battle/Rounds/Application/Contracts/IRoundStatus.cs` | 엑스트라 상태 조회와 변경 구독 |
+| `IRoundFlow.TryExitWithVictory()` | 라운드와 페이즈 | `Assets/Game/Battle/Rounds/Application/Contracts/IRoundFlow.cs` | 엑스트라 정산 후 퇴장 요청 |
+| `ISummonTerminal` / `ISummonTerminalStatus` / `ISummonOffers` | 소환 터미널 | `Assets/Game/Battle/SummonTerminal/Application/Contracts/` | 구매·스캔·잠금·배치 한도·환원과 판매 가능 목록 변경 |
 | `IEconomy` | 전장 경제 | `Assets/Game/Battle/Economy/Application/Contracts/` | 마나·다음 수입·소환 비용·환원액 조회 |
 | `SummonedUnitRoster` | 소환수 | `Assets/Game/Battle/Units/Infrastructure/Contracts/SummonedUnitRoster.cs` | 생성 건별 소환수 조회, 전장 배치 목록과 반환 |
 | `SummonedUnit` | 소환수 | `Assets/Game/Battle/Units/Infrastructure/Contracts/SummonedUnit.cs` | 스폰에 부여한 시너지 목록 조회 |

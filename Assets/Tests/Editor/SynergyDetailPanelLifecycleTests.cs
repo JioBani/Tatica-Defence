@@ -4,6 +4,7 @@ using System.Reflection;
 using NUnit.Framework;
 using Tatica.Battle.Synergies.Infrastructure.Contracts;
 using Tatica.Battle.Synergies.Presentation;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Content.Synergies.Infrastructure;
 using Tatica.Content.Units.Infrastructure;
 using Tatica.Shared;
@@ -72,7 +73,7 @@ namespace Tests.Editor
             SetPrivateField(_panel, "_effectSection", new SynergyDetailEffectSection(effectRoot, events));
             SetPrivateField(
                 _panel, "_memberList",
-                new SynergyDetailMemberList(memberRoot, summonedUnitRoster: null, coordinator, events));
+                new SynergyDetailMemberList(memberRoot, _coordinatorGo.AddComponent<SummonedUnitRoster>(), coordinator, events));
 
             MethodInfo handleClose = typeof(SynergyDetailPanel).GetMethod(
                 "HandleCloseButton", BindingFlags.Instance | BindingFlags.NonPublic);

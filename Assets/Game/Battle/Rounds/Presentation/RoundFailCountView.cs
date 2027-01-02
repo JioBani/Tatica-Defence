@@ -5,13 +5,13 @@ using UnityEngine;
 
 namespace Tatica.Battle.Rounds.Presentation
 {
-    public class RoundFailCountView : MonoBehaviour, IDependencyReceiver<IRoundFlow>
+    public class RoundFailCountView : MonoBehaviour, IDependencyReceiver<IRoundStatus>
     {
         [SerializeField] private TextMeshProUGUI failCountText;
 
-        private IRoundFlow _round;
+        private IRoundStatus _round;
 
-        public void SetDependency(IRoundFlow round)
+        public void SetDependency(IRoundStatus round)
         {
             _round = round;
         }

@@ -16,8 +16,8 @@ namespace Tatica.Battle.Units.Infrastructure.Contracts
         Despawn,
     }
 
-    /// <summary>보유한 소환수의 목록. 목록과 칸은 함께 바뀌며 칸의 점유는 배치가 관리한다.</summary>
-    public class SummonedUnitRoster : MonoBehaviour
+    /// <summary>보유한 소환수의 목록. 목록과 칸은 함께 바뀌며 칸의 점유는 배치가 관리한다. 읽기만 하는 곳은 ISummonedUnitList로 받는다.</summary>
+    public class SummonedUnitRoster : MonoBehaviour, ISummonedUnitList
     {
         [SerializeField] private UnitGenerator unitGenerator;
         private List<SummonedUnit> units = new List<SummonedUnit>();

@@ -27,22 +27,21 @@ namespace Tatica.Battle.Synergies.Presentation
         private const string UnitPortraitClass = "unit__portrait";
 
         private readonly VisualElement _listContainer;
-        private readonly SummonedUnitRoster _summonedUnitRoster;
+        private readonly ISummonedUnitList _summonedUnits;
         private readonly Dictionary<UnitLoadoutAsset, VisualElement> _itemsByUnit = new();
 
         private SynergyActivation _activation;
         private bool _loggedListContainerMissing;
-        private bool _loggedSummonedUnitRosterMissing;
         private readonly ISynergyOverview _overview;
         private readonly EventBus _events;
 
         public SynergyDetailMemberList(
-            VisualElement sectionRoot, SummonedUnitRoster summonedUnitRoster, ISynergyOverview overview, EventBus events)
+            VisualElement sectionRoot, ISummonedUnitList summonedUnits, ISynergyOverview overview, EventBus events)
         {
             _overview = overview;
             _events = events;
             _listContainer = sectionRoot?.Q<VisualElement>("member-list");
-            _summonedUnitRoster = summonedUnitRoster;
+            _summonedUnits = summonedUnits;
         }
 
         /// <summary>표시 대상 설정 + 항목 생성 + 배치 상태 시각 적용 + 알림 구독 개시.</summary>
@@ -157,17 +156,7 @@ namespace Tatica.Battle.Synergies.Presentation
         /// </summary>
         private bool IsUnitPlacedInBattlefield(UnitLoadoutAsset unit)
         {
-            if (_summonedUnitRoster == null)
-            {
-                if (!_loggedSummonedUnitRosterMissing)
-                {
-                    Debug.LogError("[SynergyDetailMemberList] SummonedUnitRoster 가 주입되지 않았습니다 — 모든 항목이 비활성으로 표시됩니다. SynergyDetailPanel Inspector 의 'Summoned Unit Roster' [SerializeField] 를 연결하세요.");
-                    _loggedSummonedUnitRosterMissing = true;
-                }
-                return false;
-            }
-
-            foreach (SummonedUnit summonedUnit in _summonedUnitRoster.SummonedUnits)
+            foreach (SummonedUnit summonedUnit in _summonedUnits.SummonedUnits)
             {
                 if (summonedUnit != null
                     && summonedUnit.Loadout == unit
