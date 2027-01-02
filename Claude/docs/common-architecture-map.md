@@ -6,7 +6,7 @@
 
 | 필요한 일 | 담당 | 구현 |
 |---|---|---|
-| 상태 알림과 구독 | [상태 전이 연결](system/infra/StateBase.md), [값 관찰](system/infra/Rx.md) | [Shared](../../Assets/Game/Shared)의 IStateSource, IStateListener, RxValue, IReadOnlyRxValue |
+| 상태 알림과 구독 | [상태 전이 연결](system/infra/상태통지.md), [값 관찰](system/infra/Rx.md) | [Shared](../../Assets/Game/Shared)의 IStateSource, IStateListener, RxValue, IReadOnlyRxValue |
 | 반복과 지연 | [시간과 취소](system/infra/비동기와타이밍.md) | [Timer](../../Assets/Game/Shared/Timer.cs), [TimerScheduler](../../Assets/Game/Shared/Infrastructure/TimerScheduler.cs) |
 | 목록을 순회하는 동안 추가·삭제 | SafeIterationList | [Shared](../../Assets/Game/Shared/SafeIterationList.cs) |
 | 풀과 객체 수명 | [풀 대여·반환](system/infra/ObjectPool.md) | [ObjectPooler와 Poolable](../../Assets/Game/Shared/Infrastructure) |

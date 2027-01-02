@@ -1,30 +1,15 @@
-# 컨텍스트 문서 인덱스
+# Tatica Defence 개발 문서
 
-캐릭터와 연결된 코드는 Unity의 **Tools → 콘텐츠 탐색기**에서 ID·이름으로 찾는다. [전용·공유 자료를 따라가는 법](refactoring/architecture.md#연결된-파일을-찾는-법)과 [폴더 배치 기준](refactoring/architecture.md#폴더-구조)을 함께 확인한다.
+| 하려는 일 | 먼저 볼 곳 |
+|---|---|
+| 기존 기능의 동작 파악 | [전장 맵](battlefield-architecture-map.md) · [공통 기반 맵](common-architecture-map.md) · [기능별 문서](#기능-시스템-문서-ur-매핑) |
+| 캐릭터·스킬·시너지 변경 | Unity **Tools → 콘텐츠 탐색기** · [연결된 파일 찾기](refactoring/architecture.md#연결된-파일을-찾는-법) · [소환술사별 출전 구성](../../Assets/Game/Summoners) |
+| 새 파일 배치와 이름 결정 | [폴더 구조](refactoring/architecture.md#폴더-구조) · [명명 규칙](refactoring/naming.md) · [C# 컨벤션](../code%20convention/code%20convention.md) |
+| 기능 간 계약·의존성 변경 | [설계 원칙](refactoring/design-principles.md) · [어셈블리 경계](refactoring/assembly-boundaries.md) · [주입 예시](refactoring/architecture.md#전장에-기능을-연결하는-법) |
+| 구현·리뷰·검증 범위 결정 | [워커 운영](refactoring/README.md#워커-운영) · [개발 표준](refactoring/development-standard.md) · [독립 시험 예시](refactoring/second-pass.md#코드에서-시작할-곳) |
+| 기획과 구현 비교 | [사용자 기능 트리](ur/game-system.md) · [라운드와 효과 설계](refactoring/round-and-effect-hooks.md) |
 
-> AI 에이전트용 네비게이션 진입점. 사용자 기능 계층(UR), 기능/인프라 시스템 문서, 제공 헬퍼를 한곳에서 찾는다.
-
-## 작업 시작
-
-**새 파일과 이동 경로는 [아키텍처와 폴더 구조](./refactoring/architecture.md#폴더-구조)에서 결정한다.** 현재 파일은 아래 헬퍼 인덱스와 [전장 맵](./battlefield-architecture-map.md), [공통 기반 맵](./common-architecture-map.md)에서 찾는다. 이관 중에는 실제 코드와 에셋으로 연결을 확인한다.
-
-캐릭터의 연결을 확인할 때는 [소환술사별 출전 구성](../../Assets/Game/Summoners)에서 시작한다. [소환수](../../Assets/Game/Summons)와 [침략자](../../Assets/Game/Invaders)는 각 폴더의 `Definition`에서 설정과 표시 자료를 따라간다. [공용 능력치 표](../../Assets/Game/Content/Units/StatTables)와 [전장 구성](../../Assets/Game/Content/Battlefields)은 Content에 있다.
-
-## 설계와 이관
-
-- [2차 리팩토링](./refactoring/second-pass.md) — 편성에서 후보를 만드는 과정, 단계 순서와 독립 시험 기준
-- [전체 아키텍처 설계 및 리팩토링 계획서](./refactoring/README.md) — 진행 단계, 설계 결정, 용어 이관과 검증 기준
-- [공통 설계 원칙](./refactoring/design-principles.md) — 기능별 레이어드 아키텍처와 참조 방향, 디자인 패턴 적용 기준
-- [라운드 진행과 효과 훅 설계](./refactoring/round-and-effect-hooks.md) — 라운드별 처리 순서, 사건 반응, 지속 조건과 계산 개입
-- [명명 규칙과 기획 용어](./refactoring/naming.md) · [C# 코드 컨벤션](../code%20convention/code%20convention.md) — 기존 코드와 신규 코드에 적용
-- [Phase 2 개발 표준](./refactoring/development-standard.md) — AI 작업 절차와 검증 범위
-- [어셈블리 경계와 이관 기준](./refactoring/assembly-boundaries.md) — 목표 참조 방향, 콘텐츠 배치와 라운드 시범 검증 기준
-- [Phase 3 회귀 기준](./refactoring/regression-baseline.md) — 대표 전장, 회차와 재도전 순서, 이관 전 실행 기록
-- [Phase 4 시범 이관](./refactoring/pilot.md) — 회차와 페이즈의 소유자, 102번 창술사 자료, 배치 칸 개명과 이관 전후 검증
-- [Phase 5 전장 수명과 공통 코드](./refactoring/battle-lifetime.md) — 이벤트 소유자, 화면 대기열, 풀 재사용, 타이머와 훅 연결
-- [Phase 6 라운드와 웨이브](./system/라운드와페이즈.md) — 페이즈 소유권, 회차와 시도, 웨이브 선택과 승패 정산
-- [이관 사례](./refactoring/folder-layout.md) · [이관 경로 미리보기](./refactoring/folder-preview.html) — 실제 프로젝트 파일 696개 기준
-- 사용자 기능 계층(UR): [ur/game-system.md](./ur/game-system.md)
+**현재 동작**은 관련 코드·씬·에셋과 시험에서 확인한다. 기획에만 있는 기능은 목표 구조로 구분한다. 지금의 이름, 일러스트, 데이터와 ID는 교체할 테스트 자료다. 실제 에셋을 확인할 때는 [소환수](../../Assets/Game/Summons), [침략자](../../Assets/Game/Invaders), [공용 능력치](../../Assets/Game/Content/Units/StatTables), [전장 구성](../../Assets/Game/Content/Battlefields)을 따라간다.
 
 ## 기능 시스템 문서 (UR 매핑)
 
@@ -55,7 +40,7 @@
 | StatusEffect (상태이상 프레임워크) | [infra](./system/infra/StatusEffect.md) |
 | 투사체 | [infra](./system/infra/투사체.md) |
 | EventBus (전장별 사건 통지) | [infra](./system/infra/EventBus.md) |
-| StateBase (상태 머신 베이스) | [infra](./system/infra/StateBase.md) |
+| 상태 조회와 통지 | [infra](./system/infra/상태통지.md) |
 | ObjectPool (오브젝트 풀) | [infra](./system/infra/ObjectPool.md) |
 | Rx (관찰 가능 값) | [infra](./system/infra/Rx.md) |
 | 씬 진입과 재시작 (BattleStart·BattleExit) | [infra](./system/infra/씬수명과접근.md) |
@@ -65,9 +50,7 @@
 
 ## 헬퍼 인덱스
 
-아래 표는 이관 전 구현을 찾는 데 쓴다. 신규 구현은 [이관 중 작업](./refactoring/architecture.md#이관-중-작업)을 따른다.
-
-> "이 기능이 필요할 때 여기" — 전 문서의 제공 헬퍼 모음. 컴포넌트 단위로 묶고 주요 진입점을 사용 열에 적는다.
+공개 진입점과 연결부를 기능별로 모았다.
 
 ### 전장 기능
 
@@ -107,7 +90,7 @@
 | `EffectReactionQueue` / `IEffectReaction<TEvent>` | 상태효과 | `Assets/Game/Battle/Effects/Application/` | 효과 순서와 연쇄 행동, 재귀 발동 방지 |
 | `SynergyCoordinator.SynergyActivations/SynergyMembers` | 시너지 | `Assets/Game/Battle/Synergies/Infrastructure/Contracts/SynergyCoordinator.cs` | UI에서 시너지 티어·소속 조회 |
 | `SummonTraitDraw.Draw` | 소환수 특성 | `Assets/Game/Battle/Synergies/Application/SummonTraitDraw.cs` | 소환수 풀에 특성 균등 랜덤 배정 |
-| `SummonerRoster` | 소환술사 | `Assets/Game/Battle/Units/Infrastructure/Contracts/SummonerRoster.cs` | 편성 주입·소환술사 목록 조회(`SetFormation`·`Summoners`) |
+| `SummonerRoster` | 소환술사 | `Assets/Game/Battle/Units/Infrastructure/Contracts/SummonerRoster.cs` | 소환술사 생성과 생성된 유닛 조회(`SpawnSummoners`·`SpawnedSummoners`) |
 | `InvaderPreview` / `NextWaveView` | 침략자 | `Assets/Game/Battle/Waves/Presentation/` | 웨이브 미리보기와 등장 수 표시 |
 | `SynergyIndicatorRatioCalculator` / `StatInfoPanel` / `SynergyDetailPanel` | 전투 UI | `Assets/Game/Battle/Synergies/Presentation/`과 `Units/Presentation/Stats/` | 시너지 도트 비율 계산·스탯/시너지 패널 표시 |
 
@@ -118,11 +101,15 @@
 | `StatusEffect` / `StatusEffectController` / `StatusEffectHookProvider<T>` / `IStatusEffectHook` | StatusEffect | `Assets/Game/Battle/Effects/Infrastructure/Contracts/` | 새 상태이상·효과 관리·반응 지점 추가 시 상속 |
 | `ProjectileGenerator.Launch` / `ProjectileFlight` | 투사체 | `Assets/Game/Battle/Combat/Infrastructure/`, `Assets/Game/Battle/Combat/Application/` | 발사·추적·적중 및 취소 |
 | `EventBus.Subscribe/Publish` / `IGameEvent` | EventBus | `Assets/Game/Shared/EventBus.cs` | 전장 안에서 사건 수신·발행, 새 이벤트 정의 |
-| `IStateSource<T>` / `IStateListener<T>` / `StateAnimator<T>` | StateBase | `Assets/Game/Shared/` | 현재 상태 조회, 상태 구독과 애니메이션 연결 |
+| `IStateSource<T>` / `IStateListener<T>` / `StateAnimator<T>` | 상태 통지 | `Assets/Game/Shared/` | 현재 상태 조회, 상태 구독과 애니메이션 연결 |
 | `ObjectPooler.Spawn/SpawnUI/DeSpawn` / `Poolable` | ObjectPool | `Assets/Game/Shared/Infrastructure/` | 오브젝트 풀 대여/반납 |
 | `RxValue<T>` (`OnChange`·`Value`) | Rx | `Assets/Game/Shared/RxValue.cs` | 상태 값 보유·변경 통지(반응형) |
 | `BattleEntry` / `BattleStart` / `IBattleExit` | 씬 수명과 접근 | `Assets/Game/Battle/Rounds/`, `Assets/Game/GameFlow/Infrastructure/` | 편성·전장 입력과 정산 후 재시작·복귀 |
-| `Draggable2D` / `DropZone2D` / `ExclusiveDropZone2D` / `IDropRule` | Draggable | `Assets/Game/Shared/Infrastructure/` | 드래그 이동·드롭존·단일 점유 슬롯·수용 규칙 주입 |
+| `Draggable2D` / `DropZone2D` | Draggable | `Assets/Game/Shared/Infrastructure/` | 드래그와 드롭 입력. 점유와 수용 판정은 `IDeployment`를 통해 요청한다. |
 | `TimerScheduler` / `DynamicRepeater` | 비동기와 타이밍 | `Assets/Game/Shared/Infrastructure/` | 타이머와 주기 반복, 취소와 해제 |
 | `BattleUiQueue` | 전투 UI | `Assets/Game/Battle/Hud/Presentation/Contracts/BattleUiQueue.cs` | 한 HUD 안에서 배너와 승패 화면을 순서대로 표시하고 종료 시 취소 |
 | `SafeIterationList<T>` / `SerializableDictionary` / `BubbleMessageSpawner` / `Selectable2D` / `Fraction` 외 | 공용 유틸리티 | [공통 기반 맵](common-architecture-map.md) | 순회 중 수정 안전 리스트·직렬화·말풍선·선택·진영 enum 등 (전체는 문서 참조) |
+
+## 이전 결정 찾기
+
+[완료한 이관과 검증 기록](refactoring/README.md#완료한-작업과-근거) · [기획 결정과 이전 티켓](../archive/README.md)

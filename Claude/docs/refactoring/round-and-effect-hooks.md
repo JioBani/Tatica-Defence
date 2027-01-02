@@ -1,6 +1,6 @@
 # 라운드 진행과 효과 훅 설계
 
-2027-01-01 · Phase 1 독립 리뷰 반영 · [전체 구조](architecture.md) · [계층 원칙](design-principles.md) · [플레이 규칙 결정 항목](#8-플레이-규칙-결정-항목)
+[전체 구조](architecture.md) · [계층 원칙](design-principles.md) · [플레이 규칙 결정 항목](#8-플레이-규칙-결정-항목)
 
 ## 1. 설계 방향
 
@@ -50,7 +50,7 @@ Rounds의 Application이 전이 순서를 관리하고 Domain이 전이 가능 �
 
 전술 지원의 제시 여부와 선택 결과는 화면이 아닌 라운드 진행 상태에 기록한다. 같은 제시 건의 중복 응답이나 취소된 시도의 응답은 수락하지 않는다. 재도전에서는 2단계부터 시작해 3단계를 건너뛰고 기존 전술 지원을 유지한다. 엑스트라 정비 중 퇴장은 6~8단계를 거치지 않는다. 전투 중 퇴장해도 클리어 보너스를 새로 지급하지 않는다.
 
-선택 대기와 종료 경계는 라운드 규칙이다. 수입과 자동 스캔은 현재 [SummonCoordinator](../../../Assets/Game/Battle/SummonTerminal/Infrastructure/Contracts/SummonCoordinator.cs)가 정비에 들어올 때마다 수행한다. 시범 이관 시 이 빈도를 기준으로 비교한다. 지원을 뽑기 전 시너지를 갱신하는 이유는 기획 §6.2의 후보 가중치가 현재 편성을 읽기 때문이다.
+선택 대기와 종료 경계는 라운드 규칙이다. 현재 [SummonTerminalFlow](../../../Assets/Game/Battle/SummonTerminal/Application/SummonTerminalFlow.cs)가 매 정비마다 수입을 지급하고 잠금 여부에 따라 스캔한다. 지원을 뽑기 전 시너지를 갱신하는 이유는 기획 §6.2의 후보 가중치가 현재 편성을 읽기 때문이다.
 
 ## 3. 훅을 세 종류로 나누는 이유
 

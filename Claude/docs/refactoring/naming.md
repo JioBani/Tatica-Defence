@@ -1,8 +1,8 @@
 # C# 명명 규칙과 기획 용어
 
-2027-01-01 · 직접 관리하는 기존·신규 코드 전체에 적용 · [폴더 구조](architecture.md#폴더-구조) · [코드 컨벤션](../../code%20convention/code%20convention.md) · [이관 계획](README.md)
+직접 관리하는 기존·신규 코드 전체에 적용 · [폴더 구조](architecture.md#폴더-구조) · [코드 컨벤션](../../code%20convention/code%20convention.md) · [개발 기준](README.md)
 
-**기획 용어로 대상을 정하고, 맡은 책임으로 이름을 완성한다.** 같은 개념은 코드·테스트·QA에서 같은 단어를 쓴다. 새 기획 용어를 도입할 때는 아래 대표 용어 표를 먼저 확인하고 새로 정한 표기를 같은 변경에 기록한다. 이름을 정하기 전에 [폴더 구조](architecture.md#소유자가-헷갈릴-때)에서 소유자를 확인한다. 기존 타입도 같은 규칙으로 정리한다. 역할을 나누는 작업은 기능별 이관에서 계속한다.
+**기획 용어로 대상을 정하고, 맡은 책임으로 이름을 완성한다.** 같은 개념은 코드·테스트·QA에서 같은 단어를 쓴다. 새 기획 용어를 도입할 때는 아래 대표 용어 표를 먼저 확인하고 새로 정한 표기를 같은 변경에 기록한다. 이름을 정하기 전에 [폴더 구조](architecture.md#소유자가-헷갈릴-때)에서 소유자를 확인한다. 기존 타입도 같은 규칙으로 정리한다.
 
 ## 대표 용어
 
@@ -47,7 +47,7 @@
 | 결과·시점별 값 | `Result`, `Snapshot` | 종료 결과는 `BattleResult`, 조회 시점의 불변 상태는 `BattleSnapshot` |
 | 기존 패턴에 맞춘 입력 제어·요청 처리 | `Controller`, `Handler` | 연속 입력으로 대상을 제어하는 `CameraController`, 한 종류의 요청을 받는 `SummonRequestHandler` |
 
-`Manager`, `Service`, `Helper`, `Utils`, `Data`로 끝나는 프로젝트 타입명은 기존·신규 모두 금지한다. [TypeNamingTests](../../../Assets/Tests/Editor/TypeNamingTests.cs)가 제네릭과 중첩 타입을 포함해 검사한다. Unity가 생성한 스크립트 목록과 외부 라이브러리 타입은 검사 대상에서 제외한다. `Dto`는 외부 전송 형식이 내부 모델과 실제로 다를 때만 쓴다. Unity·외부 라이브러리가 지정한 이름과 [이관 중 연결](architecture.md#이관-중-작업)은 해당 계약을 따른다.
+`Manager`, `Service`, `Helper`, `Utils`, `Data`로 끝나는 프로젝트 타입명은 기존·신규 모두 금지한다. [TypeNamingTests](../../../Assets/Tests/Editor/TypeNamingTests.cs)가 제네릭과 중첩 타입을 포함해 검사한다. Unity가 생성한 스크립트 목록과 외부 라이브러리 타입은 검사 대상에서 제외한다. `Dto`는 외부 전송 형식이 내부 모델과 실제로 다를 때만 쓴다. Unity와 외부 라이브러리가 지정한 이름은 해당 계약을 따른다.
 
 ## 멤버와 동작
 
@@ -67,91 +67,12 @@
 - **사건은 사실, 구독 메서드는 반응**이다. 예를 들어 `RoundStarted`는 회차 첫 시도에만, `AttemptStarted`는 재도전을 포함한 매 시도에 발생한다. 구독 메서드는 `HandleAttemptStarted`로 쓴다. `OnEnable` 같은 Unity 메시지와 구분한다. `CombatStarting`처럼 확정 전 개입은 [훅 설계](round-and-effect-hooks.md)의 시점 이름을 유지한다.
 - `EffectDefinitionId`는 어떤 효과인지, `EffectInstanceId`는 어느 실행 건인지, `ApplicationId`는 어느 대상에 적용한 건인지 나타낸다. 동작 구현을 찾는 키는 [조립 규칙](architecture.md#파일-배치와-코드-의존성)을 따른다.
 
-## 개명 결과와 후속 책임 분리
-
-| 현재 구현 | 역할에 따른 이관 방향 |
-|---|---|
-| `RoundManager` | 페이즈·회차·시도는 `RoundProgress`, 진행 순서는 `RoundFlow`, Unity 시간과 리스너 연결은 `RoundCoordinator`가 맡는다. |
-| `RoundCounterUiManager` | 회차 표시만 남긴 `RoundCounterView`로 옮긴다. |
-| `MarketManager` | 소환 목록은 `SummonOffer`의 집합으로, 마나 상태는 `ManaBalance`로 분리하고 여러 기능에 걸친 요청은 `SummonTerminalFlow`가 조율한다. `SummonCoordinator`는 정비 입력을 연결한다. |
-| `SummonTraitService.Distribute` | 소환수 종류별 특성 추첨은 `SummonTraitDraw.Draw`로 표현한다. |
-| `SynergyIndicatorService.CalculateRatios` | 비율 계산은 `SynergyIndicatorRatioCalculator`, 표시는 `SynergyIndicatorView`가 맡는다. |
-| `ActionStateTransitionService` | 행동 상태 전이를 판정하는 `ActionStateTransitionRule`로 표현한다. |
-| `OnRoundLoseEventDto` | 소환술사 다운 사실이면 `SummonerDowned`, 승패가 확정된 뒤라면 `RoundLost`다. 발행 지점을 확인한다. |
-
-### 변경한 타입 전체
-
-기준 커밋의 이름은 과거 기록 검색용이다. 아래 표는 이름 변경 결과다. 역할 분리 후의 현재 위치는 [이관 상태표](README.md#시스템별-이관-상태)에서 확인한다.
-
-| 이전 타입 | 현재 타입 |
-|---|---|
-| BattlefieldData | BattlefieldAsset |
-| RoundData | RoundDefinition |
-| RewardData | RewardDefinition |
-| FireArrowDefinitionData | FireArrowAsset |
-| SkillDefinitionData | SkillAsset |
-| StatusEffectDefinitionData | StatusEffectAsset |
-| SummonerDefinitionData | SummonerAsset |
-| SummonerLoadOutData | SummonerLoadoutAsset |
-| SummonerUnitDefinitionData | SummonerUnitAsset |
-| SynergyDefinitionData | SynergyAsset |
-| RoleGroupDefinitionData | RoleGroupAsset |
-| UnitDefinitionData | UnitAsset |
-| UnitLoadOutData | UnitLoadoutAsset |
-| UnitStatsByLevelData | UnitStatTableAsset |
-| SceneData | BattleStart |
-| SceneDataManager | BattleEntry · BattleExit |
-| TimerManager | TimerScheduler |
-| CameraControlManager | BattleCameraController |
-| DefenderFusionManager | FusionFlow |
-| LifeCrystalManager | LifeCrystalMarker |
-| MarketManager | SummonCoordinator |
-| RoundAggressorManager | WaveSpawner |
-| RoundManager | RoundCoordinator |
-| WaveManager | WaveMarker |
-| AggressorSideSellManager | InvaderGrid |
-| SummonTraitService, SummonTraitDistributor | SummonTraitDraw |
-| SynergyManager | SynergyCoordinator |
-| AlertManager | 호출이 없어 전장 조립 이관 중 제거 |
-| SwitchViewManager | BattlePerspectiveView |
-| MarketUiManager | SummonTerminalView |
-| BattleLoseUiManager | BattleDefeatView |
-| BattleSettlementData | BattleSettlementResult |
-| BattleWinUiManager | BattleVictoryView |
-| ClearAndExitUiManager | ClearAndExitView |
-| RemainingAggressorCountUiManager | RemainingInvaderCountView |
-| RoundCounterUiManager | RoundCounterView |
-| RoundFailCountUiManager | RoundFailCountView |
-| RoundUiManager | RoundPhaseView |
-| SynergyIndicatorService | SynergyIndicatorRatioCalculator |
-| ActionStateTransitionService | ActionStateTransitionRule |
-| DefenderManager | SummonedUnitRoster |
-| SummonerManager | SummonerRoster |
-| UnitManager | UnitGeneratorBinding |
-| RoundInfoViewer | NextWaveView |
-
-### 사용처를 확인할 기존 타입
-
-- `LifeCrystalManager`, `WaveManager`는 비어 있고 `UnitManager`는 생성기 필드만 보유한다. 세 타입 모두 기준 커밋의 조사 범위에서 직접 연결된 에셋을 찾지 못했다. 각각 `LifeCrystalMarker`, WaveMarker, UnitGeneratorBinding으로 개명했다. 기능 이관 시 남길지 결정한다. 소환술사 패배 이벤트와 과거 생명 크리스탈 이벤트는 각각 추적한다.
-- `ShopUiEventHandler`는 이전 전장의 임시 구매 경로였다. 현재 구매는 `SummonOfferView`에서 `ISummonTerminal.TrySummon`으로 연결한다. 진영 전환은 `BattlePerspectiveView`와 `BattleCameraController`가 맡는다. 기존 `ButtonHandler`는 보관했다.
-- `QaDispatch.cs`에는 명세·라우터·도구가 함께 있다. 독립적으로 변경되는 부분을 기준으로 파일 분리를 판단한다. 파일명과 같은 타입이 없다는 이유만으로 오류로 분류하지 않는다.
-
 ## 정적 조사와 이관 검증
 
-조사 기준은 3f9d174다. 아래 옛 이름은 이관할 코드를 찾기 위한 검색어다.
-
-Common·Scenes·Editor·QA·Tests의 C# 278개에서 대소문자를 구분해 부분 문자열을 검색했다. 주석과 복합 이름을 포함한 파일 수이며, 실제 수정 파일 수는 구현 시 심볼별로 확정한다.
-
-| 검색어 | Defender | Aggressor | Market | Shop | Sell | Reroll | LifeCrystal | LoadOut |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 파일 수 | 45 | 23 | 15 | 1 | 7 | 4 | 3 | 39 |
-
-복구 폴더를 제외한 Assets의 씬·프리팹·asset 파일 162개에서 후보 스크립트 GUID와 일부 콜백명을 대조했다. 양측 배치 칸은 각각 프리팹에, 환원 영역과 침략자 칸 관리자는 Battle 씬에 연결돼 있다. 직접 참조 검색만으로 동적 호출 여부를 판정할 수 없다.
-
-1. 각 이름의 정의와 사용처를 확인한다. `Sell`처럼 서로 다른 의미가 섞였을 때는 타입과 동작을 기준으로 나눠 변경한다.
-2. 스크립트와 프리팹을 이동할 때 기존 `.meta`와 GUID를 유지한다. 직렬화 필드, 타입명 문자열, UnityEvent, 에셋 생성 메뉴, 에디터 도구, 풀 키까지 함께 대조한다.
-3. QA 진영 `defender`와 `aggressor`를 `summonedUnit`과 `invader`로 바꾼다. 배치 영역 `WaitingArea`와 `BattleArea`는 `Bench`와 `Battlefield`로 바꾼다. [명세와 호출 경로](../../../Assets/QA/README.md)를 함께 검사한다.
-4. 컴파일과 테스트 후 씬·프리팹을 로드한다. 배치·교환·환원, 침략자 표시, 마나 변동을 실제로 확인한다. 이전 이름이 현행 코드·도구·문서에 남으면 이유를 기록하거나 정리한다. 과거 작업 이력은 당시 표기를 보존한다.
+1. 정의와 사용처를 찾아 의미를 확인한다. 같은 단어라도 동작이 다르면 이름을 구분한다. 예전 파일명을 찾을 때는 [이관 당시의 개명표](migration-log.md#개명-결과와-후속-책임-분리)를 참고한다.
+2. 스크립트와 프리팹의 `.meta`와 GUID를 유지한다. 직렬화 필드, 타입명 문자열, UnityEvent, 에셋 생성 메뉴, 에디터 도구, 풀 키도 대조한다.
+3. QA에 노출되는 이름은 [명세와 호출 경로](../../../Assets/QA/README.md)를 함께 검사한다. 컴파일 후 씬·프리팹 로드와 영향받은 행동을 확인한다.
+4. 현행 문서와 탐색 경로를 고친다. 과거 기록에는 당시 표기를 남긴다.
 
 ## 전장 QA 명칭 이관
 

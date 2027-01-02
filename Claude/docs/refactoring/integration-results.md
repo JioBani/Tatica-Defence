@@ -1,6 +1,8 @@
 # 통합 검증 기록
 
-2027-01-02 · [전체 계획](README.md) · [프로젝트 구조](architecture.md)
+> **1차 이관 당시의 기록** · 현재 작업은 [개발 기준](README.md)과 [기능별 문서](../index.md)를 따른다.
+
+2027-01-02 · [이관 기록](migration-log.md) · [프로젝트 구조](architecture.md)
 
 ## 기준 버전
 
