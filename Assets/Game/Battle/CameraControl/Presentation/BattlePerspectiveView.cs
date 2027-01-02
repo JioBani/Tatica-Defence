@@ -4,11 +4,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Common.Data.Battlefields;
-using Common.Scripts.StateBase;
 using Scenes.Battle.Feature.Rounds;
 using Tatica.Battle.Rounds.Domain.Contracts;
+using Tatica.Content.Battlefields;
 using TMPro;
+using Tatica.Shared;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -102,9 +102,9 @@ namespace Tatica.Battle.CameraControl.Presentation
         {
             RoundDefinition roundDefinition = RoundCoordinator.Instance.GetCurrentRoundDefinition();
 
-            Dictionary<string, int> enemyInfos = roundDefinition.spawnEntries
-                .GroupBy(spawn => spawn.aggressor.Unit.DisplayName)
-                .ToDictionary(group => group.Key, group => group.Sum(spawn => spawn.SpawnCount));
+            Dictionary<string, int> enemyInfos = roundDefinition.Spawns
+                .GroupBy(spawn => spawn.Invader.DisplayName)
+                .ToDictionary(group => group.Key, group => group.Sum(spawn => spawn.Count));
 
             roundInfoText.text = String.Empty;
 

@@ -1,8 +1,7 @@
-using Common.Data.Battlefields;
-using Common.Scripts.StateBase;
 using Scenes.Battle.Feature.Rounds;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using TMPro;
+using Tatica.Shared;
 using UnityEngine;
 
 // ─────────────────────────────────────────────
@@ -68,19 +67,10 @@ namespace Tatica.Battle.Rounds.Presentation
             }
             else
             {
-                BattlefieldAsset battlefield = RoundCoordinator.Instance.Battlefield;
-
-                if (battlefield == null || battlefield.Rounds == null || battlefield.Rounds.Count == 0)
-                {
-                    // 전장 정의/정규 라운드 목록 결손은 심각한 셋업 오류 — 조용히 넘기지 않고 드러낸다.
-                    Debug.LogError("[RoundCounterView] 전장 정의 또는 정규 라운드 목록이 비어 있어 라운드 카운터를 표시할 수 없습니다.");
-                    counterRoot.SetActive(false);
-                }
-                else
-                {
-                    counterRoot.SetActive(true);
-                    counterText.text = _formatter.Build(RoundCoordinator.Instance.RoundNumber, battlefield.Rounds.Count);
-                }
+                // 정규 라운드가 없는 전장은 RoundCoordinator가 시작하지 않으므로 여기서는 항상 1개 이상이다.
+                counterRoot.SetActive(true);
+                counterText.text = _formatter.Build(
+                    RoundCoordinator.Instance.RoundNumber, RoundCoordinator.Instance.Battlefield.Rounds.Count);
             }
         }
     }

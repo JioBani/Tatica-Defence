@@ -1,8 +1,8 @@
 using System;
-using Common.Data.Units.UnitLoadOuts;
 using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Tatica.Battle.SummonTerminal.Application.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Content.Units.Infrastructure;
 
 namespace Tatica.Battle.SummonTerminal.Infrastructure
 {

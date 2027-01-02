@@ -1,8 +1,8 @@
-using Common.Data.StatusEffects;
-using Common.Scripts.StatusEffect;
 using Scenes.Battle.Feature.Units;
 using Tatica.Battle.Effects.Application.Contracts;
+using Tatica.Battle.Effects.Infrastructure.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Content.Effects.Infrastructure;
 using Tatica.Content.Units;
 using UnityEngine;
 

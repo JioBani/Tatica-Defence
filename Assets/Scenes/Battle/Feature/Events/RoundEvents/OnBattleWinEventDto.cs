@@ -1,4 +1,4 @@
-using Common.Scripts.GlobalEventBus;
+using Tatica.Shared;
 
 namespace Scenes.Battle.Feature.Events.RoundEvents
 {

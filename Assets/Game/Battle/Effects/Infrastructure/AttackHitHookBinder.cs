@@ -1,5 +1,5 @@
-using Common.Scripts.StatusEffect;
 using Tatica.Battle.Combat.Infrastructure.Contracts;
+using Tatica.Battle.Effects.Infrastructure.Contracts;
 using UnityEngine;
 
 namespace Tatica.Battle.Effects.Infrastructure

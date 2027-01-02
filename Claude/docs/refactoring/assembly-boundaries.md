@@ -44,7 +44,7 @@ Unity 6.4의 [스크립트 소속](https://docs.unity3d.com/6000.4/Documentation
 | `Battle.Unity` | 전장 화면·입력, 물리·시간, 공통 투사체·연출 연결 | Contracts, Values, Content, Content.Unity |
 | `Bootstrap` | 씬 조립, 구현 생성·등록·해제 | 조립에 필요한 위 어셈블리 중 Domain 제외 |
 
-Shared의 실제 도구가 필요하면 해당 소비자가 직접 참조한다. Shared에서 Unity가 필요한 도구는 순수 코드와 섞지 않는다. 다른 모듈에서도 쓰는 Unity 도구가 생기면 `Tatica.Shared.Unity`로 분리하고 Unity 연동부만 참조한다.
+Shared의 실제 도구가 필요하면 해당 소비자가 직접 참조한다. Shared에서 Unity가 필요한 도구는 순수 코드와 섞지 않는다. 현재 `Game/Shared`의 `Tatica.Shared`는 엔진을 참조하지 않는다. 하위 `Infrastructure`의 `Tatica.Shared.Unity`는 Unity 연동부에서만 사용한다. [공통 기반 맵](../common-architecture-map.md)에서 실제 소속을 확인한다.
 
 **게임 런타임에서 Battle.Domain을 참조하는 곳은 Battle.Application뿐이다.** Application이 내부에서 상태 객체를 만들고 외부에 공개 계약을 반환한다. 공개 생성자와 메서드의 매개변수, 결과, 제네릭 인자에도 Domain 타입을 노출하지 않는다. Bootstrap도 Domain을 만들지 않는다. `InternalsVisibleTo`로 기본 어셈블리 전체에 예외를 열지 않는다.
 

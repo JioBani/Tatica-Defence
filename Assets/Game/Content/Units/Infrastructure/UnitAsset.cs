@@ -1,0 +1,68 @@
+﻿using Tatica.Shared.Infrastructure;
+using UnityEngine;
+
+namespace Tatica.Content.Units.Infrastructure
+{
+    [CreateAssetMenu( menuName = "Units/UnitAsset", fileName = "UnitAsset", order = 0)]
+    public class UnitAsset : ScriptableObject
+    {
+        //TODO: enum 으로 변경
+        [Header("표시 정보 (Identity)")]
+        [Tooltip("유닛 ID")]
+        [SerializeField] private int id;
+        public int ID => id;
+        
+        [Tooltip("게임 내에 표시될 유닛 이름")]
+        [SerializeField] private string displayName = "New Unit";
+        public string DisplayName => displayName;
+        
+        [Tooltip("유닛 설명")]
+        [SerializeField] private string description;
+        public string Description => description;
+        
+        [Tooltip("비용")]
+        [SerializeField] private int cost;
+        public int Cost => cost;
+
+        [Tooltip("UI 등에서 사용할 유닛 아이콘")]
+        [SpritePreview(80)]
+        [SerializeField] private Sprite icon;
+        public Sprite Icon => icon;
+        
+        [Tooltip("일러스트")]
+        [SpritePreview(180)]
+        [SerializeField] private Sprite illustration;
+        public Sprite Illustration => illustration;
+
+        [Header("애니메이션")]
+        [Tooltip("성급별 AnimatorOverrideController. 인덱스 = 성급 (0은 미사용)")]
+        [SerializeField] private AnimatorOverrideController[] animatorByStars;
+
+        /// <summary>해당 성급의 AnimatorOverrideController를 반환한다. 미설정이면 null을 반환한다.</summary>
+        public AnimatorOverrideController GetAnimatorByStar(int star)
+        {
+            if (animatorByStars == null || animatorByStars.Length == 0)
+            {
+                return null;
+            }
+            if (star < 0 || star >= animatorByStars.Length)
+            {
+                return animatorByStars[1];
+            }
+            return animatorByStars[star];
+        }
+
+        [Header("역할군")]
+        [Tooltip("이 소환수가 속한 역할군. 소환수 종류 단위로 고정된다. 소환술사·침략자에는 설정하지 않는다.")]
+        [SerializeField] private RoleGroupAsset roleGroup;
+
+        /// <summary>이 소환수가 속한 역할군. 종류 단위로 고정되어 합성·성급 상승·추가 소환에도 바뀌지 않는다. 소환수에만 설정되며 미설정이면 null이다.</summary>
+        public RoleGroupAsset RoleGroup => roleGroup;
+
+        /// <summary>현재 입력한 식별자와 기본 값을 복사한 정의를 만든다.</summary>
+        public UnitDefinition CreateDefinition()
+        {
+            return new UnitDefinition(id, displayName, cost);
+        }
+    }
+}

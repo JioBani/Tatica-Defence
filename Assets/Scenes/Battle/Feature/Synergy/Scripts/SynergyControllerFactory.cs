@@ -1,8 +1,8 @@
-using Common.Data.Synergies;
-using Common.Scripts.SceneSingleton;
 using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Scenes.Battle.Feature.Units;
 using Tatica.Battle.Bootstrap;
+using Tatica.Content.Synergies.Infrastructure;
+using Tatica.Shared.Infrastructure;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Synergy

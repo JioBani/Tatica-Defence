@@ -1,13 +1,13 @@
 using System;
-using Common.Data.StatusEffects;
-using Common.Scripts.BubbleMessage;
-using Common.Scripts.StatusEffect;
 using Scenes.Battle.Feature.Units;
 using Tatica.Battle.Combat.Domain.Contracts;
 using Tatica.Battle.Combat.Infrastructure.Contracts;
 using Tatica.Battle.Effects.Application.Contracts;
+using Tatica.Battle.Effects.Infrastructure.Contracts;
+using Tatica.Battle.Hud.Presentation.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
 using Tatica.Battle.Units.Infrastructure.Contracts;
+using Tatica.Content.Effects.Infrastructure;
 using Tatica.Content.Units;
 using UnityEngine;
 

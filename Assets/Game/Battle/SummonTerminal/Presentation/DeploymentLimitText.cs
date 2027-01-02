@@ -1,5 +1,3 @@
-using Common.Scripts.GlobalEventBus;
-using Common.Scripts.StateBase;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Rounds;
 using Tatica.Battle.Deployment.Application.Contracts;
@@ -9,6 +7,7 @@ using Tatica.Battle.Rounds.Domain.Contracts;
 using Tatica.Battle.SummonTerminal.Application.Contracts;
 using Tatica.Battle.SummonTerminal.Infrastructure.Contracts;
 using TMPro;
+using Tatica.Shared;
 using UnityEngine;
 
 namespace Tatica.Battle.SummonTerminal.Presentation

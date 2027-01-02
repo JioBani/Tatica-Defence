@@ -1,4 +1,4 @@
-using Common.Scripts.SceneSingleton;
+using Tatica.Shared.Infrastructure;
 using UnityEngine;
 
 namespace Tatica.Battle.Hud.Presentation

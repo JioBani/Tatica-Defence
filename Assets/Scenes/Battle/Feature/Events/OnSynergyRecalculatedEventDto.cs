@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using Common.Scripts.GlobalEventBus;
 using Scenes.Battle.Feature.Synergy;
+using Tatica.Shared;
 
 namespace Scenes.Battle.Feature.Events
 {

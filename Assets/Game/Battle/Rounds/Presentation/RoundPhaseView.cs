@@ -1,13 +1,13 @@
 using System;
 using System.Threading;
 using Common.Scripts.Extensions;
-using Common.Scripts.StateBase;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using Scenes.Battle.Feature.Rounds;
 using Tatica.Battle.Hud.Presentation.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using TMPro;
+using Tatica.Shared;
 using UnityEngine;
 
 namespace Tatica.Battle.Rounds.Presentation

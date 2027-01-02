@@ -1,11 +1,12 @@
 using System.Collections.Generic;
-using Common.Scripts.GlobalEventBus;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Units;
 using Tatica.Battle.Units.Application.Contracts;
 using Tatica.Content.Skills.Infrastructure;
 using Tatica.Content.Units;
 using TMPro;
+using Tatica.Shared;
+using Tatica.Shared.Infrastructure;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -121,11 +122,11 @@ namespace Tatica.Battle.Units.Presentation.Stats
         /// </summary>
         private void SyncDisplay()
         {
-            var definition = _currentUnit.Loadout.Unit;
-            nameText.text = definition.DisplayName;
+            nameText.text = _currentUnit.Definition.DisplayName;
             // 일러스트 미설정(침략자 등 아트 미확정)은 상시 케이스 — 아이콘으로 폴백해 빈 사진 슬롯을 피한다.
             // (illustrationImage는 preserveAspect로 왜곡 없이 렌더. 정식 일러스트가 채워지면 자동 승급.)
-            illustrationImage.sprite = definition.Illustration != null ? definition.Illustration : definition.Icon;
+            var visuals = _currentUnit.Loadout.Unit;
+            illustrationImage.sprite = visuals.Illustration != null ? visuals.Illustration : visuals.Icon;
 
             UpdateStars(_currentUnit.StatSheet.Star);
             UpdateReinforcement(_currentUnit.StatSheet.Reinforcement);

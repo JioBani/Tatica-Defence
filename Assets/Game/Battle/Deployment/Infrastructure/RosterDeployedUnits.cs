@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Common.Scripts.GlobalEventBus;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Tatica.Battle.Deployment.Application.Contracts;
 using Tatica.Battle.Deployment.Domain.Contracts;
+using Tatica.Shared;
 using UnityEngine;
 
 namespace Tatica.Battle.Deployment.Infrastructure

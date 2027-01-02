@@ -58,11 +58,17 @@ Assets/
 
 소환수의 정의 파일명은 `102_창술사 유닛.asset`, `102_창술사 출전구성.asset`처럼 폴더명 뒤에 역할을 쓴다. 공뇽과 ID가 모두 0인 소환술사 4명은 기존 고유 이름을 유지한다. 에셋은 Unity 참조로 연결한다. 소환수가 받을 심상은 스폰 시 소환술사 정의에서 결정한다. 유닛 에셋에 심상을 복사하면 소환술사를 바꿔도 옛 효과가 남는다.
 
+### 공용 정의와 도구
+
+- `Game/Content/<기능>/`의 순수 정의와 ID는 `Tatica.Content`가 소유한다. 같은 폴더 아래 `Infrastructure/`의 에셋 타입과 변환기는 `Tatica.Content.Unity`에 속한다. 예를 들어 `Battlefields/Infrastructure/BattlefieldAsset.cs`와 `Battlefields/BattlefieldDefinition.cs`를 함께 본다.
+- 공유 도구는 `Game/Shared/`에 둔다. Unity 연결이 필요하면 `Game/Shared/Infrastructure/`, 인스펙터와 드로어는 `Assets/Editor/Shared/`에서 찾는다. [공통 기반 맵](../common-architecture-map.md)에 실제 타입과 사용처를 정리했다.
+- 소환수 공용 표는 `Content/Units/StatTables/소환수 스탯.asset` 하나다. 고유 설정이 필요한 항목은 해당 정의의 참조를 바꾼다.
+
 ### 수명에 따라 위치를 정하는 경우
 
 여러 화면이 공유하는 기능도 그 화면을 모두 포함하는 소유자가 한 곳이면 그곳에 둔다. 라운드 배너와 승패 창은 `BattleHud`가 함께 관리하므로 연출 대기열은 `Assets/Game/Battle/Hud/Presentation/`에 둔다. 화면을 다시 열면 이전 화면의 대기 작업이 없어야 한다. 카메라 연출은 `Battle/CameraControl/Presentation/`에 둔다. 네임스페이스 마지막 이름에 `CameraControl`을 사용해 `UnityEngine.Camera`와 구분한다. [전장 화면별 위치](../system/전투UI.md)를 참고한다.
 
-기존 공용 상태효과 컨트롤러에 연결하더라도 전장의 공격자나 행동 상태 타입을 읽으면 `Assets/Game/Battle/Effects/Infrastructure/`가 소유한다. `Common`에는 게임 타입을 모르는 공급자 기반과 공용 인터페이스만 남긴다. `AttackContext`는 연결부에서만 읽는다. 전용 효과에는 `AttackHit`과 생성 ID를 전달하고 실제 유닛을 찾는 일은 전장 연결부가 맡는다.
+기존 공용 상태효과 컨트롤러에 연결하더라도 전장의 공격자나 행동 상태 타입을 읽으면 `Assets/Game/Battle/Effects/Infrastructure/`가 소유한다. 전장용 상태효과와 공급자 기반은 `Battle/Effects/Infrastructure/Contracts/`에서 찾는다. `AttackContext`는 연결부에서만 읽는다. 전용 효과에는 `AttackHit`과 생성 ID를 전달하고 실제 유닛을 찾는 일은 전장 연결부가 맡는다.
 
 풀을 사용하는 기능은 씬에 연결된 생성기가 이번 스폰에 필요한 구현을 전달한다. [전장 수명과 공통 코드](battle-lifetime.md)에 따라 구독과 타이머는 처음 연결한 대상에서 해제한다.
 
@@ -146,7 +152,7 @@ Game/Battle/
 |---|---|---|
 | 모든 스킬이 따르는 시전 계약 | `Battle/Skills/Application/Contracts` | 전장이 계약을 정의한다. 공통 실행부가 특정 스킬 클래스를 참조하지 않는다. |
 | 독립 스킬 불화살의 실행과 설정 | `Skills/<불화살 항목>/` | 실행부는 전장의 공개 계약을 구현한다. 고유 설정은 같은 항목에서 관리한다. |
-| 공용 스킬 정의 타입과 변환기 | `Content/Skills/Domain`과 `Content/Skills/Infrastructure` | Content가 순수 정의를 공개하고 Unity 에셋을 검증·변환한다. |
+| 공용 스킬 정의 타입과 변환기 | `Content/Skills/`와 `Content/Skills/Infrastructure` | Content가 순수 정의를 공개하고 Unity 에셋을 검증·변환한다. |
 | 창술사 전용 그림과 공용 능력치 표 | `Summons/102_창술사/Visuals`와 `Content/Units/StatTables` | 공유 데이터는 한 곳만 수정한다. |
 | 동일 카드 세 장에 반응하는 전술 지원 | `TacticalSupport/<항목>/` | 터미널의 판매 가능 목록을 조회하고 `Battle/Effects`의 공통 조건·수정자를 쓴다. |
 

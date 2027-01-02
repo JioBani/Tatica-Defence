@@ -1,9 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Common.Scripts.GlobalEventBus;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Synergy;
+using Tatica.Content.Synergies.Infrastructure;
+using Tatica.Shared;
 using UnityEngine;
 
 namespace Tatica.Battle.Synergies.Presentation
@@ -31,7 +32,7 @@ namespace Tatica.Battle.Synergies.Presentation
         private void Start()
         {
             // SynergyCoordinator.Start()에서 초기화된 시너지 목록을 읽는다
-            IReadOnlyDictionary<Common.Data.Synergies.SynergyAsset, SynergyActivation> activations =
+            IReadOnlyDictionary<SynergyAsset, SynergyActivation> activations =
                 SynergyCoordinator.Instance.SynergyActivations;
 
             ValidateIndicators(activations.Count);
@@ -216,8 +217,8 @@ namespace Tatica.Battle.Synergies.Presentation
         /// <summary>정렬에 사용할 활성 시너지의 티어 진행률을 계산한다.</summary>
         private float CalculateTierProgress(SynergyActivation activation)
         {
-            IReadOnlyList<Common.Data.Synergies.SynergyTier> tiers = activation.Definition.Tiers;
-            Common.Data.Synergies.SynergyTier activeTier = activation.ActiveTier.Value.Value;
+            IReadOnlyList<SynergyTier> tiers = activation.Definition.Tiers;
+            SynergyTier activeTier = activation.ActiveTier.Value.Value;
 
             // 현재 활성 티어의 인덱스를 찾는다
             int activeTierIndex = -1;

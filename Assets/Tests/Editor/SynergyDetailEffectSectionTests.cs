@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using Common.Data.Synergies;
-using Common.Scripts.GlobalEventBus;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Synergy;
 using Tatica.Battle.Synergies.Presentation;
+using Tatica.Content.Synergies.Infrastructure;
+using Tatica.Shared;
 using Tatica.Shared.Infrastructure;
 using UnityEngine;
 using UnityEngine.UIElements;

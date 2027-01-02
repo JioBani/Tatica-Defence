@@ -1,10 +1,10 @@
 using System.Collections.Generic;
-using Common.Data.Units.UnitLoadOuts;
-using Common.Scripts.GlobalEventBus;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Synergy;
 using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Tatica.Battle.Deployment.Domain.Contracts;
+using Tatica.Content.Units.Infrastructure;
+using Tatica.Shared;
 using UnityEngine;
 using UnityEngine.UIElements;
 

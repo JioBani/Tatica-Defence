@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using Tatica.Content.Infrastructure;
+using Tatica.Shared.Infrastructure;
 using UnityEngine;
 using UnityEngine.Serialization;
 

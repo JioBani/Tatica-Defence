@@ -1,6 +1,4 @@
 using System;
-using Common.Scripts.StatusEffect;
-using Common.Scripts.StatusEffect.HookProvider;
 using Tatica.Battle.Effects.Application;
 using Tatica.Battle.Effects.Application.Contracts;
 using Tatica.Battle.Effects.Infrastructure.Contracts;

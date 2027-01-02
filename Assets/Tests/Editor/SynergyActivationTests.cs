@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Reflection;
-using Common.Data.Synergies;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Synergy;
+using Tatica.Content.Synergies.Infrastructure;
 using UnityEngine;
 
 namespace Tests.Editor

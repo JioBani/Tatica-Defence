@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Common.Data.Synergies;
-using Common.Scripts.GlobalEventBus;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Synergy;
+using Tatica.Content.Synergies.Infrastructure;
+using Tatica.Shared;
 using UnityEngine.UIElements;
 
 namespace Tatica.Battle.Synergies.Presentation

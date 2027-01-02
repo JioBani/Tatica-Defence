@@ -202,7 +202,7 @@ namespace QA.Editor
         /// <summary>유닛 표시명(로드아웃 우선, 없으면 GameObject 이름) — matchedCondition 식별 보조.</summary>
         private static string UnitName(Unit unit)
         {
-            return unit.Loadout != null ? unit.Loadout.Unit.DisplayName : unit.name;
+            return unit.Loadout != null ? unit.Definition.DisplayName : unit.name;
         }
     }
 }

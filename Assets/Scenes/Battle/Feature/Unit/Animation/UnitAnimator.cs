@@ -2,8 +2,8 @@
 // UnitAnimator: Unit 소환 시 애니메이션 컨트롤러를 할당하고,
 // 공격속도에 따라 Attack 애니메이션 속도를 자동 조절한다.
 // ─────────────────────────────────────────────
-using Common.Scripts.StateBase;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Shared.Infrastructure;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Units

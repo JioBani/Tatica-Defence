@@ -1,8 +1,7 @@
 using System.Collections.Generic;
-using Common.Data.Summoners.SummonerFormations;
-using Common.Data.Summoners.SummonerLoadOuts;
-using Common.Scripts.SceneSingleton;
 using Scenes.Battle.Feature.Units;
+using Tatica.Content.Summoners.Infrastructure;
+using Tatica.Shared.Infrastructure;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Unit.Summoners

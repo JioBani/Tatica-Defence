@@ -1,5 +1,5 @@
-using Common.Data.Battlefields;
-using Common.Scripts.SceneSingleton;
+using Tatica.Content.Battlefields.Infrastructure;
+using Tatica.Shared.Infrastructure;
 
 namespace Common.Scripts.SceneTransfer
 {

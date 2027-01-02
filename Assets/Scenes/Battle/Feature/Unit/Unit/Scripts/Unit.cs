@@ -1,15 +1,13 @@
 using System;
-using Common.Data.Units.UnitLoadOuts;
-using Common.Scripts.Enums;
-using Common.Scripts.GlobalEventBus;
-using Common.Scripts.StatusEffect;
 using Scenes.Battle.Feature.Events.RoundEvents;
 using Scenes.Battle.Feature.Units.ActionStates;
 using Scenes.Battle.Feature.Units.HealthBars;
+using Tatica.Battle.Effects.Infrastructure.Contracts;
 using Tatica.Battle.Units.Application;
 using Tatica.Battle.Units.Application.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
 using Tatica.Content.Units;
+using Tatica.Content.Units.Infrastructure;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Units
@@ -30,9 +28,18 @@ namespace Scenes.Battle.Feature.Units
         public UnitLoadoutAsset Loadout
         {
             get => loadout;
-            set => loadout = value;
+            set
+            {
+                loadout = value;
+                _definition = null;
+            }
         }
-        
+
+        private UnitDefinition _definition;
+
+        /// <summary>현재 출전 구성의 유닛 정의. 풀에서 다시 꺼내 구성이 바뀌면 새로 만든다.</summary>
+        public UnitDefinition Definition => _definition ??= loadout.Unit.CreateDefinition();
+
         // TODO: unit load out data 로 이동
         public Fraction fraction;
         public readonly UnitStatSheet StatSheet = new();

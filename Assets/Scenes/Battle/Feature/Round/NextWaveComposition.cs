@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Common.Data.Units.UnitLoadOuts;
+using Tatica.Content.Units;
 
 namespace Scenes.Battle.Feature.Rounds
 {
@@ -36,8 +36,8 @@ namespace Scenes.Battle.Feature.Rounds
     /// <summary>다음 웨이브 프리뷰의 "같은 종류·같은 성급" 표시 단위.</summary>
     public readonly struct NextWaveAggressorGroup
     {
-        /// <summary>침략자 종류(프리뷰 썸네일·아이콘의 원천).</summary>
-        public readonly UnitLoadoutAsset Aggressor;
+        /// <summary>침략자 종류. 표시할 프리팹과 이미지는 뷰가 이 종류의 출전 구성에서 찾는다.</summary>
+        public readonly UnitDefinition Aggressor;
 
         /// <summary>성급.</summary>
         public readonly int Star;
@@ -45,7 +45,7 @@ namespace Scenes.Battle.Feature.Rounds
         /// <summary>이 그룹의 등장 수량.</summary>
         public readonly int Count;
 
-        public NextWaveAggressorGroup(UnitLoadoutAsset aggressor, int star, int count)
+        public NextWaveAggressorGroup(UnitDefinition aggressor, int star, int count)
         {
             // 침략자 종류가 없는 그룹은 프리뷰가 표시할 원천이 없어 성립할 수 없다(외부 생성 경로의 불가능 상태 차단).
             if (aggressor == null)

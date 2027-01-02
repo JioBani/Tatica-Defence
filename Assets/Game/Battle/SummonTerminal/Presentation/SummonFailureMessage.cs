@@ -1,4 +1,4 @@
-using Common.Scripts.BubbleMessage;
+using Tatica.Battle.Hud.Presentation.Contracts;
 using Tatica.Battle.SummonTerminal.Domain.Contracts;
 using UnityEngine;
 

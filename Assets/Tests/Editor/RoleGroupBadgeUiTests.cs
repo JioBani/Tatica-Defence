@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Reflection;
-using Common.Data.Units.RoleGroups;
-using Common.Data.Units.UnitDefinitions;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Units.HealthBars;
 using Tatica.Battle.SummonTerminal.Presentation;
+using Tatica.Content.Units;
+using Tatica.Content.Units.Infrastructure;
 using UnityEngine;
 using UnityEngine.UI;
 

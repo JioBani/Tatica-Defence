@@ -1,8 +1,8 @@
 using System.Reflection;
-using Common.Data.Units.UnitLoadOuts;
 using NUnit.Framework;
 using Tatica.Battle.Economy.Application;
 using Tatica.Content.Economy;
+using Tatica.Content.Units.Infrastructure;
 using UnityEngine;
 
 namespace Tests.Editor

@@ -51,7 +51,7 @@ Rounds의 Application이 전이 순서를 관리하고 Domain이 전이 가능 �
 
 ### 기존 훅을 확장하는 위치
 
-- **유닛 단위** — 현재 [StatusEffectHookProvider](../../../Assets/Common/Scripts/StatusEffect/HookProvider/StatusEffectHookProvider.cs)가 해당 인터페이스를 구현한 효과만 모으는 방식을 유지한다. 적중 빈도가 높은 훅은 관련 유닛에서만 전달한다. 실제 Unity 이벤트와 프리팹 연결은 Binder가 맡는다.
+- **유닛 단위** — 현재 [StatusEffectHookProvider](../../../Assets/Game/Battle/Effects/Infrastructure/Contracts/StatusEffectHookProvider.cs)가 해당 인터페이스를 구현한 효과만 모으는 방식을 유지한다. 적중 빈도가 높은 훅은 관련 유닛에서만 전달한다. 실제 Unity 이벤트와 프리팹 연결은 Binder가 맡는다.
 - **전장 단위** — BattleSession이 한 판 동안 유지할 규칙과 구독을 관리한다. 상점·경제·배치의 공개 조회와 변경 통지를 연결한다. 상점을 감시하는 전술 지원 한 건은 전장에서 한 번 평가하고, 결과를 대상 유닛별로 적용한다. 같은 상점 구독을 모든 유닛에 붙이지 않는다.
 - **스킬과 상태효과** — 스킬은 시전 조건·대상·발동 순서를, 상태효과는 부여 후의 반응과 수명을 갖는다. 즉시 피해·회복·효과 부여는 같은 실행 경로를 공유한다. 한 번에 끝나는 스킬까지 지속 상태효과로 포장할 필요는 없다.
 

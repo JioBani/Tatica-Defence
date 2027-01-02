@@ -1,12 +1,11 @@
 using System.Collections.Generic;
-using Common.Data.Battlefields;
-using Common.Scripts.ObjectPool;
-using Common.Scripts.StateBase;
-using Common.Scripts.TransformChildrenIterator;
 using Scenes.Battle.Feature.Aggressors;
 using Scenes.Battle.Feature.Units;
 using Tatica.Battle.Rounds.Domain.Contracts;
+using Tatica.Content.Battlefields;
 using TMPro;
+using Tatica.Shared;
+using Tatica.Shared.Infrastructure;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Rounds
@@ -91,7 +90,8 @@ namespace Scenes.Battle.Feature.Rounds
                     break;
                 }
 
-                Feature.Units.Unit unit = unitGenerator.GenerateAggressor(group.Aggressor, group.Star);
+                Feature.Units.Unit unit = unitGenerator.GenerateAggressor(
+                    RoundCoordinator.Instance.GetInvaderLoadout(group.Aggressor.Id), group.Star);
 
                 var preview = unit.GetComponent<AggressorPreview>();
                 preview.Activate(group.Count);

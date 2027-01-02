@@ -1,6 +1,7 @@
-using Common.Scripts.GlobalEventBus;
 using Common.Scripts.Selectable;
 using NUnit.Framework;
+using Tatica.Shared;
+using Tatica.Shared.Infrastructure;
 using UnityEngine;
 using UnityEngine.EventSystems;
 

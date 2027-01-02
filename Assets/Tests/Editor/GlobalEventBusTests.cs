@@ -1,5 +1,5 @@
-using Common.Scripts.GlobalEventBus;
 using NUnit.Framework;
+using Tatica.Shared;
 
 namespace Tests.Editor
 {

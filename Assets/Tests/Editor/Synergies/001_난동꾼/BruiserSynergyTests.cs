@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Reflection;
-using Common.Data.Synergies;
-using Common.Scripts.StatusEffect;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Synergy;
 using Scenes.Battle.Feature.Units;
+using Tatica.Battle.Effects.Infrastructure.Contracts;
+using Tatica.Content.Synergies.Infrastructure;
 using Tatica.Content.Units;
 using Tatica.Shared.Infrastructure;
 using Tatica.Tests.Editor.Battle.Units;

@@ -1,10 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
-using Common.Data.Battlefields;
-using Common.Scripts.GlobalEventBus;
-using Common.Scripts.SafeIterationList;
 using Common.Scripts.SceneTransfer;
-using Common.Scripts.StateBase;
 using Cysharp.Threading.Tasks;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Events.RoundEvents;
@@ -12,6 +9,10 @@ using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Tatica.Battle.Rounds.Application;
 using Tatica.Battle.Rounds.Application.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
+using Tatica.Content.Battlefields;
+using Tatica.Content.Battlefields.Infrastructure;
+using Tatica.Content.Units.Infrastructure;
+using Tatica.Shared;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Rounds
@@ -90,10 +91,13 @@ namespace Scenes.Battle.Feature.Rounds
             }
         }
 
-        /// <summary>
-        /// 현재 전장 데이터 (SceneTransferStore에서 가져옴)
-        /// </summary>
-        public BattlefieldAsset Battlefield => SceneTransferStore.Instance.selectedBattlefield.Get();
+        private BattlefieldDefinition _battlefield;
+        private IReadOnlyDictionary<int, UnitLoadoutAsset> _invaderLoadouts;
+
+        /// <summary>이번 전장의 정의. 처음 읽을 때 SceneTransferStore가 전달한 에셋에서 한 번 만들어 전장이 끝날 때까지 쓴다.</summary>
+        public BattlefieldDefinition Battlefield => _battlefield ??= BattlefieldSource.CreateDefinition();
+
+        private static BattlefieldAsset BattlefieldSource => SceneTransferStore.Instance.selectedBattlefield.Get();
 
         private void Start()
         {
@@ -180,10 +184,10 @@ namespace Scenes.Battle.Feature.Rounds
             if (reward == null)
             {
                 throw new InvalidOperationException(
-                    $"[RoundCoordinator] 전장 '{Battlefield.BattlefieldName}' 의 클리어 보상이 설정되지 않았다(임무 완수 보상 확정 불가).");
+                    $"[RoundCoordinator] 전장 '{Battlefield.Name}' 의 클리어 보상이 설정되지 않았다(임무 완수 보상 확정 불가).");
             }
 
-            return new BattleReward(reward.mana, reward.experience);
+            return new BattleReward(reward.Mana, reward.Experience);
         }
 
         void IRoundHost.PublishMissionCompleted(BattleReward reward)
@@ -209,11 +213,13 @@ namespace Scenes.Battle.Feature.Rounds
             if (normalRoundCount < 1)
             {
                 throw new InvalidOperationException(
-                    $"[RoundCoordinator] 전장 '{Battlefield.BattlefieldName}' 에 정규 라운드가 없다(정규 라운드는 최소 1개 필요).");
+                    $"[RoundCoordinator] 전장 '{Battlefield.Name}' 에 정규 라운드가 없다(정규 라운드는 최소 1개 필요).");
             }
 
-            ExtraRoundConfig extra = Battlefield.ExtraRounds;
-            if (!Flow.TryStart(normalRoundCount, extra != null && extra.enabled))
+            // 침략자 ID가 겹친 전장은 정비에 들어가기 전에 막는다. 전투 중에 드러나면 스폰이 모두 실패해 승리로 처리될 수 있다.
+            _invaderLoadouts = BattlefieldSource.CreateInvaderLoadouts();
+
+            if (!Flow.TryStart(normalRoundCount,Battlefield.ExtraRounds.IsEnabled))
             {
                 Debug.LogError($"[RoundCoordinator] 이미 시작한 전장을 다시 시작하려 했다(페이즈={CurrentState}, 회차={RoundNumber}). 진행 상태를 유지한다.");
             }
@@ -233,14 +239,20 @@ namespace Scenes.Battle.Feature.Rounds
             }
 
             // 엑스트라 활성인데 기본 구성이 비어 있으면 진행 불가한 데이터 셋업 오류다 — 빈 라운드로 진행하지 않고 즉시 중단한다.
-            RoundDefinition baseRound = Battlefield.ExtraRounds?.baseRound;
-            if (baseRound?.spawnEntries == null || baseRound.spawnEntries.Count == 0)
+            RoundDefinition baseRound = Battlefield.ExtraRounds.BaseRound;
+            if (baseRound.Spawns.Count == 0)
             {
                 throw new InvalidOperationException(
-                    $"[RoundCoordinator] 엑스트라 활성 전장 '{Battlefield.BattlefieldName}' 의 엑스트라 기본 라운드 구성이 비어 있다. 전장 데이터를 확인하라.");
+                    $"[RoundCoordinator] 엑스트라 활성 전장 '{Battlefield.Name}' 의 엑스트라 기본 라운드 구성이 비어 있다. 전장 데이터를 확인하라.");
             }
 
             return baseRound;
+        }
+
+        /// <summary>전장 정의에 나온 침략자의 프리팹과 이미지를 찾을 출전 구성. 전장을 시작한 뒤에 쓰며, 이 전장에 나오지 않는 유닛이면 예외를 던진다.</summary>
+        public UnitLoadoutAsset GetInvaderLoadout(int unitDefinitionId)
+        {
+            return _invaderLoadouts[unitDefinitionId];
         }
 
         /// <summary>정비 중이면 전투 준비를 시작한다(인스펙터 onClick 연결).</summary>

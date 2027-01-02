@@ -1,11 +1,10 @@
 using System;
-using System.Collections.Generic;
-using System.Reflection;
-using Common.Data.Battlefields;
-using Common.Data.Units.UnitDefinitions;
-using Common.Data.Units.UnitLoadOuts;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Rounds;
+using Tatica.Content.Battlefields;
+using Tatica.Content.Battlefields.Infrastructure;
+using Tatica.Content.Units;
+using Tatica.Content.Units.Infrastructure;
 using UnityEngine;
 
 namespace Tests.Editor
@@ -13,7 +12,6 @@ namespace Tests.Editor
     public class NextWaveCompositionAssemblerTests
     {
         private NextWaveCompositionAssembler _assembler;
-        private readonly List<UnityEngine.Object> _toDestroy = new List<UnityEngine.Object>();
 
         [SetUp]
         public void SetUp()
@@ -21,55 +19,26 @@ namespace Tests.Editor
             _assembler = new NextWaveCompositionAssembler();
         }
 
-        [TearDown]
-        public void TearDown()
+        private static UnitDefinition CreateAggressor(int unitDefId)
         {
-            foreach (UnityEngine.Object obj in _toDestroy)
-            {
-                if (obj != null)
-                {
-                    UnityEngine.Object.DestroyImmediate(obj);
-                }
-            }
-            _toDestroy.Clear();
+            return new UnitDefinition(unitDefId, "침략자", cost: 0);
         }
 
-        private UnitLoadoutAsset CreateAggressor(int unitDefId)
+        private static SpawnDefinition CreateSpawn(UnitDefinition aggressor, int star, int count)
         {
-            var unitDef = ScriptableObject.CreateInstance<UnitAsset>();
-            _toDestroy.Add(unitDef);
-            typeof(UnitAsset)
-                .GetField("id", BindingFlags.NonPublic | BindingFlags.Instance)
-                .SetValue(unitDef, unitDefId);
-
-            var loadOut = ScriptableObject.CreateInstance<UnitLoadoutAsset>();
-            _toDestroy.Add(loadOut);
-            typeof(UnitLoadoutAsset)
-                .GetField("unit", BindingFlags.NonPublic | BindingFlags.Instance)
-                .SetValue(loadOut, unitDef);
-
-            return loadOut;
+            return new SpawnDefinition(aggressor, star, count, TimeSpan.Zero);
         }
 
-        private static SpawnEntry CreateEntry(UnitLoadoutAsset aggressor, int star, int count)
+        private static RoundDefinition CreateRound(params SpawnDefinition[] spawns)
         {
-            return new SpawnEntry { aggressor = aggressor, star = star, count = count };
-        }
-
-        private static RoundDefinition CreateRound(params SpawnEntry[] entries)
-        {
-            var round = new RoundDefinition();
-            round.spawnEntries.AddRange(entries);
-            return round;
+            return new RoundDefinition(spawns);
         }
 
         // TC-001: 빈 스폰 목록 → Groups 비어 있음, TotalCount=0
         [Test]
         public void Test_TC001_EmptySpawnEntries_ReturnsEmptyGroupsAndZeroTotalCount()
         {
-            RoundDefinition emptyRound = new RoundDefinition();
-
-            NextWaveComposition result = _assembler.Assemble(emptyRound);
+            NextWaveComposition result = _assembler.Assemble(CreateRound());
 
             Assert.That(result.Groups.Count, Is.EqualTo(0));
             Assert.That(result.TotalCount, Is.EqualTo(0));
@@ -79,10 +48,10 @@ namespace Tests.Editor
         [Test]
         public void Test_TC002_SingleEntry_ProducesOneGroupWithCorrectFieldsAndTotalCount()
         {
-            UnitLoadoutAsset aggressor = CreateAggressor(1);
+            UnitDefinition aggressor = CreateAggressor(1);
             int spawnStar = 2;
             int spawnCount = 3;
-            RoundDefinition round = CreateRound(CreateEntry(aggressor, spawnStar, spawnCount));
+            RoundDefinition round = CreateRound(CreateSpawn(aggressor, spawnStar, spawnCount));
 
             NextWaveComposition result = _assembler.Assemble(round);
 
@@ -94,15 +63,15 @@ namespace Tests.Editor
         }
 
         // TC-003: 같은 종류+성급 스폰 2개 → Groups.Count=1(그룹핑), count 합산, TotalCount=합산
+        // 에셋에서는 항목마다 정의를 따로 만들므로 같은 객체가 아니라 같은 Id로 묶어야 한다.
         [Test]
         public void Test_TC003_SameKindAndStar_GroupsIntoOneAndSumsCounts()
         {
-            UnitLoadoutAsset aggressor = CreateAggressor(1);
             int countA = 2;
             int countB = 3;
             RoundDefinition round = CreateRound(
-                CreateEntry(aggressor, 1, countA),
-                CreateEntry(aggressor, 1, countB));
+                CreateSpawn(CreateAggressor(1), 1, countA),
+                CreateSpawn(CreateAggressor(1), 1, countB));
 
             NextWaveComposition result = _assembler.Assemble(round);
 
@@ -115,10 +84,10 @@ namespace Tests.Editor
         [Test]
         public void Test_TC004_SameKindDifferentStar_SeparatesIntoTwoGroups()
         {
-            UnitLoadoutAsset aggressor = CreateAggressor(1);
+            UnitDefinition aggressor = CreateAggressor(1);
             RoundDefinition round = CreateRound(
-                CreateEntry(aggressor, 1, 2),
-                CreateEntry(aggressor, 2, 3));
+                CreateSpawn(aggressor, 1, 2),
+                CreateSpawn(aggressor, 2, 3));
 
             NextWaveComposition result = _assembler.Assemble(round);
 
@@ -129,11 +98,9 @@ namespace Tests.Editor
         [Test]
         public void Test_TC005_DifferentKindSameStar_SeparatesIntoTwoGroups()
         {
-            UnitLoadoutAsset aggressorA = CreateAggressor(1);
-            UnitLoadoutAsset aggressorB = CreateAggressor(2);
             RoundDefinition round = CreateRound(
-                CreateEntry(aggressorA, 1, 2),
-                CreateEntry(aggressorB, 1, 3));
+                CreateSpawn(CreateAggressor(1), 1, 2),
+                CreateSpawn(CreateAggressor(2), 1, 3));
 
             NextWaveComposition result = _assembler.Assemble(round);
 
@@ -144,14 +111,14 @@ namespace Tests.Editor
         [Test]
         public void Test_TC006_MixedKindsAndStars_TotalCountMatchesAllSpawnCounts()
         {
-            UnitLoadoutAsset aggressorA = CreateAggressor(1);
-            UnitLoadoutAsset aggressorB = CreateAggressor(2);
+            UnitDefinition aggressorA = CreateAggressor(1);
+            UnitDefinition aggressorB = CreateAggressor(2);
             int totalExpected = 2 + 3 + 4 + 1;
             RoundDefinition round = CreateRound(
-                CreateEntry(aggressorA, 1, 2),
-                CreateEntry(aggressorA, 2, 3),
-                CreateEntry(aggressorB, 1, 4),
-                CreateEntry(aggressorA, 1, 1));
+                CreateSpawn(aggressorA, 1, 2),
+                CreateSpawn(aggressorA, 2, 3),
+                CreateSpawn(aggressorB, 1, 4),
+                CreateSpawn(aggressorA, 1, 1));
 
             NextWaveComposition result = _assembler.Assemble(round);
 
@@ -161,15 +128,15 @@ namespace Tests.Editor
         [Test]
         public void Assemble_EntryOverSpawnLimit_CapsEachEntryBeforeSumming()
         {
-            UnitLoadoutAsset aggressor = CreateAggressor(1);
+            UnitDefinition aggressor = CreateAggressor(1);
             RoundDefinition round = CreateRound(
-                CreateEntry(aggressor, 1, SpawnEntry.MaxSpawnCount + 1),
-                CreateEntry(aggressor, 1, 2));
+                CreateSpawn(aggressor, 1, SpawnDefinition.MaxCount + 1),
+                CreateSpawn(aggressor, 1, 2));
 
             NextWaveComposition result = _assembler.Assemble(round);
 
-            Assert.That(result.Groups[0].Count, Is.EqualTo(SpawnEntry.MaxSpawnCount + 2));
-            Assert.That(result.TotalCount, Is.EqualTo(SpawnEntry.MaxSpawnCount + 2));
+            Assert.That(result.Groups[0].Count, Is.EqualTo(SpawnDefinition.MaxCount + 2));
+            Assert.That(result.TotalCount, Is.EqualTo(SpawnDefinition.MaxCount + 2));
         }
 
         // TC-007: nextWaveRound=null → ArgumentNullException
@@ -179,33 +146,40 @@ namespace Tests.Editor
             Assert.Throws<ArgumentNullException>(() => _assembler.Assemble(null));
         }
 
+        // 빠진 값은 조립하기 전에, 입력값으로 라운드 정의를 만들 때 드러난다.
         // TC-008: spawnEntries=null → ArgumentException
         [Test]
         public void Test_TC008_NullSpawnEntries_ThrowsArgumentException()
         {
-            var round = new RoundDefinition { spawnEntries = null };
+            var round = new RoundRecord { spawnEntries = null };
 
-            Assert.Throws<ArgumentException>(() => _assembler.Assemble(round));
+            Assert.Throws<ArgumentException>(() => round.CreateDefinition());
         }
 
         // TC-009: entry.aggressor=null → ArgumentException (조용한 실패 금지)
         [Test]
         public void Test_TC009_NullAggressor_ThrowsArgumentException()
         {
-            RoundDefinition round = CreateRound(new SpawnEntry { aggressor = null, star = 1, count = 1 });
+            var round = new RoundRecord { spawnEntries = { new SpawnEntryRecord { aggressor = null } } };
 
-            Assert.Throws<ArgumentException>(() => _assembler.Assemble(round));
+            Assert.Throws<ArgumentException>(() => round.CreateDefinition());
         }
 
         // TC-010: entry.aggressor.Unit=null → ArgumentException (조용한 실패 금지)
         [Test]
         public void Test_TC010_NullAggressorUnit_ThrowsArgumentException()
         {
-            var loadOutWithNullUnit = ScriptableObject.CreateInstance<UnitLoadoutAsset>();
-            _toDestroy.Add(loadOutWithNullUnit);
-            RoundDefinition round = CreateRound(new SpawnEntry { aggressor = loadOutWithNullUnit, star = 1, count = 1 });
+            var loadoutWithNullUnit = ScriptableObject.CreateInstance<UnitLoadoutAsset>();
+            try
+            {
+                var round = new RoundRecord { spawnEntries = { new SpawnEntryRecord { aggressor = loadoutWithNullUnit } } };
 
-            Assert.Throws<ArgumentException>(() => _assembler.Assemble(round));
+                Assert.Throws<ArgumentException>(() => round.CreateDefinition());
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(loadoutWithNullUnit);
+            }
         }
     }
 }

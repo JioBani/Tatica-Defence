@@ -1,10 +1,8 @@
-using Common.Data.Summoners.SummonerDefinitions;
-using Common.Data.Summoners.SummonerLoadOuts;
-using Common.Data.Units.UnitLoadOuts;
-using Common.Scripts.GlobalEventBus;
-using Common.Scripts.StateBase;
 using Scenes.Battle.Feature.Events.RoundEvents;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Content.Summoners.Infrastructure;
+using Tatica.Content.Units.Infrastructure;
+using Tatica.Shared;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Unit.Summoners

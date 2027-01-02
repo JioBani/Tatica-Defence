@@ -1,34 +1,16 @@
 using System;
 using System.Collections.Generic;
-using Common.Data.Units.UnitLoadOuts;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Rounds;
-using UnityEngine;
+using Tatica.Content.Units;
 
 namespace Tests.Editor
 {
     public class NextWaveCompositionTests
     {
-        private readonly List<UnityEngine.Object> _toDestroy = new List<UnityEngine.Object>();
-
-        [TearDown]
-        public void TearDown()
+        private static UnitDefinition CreateMockAggressor()
         {
-            foreach (UnityEngine.Object obj in _toDestroy)
-            {
-                if (obj != null)
-                {
-                    UnityEngine.Object.DestroyImmediate(obj);
-                }
-            }
-            _toDestroy.Clear();
-        }
-
-        private UnitLoadoutAsset CreateMockAggressor()
-        {
-            var loadOut = ScriptableObject.CreateInstance<UnitLoadoutAsset>();
-            _toDestroy.Add(loadOut);
-            return loadOut;
+            return new UnitDefinition(1, "침략자", cost: 0);
         }
 
         // TC-011: groups=null → ArgumentNullException
@@ -54,7 +36,7 @@ namespace Tests.Editor
         [Test]
         public void Test_TC013_SingleGroup_TotalCountMatchesGroupCount()
         {
-            UnitLoadoutAsset aggressor = CreateMockAggressor();
+            UnitDefinition aggressor = CreateMockAggressor();
             int groupCount = 5;
             var groups = new List<NextWaveAggressorGroup>
             {
@@ -70,7 +52,7 @@ namespace Tests.Editor
         [Test]
         public void Test_TC014_MultipleGroups_TotalCountIsSumOfAllGroupCounts()
         {
-            UnitLoadoutAsset aggressor = CreateMockAggressor();
+            UnitDefinition aggressor = CreateMockAggressor();
             int countA = 3;
             int countB = 4;
             int countC = 2;
@@ -90,7 +72,7 @@ namespace Tests.Editor
         [Test]
         public void Test_TC015_ExternalListModification_DoesNotAffectGroups()
         {
-            UnitLoadoutAsset aggressor = CreateMockAggressor();
+            UnitDefinition aggressor = CreateMockAggressor();
             var groups = new List<NextWaveAggressorGroup>
             {
                 new NextWaveAggressorGroup(aggressor, 1, 3)

@@ -1,6 +1,6 @@
 using System;
 using NUnit.Framework;
-using Common.Data.Battlefields;
+using Tatica.Content.Battlefields;
 
 namespace Tests.Editor
 {
@@ -14,13 +14,10 @@ namespace Tests.Editor
             _scaler = new ExtraRoundDifficultyScaler();
         }
 
-        private static ExtraRoundConfig CreateConfig(float baseDifficultyPercent, float difficultyGrowthPerRound)
+        private static ExtraRoundDefinition CreateConfig(float baseDifficultyPercent, float difficultyGrowthPerRound)
         {
-            return new ExtraRoundConfig
-            {
-                baseDifficultyPercent = baseDifficultyPercent,
-                difficultyGrowthPerRound = difficultyGrowthPerRound,
-            };
+            return new ExtraRoundDefinition(
+                true, new RoundDefinition(new SpawnDefinition[0]), baseDifficultyPercent, difficultyGrowthPerRound);
         }
 
         // TC-001 (Req-165 복리 산식): 서수별 복리 산식 기대값 — (1+base)×growth^ordinal−1

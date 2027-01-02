@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Common.Data.Synergies;
-using Common.Scripts.GlobalEventBus;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Synergy;
 using Scenes.Battle.Feature.Unit.SummonedUnits;
@@ -11,6 +9,8 @@ using Tatica.Battle.Synergies.Application;
 using Tatica.Battle.Synergies.Application.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
 using Tatica.Content.Synergies;
+using Tatica.Content.Synergies.Infrastructure;
+using Tatica.Shared;
 using UnityEngine;
 
 namespace Tatica.Battle.Synergies.Infrastructure
@@ -108,7 +108,7 @@ namespace Tatica.Battle.Synergies.Infrastructure
         private void Deploy(SummonedUnit summonedUnit)
         {
             WarnIfInCombat(summonedUnit, "배치");
-            _session.Deploy(summonedUnit.SpawnId, summonedUnit.Loadout.Unit.ID, summonedUnit.Synergies.Select(GetDefinition));
+            _session.Deploy(summonedUnit.SpawnId, summonedUnit.Definition.Id, summonedUnit.Synergies.Select(GetDefinition));
             _deployed[summonedUnit.SpawnId] = summonedUnit;
         }
 

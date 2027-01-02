@@ -1,6 +1,6 @@
-using Common.Scripts.Rxs;
 using DG.Tweening;
 using Scenes.Battle.Feature.Rounds;
+using Tatica.Shared;
 using UnityEngine;
 
 namespace Tatica.Battle.Settlement.Presentation

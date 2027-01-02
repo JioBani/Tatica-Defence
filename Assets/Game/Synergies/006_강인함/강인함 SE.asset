@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c2257c55eafbc4c419c37ec2a58f3a28, type: 3}
   m_Name: "\uAC15\uC778\uD568 SE"
-  m_EditorClassIdentifier: Assembly-CSharp::Common.Data.StatusEffects.StatusEffectAsset
+  m_EditorClassIdentifier: Tatica.Content.Unity::Tatica.Content.Effects.Infrastructure.StatusEffectAsset
   id: 6
   displayName: "\uAC15\uC778\uD568"
   icon: {fileID: 0}

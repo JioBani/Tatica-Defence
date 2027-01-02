@@ -1,0 +1,16 @@
+using Tatica.Content.Units.Infrastructure;
+using UnityEngine;
+
+namespace Tatica.Content.Summoners.Infrastructure
+{
+    /// <summary>소환술사의 인게임 복합 에셋. 소환술사 정의와 유닛 전투 데이터를 연결한다.</summary>
+    [CreateAssetMenu(menuName = "Summoners/SummonerLoadoutAsset", fileName = "SummonerLoadoutAsset", order = 0)]
+    public class SummonerLoadoutAsset : UnitLoadoutAsset
+    {
+        [Header("소환술사")]
+        [Tooltip("소환술사 정의 데이터")]
+        [SerializeField] private SummonerAsset summoner;
+        /// <summary>소환술사 정의 참조.</summary>
+        public SummonerAsset Summoner => summoner;
+    }
+}

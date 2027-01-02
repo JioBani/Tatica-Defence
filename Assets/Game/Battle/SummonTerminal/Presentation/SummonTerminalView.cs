@@ -1,5 +1,3 @@
-using Common.Scripts.Draggable;
-using Common.Scripts.GlobalEventBus;
 using DG.Tweening;
 using Scenes.Battle.Feature.Events;
 using Tatica.Battle.Economy.Application.Contracts;
@@ -7,6 +5,8 @@ using Tatica.Battle.SummonTerminal.Application.Contracts;
 using Tatica.Battle.SummonTerminal.Domain.Contracts;
 using Tatica.Battle.SummonTerminal.Infrastructure.Contracts;
 using TMPro;
+using Tatica.Shared;
+using Tatica.Shared.Infrastructure;
 using UnityEngine;
 using UnityEngine.UI;
 

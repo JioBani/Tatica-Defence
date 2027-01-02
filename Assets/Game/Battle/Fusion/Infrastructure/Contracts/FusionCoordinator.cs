@@ -1,12 +1,11 @@
-using Common.Scripts.GlobalEventBus;
-using Common.Scripts.SceneSingleton;
-using Common.Scripts.StateBase;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Rounds;
 using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Tatica.Battle.Fusion.Application;
 using Tatica.Battle.Fusion.Application.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
+using Tatica.Shared;
+using Tatica.Shared.Infrastructure;
 using UnityEngine;
 
 namespace Tatica.Battle.Fusion.Infrastructure.Contracts

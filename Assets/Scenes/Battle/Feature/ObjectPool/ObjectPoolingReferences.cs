@@ -1,4 +1,4 @@
-using Common.Scripts.SceneSingleton;
+using Tatica.Shared.Infrastructure;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.ObjectPool

@@ -1,6 +1,6 @@
-using Common.Scripts.Draggable;
-using Common.Scripts.GlobalEventBus;
 using Scenes.Battle.Feature.Unit.SummonedUnits;
+using Tatica.Shared;
+using Tatica.Shared.Infrastructure;
 
 namespace Scenes.Battle.Feature.Events
 {

@@ -1,9 +1,8 @@
 ﻿using System;
-using Common.Scripts.ObjectPool;
-using Common.Scripts.SceneSingleton;
 using Scenes.Battle.Feature.Rounds;
 using Tatica.Battle.Combat.Infrastructure.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
+using Tatica.Shared.Infrastructure;
 using UnityEngine;
 
 namespace Tatica.Battle.Combat.Infrastructure

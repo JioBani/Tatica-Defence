@@ -15,9 +15,9 @@
 
 | 주요 추상 | 코드 식별자 | 위치(파일 경로) | 책임 (한 줄) |
 |------------|------------|----------------|-------------|
-| 버스를 통해 오갈 수 있는 사건의 자격 | `IGameEvent` (marker interface) | `Assets/Common/Scripts/GlobalEventBus/GlobalEventBus.cs` | 이벤트 타입이 버스에 실릴 수 있음을 표시하는 마커 |
-| 전역 발행/구독 허브 | `GlobalEventBus` (static class) | `Assets/Common/Scripts/GlobalEventBus/GlobalEventBus.cs` | 이벤트 타입별 핸들러 목록을 보유하고 발행 시 통지 |
-| 구체 이벤트(오브젝트 선택) | `OnObjectSelectedEvent` (struct) | `Assets/Common/Scripts/GlobalEventBus/OnObjectSelectedEvent.cs` | 선택된 오브젝트와 화면 좌표를 실어 나르는 사건 |
+| 버스를 통해 오갈 수 있는 사건의 자격 | `IGameEvent` (marker interface) | `Assets/Game/Shared/GlobalEventBus.cs` | 이벤트 타입이 버스에 실릴 수 있음을 표시하는 마커 |
+| 전역 발행/구독 허브 | `GlobalEventBus` (static class) | `Assets/Game/Shared/GlobalEventBus.cs` | 이벤트 타입별 핸들러 목록을 보유하고 발행 시 통지 |
+| 구체 이벤트(오브젝트 선택) | `OnObjectSelectedEvent` (struct) | `Assets/Game/Shared/Infrastructure/OnObjectSelectedEvent.cs` | 선택된 오브젝트와 화면 좌표를 실어 나르는 사건 |
 
 ## 3. 구조 맵 (위치 중심)
 
@@ -32,10 +32,10 @@
 
 | 헬퍼 | 위치(파일 경로) | 이럴 때 쓴다 |
 |------|----------------|-------------|
-| `GlobalEventBus.Subscribe<T>` | `Assets/Common/Scripts/GlobalEventBus/GlobalEventBus.cs` | 이벤트를 수신하고 해제용 객체를 보관한다. 같은 객체는 여러 번 해제해도 한 번만 동작한다. |
-| `GlobalEventBus.Unsubscribe<T>` | `Assets/Common/Scripts/GlobalEventBus/GlobalEventBus.cs` | 수신을 멈출 때 (객체 파괴 시 등) |
-| `GlobalEventBus.Publish<T>` | `Assets/Common/Scripts/GlobalEventBus/GlobalEventBus.cs` | 사건을 발행해 구독자에게 통지할 때 |
-| `IGameEvent` | `Assets/Common/Scripts/GlobalEventBus/GlobalEventBus.cs` | 새 전역 이벤트 타입을 정의할 때 마커로 구현 |
+| `GlobalEventBus.Subscribe<T>` | `Assets/Game/Shared/GlobalEventBus.cs` | 이벤트를 수신하고 해제용 객체를 보관한다. 같은 객체는 여러 번 해제해도 한 번만 동작한다. |
+| `GlobalEventBus.Unsubscribe<T>` | `Assets/Game/Shared/GlobalEventBus.cs` | 수신을 멈출 때 (객체 파괴 시 등) |
+| `GlobalEventBus.Publish<T>` | `Assets/Game/Shared/GlobalEventBus.cs` | 사건을 발행해 구독자에게 통지할 때 |
+| `IGameEvent` | `Assets/Game/Shared/GlobalEventBus.cs` | 새 전역 이벤트 타입을 정의할 때 마커로 구현 |
 
 ### 3.2 의존 관계
 

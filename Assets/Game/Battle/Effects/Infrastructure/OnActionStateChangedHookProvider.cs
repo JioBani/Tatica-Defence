@@ -1,8 +1,8 @@
 using System;
-using Common.Scripts.StateBase;
 using Scenes.Battle.Feature.Units.ActionStates;
 using Tatica.Battle.Effects.Application;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Shared;
 
 namespace Tatica.Battle.Effects.Infrastructure
 {

@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Reflection;
-using Common.Scripts.StateBase;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Rounds;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using Tatica.Battle.Waves.Presentation;
 using TMPro;
+using Tatica.Shared;
 using UnityEngine;
 
 namespace Tests.Editor

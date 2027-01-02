@@ -1,10 +1,10 @@
 // ─────────────────────────────────────────────
 // BattleCameraController: 페이즈별 카메라 전환과 아군/침략자 뷰 전환을 담당한다.
 // ─────────────────────────────────────────────
-using Common.Scripts.StateBase;
 using DG.Tweening;
 using Scenes.Battle.Feature.Rounds;
 using Tatica.Battle.Rounds.Domain.Contracts;
+using Tatica.Shared;
 using UnityEngine;
 
 namespace Tatica.Battle.CameraControl.Presentation

@@ -1,4 +1,4 @@
-using Common.Scripts.InspectorDescriptionAttributes;
+using Tatica.Shared.Infrastructure;
 
 namespace Tatica.Battle.Deployment.Presentation
 {

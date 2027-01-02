@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Reflection;
-using Common.Scripts.ObjectPool;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Units;
 using Tatica.Battle.Combat.Application;
@@ -11,6 +10,7 @@ using Tatica.Battle.Combat.Infrastructure.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
 using Tatica.Content.Units;
+using Tatica.Shared.Infrastructure;
 using Tatica.Tests.Editor.Battle.Units;
 using UnityEngine;
 

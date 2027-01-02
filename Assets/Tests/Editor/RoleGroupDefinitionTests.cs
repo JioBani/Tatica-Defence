@@ -2,9 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using Common.Data.Synergies;
-using Common.Data.Units.RoleGroups;
 using NUnit.Framework;
+using Tatica.Content.Synergies.Infrastructure;
+using Tatica.Content.Units;
+using Tatica.Content.Units.Infrastructure;
 using UnityEditor;
 using UnityEngine;
 

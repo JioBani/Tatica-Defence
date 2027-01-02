@@ -92,9 +92,9 @@
 
 | 클래스 | 역할 | 경로 |
 |--------|------|------|
-| UnitAsset | 유닛 식별 정보 (ID, 이름, 비용, 아이콘). 심상은 소환술사 정의에서 스폰 시 결정한다. | Common/Data/Units/UnitDefinitions/UnitAsset.cs |
+| UnitAsset | 유닛 식별 정보 (ID, 이름, 비용, 아이콘). 심상은 소환술사 정의에서 스폰 시 결정한다. | Game/Content/Units/Infrastructure/UnitAsset.cs |
 | UnitStatTableAsset | 성급별 능력치 10종의 제작 원본 | Assets/Game/Content/Units/Infrastructure/UnitStatTableAsset.cs |
-| UnitLoadoutAsset | 유닛 완전 설정 번들 (정의 + 스킬 + 스탯 + 성급별 비용) | Common/Data/Units/UnitLoadOuts/UnitLoadoutAsset.cs |
+| UnitLoadoutAsset | 유닛 완전 설정 번들 (정의 + 스킬 + 스탯 + 성급별 비용) | Game/Content/Units/Infrastructure/UnitLoadoutAsset.cs |
 | SkillAsset | 스킬 정의 ScriptableObject | Assets/Game/Content/Skills/Infrastructure/SkillAsset.cs |
 | SkillCoefficient | 스킬 계수 데이터 | Assets/Game/Content/Skills/SkillCoefficient.cs |
 | StatScaling | 스탯 스케일링 정의 | Assets/Game/Content/Skills/StatScaling.cs |
@@ -180,7 +180,7 @@
 
 | 클래스 | 역할 | 경로 |
 |--------|------|------|
-| BattlefieldAsset | 전장 메타데이터 (이름, 타입, 라운드 목록) | Common/Data/Battlefields/BattlefieldAsset.cs |
+| BattlefieldAsset | 전장 메타데이터 (이름, 타입, 라운드 목록) | Game/Content/Battlefields/Infrastructure/BattlefieldAsset.cs |
 | BattlefieldAsset.RoundDefinition | 라운드의 모든 침략자 스폰 정보 (내부 클래스) | (위와 동일) |
 | BattlefieldAsset.SpawnEntry | 침략자 유닛, 수량, 스폰 시간, 성급 정의 (내부 클래스) | (위와 동일) |
 | BattlefieldAsset.BattlefieldType | 전장 타입 enum (일반/정예/보스) | (위와 동일) |
@@ -203,10 +203,10 @@
 
 | 클래스 | 역할 | 경로 |
 |--------|------|------|
-| SynergyAsset | 시너지 정의 ScriptableObject (id, displayName, icon, synergyType, tiers) | Common/Data/Synergies/SynergyAsset.cs |
-| SynergyTier | 시너지 단계별 정의 struct (requiredCount, constants) | Common/Data/Synergies/SynergyTier.cs |
-| SynergyType | 시너지 종류 enum (SummonerEffect / SummonTrait) | Common/Data/Synergies/SynergyType.cs |
-| SynergyId | 시너지 고유 식별자 enum | Common/Data/Synergies/SynergyId.cs |
+| SynergyAsset | 시너지 정의 ScriptableObject (id, displayName, icon, synergyType, tiers) | Game/Content/Synergies/Infrastructure/SynergyAsset.cs |
+| SynergyTier | 시너지 단계별 정의 struct (requiredCount, constants) | Game/Content/Synergies/Infrastructure/SynergyTier.cs |
+| SynergyType | 시너지 종류 enum (SummonerEffect / SummonTrait) | Game/Content/Synergies/SynergyType.cs |
+| SynergyId | 시너지 고유 식별자 enum | Game/Content/Synergies/SynergyId.cs |
 
 ### 6.2 시너지 프레임워크
 

@@ -25,19 +25,20 @@ namespace Tatica.Tests.Editor
         private const string DomainTests = "Tatica.Battle.Domain.Tests";
         private const string Content = "Tatica.Content";
         private const string ContentUnity = "Tatica.Content.Unity";
+        private const string Shared = "Tatica.Shared";
         private const string SharedUnity = "Tatica.Shared.Unity";
         private const string Abilities = "Tatica.Battle.Abilities";
         private const string AbilitiesUnity = "Tatica.Battle.Abilities.Unity";
         private const string Bootstrap = "Tatica.Bootstrap";
 
-        private static readonly string[] PureAssemblies = { Values, Contracts, Domain, Application, Content, Abilities };
+        private static readonly string[] PureAssemblies = { Values, Contracts, Domain, Application, Content, Shared, Abilities };
 
         private static readonly string[] EngineAssemblies = { ContentUnity, SharedUnity, AbilitiesUnity, Bootstrap };
 
         // 기존 코드가 Assembly-CSharp에 남아 있는 동안만 허용한다. Domain과 항목별 전용 구현은 예외에 넣지 않는다.
         private static readonly string[] AutoReferencedAssemblies =
         {
-            Values, Contracts, Application, Content, ContentUnity, SharedUnity, Bootstrap,
+            Values, Contracts, Application, Content, ContentUnity, Shared, SharedUnity, Bootstrap,
         };
 
         // 연결하는 유닛·공격·능력치 타입이 이관될 때까지 기본 어셈블리에 둔다. 새 파일이 함께 허용되지 않도록 파일마다 적는다.
@@ -70,6 +71,12 @@ namespace Tatica.Tests.Editor
             "Assets/Game/Battle/Effects/Infrastructure/TimedStatModifier.cs",
             "Assets/Game/Battle/Effects/Infrastructure/UnitEffectTarget.cs",
             "Assets/Game/Battle/Effects/Infrastructure/Contracts/IEffectReactionSource.cs",
+            "Assets/Game/Battle/Effects/Infrastructure/Contracts/IStatusEffectHook.cs",
+            "Assets/Game/Battle/Effects/Infrastructure/Contracts/IStatusEffectHookProvider.cs",
+            "Assets/Game/Battle/Effects/Infrastructure/Contracts/StatusEffect.cs",
+            "Assets/Game/Battle/Effects/Infrastructure/Contracts/StatusEffectContext.cs",
+            "Assets/Game/Battle/Effects/Infrastructure/Contracts/StatusEffectController.cs",
+            "Assets/Game/Battle/Effects/Infrastructure/Contracts/StatusEffectHookProvider.cs",
             "Assets/Game/Battle/Effects/Infrastructure/Contracts/UnitEffectAction.cs",
             "Assets/Game/Battle/Fusion/Infrastructure/RosterFusionUnits.cs",
             "Assets/Game/Battle/Fusion/Infrastructure/Contracts/FusionCoordinator.cs",
@@ -123,7 +130,8 @@ namespace Tatica.Tests.Editor
             [DomainTests] = new[] { Domain, Values, Content },
             [Content] = new string[0],
             [ContentUnity] = new[] { Content, SharedUnity },
-            [SharedUnity] = new string[0],
+            [Shared] = new string[0],
+            [SharedUnity] = new[] { Shared },
             [Abilities] = new[] { Contracts, Values, Content },
             [AbilitiesUnity] = new[] { Abilities, Contracts, Content, ContentUnity },
             [Bootstrap] = new[] { Abilities, AbilitiesUnity, Application, Contracts, Content },
@@ -319,9 +327,9 @@ namespace Tatica.Tests.Editor
                 return path.Contains("/Infrastructure/") ? ContentUnity : Content;
             }
 
-            if (path.StartsWith("Assets/Game/Shared/Infrastructure/", StringComparison.Ordinal))
+            if (path.StartsWith("Assets/Game/Shared/", StringComparison.Ordinal))
             {
-                return SharedUnity;
+                return path.StartsWith("Assets/Game/Shared/Infrastructure/", StringComparison.Ordinal) ? SharedUnity : Shared;
             }
 
             if (path.StartsWith("Assets/Game/Battle/Bootstrap/", StringComparison.Ordinal))
@@ -342,7 +350,7 @@ namespace Tatica.Tests.Editor
                 return abilityLayer.Groups[1].Success ? Abilities : AbilitiesUnity;
             }
 
-            // 배치 칸은 기존 드래그 타입을 상속하고 HUD 큐는 기존 화면이 사용하므로 그 의존성이 이관될 때까지 기본 어셈블리에 둔다.
+            // 배치 칸은 기존 보유 목록을 읽고 HUD는 기존 화면과 DOTween을 사용하므로 그 의존성이 정리될 때까지 기본 어셈블리에 둔다.
             if (path.StartsWith("Assets/Game/Battle/Deployment/Presentation/", StringComparison.Ordinal)
                 || path.StartsWith("Assets/Game/Battle/Hud/Presentation/", StringComparison.Ordinal)
                 || DefaultAssemblyFiles.Contains(path))

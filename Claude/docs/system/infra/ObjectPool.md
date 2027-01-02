@@ -17,18 +17,18 @@
 
 | 주요 추상 | 코드 식별자 | 위치(파일 경로) | 책임 (한 줄) |
 |----------|------------|----------------|-------------|
-| 풀 관리자(전역 진입점) | `ObjectPooler` | `Assets/Common/Scripts/ObjectPool/ObjectPooler.cs` | 프리팹 종류별 풀을 보관하고 대여(Spawn)·반납(DeSpawn)을 중재 |
-| 풀링 대상 표식 | `Poolable` | `Assets/Common/Scripts/ObjectPool/Poolable.cs` | 풀링되는 GameObject 가 자신의 소속 풀을 알고 스스로 반납하도록 하는 컴포넌트 |
+| 풀 관리자(전역 진입점) | `ObjectPooler` | `Assets/Game/Shared/Infrastructure/ObjectPooler.cs` | 프리팹 종류별 풀을 보관하고 대여(Spawn)·반납(DeSpawn)을 중재 |
+| 풀링 대상 표식 | `Poolable` | `Assets/Game/Shared/Infrastructure/Poolable.cs` | 풀링되는 GameObject 가 자신의 소속 풀을 알고 스스로 반납하도록 하는 컴포넌트 |
 | 전장 공용 풀 프리팹 참조 | `ObjectPoolingReferences` | `Assets/Scenes/Battle/Feature/ObjectPool/ObjectPoolingReferences.cs` | 전장 씬에서 여러 소비처가 공유하는 풀링 프리팹(예: `unitPrefab`)을 한 곳에서 노출 |
 
 ## 3. 구조 맵 (위치 중심)
 
 무엇이 어디에 있는가. 진입점부터.
 
-- **진입점(대여)**: `ObjectPooler.Spawn(GameObject, Transform, Vector2?)` / `ObjectPooler.SpawnUI(GameObject, RectTransform, Vector2)` — `Assets/Common/Scripts/ObjectPool/ObjectPooler.cs`
+- **진입점(대여)**: `ObjectPooler.Spawn(GameObject, Transform, Vector2?)` / `ObjectPooler.SpawnUI(GameObject, RectTransform, Vector2)` — `Assets/Game/Shared/Infrastructure/ObjectPooler.cs`
 - **진입점(반납)**: `ObjectPooler.DeSpawn(Poolable)` — 같은 파일
 - **풀 식별·내부 보관**: `Pair` 구조체, `poolingObjects` 딕셔너리 — 같은 파일 (풀 종류별 컨테이너)
-- **반납 표식·셀프 반납**: `Poolable.DeSpawn()` / `Poolable.poolId` / `Poolable.SetPoolId(string)` — `Assets/Common/Scripts/ObjectPool/Poolable.cs`
+- **반납 표식·셀프 반납**: `Poolable.DeSpawn()` / `Poolable.poolId` / `Poolable.SetPoolId(string)` — `Assets/Game/Shared/Infrastructure/Poolable.cs`
 - **전장 공용 프리팹 참조**: `ObjectPoolingReferences.unitPrefab` — `Assets/Scenes/Battle/Feature/ObjectPool/ObjectPoolingReferences.cs`
 
 ### 3.1 제공 헬퍼 (다른 코드가 찾아오는 곳)
@@ -37,15 +37,15 @@
 
 | 헬퍼 | 위치(파일 경로) | 이럴 때 쓴다 |
 |------|----------------|-------------|
-| `ObjectPooler.Spawn` | `Assets/Common/Scripts/ObjectPool/ObjectPooler.cs` | 월드 공간 GameObject(투사체·침략자·소환수)를 풀에서 대여해 위치 지정·활성화할 때 |
-| `ObjectPooler.SpawnUI` | `Assets/Common/Scripts/ObjectPool/ObjectPooler.cs` | UI(RectTransform) 오브젝트를 풀에서 대여해 앵커 위치로 배치할 때 (예: 말풍선) |
-| `ObjectPooler.DeSpawn(Poolable)` | `Assets/Common/Scripts/ObjectPool/ObjectPooler.cs` | 대상의 `Poolable` 을 직접 들고 있을 때 풀로 반납할 때 |
-| `Poolable.DeSpawn()` | `Assets/Common/Scripts/ObjectPool/Poolable.cs` | 풀링된 객체가 자기 자신을 반납할 때 (소비처가 풀 관리자를 몰라도 됨) |
+| `ObjectPooler.Spawn` | `Assets/Game/Shared/Infrastructure/ObjectPooler.cs` | 월드 공간 GameObject(투사체·침략자·소환수)를 풀에서 대여해 위치 지정·활성화할 때 |
+| `ObjectPooler.SpawnUI` | `Assets/Game/Shared/Infrastructure/ObjectPooler.cs` | UI(RectTransform) 오브젝트를 풀에서 대여해 앵커 위치로 배치할 때 (예: 말풍선) |
+| `ObjectPooler.DeSpawn(Poolable)` | `Assets/Game/Shared/Infrastructure/ObjectPooler.cs` | 대상의 `Poolable` 을 직접 들고 있을 때 풀로 반납할 때 |
+| `Poolable.DeSpawn()` | `Assets/Game/Shared/Infrastructure/Poolable.cs` | 풀링된 객체가 자기 자신을 반납할 때 (소비처가 풀 관리자를 몰라도 됨) |
 
 ### 3.2 의존 관계
 
-- **밖으로 의존**: `SceneSingleton<T>` (`Assets/Common/Scripts/SceneSingleton/SceneSingleton.cs`) — 전역 단일 접근점, UnityEngine
-- **밖에서 의존**: 투사체(`Projectile`/`ProjectileGenerator`, `Assets/Game/Battle/Combat/Infrastructure/`), 침략자(`Aggressor`/`WaveSpawner`, `Assets/Scenes/Battle/Feature/...`), 소환수(`UnitGenerator`, `Assets/Scenes/Battle/Feature/Unit/Unit/`), 라운드 정리(`NextWaveView`), 말풍선(`BubbleMessage`/`BubbleMessageSpawner`, `Assets/Common/Scripts/BubbleMessage/`)
+- **밖으로 의존**: `SceneSingleton<T>` (`Assets/Game/Shared/Infrastructure/SceneSingleton.cs`) — 전역 단일 접근점, UnityEngine
+- **밖에서 의존**: 투사체(`Projectile`/`ProjectileGenerator`, `Assets/Game/Battle/Combat/Infrastructure/`), 침략자(`Aggressor`/`WaveSpawner`, `Assets/Scenes/Battle/Feature/...`), 소환수(`UnitGenerator`, `Assets/Scenes/Battle/Feature/Unit/Unit/`), 라운드 정리(`NextWaveView`), 말풍선(`BubbleMessage`/`BubbleMessageSpawner`, `Assets/Game/Battle/Hud/Presentation/`)
 
 ## 4. +α — 코드만 봐선 모르는 것
 

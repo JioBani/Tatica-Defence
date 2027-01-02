@@ -1,8 +1,8 @@
-using Common.Data.Units.UnitDefinitions;
 using Tatica.Battle.SummonTerminal.Application.Contracts;
 using Tatica.Battle.SummonTerminal.Domain.Contracts;
 using Tatica.Battle.SummonTerminal.Infrastructure.Contracts;
 using TMPro;
+using Tatica.Content.Units.Infrastructure;
 using UnityEngine;
 using UnityEngine.UI;
 

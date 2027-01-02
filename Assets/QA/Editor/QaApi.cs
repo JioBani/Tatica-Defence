@@ -5,14 +5,11 @@ using System.Linq;
 using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
 using Newtonsoft.Json.Linq;
-using Common.Data.Summoners.SummonerDefinitions;
-using Common.Data.Synergies;
 using Scenes.Battle.Feature.Rounds;
 using Scenes.Battle.Feature.Synergy;
 using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Scenes.Battle.Feature.Unit.Summoners;
 using Scenes.Battle.Feature.Units;
-using Common.Data.Units.UnitLoadOuts;
 using Tatica.Battle.Deployment.Application.Contracts;
 using Tatica.Battle.Deployment.Domain.Contracts;
 using Tatica.Battle.Deployment.Infrastructure.Contracts;
@@ -22,6 +19,9 @@ using Tatica.Battle.SummonTerminal.Domain.Contracts;
 using Tatica.Battle.SummonTerminal.Infrastructure.Contracts;
 using Tatica.Battle.SummonTerminal.Presentation;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Content.Summoners.Infrastructure;
+using Tatica.Content.Synergies.Infrastructure;
+using Tatica.Content.Units.Infrastructure;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -484,7 +484,7 @@ namespace QA.Editor
             {
                 ["instanceId"] = InstanceIdOf(unit.gameObject),
                 ["kind"] = kind,
-                ["name"] = unit.Loadout != null ? unit.Loadout.Unit.DisplayName : unit.name,
+                ["name"] = unit.Loadout != null ? unit.Definition.DisplayName : unit.name,
                 ["definitionId"] = unit.Loadout != null ? unit.Loadout.ID.ToString() : null,
                 ["faction"] = unit.fraction.ToString(),
                 ["star"] = unit.StatSheet.Star,

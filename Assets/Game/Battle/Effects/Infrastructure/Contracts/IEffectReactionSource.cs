@@ -1,4 +1,3 @@
-using Common.Scripts.StatusEffect.HookProvider;
 using Tatica.Battle.Effects.Application.Contracts;
 
 namespace Tatica.Battle.Effects.Infrastructure.Contracts

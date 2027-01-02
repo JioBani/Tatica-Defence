@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
-using Common.Data.StatusEffects;
-using Common.Data.Synergies;
-using Common.Scripts.StatusEffect;
 using Scenes.Battle.Feature.Unit.SummonedUnits;
+using Tatica.Battle.Effects.Infrastructure.Contracts;
 using Tatica.Battle.Synergies.Application.Contracts;
 using Tatica.Battle.Synergies.Infrastructure;
 using Tatica.Battle.Units.Domain.Contracts;
 using Tatica.Battle.Units.Infrastructure.Contracts;
+using Tatica.Content.Effects.Infrastructure;
+using Tatica.Content.Synergies.Infrastructure;
 
 namespace Scenes.Battle.Feature.Synergy
 {

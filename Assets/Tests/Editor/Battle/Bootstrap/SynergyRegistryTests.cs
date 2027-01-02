@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
-using Common.Data.Synergies;
 using NUnit.Framework;
 using Tatica.Battle.Bootstrap;
 using Tatica.Battle.Synergies.Application;
 using Tatica.Battle.Synergies.Application.Contracts;
 using Tatica.Content.Synergies;
+using Tatica.Content.Synergies.Infrastructure;
 using UnityEditor;
 
 namespace Tatica.Tests.Editor.Battle.Bootstrap

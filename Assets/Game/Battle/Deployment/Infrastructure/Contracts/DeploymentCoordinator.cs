@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Common.Scripts.SceneSingleton;
-using Common.Scripts.TransformChildrenIterator;
 using Scenes.Battle.Feature.Rounds;
 using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Tatica.Battle.Deployment.Application;
@@ -11,6 +9,7 @@ using Tatica.Battle.Deployment.Domain.Contracts;
 using Tatica.Battle.Fusion.Infrastructure.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using Tatica.Battle.SummonTerminal.Infrastructure.Contracts;
+using Tatica.Shared.Infrastructure;
 using UnityEngine;
 
 namespace Tatica.Battle.Deployment.Infrastructure.Contracts

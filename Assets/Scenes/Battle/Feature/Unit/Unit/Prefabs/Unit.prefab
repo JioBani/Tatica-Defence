@@ -154,7 +154,7 @@ MonoBehaviour:
       m_PersistentCalls:
         m_Calls:
         - m_Target: {fileID: 4375643860260506283}
-          m_TargetAssemblyTypeName: Common.Scripts.Draggable.Draggable2D, Assembly-CSharp
+          m_TargetAssemblyTypeName: Tatica.Shared.Infrastructure.Draggable2D, Tatica.Shared.Unity
           m_MethodName: BeginDrag
           m_Mode: 1
           m_Arguments:
@@ -170,7 +170,7 @@ MonoBehaviour:
       m_PersistentCalls:
         m_Calls:
         - m_Target: {fileID: 4375643860260506283}
-          m_TargetAssemblyTypeName: Common.Scripts.Draggable.Draggable2D, Assembly-CSharp
+          m_TargetAssemblyTypeName: Tatica.Shared.Infrastructure.Draggable2D, Tatica.Shared.Unity
           m_MethodName: EndDrag
           m_Mode: 1
           m_Arguments:

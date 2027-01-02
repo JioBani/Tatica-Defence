@@ -8,7 +8,7 @@ ActionStateController의 상태 변경에 연동하여 유닛별 셀 애니메�
 ## 구조
 
 ```
-StateAnimator<T> (제네릭 베이스, Common/Scripts/StateBase/)
+StateAnimator<T> (제네릭 베이스, Assets/Game/Shared/Infrastructure/)
 ├── IStateSource<T> 구독 (IStateListener<T>)
 ├── OnStateEnter → animator.Play(state.ToString())
 ├── targetDurations: 상태별 목표 시간 등록 → 자동 속도 계산
@@ -106,7 +106,7 @@ animator.speed = clipLength / targetDuration
 
 | 파일 | 역할 |
 |------|------|
-| `StateAnimator.cs` | 제네릭 베이스 클래스 (Common/Scripts/StateBase/) |
+| `StateAnimator.cs` | 제네릭 베이스 클래스 (Assets/Game/Shared/Infrastructure/) |
 | `UnitAnimator.cs` | Unit 특화 애니메이터 (StateAnimator 상속, AttackSpeed 연동) |
 | `UnitBase.controller` | Base AnimatorController (OverrideController의 원본 템플릿) |
 | `placeholder_*.anim` | 각 상태의 placeholder 클립 (OverrideController 교체 목록용) |

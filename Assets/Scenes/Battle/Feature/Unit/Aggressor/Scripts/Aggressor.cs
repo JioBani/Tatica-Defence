@@ -1,9 +1,8 @@
-using Common.Scripts.GlobalEventBus;
-using Common.Scripts.ObjectPool;
-using Common.Scripts.StateBase;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Units.ActionStates;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Shared;
+using Tatica.Shared.Infrastructure;
 using UnityEngine;
 
 namespace Scenes.Battle.Feature.Aggressors

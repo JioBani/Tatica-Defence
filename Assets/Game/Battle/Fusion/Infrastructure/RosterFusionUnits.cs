@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Common.Scripts.BubbleMessage;
-using Common.Scripts.GlobalEventBus;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Tatica.Battle.Deployment.Application.Contracts;
 using Tatica.Battle.Deployment.Infrastructure.Contracts;
 using Tatica.Battle.Fusion.Application.Contracts;
 using Tatica.Battle.Fusion.Domain.Contracts;
+using Tatica.Battle.Hud.Presentation.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Shared;
 
 namespace Tatica.Battle.Fusion.Infrastructure
 {
@@ -28,7 +28,7 @@ namespace Tatica.Battle.Fusion.Infrastructure
             IDeployment deployment = DeploymentCoordinator.Instance.Deployment;
             return _roster.SummonedUnits
                 .Select(unit => new FusionCandidate(
-                    unit.SpawnId, unit.Loadout.Unit.ID, unit.Star, deployment.GetOrder(unit.SpawnId)))
+                    unit.SpawnId, unit.Definition.Id, unit.Star, deployment.GetOrder(unit.SpawnId)))
                 .ToArray();
         }
 

@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using Common.Data.Synergies;
+using Tatica.Content.Synergies.Infrastructure;
 
 namespace Tatica.Battle.Synergies.Presentation
 {

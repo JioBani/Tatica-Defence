@@ -1,9 +1,10 @@
 using System.Linq;
 using System.Text.RegularExpressions;
-using Common.Data.StatusEffects;
-using Common.Data.Synergies;
 using NUnit.Framework;
 using Tatica.Battle.Combat.Infrastructure.Contracts;
+using Tatica.Content.Effects.Infrastructure;
+using Tatica.Content.Synergies;
+using Tatica.Content.Synergies.Infrastructure;
 using UnityEditor;
 using UnityEngine;
 

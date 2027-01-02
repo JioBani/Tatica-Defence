@@ -1,5 +1,5 @@
-using Common.Scripts.GlobalEventBus;
 using Scenes.Battle.Feature.Unit.SummonedUnits;
+using Tatica.Shared;
 
 namespace Scenes.Battle.Feature.Events
 {

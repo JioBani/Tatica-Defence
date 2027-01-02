@@ -4,7 +4,7 @@
 
 ## 효과를 만들거나 해제할 때
 
-- [StatusEffectController](../../../../Assets/Common/Scripts/StatusEffect/StatusEffectController.cs)가 부착·갱신·만료와 제거를 관리한다. [공통 공급자](../../../../Assets/Common/Scripts/StatusEffect/HookProvider/StatusEffectHookProvider.cs)는 효과의 등록과 해제를 관리한다. [전장 반응 공급자](../../../../Assets/Game/Battle/Effects/Infrastructure/EffectReactionProvider.cs)는 효과에 직접 구현된 반응과 [IEffectReactionSource](../../../../Assets/Game/Battle/Effects/Infrastructure/Contracts/IEffectReactionSource.cs)가 제공한 반응을 처리한다.
+- [StatusEffectController](../../../../Assets/Game/Battle/Effects/Infrastructure/Contracts/StatusEffectController.cs)가 부착·갱신·만료와 제거를 관리한다. [공통 공급자](../../../../Assets/Game/Battle/Effects/Infrastructure/Contracts/StatusEffectHookProvider.cs)는 효과의 등록과 해제를 관리한다. [전장 반응 공급자](../../../../Assets/Game/Battle/Effects/Infrastructure/EffectReactionProvider.cs)는 효과에 직접 구현된 반응과 [IEffectReactionSource](../../../../Assets/Game/Battle/Effects/Infrastructure/Contracts/IEffectReactionSource.cs)가 제공한 반응을 처리한다.
 - 전장에 속한 [연결부](../../../../Assets/Game/Battle/Effects/Infrastructure/)가 실제 이벤트를 구독한다. 입력값은 [적중](../../../../Assets/Game/Battle/Combat/Domain/Contracts/AttackHit.cs)과 [행동 전환](../../../../Assets/Game/Battle/Units/Domain/Contracts/UnitStateChange.cs)으로 분리한다.
 - 효과를 제거할 때는 그 효과가 만든 수정자와 구독을 해제한다. 반환 뒤 같은 객체를 다시 꺼내도 이전 스폰의 상태를 적용하지 않는다. [전투와 풀 수명](../../refactoring/units-and-combat.md#풀과-투사체)을 참고한다.
 

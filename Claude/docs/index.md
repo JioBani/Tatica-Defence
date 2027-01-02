@@ -75,7 +75,7 @@
 | `RoundCoordinator` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/RoundCoordinator.cs` | Unity 시간 대기, 에셋 조회, 이벤트, 기존 화면의 행동 요청과 페이즈 구독 |
 | `WaveSpawner.IsAllAggressorsCompleted` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/WaveSpawner.cs` | 현재 라운드 침략자 완료 여부 조회 |
 | `NextWaveCompositionAssembler.Assemble` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/NextWaveCompositionAssembler.cs` | `RoundDefinition`를 종류+성급 그룹·총 마릿수 DTO로 조립. 다음 웨이브 프리뷰·상세 창 공유 지점 (순수 C#) |
-| `ExtraRoundDifficultyScaler.GetDifficultyPercent` | 라운드와 페이즈 | `Assets/Common/Data/Battlefields/ExtraRoundDifficultyScaler.cs` | 엑스트라 회차 서수·구성으로 난이도 배수(비율 수정자 값) 산출 (순수 C#) |
+| `ExtraRoundDifficultyScaler.GetDifficultyPercent` | 라운드와 페이즈 | `Assets/Game/Content/Battlefields/ExtraRoundDifficultyScaler.cs` | 엑스트라 회차 서수·구성으로 난이도 배수(비율 수정자 값) 산출 (순수 C#) |
 | `OnMissionCompletedEventDto` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Events/RoundEvents/OnMissionCompletedEventDto.cs` | 임무 완수(승리 확정) 구독. 확정 보상(`ConfirmedMana`·`ConfirmedExperience`) 수신 시 |
 | `RoundCoordinator.IsExtraRoundActive` (읽기 전용) | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/RoundCoordinator.cs` | 엑스트라 구간 진입/종료 구독(UI 버튼 노출 제어 등) |
 | `RoundCoordinator.ConfirmExtraClearAndExit()` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/RoundCoordinator.cs` | 플레이어 '클리어 확정 후 퇴장' 확인 시 BattleWin 전이 트리거 |
@@ -110,14 +110,14 @@
 
 | 헬퍼 | 소속 | 위치(파일 경로) | 이럴 때 쓴다 |
 |------|------|----------------|-------------|
-| `StatusEffect` / `StatusEffectController` / `StatusEffectHookProvider<T>` / `IStatusEffectHook` | StatusEffect | `Assets/Common/Scripts/StatusEffect/` | 새 상태이상·효과 관리·반응 지점 추가 시 상속 |
+| `StatusEffect` / `StatusEffectController` / `StatusEffectHookProvider<T>` / `IStatusEffectHook` | StatusEffect | `Assets/Game/Battle/Effects/Infrastructure/Contracts/` | 새 상태이상·효과 관리·반응 지점 추가 시 상속 |
 | `ProjectileGenerator.Launch` / `ProjectileFlight` | 투사체 | `Assets/Game/Battle/Combat/Infrastructure/`, `Assets/Game/Battle/Combat/Application/` | 발사·추적·적중 및 취소 |
-| `GlobalEventBus.Subscribe/Publish` / `IGameEvent` | GlobalEventBus | `Assets/Common/Scripts/GlobalEventBus/GlobalEventBus.cs` | 전역 이벤트 수신/발행, 새 이벤트 정의 |
-| `IStateSource<T>` / `IStateListener<T>` / `StateAnimator<T>` | StateBase | `Assets/Common/Scripts/StateBase/` | 현재 상태 조회, 상태 구독과 애니메이션 연결 |
-| `ObjectPooler.Spawn/SpawnUI/DeSpawn` / `Poolable` | ObjectPool | `Assets/Common/Scripts/ObjectPool/` | 오브젝트 풀 대여/반납 |
-| `RxValue<T>` (`OnChange`·`Value`) | Rx | `Assets/Common/Scripts/Rx/RxValue.cs` | 상태 값 보유·변경 통지(반응형) |
-| `SceneSingleton<T>` (`Instance`·`OnAwakeSingleton`) / `SceneTransferSlot<T>` | 씬 수명과 접근 | `Assets/Common/Scripts/SceneSingleton/`, `.../SceneTransfer/` | 씬 단일 매니저 작성·전역 접근·씬 간 데이터 전달 |
-| `Draggable2D` / `DropZone2D` / `ExclusiveDropZone2D` / `IDropRule` | Draggable | `Assets/Common/Scripts/Draggable/` | 드래그 이동·드롭존·단일 점유 슬롯·수용 규칙 주입 |
-| `TimerScheduler` / `DynamicRepeater` / `RepeatX` / `CallbackLifetimeBinder` | 비동기와 타이밍 | `Assets/Common/Scripts/{Timer,DynamicRepeater,RepeatX,CallbackLifetimeBinder}/` | 타이머와 주기·횟수 반복, 활성화 수명 관리 |
+| `GlobalEventBus.Subscribe/Publish` / `IGameEvent` | GlobalEventBus | `Assets/Game/Shared/GlobalEventBus.cs` | 전역 이벤트 수신/발행, 새 이벤트 정의 |
+| `IStateSource<T>` / `IStateListener<T>` / `StateAnimator<T>` | StateBase | `Assets/Game/Shared/` | 현재 상태 조회, 상태 구독과 애니메이션 연결 |
+| `ObjectPooler.Spawn/SpawnUI/DeSpawn` / `Poolable` | ObjectPool | `Assets/Game/Shared/Infrastructure/` | 오브젝트 풀 대여/반납 |
+| `RxValue<T>` (`OnChange`·`Value`) | Rx | `Assets/Game/Shared/RxValue.cs` | 상태 값 보유·변경 통지(반응형) |
+| `SceneSingleton<T>` (`Instance`·`OnAwakeSingleton`) / `SceneTransferSlot<T>` | 씬 수명과 접근 | `Assets/Game/Shared/Infrastructure/`, `.../SceneTransfer/` | 씬 단일 매니저 작성·전역 접근·씬 간 데이터 전달 |
+| `Draggable2D` / `DropZone2D` / `ExclusiveDropZone2D` / `IDropRule` | Draggable | `Assets/Game/Shared/Infrastructure/` | 드래그 이동·드롭존·단일 점유 슬롯·수용 규칙 주입 |
+| `TimerScheduler` / `DynamicRepeater` / `RepeatX` / `CallbackLifetimeBinder` | 비동기와 타이밍 | `Assets/Game/Shared/Infrastructure/`, `Assets/Common/Scripts/DynamicRepeater/` | 타이머와 주기·횟수 반복, 활성화 수명 관리 |
 | `BattleUiQueue` | 전투 UI | `Assets/Game/Battle/Hud/Presentation/Contracts/BattleUiQueue.cs` | 한 HUD 안에서 배너와 승패 화면을 순서대로 표시하고 종료 시 취소 |
-| `SafeIterationList<T>` / `SerializableDictionary` / `BubbleMessageSpawner` / `Selectable2D` / `Fraction` 외 | 공용 유틸리티 | `Assets/Common/Scripts/` | 순회 중 수정 안전 리스트·직렬화·말풍선·선택·진영 enum 등 (전체는 문서 참조) |
+| `SafeIterationList<T>` / `SerializableDictionary` / `BubbleMessageSpawner` / `Selectable2D` / `Fraction` 외 | 공용 유틸리티 | [공통 기반 맵](common-architecture-map.md) | 순회 중 수정 안전 리스트·직렬화·말풍선·선택·진영 enum 등 (전체는 문서 참조) |

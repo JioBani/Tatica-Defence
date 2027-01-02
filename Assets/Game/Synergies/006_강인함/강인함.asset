@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bfff47fe2eb6499479a15eac2f531dd4, type: 3}
   m_Name: "\uAC15\uC778\uD568"
-  m_EditorClassIdentifier: Assembly-CSharp::Common.Data.Synergies.SynergyAsset
+  m_EditorClassIdentifier: Tatica.Content.Unity::Tatica.Content.Synergies.Infrastructure.SynergyAsset
   id: 6
   displayName: "\uAC15\uC778\uD568"
   description: 

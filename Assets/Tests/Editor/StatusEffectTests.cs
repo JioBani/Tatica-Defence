@@ -1,8 +1,7 @@
 using System.Collections.Generic;
 using System.Reflection;
-using Common.Scripts.StatusEffect;
-using Common.Scripts.StatusEffect.HookProvider;
 using NUnit.Framework;
+using Tatica.Battle.Effects.Infrastructure.Contracts;
 using UnityEngine;
 
 namespace Tests.Editor

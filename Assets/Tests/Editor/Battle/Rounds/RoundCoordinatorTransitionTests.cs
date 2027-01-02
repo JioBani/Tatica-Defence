@@ -4,16 +4,17 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
-using Common.Data.Battlefields;
-using Common.Scripts.GlobalEventBus;
-using Common.Scripts.SceneSingleton;
 using Common.Scripts.SceneTransfer;
-using Common.Scripts.StateBase;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Events.RoundEvents;
 using Scenes.Battle.Feature.Rounds;
 using Tatica.Battle.Rounds.Domain.Contracts;
+using Tatica.Content.Battlefields;
+using Tatica.Content.Battlefields.Infrastructure;
+using Tatica.Content.Units.Infrastructure;
+using Tatica.Shared;
+using Tatica.Shared.Infrastructure;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -45,6 +46,8 @@ namespace Tatica.Tests.Editor.Battle.Rounds
         private GameObject _storeObject;
         private GameObject _coordinatorObject;
         private BattlefieldAsset _battlefield;
+        private UnitAsset _invaderUnit;
+        private UnitLoadoutAsset _invader;
         private RoundCoordinator _coordinator;
         private bool _isEnabled;
         private int _missionCompletedCount;
@@ -77,9 +80,13 @@ namespace Tatica.Tests.Editor.Battle.Rounds
             _battlefield = ScriptableObject.CreateInstance<BattlefieldAsset>();
             // 회차는 목록 순서로 정한다. roundIndex는 실제 에셋처럼 순서와 어긋나게 둔다.
             SetField(_battlefield, "rounds", Enumerable.Range(0, NormalRoundCount)
-                .Select(index => new RoundDefinition { roundIndex = NormalRoundCount - index })
+                .Select(index => new RoundRecord { roundIndex = NormalRoundCount - index })
                 .ToList());
-            SetField(_battlefield, "reward", new RewardDefinition { mana = RewardMana, experience = RewardExperience });
+            SetField(_battlefield, "reward", new RewardRecord { mana = RewardMana, experience = RewardExperience });
+
+            _invaderUnit = ScriptableObject.CreateInstance<UnitAsset>();
+            _invader = ScriptableObject.CreateInstance<UnitLoadoutAsset>();
+            SetField(_invader, "unit", _invaderUnit);
 
             _storeObject = new GameObject("SceneTransferStore(Test)");
             SceneTransferStore store = _storeObject.AddComponent<SceneTransferStore>();
@@ -111,6 +118,8 @@ namespace Tatica.Tests.Editor.Battle.Rounds
                 UnityEngine.Object.DestroyImmediate(_coordinatorObject);
                 UnityEngine.Object.DestroyImmediate(_storeObject);
                 UnityEngine.Object.DestroyImmediate(_battlefield);
+                UnityEngine.Object.DestroyImmediate(_invader);
+                UnityEngine.Object.DestroyImmediate(_invaderUnit);
             }
         }
 
@@ -140,6 +149,28 @@ namespace Tatica.Tests.Editor.Battle.Rounds
         }
 
         [Test]
+        public void StartRound_InvadersWithSameUnitId_ThrowsBeforeMaintenance()
+        {
+            var duplicate = ScriptableObject.CreateInstance<UnitLoadoutAsset>();
+            try
+            {
+                SetField(duplicate, "unit", _invaderUnit);
+                var rounds = (List<RoundRecord>)GetField(typeof(BattlefieldAsset), "rounds").GetValue(_battlefield);
+                rounds[0].spawnEntries.Add(new SpawnEntryRecord { aggressor = _invader });
+                rounds[LastNormalRound - 1].spawnEntries.Add(new SpawnEntryRecord { aggressor = duplicate });
+
+                Assert.That(() => StartBattle(), Throws.InvalidOperationException.With.Message.Contains("같은 유닛 ID"));
+
+                AssertTrace();
+                Assert.That(_coordinator.RoundNumber, Is.Zero, "진행을 시작하지 않아야 한다.");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(duplicate);
+            }
+        }
+
+        [Test]
         public void RoundNumber_BeforeStart_IsZeroWithoutDefinition()
         {
             Assert.That(_coordinator.RoundNumber, Is.Zero);
@@ -155,17 +186,25 @@ namespace Tatica.Tests.Editor.Battle.Rounds
 
             IEnumerator Steps()
             {
+                // 라운드마다 등장 수를 다르게 넣어 에셋의 목록 순서가 그대로 전달되는지 확인한다.
+                var rounds = (List<RoundRecord>)GetField(typeof(BattlefieldAsset), "rounds").GetValue(_battlefield);
+                for (int position = 0; position < NormalRoundCount; position++)
+                {
+                    rounds[position].spawnEntries.Add(new SpawnEntryRecord { aggressor = _invader, count = position + 1 });
+                }
                 EnableExtraRounds();
-                RoundDefinition baseRound = _battlefield.ExtraRounds.baseRound;
-                baseRound.spawnEntries.Add(new SpawnEntry());
+                GetExtraRounds().baseRound.spawnEntries.Add(new SpawnEntryRecord { aggressor = _invader });
                 StartBattle();
 
                 for (int position = 0; position < NormalRoundCount; position++)
                 {
-                    Assert.That(_coordinator.GetCurrentRoundDefinition(), Is.SameAs(_battlefield.Rounds[position]), $"{position + 1}회차");
+                    RoundDefinition expected = _coordinator.Battlefield.Rounds[position];
+                    Assert.That(expected.Spawns.Single().Count, Is.EqualTo(position + 1), $"{position + 1}회차 구성");
+                    Assert.That(_coordinator.GetInvaderLoadout(expected.Spawns[0].Invader.Id), Is.SameAs(_invader));
+                    Assert.That(_coordinator.GetCurrentRoundDefinition(), Is.SameAs(expected), $"{position + 1}회차");
 
                     yield return EnterCombat();
-                    Assert.That(_coordinator.GetCurrentRoundDefinition(), Is.SameAs(_battlefield.Rounds[position]),
+                    Assert.That(_coordinator.GetCurrentRoundDefinition(), Is.SameAs(expected),
                         $"{position + 1}회차 전투는 정비에서 본 구성을 쓴다.");
 
                     PublishWin();
@@ -173,7 +212,7 @@ namespace Tatica.Tests.Editor.Battle.Rounds
                 }
 
                 Assert.That(_coordinator.RoundNumber, Is.EqualTo(FirstExtraRound));
-                Assert.That(_coordinator.GetCurrentRoundDefinition(), Is.SameAs(baseRound));
+                Assert.That(_coordinator.GetCurrentRoundDefinition(), Is.SameAs(_coordinator.Battlefield.ExtraRounds.BaseRound));
             }
         }
 
@@ -184,7 +223,7 @@ namespace Tatica.Tests.Editor.Battle.Rounds
 
             IEnumerator Steps()
             {
-                SetField(_battlefield, "rounds", new List<RoundDefinition> { new RoundDefinition() });
+                SetField(_battlefield, "rounds", new List<RoundRecord> { new RoundRecord() });
                 StartBattle();
 
                 yield return FinishCombat(PublishWin, RoundPhase.BattleWin);
@@ -685,7 +724,12 @@ namespace Tatica.Tests.Editor.Battle.Rounds
 
         private void EnableExtraRounds()
         {
-            _battlefield.ExtraRounds.enabled = true;
+            GetExtraRounds().enabled = true;
+        }
+
+        private ExtraRoundRecord GetExtraRounds()
+        {
+            return (ExtraRoundRecord)GetField(typeof(BattlefieldAsset), "extraRounds").GetValue(_battlefield);
         }
 
         private IEnumerator EnterCombat()

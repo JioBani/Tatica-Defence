@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Common.Data.StatusEffects;
-using Common.Data.Synergies;
 using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Scenes.Battle.Feature.Units;
 using Tatica.Battle.Effects.Application.Contracts;
@@ -12,6 +10,8 @@ using Tatica.Battle.Synergies.Application.Contracts;
 using Tatica.Battle.Units.Application.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
 using Tatica.Battle.Units.Infrastructure.Contracts;
+using Tatica.Content.Effects.Infrastructure;
+using Tatica.Content.Synergies.Infrastructure;
 using Tatica.Content.Units;
 
 namespace Tatica.Battle.Synergies.Infrastructure

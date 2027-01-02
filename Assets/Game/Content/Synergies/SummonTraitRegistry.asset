@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 940003a4cf8efcc44b826b5cdd57f76e, type: 3}
   m_Name: SummonTraitRegistry
-  m_EditorClassIdentifier: Assembly-CSharp::Common.Data.Synergies.SummonTraitRegistry
+  m_EditorClassIdentifier: Tatica.Content.Unity::Tatica.Content.Synergies.Infrastructure.SummonTraitRegistry
   traits:
   - {fileID: 11400000, guid: 3ece8668a144b00418073ea1116d90fb, type: 2}
   - {fileID: 11400000, guid: 35dea0b6b8422424b8062bd344ab8019, type: 2}

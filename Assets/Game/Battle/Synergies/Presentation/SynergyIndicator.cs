@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using Common.Data.Synergies;
 using Scenes.Battle.Feature.Synergy;
+using Tatica.Content.Synergies.Infrastructure;
 using UnityEngine;
 using UnityEngine.UI;
 

@@ -1,4 +1,5 @@
-using Common.Scripts.GlobalEventBus;
+using Tatica.Shared;
+using Tatica.Shared.Infrastructure;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -17,7 +18,7 @@ namespace Common.Scripts.Selectable
             if ((eventData.pressPosition - eventData.position).sqrMagnitude > threshold * threshold)
                 return;
 
-            GlobalEventBus.GlobalEventBus.Publish(new OnObjectSelectedEvent(gameObject, eventData.position));
+            GlobalEventBus.Publish(new OnObjectSelectedEvent(gameObject, eventData.position));
         }
     }
 }

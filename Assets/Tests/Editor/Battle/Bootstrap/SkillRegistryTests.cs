@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Common.Data.Units.UnitLoadOuts;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Units;
 using Tatica.Battle.Bootstrap;
@@ -9,6 +8,7 @@ using Tatica.Battle.Combat.Application.Contracts;
 using Tatica.Battle.Skills.Application.Contracts;
 using Tatica.Content.Skills;
 using Tatica.Content.Skills.Infrastructure;
+using Tatica.Content.Units.Infrastructure;
 using UnityEditor;
 using UnityEngine;
 

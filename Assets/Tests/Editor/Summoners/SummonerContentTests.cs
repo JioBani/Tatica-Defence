@@ -1,9 +1,10 @@
+using System.Collections.Generic;
 using System.Linq;
-using Common.Data.Battlefields;
-using Common.Data.Summoners.SummonerDefinitions;
-using Common.Data.Summoners.SummonerLoadOuts;
-using Common.Data.Synergies;
 using NUnit.Framework;
+using Tatica.Content.Battlefields.Infrastructure;
+using Tatica.Content.Summoners.Infrastructure;
+using Tatica.Content.Synergies;
+using Tatica.Content.Units.Infrastructure;
 using UnityEditor;
 
 namespace Tatica.Tests.Editor.Summoners
@@ -62,9 +63,10 @@ namespace Tatica.Tests.Editor.Summoners
         public void Battlefield_SpawnEntries_ReferenceMovedInvader()
         {
             BattlefieldAsset battlefield = AssetDatabase.LoadAssetAtPath<BattlefieldAsset>(BattlefieldPath);
-            string[] invaders = battlefield.Rounds
-                .SelectMany(round => round.spawnEntries)
-                .Select(entry => AssetDatabase.GetAssetPath(entry.aggressor))
+            IReadOnlyDictionary<int, UnitLoadoutAsset> loadouts = battlefield.CreateInvaderLoadouts();
+            string[] invaders = battlefield.CreateDefinition().Rounds
+                .SelectMany(round => round.Spawns)
+                .Select(spawn => AssetDatabase.GetAssetPath(loadouts[spawn.Invader.Id]))
                 .ToArray();
 
             Assert.That(invaders, Is.Not.Empty);

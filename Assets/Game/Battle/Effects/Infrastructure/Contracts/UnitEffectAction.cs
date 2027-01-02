@@ -1,8 +1,8 @@
 using System;
-using Common.Data.StatusEffects;
 using Tatica.Battle.Effects.Application.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
 using Tatica.Battle.Units.Infrastructure.Contracts;
+using Tatica.Content.Effects.Infrastructure;
 
 namespace Tatica.Battle.Effects.Infrastructure.Contracts
 {

@@ -1,7 +1,9 @@
 {
     "name": "Tatica.Shared.Unity",
     "rootNamespace": "",
-    "references": [],
+    "references": [
+        "GUID:c7d41e5a90b34f2e8a16d35bf02c974e"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

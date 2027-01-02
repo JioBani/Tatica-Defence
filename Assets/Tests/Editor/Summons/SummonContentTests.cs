@@ -1,8 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
-using Common.Data.Units.UnitDefinitions;
-using Common.Data.Units.UnitLoadOuts;
 using NUnit.Framework;
+using Tatica.Content.Units.Infrastructure;
 using UnityEditor;
 using UnityEngine;
 
@@ -12,7 +11,7 @@ namespace Tatica.Tests.Editor.Summons
     public class SummonContentTests
     {
         private const string Root = "Assets/Game/Summons";
-        private const string SharedStatsPath = "Assets/Game/Content/Units/StatTables/Blue/소환수 스탯.asset";
+        private const string SharedStatsPath = "Assets/Game/Content/Units/StatTables/소환수 스탯.asset";
         private const string SharedSkillPath = "Assets/Game/Skills/불화살/불화살.asset";
         private const string BaseControllerGuid = "c95acee8ea7d69242b282d7366213b5e";
 

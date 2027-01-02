@@ -1,9 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Common.Data.Units.UnitLoadOuts;
-using Common.Scripts.SceneSingleton;
-using Common.Scripts.StateBase;
 using Scenes.Battle.Feature.Rounds;
 using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Tatica.Battle.Economy.Application.Contracts;
@@ -13,6 +10,9 @@ using Tatica.Battle.SummonTerminal.Application;
 using Tatica.Battle.SummonTerminal.Application.Contracts;
 using Tatica.Content.SummonTerminal;
 using Tatica.Content.SummonTerminal.Infrastructure;
+using Tatica.Content.Units.Infrastructure;
+using Tatica.Shared;
+using Tatica.Shared.Infrastructure;
 using UnityEngine;
 
 namespace Tatica.Battle.SummonTerminal.Infrastructure.Contracts
@@ -93,11 +93,15 @@ namespace Tatica.Battle.SummonTerminal.Infrastructure.Contracts
                 throw new InvalidOperationException("[SummonCoordinator] 경제, 배치 상한표, 성급 확률표를 모두 연결해야 합니다.");
             }
 
+            // 유닛이 빠졌거나 가격이 잘못된 출전 구성은 정의를 만들 때 에셋 이름과 함께 드러난다.
+            SummonCandidate[] candidates = appearUnits.Select(asset => asset.CreateDefinition())
+                .Select(loadout => new SummonCandidate(loadout.Unit.Id, loadout.Unit.Cost, loadout.Prices))
+                .ToArray();
             _loadouts = CreateLoadouts();
             return new SummonTerminalFlow(
                 economyProvider.Ledger,
                 new RosterSummonedUnits(summonedUnitRoster, GetLoadout),
-                appearUnits.Select(loadout => new SummonCandidate(loadout.Unit.ID, loadout.Unit.Cost, loadout.CreatePrices())),
+                candidates,
                 deploymentLimits.CreateDefinition(),
                 starRates.CreateTable(),
                 new UnitySummonRandom());

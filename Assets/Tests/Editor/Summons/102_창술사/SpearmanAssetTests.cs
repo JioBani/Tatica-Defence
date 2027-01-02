@@ -1,9 +1,8 @@
 using System;
 using System.Linq;
-using Common.Data.Summoners.SummonerDefinitions;
-using Common.Data.Units.UnitDefinitions;
-using Common.Data.Units.UnitLoadOuts;
 using NUnit.Framework;
+using Tatica.Content.Summoners.Infrastructure;
+using Tatica.Content.Units.Infrastructure;
 using UnityEditor;
 using UnityEngine;
 

@@ -5,12 +5,6 @@
 // ─────────────────────────────────────────────
 using System;
 using System.Collections.Generic;
-using Common.Data.Summoners.SummonerLoadOuts;
-using Common.Data.Synergies;
-using Common.Data.Units.UnitLoadOuts;
-using Common.Scripts.GlobalEventBus;
-using Common.Scripts.SceneSingleton;
-using Common.Scripts.StateBase;
 using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Events.RoundEvents;
 using Scenes.Battle.Feature.Rounds;
@@ -19,6 +13,11 @@ using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Scenes.Battle.Feature.Unit.Summoners;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using Tatica.Battle.Synergies.Infrastructure;
+using Tatica.Content.Summoners;
+using Tatica.Content.Summoners.Infrastructure;
+using Tatica.Content.Synergies.Infrastructure;
+using Tatica.Content.Units.Infrastructure;
+using Tatica.Shared;
 using Tatica.Shared.Infrastructure;
 using UnityEngine;
 
@@ -181,23 +180,20 @@ namespace Scenes.Battle.Feature.Synergy
 
             // SummonerEffect: 편성에서 결정적으로 unit → effect 매핑 구축
             _unitSummonerEffectMap.Clear();
+            var definitions = new List<SummonerDefinition>();
+            var loadouts = new Dictionary<int, UnitLoadoutAsset>();
             foreach (SummonerLoadoutAsset summoner in summoners)
             {
-                SynergyAsset effect = summoner.Summoner.SummonerEffect;
-                if (effect == null)
-                {
-                    throw new InvalidOperationException(
-                        $"[SynergyCoordinator] {summoner.name}의 SummonerEffect가 null입니다.");
-                }
-
+                // 빠진 시너지와 소환수는 정의를 만들 때 에셋 이름과 함께 드러난다.
+                definitions.Add(summoner.Summoner.CreateDefinition());
                 foreach (UnitLoadoutAsset unit in summoner.Summoner.SummonPool)
                 {
-                    if (unit == null)
+                    if (!loadouts.TryAdd(unit.Unit.ID, unit) && loadouts[unit.Unit.ID] != unit)
                     {
                         throw new InvalidOperationException(
-                            $"[SynergyCoordinator] {summoner.name}의 SummonPool에 null 항목이 있습니다.");
+                            $"[SynergyCoordinator] 소환수 '{loadouts[unit.Unit.ID].name}'과 '{unit.name}'이 같은 유닛 ID {unit.Unit.ID}을 씁니다.");
                     }
-                    _unitSummonerEffectMap[unit] = effect;
+                    _unitSummonerEffectMap[unit] = summoner.Summoner.SummonerEffect;
                 }
             }
 
@@ -215,11 +211,10 @@ namespace Scenes.Battle.Feature.Synergy
                     SynergyControllerFactory.Instance.Validate(trait);
                 }
 
-                Dictionary<UnitLoadoutAsset, SynergyAsset> traitMap =
-                    _summonTraitDistributor.Distribute(summoners, summonTraitRegistry.Traits);
-                foreach (KeyValuePair<UnitLoadoutAsset, SynergyAsset> kv in traitMap)
+                IReadOnlyList<SynergyAsset> traits = summonTraitRegistry.Traits;
+                foreach ((int summonId, int traitIndex) in _summonTraitDistributor.Distribute(definitions, traits.Count))
                 {
-                    summonTraitMap[kv.Key] = kv.Value;
+                    summonTraitMap[loadouts[summonId]] = traits[traitIndex];
                 }
             }
 

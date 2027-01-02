@@ -1,13 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using Common.Data.Summoners.SummonerUnitDefinitions;
-using Common.Data.Units.RoleGroups;
-using Common.Data.Units.UnitDefinitions;
-using Common.Data.Units.UnitLoadOuts;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Scenes.Battle.Feature.Units;
+using Tatica.Content.Summoners.Infrastructure;
+using Tatica.Content.Units;
+using Tatica.Content.Units.Infrastructure;
 using UnityEditor;
 using UnityEngine;
 

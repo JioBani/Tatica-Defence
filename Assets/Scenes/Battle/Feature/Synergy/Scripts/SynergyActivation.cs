@@ -1,6 +1,6 @@
-using Common.Data.Synergies;
-using Common.Scripts.Rxs;
 using Tatica.Battle.Synergies.Application.Contracts;
+using Tatica.Content.Synergies.Infrastructure;
+using Tatica.Shared;
 
 namespace Scenes.Battle.Feature.Synergy
 {

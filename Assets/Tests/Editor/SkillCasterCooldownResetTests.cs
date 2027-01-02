@@ -1,5 +1,5 @@
-using Common.Scripts.Timers;
 using NUnit.Framework;
+using Tatica.Shared;
 
 namespace Tests.Editor
 {

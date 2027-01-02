@@ -1,7 +1,7 @@
-using Common.Scripts.StateBase;
 using Scenes.Battle.Feature.Rounds;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using TMPro;
+using Tatica.Shared;
 using UnityEngine;
 
 namespace Tatica.Battle.Waves.Presentation

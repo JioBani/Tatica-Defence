@@ -2,20 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
-using Common.Data.Battlefields;
-using Common.Data.Units.UnitLoadOuts;
-using Common.Scripts.GlobalEventBus;
-using Common.Scripts.ObjectPool;
-using Common.Scripts.RepeatX;
-using Common.Scripts.Rxs;
-using Common.Scripts.StateBase;
 using Common.Scripts.UniTaskHandles;
 using Cysharp.Threading.Tasks;
 using Scenes.Battle.Feature.Events;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using Scenes.Battle.Feature.Units;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Content.Battlefields;
 using Tatica.Content.Units;
+using Tatica.Content.Units.Infrastructure;
+using Tatica.Shared;
+using Tatica.Shared.Infrastructure;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -213,9 +210,9 @@ namespace Scenes.Battle.Feature.Rounds
             RoundDefinition roundDefinition = RoundCoordinator.Instance.GetCurrentRoundDefinition();
 
             // 각 스폰 엔트리별로 비동기 예약 실행 (완료를 기다리지 않음)
-            foreach (var entry in roundDefinition.spawnEntries)
+            foreach (SpawnDefinition spawn in roundDefinition.Spawns)
             {
-                var handle = GenerateAggressors(entry).ToHandle(); // ← 한 번만 변환
+                var handle = GenerateAggressors(spawn).ToHandle(); // ← 한 번만 변환
                 _aggressorTaskHandles.Add(handle);
             }
         }
@@ -224,28 +221,27 @@ namespace Scenes.Battle.Feature.Rounds
         /// 단일 스폰 엔트리를 처리한다.
         /// 1) 지정된 지연시간만큼 대기
         /// 2) 취소되었는지 확인
-        /// 3) SpawnCount 만큼 유닛 생성
+        /// 3) Count 만큼 유닛 생성
         /// </summary>
-        private async UniTask GenerateAggressors(SpawnEntry entry)
+        private async UniTask GenerateAggressors(SpawnDefinition spawn)
         {
             try
             {
                 // 라운드 공용 취소 토큰 (Exit 등 트리거 시 취소됨)
                 var token = _roundContext.Token;
 
-                await UniTask.Delay(entry.spawnTime.ToTimeSpan(), cancellationToken: token);
+                await UniTask.Delay(spawn.Delay, cancellationToken: token);
 
                 // 대기 중 취소되었으면 바로 종료
                 if (token.IsCancellationRequested) return;
 
-                int spawnCount = entry.SpawnCount;
-
                 // 스폰포인트를 셔플하여 겹치지 않게 분배
-                var shuffledSpawnPoints = GetShuffledSpawnPointIndices(spawnCount);
+                var shuffledSpawnPoints = GetShuffledSpawnPointIndices(spawn.Count);
+                UnitLoadoutAsset loadout = RoundCoordinator.Instance.GetInvaderLoadout(spawn.Invader.Id);
 
-                for (int i = 0; i < spawnCount; i++)
+                for (int i = 0; i < spawn.Count; i++)
                 {
-                    GenerateAggressor(entry.aggressor, entry.star, shuffledSpawnPoints[i]);
+                    GenerateAggressor(loadout, spawn.Star, shuffledSpawnPoints[i]);
                 }
             }
             catch (OperationCanceledException)
@@ -295,8 +291,8 @@ namespace Scenes.Battle.Feature.Rounds
             // 정규 라운드(-1)면 배수를 적용하지 않는다(정상 분기).
             if (extraOrdinal >= 0)
             {
-                var extraConfig = RoundCoordinator.Instance.Battlefield.ExtraRounds;
-                float difficultyPercent = _difficultyScaler.GetDifficultyPercent(extraConfig, extraOrdinal);
+                ExtraRoundDefinition extraRounds = RoundCoordinator.Instance.Battlefield.ExtraRounds;
+                float difficultyPercent = _difficultyScaler.GetDifficultyPercent(extraRounds, extraOrdinal);
 
                 // 핵심 위협 능력치(최대 체력·공격력)에 비율 수정자로 배수를 부여한다.
                 unit.StatSheet.SetModifier(UnitStatKind.MaxHealth, _difficultySource, StatModifierType.Percent, difficultyPercent);
