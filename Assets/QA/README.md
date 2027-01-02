@@ -57,5 +57,5 @@ LLM 에이전트가 게임을 **관측·제어·셋업**하도록 게임 내부�
 
 ---
 
-- 측정 근거·함정 메모(`execute_code` C# 6 제약, 스크린샷 플레이모드 필수, Unity 객체 통째 직렬화 금지): [`기술조사.md`](../../Claude/develop/TACD-304/기술조사.md) Part B·C-1·C-7.
-- 작업 정의·유지 원칙: [`T6-지식정리.md`](../../Claude/develop/TACD-304/작업/T6-지식정리.md). 커맨드 명세: [`qa-spec.json`](Editor/qa-spec.json).
+- 측정 근거·함정 메모(`execute_code` C# 6 제약, 스크린샷 플레이모드 필수, Unity 객체 통째 직렬화 금지): [`기술조사.md`](../../Claude/archive/develop/TACD-304/기술조사.md) Part B·C-1·C-7.
+- 작업 정의·유지 원칙: [`T6-지식정리.md`](../../Claude/archive/develop/TACD-304/작업/T6-지식정리.md). 커맨드 명세: [`qa-spec.json`](Editor/qa-spec.json).
