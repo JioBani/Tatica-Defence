@@ -2,8 +2,8 @@
 using Tatica.Battle.Combat.Application.Contracts;
 using Tatica.Battle.Combat.Infrastructure.Contracts;
 using Tatica.Battle.Hud.Presentation.Contracts;
+using Tatica.Battle.Rounds.Application.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
-using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Battle.Skills.Application.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
 using Tatica.Battle.Units.Infrastructure.Contracts;
@@ -19,7 +19,9 @@ using UnityEngine;
 namespace Tatica.Battle.Skills.Infrastructure
 {
     public class SkillCaster : MonoBehaviour,
-        IStateListener<RoundPhase>, IStateListener<UnitActionState>, ISkillHost
+        IStateListener<RoundPhase>, IStateListener<UnitActionState>, ISkillHost,
+        IDependencyReceiver<IStateSource<RoundPhase>>, IDependencyReceiver<IRoundFlow>, IDependencyReceiver<TimerScheduler>,
+        IDependencyReceiver<ISkillFactory>, IDependencyReceiver<BubbleMessageSpawner>
     {
         [SerializeField] private Unit unit; // 이 스킬 실행기를 가진 유닛 참조
         [SerializeField] private AttackSource attacker; // 공격자(타겟을 가진 컴포넌트)
@@ -32,16 +34,32 @@ namespace Tatica.Battle.Skills.Infrastructure
         private ISkillCasting _casting;
         private TimerScheduler _timerScheduler;
         private ISkillFactory _skillFactory;
-        private RoundCoordinator _roundCoordinator;
+        private IStateSource<RoundPhase> _phases;
+        private IRoundFlow _round;
         private BubbleMessageSpawner _messages;
 
-        /// <summary>풀이 객체를 만들 때 Awake보다 먼저 한 번 부른다.</summary>
-        public void SetDependencies(
-            TimerScheduler timerScheduler, ISkillFactory skillFactory, RoundCoordinator roundCoordinator, BubbleMessageSpawner messages)
+        public void SetDependency(IStateSource<RoundPhase> phases)
+        {
+            _phases = phases;
+        }
+
+        public void SetDependency(IRoundFlow round)
+        {
+            _round = round;
+        }
+
+        public void SetDependency(TimerScheduler timerScheduler)
         {
             _timerScheduler = timerScheduler;
+        }
+
+        public void SetDependency(ISkillFactory skillFactory)
+        {
             _skillFactory = skillFactory;
-            _roundCoordinator = roundCoordinator;
+        }
+
+        public void SetDependency(BubbleMessageSpawner messages)
+        {
             _messages = messages;
         }
 
@@ -51,7 +69,7 @@ namespace Tatica.Battle.Skills.Infrastructure
             unit = GetComponent<Unit>();
 
             // IStateListener 등록
-            _roundCoordinator.RegisterListener(this);
+            _phases.RegisterListener(this);
             actionStateController.RegisterListener(this);
         }
 
@@ -92,7 +110,7 @@ namespace Tatica.Battle.Skills.Infrastructure
 
         private void OnDestroy()
         {
-            _roundCoordinator.UnregisterListener(this);
+            _phases.UnregisterListener(this);
             actionStateController.UnregisterListener(this);
         }
 
@@ -118,7 +136,7 @@ namespace Tatica.Battle.Skills.Infrastructure
         private void Update()
         {
             // 전투가 끝나면 쿨타임이 초기화되어 정비 중에도 준비 상태이므로 전투 여부를 함께 본다.
-            if (_casting != null && _isSkillReady && _roundCoordinator.CurrentBattle.IsActive
+            if (_casting != null && _isSkillReady && _round.CurrentBattle.IsActive
                 && actionStateController.CurrentState != UnitActionState.Downed && _casting.CanCast)
             {
                 _casting.Cast();

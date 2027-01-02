@@ -1,6 +1,5 @@
 using Tatica.Battle.Rounds.Domain.Contracts;
 using TMPro;
-using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Battle.Waves.Infrastructure;
 using Tatica.Shared;
 using UnityEngine;
@@ -11,7 +10,8 @@ namespace Tatica.Battle.Waves.Presentation
     /// 전투 페이즈에 화면 우상단에 '남은 침략자 수: n'을 표시하는 HUD.
     /// 전투 진입 시 노출·구독, 이탈 시 미노출·구독 해제한다(전투 페이즈에만 노출).
     /// </summary>
-    public class RemainingInvaderCountView : MonoBehaviour, IStateListener<RoundPhase>
+    public class RemainingInvaderCountView : MonoBehaviour,
+        IStateListener<RoundPhase>, IDependencyReceiver<IStateSource<RoundPhase>>
     {
         /// <summary>남은 침략자 수 관측 표면의 소유자.</summary>
         [SerializeField] private WaveSpawner waveSpawner;
@@ -23,24 +23,23 @@ namespace Tatica.Battle.Waves.Presentation
         /// <summary>관측 표면 구독 여부. 중복 구독/해제를 막는다.</summary>
         private bool _subscribed;
 
-        private RoundCoordinator _roundCoordinator;
+        private IStateSource<RoundPhase> _phases;
 
-        /// <summary>전장을 조립할 때 Awake보다 먼저 한 번 부른다.</summary>
-        public void SetDependencies(RoundCoordinator roundCoordinator)
+        public void SetDependency(IStateSource<RoundPhase> phases)
         {
-            _roundCoordinator = roundCoordinator;
+            _phases = phases;
         }
 
         private void Awake()
         {
-            _roundCoordinator.RegisterListener(this);
+            _phases.RegisterListener(this);
             // 전투 페이즈 전에는 표시하지 않는다.
             displayRoot.SetActive(false);
         }
 
         private void OnDestroy()
         {
-            _roundCoordinator.UnregisterListener(this);
+            _phases.UnregisterListener(this);
             Unsubscribe();
         }
 

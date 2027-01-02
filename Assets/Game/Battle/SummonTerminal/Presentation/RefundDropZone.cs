@@ -2,22 +2,27 @@ using Tatica.Battle.Hud.Presentation.Contracts;
 using Tatica.Battle.SummonTerminal.Application.Contracts;
 using Tatica.Battle.SummonTerminal.Domain.Contracts;
 using Tatica.Battle.Units.Infrastructure.Contracts;
+using Tatica.Shared;
 using UnityEngine;
 
 namespace Tatica.Battle.SummonTerminal.Presentation
 {
     /// <summary>소환수를 끌어다 놓으면 환원하는 화면 영역. 드래그하는 동안에만 켜진다.</summary>
-    public class RefundDropZone : MonoBehaviour
+    public class RefundDropZone : MonoBehaviour,
+        IDependencyReceiver<ISummonTerminal>, IDependencyReceiver<BubbleMessageSpawner>
     {
         private Camera _mainCamera;
         private RectTransform _rectTransform;
         private ISummonTerminal _terminal;
         private BubbleMessageSpawner _messages;
 
-        /// <summary>전장을 조립할 때 첫 입력보다 먼저 한 번 부른다.</summary>
-        public void SetDependencies(ISummonTerminal terminal, BubbleMessageSpawner messages)
+        public void SetDependency(ISummonTerminal terminal)
         {
             _terminal = terminal;
+        }
+
+        public void SetDependency(BubbleMessageSpawner messages)
+        {
             _messages = messages;
         }
 

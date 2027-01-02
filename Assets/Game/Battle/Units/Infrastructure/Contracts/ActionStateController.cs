@@ -1,7 +1,6 @@
 ﻿using System;
 using Tatica.Battle.Combat.Infrastructure.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
-using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Battle.Units.Application.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
 using Tatica.Shared;
@@ -15,7 +14,7 @@ namespace Tatica.Battle.Units.Infrastructure.Contracts
     /// HP 회복이나 외형 변경처럼 상태에 따른 동작은 IStateListener로 구독해 처리한다.
     /// </summary>
     public class ActionStateController : MonoBehaviour,
-        IStateSource<UnitActionState>, IStateListener<RoundPhase>, IUnitActionHost
+        IStateSource<UnitActionState>, IStateListener<RoundPhase>, IUnitActionHost, IDependencyReceiver<IStateSource<RoundPhase>>
     {
         [SerializeField] private UnitActionState showState; // 인스펙터 노출용
 
@@ -26,7 +25,7 @@ namespace Tatica.Battle.Units.Infrastructure.Contracts
         private readonly SafeIterationList<IStateListener<UnitActionState>> _listeners = new();
 
         private IUnitActionFlow _flow;
-        private RoundCoordinator _roundCoordinator;
+        private IStateSource<RoundPhase> _phases;
 
         // 다른 컴포넌트가 이 컴포넌트의 Awake보다 먼저 상태를 읽을 수 있어 처음 쓸 때 만든다.
         private IUnitActionFlow Flow => _flow ??= CreateFlow();
@@ -36,21 +35,20 @@ namespace Tatica.Battle.Units.Infrastructure.Contracts
         /// <summary>이 상태를 가진 유닛의 생성 번호. 풀로 돌아가면 None이 된다.</summary>
         public UnitSpawnId UnitId => self.SpawnId;
 
-        /// <summary>풀이 객체를 만들 때 Awake보다 먼저 한 번 부른다.</summary>
-        public void SetDependencies(RoundCoordinator roundCoordinator)
+        public void SetDependency(IStateSource<RoundPhase> phases)
         {
-            _roundCoordinator = roundCoordinator;
+            _phases = phases;
         }
 
         private void OnEnable()
         {
-            _roundCoordinator.RegisterListener(this);
+            _phases.RegisterListener(this);
             Flow.Start();
         }
 
         private void OnDisable()
         {
-            _roundCoordinator.UnregisterListener(this);
+            _phases.UnregisterListener(this);
         }
 
         private void Update()

@@ -11,7 +11,8 @@ using UnityEngine;
 
 namespace Tatica.Battle.Waves.Presentation
 {
-    public class NextWaveView : MonoBehaviour, IStateListener<RoundPhase>
+    public class NextWaveView : MonoBehaviour,
+        IStateListener<RoundPhase>, IDependencyReceiver<IStateSource<RoundPhase>>, IDependencyReceiver<IRoundContent>
     {
         [SerializeField] private UnitGenerator unitGenerator;
 
@@ -27,12 +28,17 @@ namespace Tatica.Battle.Waves.Presentation
         /// <summary>다음 웨이브 구성을 종류+성급별 그룹·총 마릿수로 조립하는 순수 계층.</summary>
         private readonly WavePlanAssembler _planAssembler = new();
 
-        private RoundCoordinator _roundCoordinator;
+        private IStateSource<RoundPhase> _phases;
+        private IRoundContent _content;
 
-        /// <summary>전장을 조립할 때 Awake보다 먼저 한 번 부른다.</summary>
-        public void SetDependencies(RoundCoordinator roundCoordinator)
+        public void SetDependency(IStateSource<RoundPhase> phases)
         {
-            _roundCoordinator = roundCoordinator;
+            _phases = phases;
+        }
+
+        public void SetDependency(IRoundContent content)
+        {
+            _content = content;
         }
 
         private void Awake()
@@ -50,7 +56,7 @@ namespace Tatica.Battle.Waves.Presentation
                 return xCompare != 0 ? xCompare : b.position.y.CompareTo(a.position.y);
             });
 
-            _roundCoordinator.RegisterListener(this);
+            _phases.RegisterListener(this);
         }
 
         void IStateListener<RoundPhase>.OnStateEnter(RoundPhase phaseType)
@@ -75,7 +81,7 @@ namespace Tatica.Battle.Waves.Presentation
 
         private void OnDestroy()
         {
-            _roundCoordinator.UnregisterListener(this);
+            _phases.UnregisterListener(this);
         }
 
         /// <summary>
@@ -84,7 +90,7 @@ namespace Tatica.Battle.Waves.Presentation
         /// </summary>
         private void ShowRoundInfo()
         {
-            RoundDefinition roundDefinition = _roundCoordinator.GetCurrentRoundDefinition();
+            RoundDefinition roundDefinition = _content.GetCurrentRoundDefinition();
             WavePlan plan = _planAssembler.Assemble(roundDefinition);
 
             int slotIndex = 0;
@@ -95,8 +101,7 @@ namespace Tatica.Battle.Waves.Presentation
                     break;
                 }
 
-                Unit unit = unitGenerator.GenerateInvader(
-                    _roundCoordinator.GetInvaderLoadout(group.Invader.Id), group.Star);
+                Unit unit = unitGenerator.GenerateInvader(_content.GetInvaderLoadout(group.Invader.Id), group.Star);
 
                 var preview = unit.GetComponent<InvaderPreview>();
                 preview.Activate(group.Count);

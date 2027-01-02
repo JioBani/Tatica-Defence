@@ -6,15 +6,14 @@ using UnityEngine;
 
 namespace Tatica.Battle.Units.Infrastructure
 {
-    public class Invader : MonoBehaviour, IStateListener<UnitActionState>
+    public class Invader : MonoBehaviour, IStateListener<UnitActionState>, IDependencyReceiver<EventBus>
     {
         [SerializeField] private Poolable poolable;
         [SerializeField] private ActionStateController actionStateController;
 
         private EventBus _events;
 
-        /// <summary>풀이 객체를 만들 때 Awake보다 먼저 한 번 부른다.</summary>
-        public void SetDependencies(EventBus events)
+        public void SetDependency(EventBus events)
         {
             _events = events;
         }

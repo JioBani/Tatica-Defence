@@ -12,7 +12,7 @@ using UnityEngine.UI;
 
 namespace Tatica.Battle.Units.Presentation.Stats
 {
-    public class StatInfoPanel : MonoBehaviour
+    public class StatInfoPanel : MonoBehaviour, IDependencyReceiver<EventBus>
     {
         [Header("Header")]
         [SerializeField] private TMP_Text nameText;
@@ -51,8 +51,7 @@ namespace Tatica.Battle.Units.Presentation.Stats
         private int _showFrame;
         private EventBus _events;
 
-        /// <summary>전장을 조립할 때 Awake보다 먼저 한 번 부른다.</summary>
-        public void SetDependencies(EventBus events)
+        public void SetDependency(EventBus events)
         {
             _events = events;
         }

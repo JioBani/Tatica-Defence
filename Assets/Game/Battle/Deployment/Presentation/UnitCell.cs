@@ -1,22 +1,34 @@
+using Tatica.Battle.Deployment.Application.Contracts;
 using Tatica.Battle.Deployment.Domain.Contracts;
 using Tatica.Battle.Deployment.Infrastructure.Contracts;
 using Tatica.Battle.Hud.Presentation.Contracts;
 using Tatica.Battle.Units.Infrastructure.Contracts;
+using Tatica.Shared;
 using Tatica.Shared.Infrastructure;
 using UnityEngine;
 
 namespace Tatica.Battle.Deployment.Presentation
 {
     /// <summary>끌어온 소환수를 배치에 넘기고, 거절되면 이유를 보여주는 칸.</summary>
-    public abstract class UnitCell : DropZone2D
+    public abstract class UnitCell : DropZone2D,
+        IDependencyReceiver<IDeployment>, IDependencyReceiver<IDeploymentCells>, IDependencyReceiver<BubbleMessageSpawner>
     {
-        private DeploymentCoordinator _coordinator;
+        private IDeployment _deployment;
+        private IDeploymentCells _cells;
         private BubbleMessageSpawner _messages;
 
-        /// <summary>전장을 조립할 때 첫 입력보다 먼저 한 번 부른다.</summary>
-        public void SetDependencies(DeploymentCoordinator coordinator, BubbleMessageSpawner messages)
+        public void SetDependency(IDeployment deployment)
         {
-            _coordinator = coordinator;
+            _deployment = deployment;
+        }
+
+        public void SetDependency(IDeploymentCells cells)
+        {
+            _cells = cells;
+        }
+
+        public void SetDependency(BubbleMessageSpawner messages)
+        {
             _messages = messages;
         }
 
@@ -28,8 +40,7 @@ namespace Tatica.Battle.Deployment.Presentation
             bool isPlaced = false;
             if (item.TryGetComponent(out SummonedUnit unit))
             {
-                isPlaced = _coordinator.Deployment.TryPlace(
-                    unit.SpawnId, _coordinator.GetCellId(transform), out DeploymentFailure failure);
+                isPlaced = _deployment.TryPlace(unit.SpawnId, _cells.GetCellId(transform), out DeploymentFailure failure);
                 if (!isPlaced)
                 {
                     ShowFailure(failure, item);

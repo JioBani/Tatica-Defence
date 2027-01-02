@@ -9,7 +9,7 @@ using UnityEngine;
 namespace Tatica.Battle.Deployment.Infrastructure.Contracts
 {
     /// <summary>씬에서 배치를 찾는 곳. 대기석과 전장 칸에 번호와 위치 순서를 매긴다. 배치 규칙과 순서는 Deployment가 맡는다.</summary>
-    public class DeploymentCoordinator : MonoBehaviour
+    public class DeploymentCoordinator : MonoBehaviour, IDeploymentCells
     {
         /// <summary>자식 순서가 대기석 번호이자 새 소환수를 놓는 순서다.</summary>
         [SerializeField] private GameObject benchParent;
@@ -52,7 +52,7 @@ namespace Tatica.Battle.Deployment.Infrastructure.Contracts
             return _cells[cell].position;
         }
 
-        /// <summary>씬의 칸에 매긴 번호. 배치에 쓰는 칸이 아니면 예외를 던진다.</summary>
+        /// <inheritdoc/>
         public CellId GetCellId(Transform cell)
         {
             if (!_cellIds.TryGetValue(cell, out CellId id))

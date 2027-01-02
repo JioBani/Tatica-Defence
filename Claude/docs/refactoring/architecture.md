@@ -151,6 +151,21 @@ Game/Battle/
 
 기능과 콘텐츠 모두 역할이 있는 계층만 만든다. 전용 화면의 View·프리팹·UXML·USS는 해당 기능의 Presentation에 함께 둔다. 예를 들어 소환 카드 버튼은 `Battle/SummonTerminal/Presentation`이 소유한다. 시전 버튼과 스킬별 그림의 소유자는 다를 수 있다.
 
+### 전장에 기능을 연결하는 법
+
+[BattleBootstrap](../../../Assets/Game/Battle/Bootstrap/BattleBootstrap.cs)의 `Awake`에서 전장별 객체를 만들고 연결한다. `Start`는 소환술사와 시너지를 준비한 뒤 첫 라운드를 시작한다. 게임 규칙이 바뀌어도 이 진입점의 생성 순서를 고칠 필요가 없도록, 라운드와 소환의 처리 순서는 각각 [BattlePhaseSequence](../../../Assets/Game/Battle/Rounds/Application/BattlePhaseSequence.cs)와 [SummonedUnitSequence](../../../Assets/Game/Battle/SummonTerminal/Application/SummonedUnitSequence.cs)가 맡는다.
+
+| 변경 내용 | 먼저 열 파일 | 변경 범위 |
+|---|---|---|
+| 기존 라운드 값을 보여 주는 화면 추가 | [RoundCounterView](../../../Assets/Game/Battle/Rounds/Presentation/RoundCounterView.cs) | 필요한 계약을 `IDependencyReceiver<T>`로 선언하고 화면을 씬에 배치한다. |
+| 전투·스킬·투사체에 새 계약 제공 | [CombatComposition](../../../Assets/Game/Battle/Bootstrap/CombatComposition.cs) | 구현을 생성하고 다른 구성 요소에 제공할 계약을 지정한다. |
+| 거래·경제·배치·합성 연결 변경 | [SummoningComposition](../../../Assets/Game/Battle/Bootstrap/SummoningComposition.cs) | 상태 소유자를 한 번만 만들어 참여 기능에 전달한다. |
+| 페이즈·시도·웨이브 연결 변경 | [RoundComposition](../../../Assets/Game/Battle/Bootstrap/RoundComposition.cs) | 화면이 관찰하는 상태와 전투 결과를 입력하는 주체를 구분한다. |
+
+**받는 쪽에서 필요한 타입을 선언한다.** 일반 C# 객체는 생성자로 받는다. Unity가 만드는 컴포넌트는 [IDependencyReceiver<T>](../../../Assets/Game/Shared/IDependencyReceiver.cs)를 구현한다. `SetDependency`는 받은 참조를 보관한다. 다른 계약이 먼저 들어왔다고 가정하는 처리는 초기화 이후에 수행한다. 새 계약을 제공할 때만 기능별 조립 코드에 `Provide<T>`를 추가한다. 제공하는 타입과 받는 타입은 정확히 일치해야 한다.
+
+[DependencyConnections](../../../Assets/Game/Battle/Bootstrap/DependencyConnections.cs)는 꺼진 자식을 포함해 씬 루트마다 한 번 연결한다. [풀](../system/infra/ObjectPool.md)은 새 객체를 만들 때 같은 연결 방식을 쓴다. 기존 객체를 다시 꺼낼 때는 스폰별 상태만 초기화한다. 같은 계약을 쓰는 새 컴포넌트를 추가했다면 [연결 시험](../../../Assets/Tests/Editor/Battle/Bootstrap/BattleConnectionTests.cs)에서 실제 씬과 프리팹의 수신 여부를 확인한다.
+
 ### 파일 배치와 코드 의존성
 
 | 바꾸는 것 | 위치 | 사용할 수 있는 경계 |

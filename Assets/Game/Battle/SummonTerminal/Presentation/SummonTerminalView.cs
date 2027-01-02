@@ -3,7 +3,6 @@ using Tatica.Battle.Economy.Application.Contracts;
 using Tatica.Battle.Hud.Presentation.Contracts;
 using Tatica.Battle.SummonTerminal.Application.Contracts;
 using Tatica.Battle.SummonTerminal.Domain.Contracts;
-using Tatica.Battle.SummonTerminal.Infrastructure.Contracts;
 using TMPro;
 using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Shared;
@@ -17,10 +16,9 @@ namespace Tatica.Battle.SummonTerminal.Presentation
     /// 소환 터미널의 마나, 버튼과 열기/닫기를 표시하고 버튼 입력을 터미널에 전달한다.
     /// 소환수를 끄는 동안에는 터미널을 숨기고, 환원할 수 있는 정비 중이면 그 자리에 환원 영역을 보여준다.
     /// </summary>
-    public class SummonTerminalView : MonoBehaviour
+    public class SummonTerminalView : MonoBehaviour, IDependencyReceiver<ISummonTerminal>, IDependencyReceiver<IEconomy>,
+        IDependencyReceiver<BubbleMessageSpawner>, IDependencyReceiver<EventBus>
     {
-        [SerializeField] private SummonCoordinator summonCoordinator;
-
         /// <summary>드래그하는 동안 숨기는 터미널 전체.</summary>
         [SerializeField] private GameObject terminalRoot;
         [SerializeField] private RefundDropZone refundDropZone;
@@ -49,17 +47,28 @@ namespace Tatica.Battle.SummonTerminal.Presentation
         /// <summary>터미널 패널이 열려 있는지(QA 관측·열기/닫기 판정용 read-only).</summary>
         public bool IsOpen { get; private set; }
 
-        /// <summary>전장을 조립할 때 Awake보다 먼저 한 번 부른다.</summary>
-        public void SetDependencies(BubbleMessageSpawner messages, EventBus events)
+        public void SetDependency(ISummonTerminal terminal)
+        {
+            _terminal = terminal;
+        }
+
+        public void SetDependency(IEconomy economy)
+        {
+            _economy = economy;
+        }
+
+        public void SetDependency(BubbleMessageSpawner messages)
         {
             _messages = messages;
+        }
+
+        public void SetDependency(EventBus events)
+        {
             _events = events;
         }
 
         private void Awake()
         {
-            _economy = summonCoordinator.Economy;
-            _terminal = summonCoordinator.Terminal;
             _shownX = marketPanel.anchoredPosition.x;
             _hiddenX = _shownX + marketPanel.rect.width;
 

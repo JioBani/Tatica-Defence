@@ -3,12 +3,11 @@ using UnityEngine.EventSystems;
 
 namespace Tatica.Shared.Infrastructure
 {
-    public class Selectable2D : MonoBehaviour, IPointerClickHandler
+    public class Selectable2D : MonoBehaviour, IPointerClickHandler, IDependencyReceiver<EventBus>
     {
         private EventBus _events;
 
-        /// <summary>객체를 만든 쪽이 선택을 알릴 곳을 한 번 전달한다.</summary>
-        public void SetDependencies(EventBus events)
+        public void SetDependency(EventBus events)
         {
             _events = events;
         }

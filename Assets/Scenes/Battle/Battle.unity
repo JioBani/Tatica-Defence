@@ -10717,7 +10717,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a3e1c3d57d7d7a5408828d157169820d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  summonCoordinator: {fileID: 1041871074}
   terminalRoot: {fileID: 2073980387}
   refundDropZone: {fileID: 1484167290}
   manaText: {fileID: 534867291}

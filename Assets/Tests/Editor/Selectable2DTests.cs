@@ -18,7 +18,7 @@ namespace Tests.Editor
             _events = new EventBus();
             _go = new GameObject("TestSelectable");
             _selectable = _go.AddComponent<Selectable2D>();
-            _selectable.SetDependencies(_events);
+            _selectable.SetDependency(_events);
         }
 
         [TearDown]
@@ -180,7 +180,7 @@ namespace Tests.Editor
         {
             var go2 = new GameObject("TestSelectable2");
             var selectable2 = go2.AddComponent<Selectable2D>();
-            selectable2.SetDependencies(_events);
+            selectable2.SetDependency(_events);
 
             GameObject lastReceived = null;
             void Handler(OnObjectSelectedEvent evt) => lastReceived = evt.SelectedObject;

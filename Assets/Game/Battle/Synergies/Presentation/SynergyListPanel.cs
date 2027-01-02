@@ -11,7 +11,7 @@ namespace Tatica.Battle.Synergies.Presentation
     /// <summary>
     /// 시너지 목록 패널. 사전 배치된 인디케이터를 시너지 수만큼 활성화하고 클릭 이벤트를 상위에 전달한다.
     /// </summary>
-    public class SynergyListPanel : MonoBehaviour
+    public class SynergyListPanel : MonoBehaviour, IDependencyReceiver<ISynergyOverview>, IDependencyReceiver<EventBus>
     {
         /// <summary>에디터에서 사전 배치된 인디케이터 배열.</summary>
         [SerializeField] private SynergyIndicator[] indicators;
@@ -27,19 +27,22 @@ namespace Tatica.Battle.Synergies.Presentation
 
         private IDisposable _recalculatedSubscription;
 
-        private SynergyCoordinator _synergyCoordinator;
+        private ISynergyOverview _overview;
         private EventBus _events;
 
-        /// <summary>전장을 조립할 때 OnEnable보다 먼저 한 번 부른다.</summary>
-        public void SetDependencies(SynergyCoordinator synergyCoordinator, EventBus events)
+        public void SetDependency(ISynergyOverview overview)
         {
-            _synergyCoordinator = synergyCoordinator;
+            _overview = overview;
+        }
+
+        public void SetDependency(EventBus events)
+        {
             _events = events;
         }
 
         private void Start()
         {
-            IReadOnlyDictionary<SynergyAsset, SynergyActivation> activations = _synergyCoordinator.SynergyActivations;
+            IReadOnlyDictionary<SynergyAsset, SynergyActivation> activations = _overview.SynergyActivations;
 
             ValidateIndicators(activations.Count);
 

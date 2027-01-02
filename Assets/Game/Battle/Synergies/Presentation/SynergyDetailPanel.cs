@@ -16,7 +16,7 @@ namespace Tatica.Battle.Synergies.Presentation
     /// 표시 콘텐츠 책임은 각 섹션 뷰에 위임한다.
     /// </summary>
     [DefaultExecutionOrder(100)]
-    public class SynergyDetailPanel : MonoBehaviour
+    public class SynergyDetailPanel : MonoBehaviour, IDependencyReceiver<ISynergyOverview>, IDependencyReceiver<EventBus>
     {
         private const string HiddenUssClass = "synergy-detail-overlay--hidden";
         private const string IconHasSpriteClass = "synergy-card__icon--has-sprite";
@@ -51,13 +51,16 @@ namespace Tatica.Battle.Synergies.Presentation
         /// <summary>현재 표시 대상 시너지. 비표시 상태이면 null.</summary>
         public SynergyActivation Current => _current;
 
-        private SynergyCoordinator _synergyCoordinator;
+        private ISynergyOverview _overview;
         private EventBus _events;
 
-        /// <summary>전장을 조립할 때 OnEnable보다 먼저 한 번 부른다.</summary>
-        public void SetDependencies(SynergyCoordinator synergyCoordinator, EventBus events)
+        public void SetDependency(ISynergyOverview overview)
         {
-            _synergyCoordinator = synergyCoordinator;
+            _overview = overview;
+        }
+
+        public void SetDependency(EventBus events)
+        {
             _events = events;
         }
 
@@ -120,7 +123,7 @@ namespace Tatica.Battle.Synergies.Presentation
             }
 
             _effectSection = new SynergyDetailEffectSection(effectRoot, _events);
-            _memberList = new SynergyDetailMemberList(memberRoot, summonedUnitRoster, _synergyCoordinator, _events);
+            _memberList = new SynergyDetailMemberList(memberRoot, summonedUnitRoster, _overview, _events);
 
             if (_closeButton != null)
             {

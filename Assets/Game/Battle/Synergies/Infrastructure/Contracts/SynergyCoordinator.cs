@@ -19,7 +19,7 @@ using UnityEngine;
 
 namespace Tatica.Battle.Synergies.Infrastructure.Contracts
 {
-    public class SynergyCoordinator : MonoBehaviour
+    public class SynergyCoordinator : MonoBehaviour, ISynergyOverview
     {
         private readonly Dictionary<SynergyAsset, SynergyActivation> _synergyActivations = new();
         private readonly Dictionary<SynergyAsset, SynergyController> _controllers = new();

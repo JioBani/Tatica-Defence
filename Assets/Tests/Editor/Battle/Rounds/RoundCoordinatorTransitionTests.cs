@@ -9,6 +9,7 @@ using Tatica.Battle.Rounds.Application;
 using Tatica.Battle.Rounds.Application.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using Tatica.Battle.Rounds.Infrastructure.Contracts;
+using Tatica.Battle.Settlement.Presentation;
 using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Battle.Waves.Infrastructure.Contracts;
 using Tatica.Content.Battlefields;
@@ -45,6 +46,7 @@ namespace Tatica.Tests.Editor.Battle.Rounds
         private UnitAsset _invaderUnit;
         private UnitLoadoutAsset _invader;
         private RoundCoordinator _coordinator;
+        private RoundFlow _flow;
         private bool _isEnabled;
         private int _missionCompletedCount;
         private int _battleWinCount;
@@ -81,7 +83,8 @@ namespace Tatica.Tests.Editor.Battle.Rounds
             SetField(_coordinator, "battleEntry", battleEntry);
             SetField(_coordinator, "readyPhaseDuration", PhaseDurationSeconds);
             SetField(_coordinator, "endPhaseDuration", PhaseDurationSeconds);
-            _coordinator.SetDependencies(new RoundFlow(_coordinator, new FakePhaseSteps()), _events, new FakeBattleExit());
+            _flow = new RoundFlow(_coordinator, new FakePhaseSteps());
+            _coordinator.SetDependencies(_flow, _events, new FakeBattleExit());
         }
 
         [TearDown]
@@ -438,7 +441,7 @@ namespace Tatica.Tests.Editor.Battle.Rounds
         }
 
         [UnityTest]
-        public IEnumerator ConfirmExtraClearAndExit_RepeatedRequest_WinsBattleOnce(
+        public IEnumerator ClearAndExit_RepeatedConfirm_WinsBattleOnce(
             [Values(RoundPhase.Maintenance, RoundPhase.Ready, RoundPhase.Combat)] RoundPhase exitPhase)
         {
             return Run(Steps());
@@ -459,9 +462,16 @@ namespace Tatica.Tests.Editor.Battle.Rounds
                 Assert.That(_coordinator.CurrentState, Is.EqualTo(exitPhase));
                 _trace.Clear();
 
-                _coordinator.ConfirmExtraClearAndExit();
+                // 편집 모드에서는 OnEnable이 불리지 않으므로 확인 버튼이 쓰는 것만 넣는다.
+                ClearAndExitView view = _coordinatorObject.AddComponent<ClearAndExitView>();
+                var dialog = new GameObject("ConfirmDialog(Test)");
+                dialog.transform.SetParent(_coordinatorObject.transform);
+                SetField(view, "confirmDialogPanel", dialog);
+                view.SetDependency(_flow);
+
+                view.OnClickConfirmExit();
                 LogAssert.Expect(LogType.Error, new Regex("부적합 상태에서 호출"));
-                _coordinator.ConfirmExtraClearAndExit();
+                view.OnClickConfirmExit();
                 yield return Settle();
 
                 // Ready에서 퇴장해도 남아 있던 대기가 전투를 시작하지 않아야 한다.

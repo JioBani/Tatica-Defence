@@ -12,7 +12,7 @@ namespace Tatica.Battle.Synergies.Presentation
 {
     /// <summary>
     /// 시너지 상세 패널의 보유 소환수 목록 섹션 뷰.
-    /// SynergyCoordinator 가 노출하는 시너지 → 보유 소환수 역참조 통로에서 목록을 조회하여 항목을 생성하고,
+    /// ISynergyOverview 가 노출하는 시너지 → 보유 소환수 역참조 통로에서 목록을 조회하여 항목을 생성하고,
     /// 각 소환수의 전장(Battlefield) 배치 여부를 시각 상태로 적용한다.
     /// 표시 상태 동안 SummonedUnitRoster가 발행하는 배치/제거 변경 알림을 구독하여
     /// 영향받는 항목 1개의 시각만 재판정한다.
@@ -33,13 +33,13 @@ namespace Tatica.Battle.Synergies.Presentation
         private SynergyActivation _activation;
         private bool _loggedListContainerMissing;
         private bool _loggedSummonedUnitRosterMissing;
-        private readonly SynergyCoordinator _synergyCoordinator;
+        private readonly ISynergyOverview _overview;
         private readonly EventBus _events;
 
         public SynergyDetailMemberList(
-            VisualElement sectionRoot, SummonedUnitRoster summonedUnitRoster, SynergyCoordinator synergyCoordinator, EventBus events)
+            VisualElement sectionRoot, SummonedUnitRoster summonedUnitRoster, ISynergyOverview overview, EventBus events)
         {
-            _synergyCoordinator = synergyCoordinator;
+            _overview = overview;
             _events = events;
             _listContainer = sectionRoot?.Q<VisualElement>("member-list");
             _summonedUnitRoster = summonedUnitRoster;
@@ -90,7 +90,7 @@ namespace Tatica.Battle.Synergies.Presentation
 
             // 키 부재 시 자연스럽게 빈 목록 — 시너지 종류 분기 없음.
             // 이 분기는 *정상 흐름* (소환수 특성 시너지의 자연 상태) 이므로 로그 없음.
-            if (!_synergyCoordinator.SynergyMembers.TryGetValue(_activation.Definition, out IReadOnlyList<UnitLoadoutAsset> units))
+            if (!_overview.SynergyMembers.TryGetValue(_activation.Definition, out IReadOnlyList<UnitLoadoutAsset> units))
             {
                 return;
             }

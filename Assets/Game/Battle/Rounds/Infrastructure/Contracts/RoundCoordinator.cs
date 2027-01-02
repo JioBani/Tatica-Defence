@@ -17,7 +17,7 @@ namespace Tatica.Battle.Rounds.Infrastructure.Contracts
     /// 라운드 진행을 씬에 연결한다. 대기 시간, 전장 이벤트와 페이즈 리스너를 맡는다.
     /// 페이즈·회차·패배의 원본과 전환 순서는 RoundFlow에 있다.
     /// </summary>
-    public class RoundCoordinator : MonoBehaviour, IRoundHost
+    public class RoundCoordinator : MonoBehaviour, IRoundHost, IStateSource<RoundPhase>, IRoundContent
     {
         [SerializeField] private BattleEntry battleEntry;
         [SerializeField] private RoundPhase showState; // 인스펙터 노출용
@@ -233,17 +233,6 @@ namespace Tatica.Battle.Rounds.Infrastructure.Contracts
         public void SetReady()
         {
             _flow.RequestReady();
-        }
-
-        /// <summary>엑스트라 라운드 진행 중 플레이어가 '클리어 확정 후 퇴장'을 확정했을 때 호출된다. 승리(클리어 확정)로 전장을 종료한다.</summary>
-        public void ConfirmExtraClearAndExit()
-        {
-            // 이미 끝난 뒤의 재호출은 승리 이벤트 중복을 부르므로 배선 이상으로 보고 거부한다.
-            if (!_flow.TryExitWithVictory())
-            {
-                Debug.LogError(
-                    $"[RoundCoordinator] '클리어 확정 후 퇴장'이 부적합 상태에서 호출되었다(페이즈={CurrentState}, 엑스트라 서수={CurrentExtraOrdinal}, 회차={RoundNumber}). 승리 종료로 전이하지 않는다.");
-            }
         }
 
         // 라운드의 모든 침략자가 처치되었을 때

@@ -38,7 +38,8 @@ namespace Tatica.Tests.Editor.Battle.Hud
             }
 
             _panel = CreateObject("SynergyListPanel").AddComponent<SynergyListPanel>();
-            _panel.SetDependencies(coordinator, _events);
+            _panel.SetDependency(coordinator);
+            _panel.SetDependency(_events);
             _indicators = new[] { CreateIndicator("A"), CreateIndicator("B"), CreateIndicator("남는 칸") };
         }
 

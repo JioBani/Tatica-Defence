@@ -9,7 +9,7 @@ using UnityEngine;
 namespace Tatica.Battle.Units.Infrastructure.Contracts
 {
     /// <summary>플레이어가 소환한 유닛.</summary>
-    public class SummonedUnit : Unit, IStateListener<UnitActionState>
+    public class SummonedUnit : Unit, IStateListener<UnitActionState>, IDependencyReceiver<EventBus>
     {
         [SerializeField] private Draggable2D draggable;
 
@@ -26,8 +26,7 @@ namespace Tatica.Battle.Units.Infrastructure.Contracts
         /// <summary>런타임에 부여된 시너지 목록. 시너지 시스템이 조회한다.</summary>
         public IReadOnlyList<SynergyAsset> Synergies => _synergies;
 
-        /// <summary>풀이 객체를 만들 때 Awake보다 먼저 한 번 부른다.</summary>
-        public void SetDependencies(EventBus events)
+        public void SetDependency(EventBus events)
         {
             _events = events;
         }

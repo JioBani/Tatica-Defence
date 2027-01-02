@@ -66,10 +66,6 @@ namespace Tatica.Tests.Editor.Battle.SummonTerminal
             _coordinator = CreateRoot("Deployment").AddComponent<DeploymentCoordinator>();
             SetField(_coordinator, typeof(DeploymentCoordinator), "benchParent", benchParent);
             SetField(_coordinator, typeof(DeploymentCoordinator), "battlefieldParent", CreateRoot("Battlefield"));
-            foreach (BenchSlot bench in _benches)
-            {
-                bench.SetDependencies(_coordinator, messages: null);
-            }
             ConnectDeployment();
 
             _notices.Clear();
@@ -300,6 +296,11 @@ namespace Tatica.Tests.Editor.Battle.SummonTerminal
                 _conditions, new FusionFlow(new RosterFusionUnits(_roster, messages: null, _events)));
             _coordinator.SetDependencies(deployment);
             _roster.SetDependencies(deployment, _events);
+            foreach (BenchSlot bench in _benches)
+            {
+                bench.SetDependency(deployment);
+                bench.SetDependency(_coordinator);
+            }
         }
 
         private void BeginMaintenance()

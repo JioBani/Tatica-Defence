@@ -7,15 +7,14 @@ using UnityEngine;
 namespace Tatica.Battle.Units.Infrastructure.Contracts
 {
     /// <summary>레인 끝에 고정 배치되는 소환술사 유닛.</summary>
-    public class Summoner : Unit, IStateListener<UnitActionState>
+    public class Summoner : Unit, IStateListener<UnitActionState>, IDependencyReceiver<EventBus>
     {
         /// <summary>소환술사 정의 데이터. OnSpawn 이후 접근 가능.</summary>
         public SummonerAsset SummonerDefinition { get; private set; }
 
         private EventBus _events;
 
-        /// <summary>풀이 객체를 만들 때 Awake보다 먼저 한 번 부른다.</summary>
-        public void SetDependencies(EventBus events)
+        public void SetDependency(EventBus events)
         {
             _events = events;
         }

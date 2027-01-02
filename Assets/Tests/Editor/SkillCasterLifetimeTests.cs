@@ -47,11 +47,9 @@ namespace Tatica.Tests.Editor
             _created.Add(root);
             _scheduler = root.AddComponent<TimerScheduler>();
 
-            // 씬의 전장을 시작하지 않고 단계만 바꿀 수 있도록 라운드 진행만 넣는다.
-            RoundCoordinator coordinator = root.AddComponent<RoundCoordinator>();
+            // 씬의 전장을 시작하지 않고 단계만 바꿀 수 있도록 라운드 진행만 만든다.
             _round = new RoundFlow(new FakeRoundHost(), new FakePhaseSteps());
             _round.TryStart(2, false);
-            SetField(coordinator, "_flow", _round);
 
             root.AddComponent<UnitFlowFactory>();
             _unit = root.AddComponent<BattleUnit>();
@@ -61,7 +59,10 @@ namespace Tatica.Tests.Editor
             SetField(_caster, "unit", _unit);
             SetField(_caster, "attacker", _attacker);
             SetField(_caster, "actionStateController", root.AddComponent<ActionStateController>());
-            _caster.SetDependencies(_scheduler, new FakeSkillFactory(), coordinator, messages: null);
+            _caster.SetDependency(_scheduler);
+            _caster.SetDependency(new FakeSkillFactory());
+            _caster.SetDependency(_round);
+            _caster.SetDependency(root.AddComponent<RoundCoordinator>());
         }
 
         [TearDown]

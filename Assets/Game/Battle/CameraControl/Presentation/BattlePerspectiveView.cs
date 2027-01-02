@@ -14,7 +14,8 @@ using UnityEngine.UI;
 
 namespace Tatica.Battle.CameraControl.Presentation
 {
-    public class BattlePerspectiveView : MonoBehaviour, IStateListener<RoundPhase>
+    public class BattlePerspectiveView : MonoBehaviour,
+        IStateListener<RoundPhase>, IDependencyReceiver<IStateSource<RoundPhase>>, IDependencyReceiver<IRoundContent>
     {
         [SerializeField] private bool isEnemySideView;
         [SerializeField] private TextMeshProUGUI buttonText;
@@ -25,17 +26,22 @@ namespace Tatica.Battle.CameraControl.Presentation
         /// <summary>카메라 전환 버튼. 전투 페이즈에서는 비활성화된다.</summary>
         [SerializeField] private Button cameraToggleButton;
 
-        private RoundCoordinator _roundCoordinator;
+        private IStateSource<RoundPhase> _phases;
+        private IRoundContent _content;
 
-        /// <summary>전장을 조립할 때 Awake보다 먼저 한 번 부른다.</summary>
-        public void SetDependencies(RoundCoordinator roundCoordinator)
+        public void SetDependency(IStateSource<RoundPhase> phases)
         {
-            _roundCoordinator = roundCoordinator;
+            _phases = phases;
+        }
+
+        public void SetDependency(IRoundContent content)
+        {
+            _content = content;
         }
 
         private void Awake()
         {
-            _roundCoordinator.RegisterListener(this);
+            _phases.RegisterListener(this);
         }
 
         // IStateListener 명시적 구현
@@ -66,7 +72,7 @@ namespace Tatica.Battle.CameraControl.Presentation
 
         private void OnDestroy()
         {
-            _roundCoordinator.UnregisterListener(this);
+            _phases.UnregisterListener(this);
         }
 
         public void SwitchView()
@@ -103,7 +109,7 @@ namespace Tatica.Battle.CameraControl.Presentation
         /// </summary>
         void SetRoundInfo()
         {
-            RoundDefinition roundDefinition = _roundCoordinator.GetCurrentRoundDefinition();
+            RoundDefinition roundDefinition = _content.GetCurrentRoundDefinition();
 
             Dictionary<string, int> enemyInfos = roundDefinition.Spawns
                 .GroupBy(spawn => spawn.Invader.DisplayName)

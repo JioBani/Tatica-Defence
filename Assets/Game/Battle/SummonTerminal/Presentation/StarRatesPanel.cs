@@ -1,12 +1,13 @@
 using Tatica.Battle.SummonTerminal.Application.Contracts;
 using Tatica.Content.SummonTerminal;
 using TMPro;
+using Tatica.Shared;
 using UnityEngine;
 
 namespace Tatica.Battle.SummonTerminal.Presentation
 {
     /// <summary>현재 배치 레벨의 성급별 등장 확률을 표시하는 패널.</summary>
-    public class StarRatesPanel : MonoBehaviour
+    public class StarRatesPanel : MonoBehaviour, IDependencyReceiver<ISummonTerminal>
     {
         /// <summary>1성 등장 확률 텍스트.</summary>
         [SerializeField] private TextMeshProUGUI oneStarRateText;
@@ -19,8 +20,7 @@ namespace Tatica.Battle.SummonTerminal.Presentation
 
         private ISummonTerminal _terminal;
 
-        /// <summary>전장을 조립할 때 OnEnable보다 먼저 한 번 부른다.</summary>
-        public void SetDependencies(ISummonTerminal terminal)
+        public void SetDependency(ISummonTerminal terminal)
         {
             _terminal = terminal;
         }

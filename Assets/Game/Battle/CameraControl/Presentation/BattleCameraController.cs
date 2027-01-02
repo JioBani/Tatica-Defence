@@ -3,29 +3,28 @@
 // ─────────────────────────────────────────────
 using DG.Tweening;
 using Tatica.Battle.Rounds.Domain.Contracts;
-using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Shared;
 using UnityEngine;
 
 namespace Tatica.Battle.CameraControl.Presentation
 {
-    public class BattleCameraController : MonoBehaviour, IStateListener<RoundPhase>
+    public class BattleCameraController : MonoBehaviour,
+        IStateListener<RoundPhase>, IDependencyReceiver<IStateSource<RoundPhase>>
     {
         private const float TransitionDuration = 0.5f;
 
         private Camera _mainCamera;
-        private RoundCoordinator _roundCoordinator;
+        private IStateSource<RoundPhase> _phases;
 
-        /// <summary>전장을 조립할 때 Awake보다 먼저 한 번 부른다.</summary>
-        public void SetDependencies(RoundCoordinator roundCoordinator)
+        public void SetDependency(IStateSource<RoundPhase> phases)
         {
-            _roundCoordinator = roundCoordinator;
+            _phases = phases;
         }
 
         private void Awake()
         {
             _mainCamera = Camera.main;
-            _roundCoordinator.RegisterListener(this);
+            _phases.RegisterListener(this);
         }
 
         // IStateListener 명시적 구현
@@ -52,7 +51,7 @@ namespace Tatica.Battle.CameraControl.Presentation
 
         private void OnDestroy()
         {
-            _roundCoordinator.UnregisterListener(this);
+            _phases.UnregisterListener(this);
         }
 
         private void SetCombatMode()

@@ -1,3 +1,4 @@
+using Tatica.Battle.Rounds.Application.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using TMPro;
 using Tatica.Battle.Rounds.Infrastructure.Contracts;
@@ -10,7 +11,8 @@ using UnityEngine;
 // ─────────────────────────────────────────────
 namespace Tatica.Battle.Rounds.Presentation
 {
-    public class RoundCounterView : MonoBehaviour, IStateListener<RoundPhase>
+    public class RoundCounterView : MonoBehaviour, IStateListener<RoundPhase>,
+        IDependencyReceiver<IStateSource<RoundPhase>>, IDependencyReceiver<IRoundFlow>, IDependencyReceiver<IRoundContent>
     {
         /// <summary>카운터 전체(라운드 라벨 + 분수)를 담는 루트. 가시성 토글 대상.</summary>
         [SerializeField] private GameObject counterRoot;
@@ -20,12 +22,23 @@ namespace Tatica.Battle.Rounds.Presentation
 
         private readonly RoundCounterFormatter _formatter = new RoundCounterFormatter();
 
-        private RoundCoordinator _roundCoordinator;
+        private IStateSource<RoundPhase> _phases;
+        private IRoundFlow _round;
+        private IRoundContent _content;
 
-        /// <summary>전장을 조립할 때 Awake보다 먼저 한 번 부른다.</summary>
-        public void SetDependencies(RoundCoordinator roundCoordinator)
+        public void SetDependency(IStateSource<RoundPhase> phases)
         {
-            _roundCoordinator = roundCoordinator;
+            _phases = phases;
+        }
+
+        public void SetDependency(IRoundFlow round)
+        {
+            _round = round;
+        }
+
+        public void SetDependency(IRoundContent content)
+        {
+            _content = content;
         }
 
         private void Awake()
@@ -33,12 +46,12 @@ namespace Tatica.Battle.Rounds.Presentation
             // 유효한 값이 조립되기 전(첫 페이즈 통지 전)에는 플레이스홀더가 노출되지 않도록 숨긴 채 시작한다.
             counterRoot.SetActive(false);
 
-            _roundCoordinator.RegisterListener(this);
+            _phases.RegisterListener(this);
         }
 
         private void OnDestroy()
         {
-            _roundCoordinator.UnregisterListener(this);
+            _phases.UnregisterListener(this);
         }
 
         // IStateListener 명시적 구현
@@ -62,7 +75,7 @@ namespace Tatica.Battle.Rounds.Presentation
         {
             // 전장 최종 승/패 종료, 또는 엑스트라 구간에서는 정규 카운터를 숨긴다.
             bool isBattleOver = phaseType == RoundPhase.BattleWin || phaseType == RoundPhase.BattleLose;
-            bool isExtraRound = _roundCoordinator.IsExtraRoundActive.Value;
+            bool isExtraRound = _round.IsExtraActive.Value;
 
             if (isBattleOver || isExtraRound)
             {
@@ -72,8 +85,7 @@ namespace Tatica.Battle.Rounds.Presentation
             {
                 // 정규 라운드가 없는 전장은 RoundCoordinator가 시작하지 않으므로 여기서는 항상 1개 이상이다.
                 counterRoot.SetActive(true);
-                counterText.text = _formatter.Build(
-                    _roundCoordinator.RoundNumber, _roundCoordinator.Battlefield.Rounds.Count);
+                counterText.text = _formatter.Build(_round.RoundNumber, _content.Battlefield.Rounds.Count);
             }
         }
     }

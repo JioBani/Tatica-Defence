@@ -4,13 +4,15 @@ using Tatica.Battle.SummonTerminal.Domain.Contracts;
 using Tatica.Battle.SummonTerminal.Infrastructure.Contracts;
 using TMPro;
 using Tatica.Content.Units.Infrastructure;
+using Tatica.Shared;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Tatica.Battle.SummonTerminal.Presentation
 {
     /// <summary>터미널 한 칸의 소환 카드. 현재 카드와 판매 여부를 표시하고, 누르면 그 카드의 소환을 요청한다.</summary>
-    public class SummonOfferView : MonoBehaviour
+    public class SummonOfferView : MonoBehaviour,
+        IDependencyReceiver<ISummonTerminal>, IDependencyReceiver<ISummonLoadouts>, IDependencyReceiver<BubbleMessageSpawner>
     {
         [SerializeField] private Image image;
         [SerializeField] private TextMeshProUGUI purchasedText;
@@ -28,14 +30,21 @@ namespace Tatica.Battle.SummonTerminal.Presentation
         /// <summary>지금 보여주는 카드. 누르기 직전에 다시 스캔되면 터미널이 낡은 카드로 거절한다.</summary>
         private SummonOfferId _offerId;
 
-        private SummonCoordinator _summonCoordinator;
+        private ISummonLoadouts _loadouts;
         private BubbleMessageSpawner _messages;
 
-        /// <summary>전장을 조립할 때 OnEnable보다 먼저 한 번 부른다.</summary>
-        public void SetDependencies(SummonCoordinator summonCoordinator, BubbleMessageSpawner messages)
+        public void SetDependency(ISummonTerminal terminal)
         {
-            _summonCoordinator = summonCoordinator;
-            _terminal = summonCoordinator.Terminal;
+            _terminal = terminal;
+        }
+
+        public void SetDependency(ISummonLoadouts loadouts)
+        {
+            _loadouts = loadouts;
+        }
+
+        public void SetDependency(BubbleMessageSpawner messages)
+        {
             _messages = messages;
         }
 
@@ -67,7 +76,7 @@ namespace Tatica.Battle.SummonTerminal.Presentation
         private void HandleOffersChanged()
         {
             SummonOffer offer = _terminal.Offers[index];
-            UnitAsset unit = _summonCoordinator.GetLoadout(offer.UnitDefinitionId).Unit;
+            UnitAsset unit = _loadouts.GetLoadout(offer.UnitDefinitionId).Unit;
 
             _offerId = offer.Id;
             image.sprite = unit.Illustration;

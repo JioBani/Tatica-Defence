@@ -11,10 +11,10 @@ using UnityEngine;
 namespace Tatica.Battle.SummonTerminal.Infrastructure.Contracts
 {
     /// <summary>
-    /// 씬에 입력한 소환 터미널 설정을 제공하고, 화면이 쓸 터미널과 경제를 찾는 곳.
+    /// 씬에 입력한 소환 터미널 설정을 제공하고, 씬 밖의 도구가 이 전장의 터미널과 경제를 찾는 곳.
     /// 거래 규칙과 순서는 Terminal이, 표시는 SummonTerminalView가 맡는다.
     /// </summary>
-    public class SummonCoordinator : MonoBehaviour
+    public class SummonCoordinator : MonoBehaviour, ISummonLoadouts
     {
         [SerializeField] private List<UnitLoadoutAsset> appearUnits;
         [SerializeField] private DeploymentLimitAsset deploymentLimits;

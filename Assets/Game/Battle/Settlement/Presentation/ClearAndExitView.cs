@@ -1,5 +1,5 @@
 using DG.Tweening;
-using Tatica.Battle.Rounds.Infrastructure.Contracts;
+using Tatica.Battle.Rounds.Application.Contracts;
 using Tatica.Shared;
 using UnityEngine;
 
@@ -9,7 +9,7 @@ namespace Tatica.Battle.Settlement.Presentation
     /// 엑스트라 라운드 진행 중에만 노출되는 '클리어 확정 후 퇴장' 버튼과 그 확인 다이얼로그를 소유하는 얇은 UI 매니저.
     /// 판정·전이 로직은 갖지 않고, 엑스트라 진행 관측값에 따라 버튼을 노출하고 확인 시 라운드 진행 관리자의 인텐트를 호출하기만 한다.
     /// </summary>
-    public class ClearAndExitView : MonoBehaviour
+    public class ClearAndExitView : MonoBehaviour, IDependencyReceiver<IRoundFlow>
     {
         /// <summary>엑스트라 구간에서만 노출되는 '클리어 확정 후 퇴장' 버튼 루트.</summary>
         [SerializeField] private GameObject exitButtonRoot;
@@ -19,12 +19,11 @@ namespace Tatica.Battle.Settlement.Presentation
 
         private const float ShowAnimationDuration = 0.5f;
 
-        private RoundCoordinator _roundCoordinator;
+        private IRoundFlow _round;
 
-        /// <summary>전장을 조립할 때 OnEnable보다 먼저 한 번 부른다.</summary>
-        public void SetDependencies(RoundCoordinator roundCoordinator)
+        public void SetDependency(IRoundFlow round)
         {
-            _roundCoordinator = roundCoordinator;
+            _round = round;
         }
 
         private void OnEnable()
@@ -33,12 +32,12 @@ namespace Tatica.Battle.Settlement.Presentation
             confirmDialogPanel.SetActive(false);
 
             UpdateExitButtonVisibility();
-            _roundCoordinator.IsExtraRoundActive.OnChange += OnExtraRoundActiveChange;
+            _round.IsExtraActive.OnChange += OnExtraRoundActiveChange;
         }
 
         private void OnDisable()
         {
-            _roundCoordinator.IsExtraRoundActive.OnChange -= OnExtraRoundActiveChange;
+            _round.IsExtraActive.OnChange -= OnExtraRoundActiveChange;
         }
 
         /// <summary>엑스트라 진행 여부가 바뀔 때 호출된다.</summary>
@@ -50,7 +49,7 @@ namespace Tatica.Battle.Settlement.Presentation
         /// <summary>엑스트라 구간이면 퇴장 버튼을 노출하고, 아니면 숨긴다.</summary>
         private void UpdateExitButtonVisibility()
         {
-            exitButtonRoot.SetActive(_roundCoordinator.IsExtraRoundActive.Value);
+            exitButtonRoot.SetActive(_round.IsExtraActive.Value);
         }
 
         /// <summary>'클리어 확정 후 퇴장' 버튼 클릭 시 호출된다(인스펙터 onClick 연결).</summary>
@@ -65,7 +64,12 @@ namespace Tatica.Battle.Settlement.Presentation
             // 다이얼로그를 닫고, 승리(클리어 확정) 종료 전이는 라운드 진행 관리자의 게이팅된 인텐트에 위임한다.
             // (종료 진입 시 관리자가 엑스트라 관측을 내려 버튼을 닫으므로 연타로 인한 승리 중복은 인텐트 게이트와 함께 차단된다.)
             confirmDialogPanel.SetActive(false);
-            _roundCoordinator.ConfirmExtraClearAndExit();
+            if (!_round.TryExitWithVictory())
+            {
+                Debug.LogError(
+                    $"[ClearAndExitView] '클리어 확정 후 퇴장'이 부적합 상태에서 호출되었다(페이즈={_round.CurrentPhase}, 엑스트라 서수={_round.ExtraOrdinal}, 회차={_round.RoundNumber}). 승리 종료로 전이하지 않는다.",
+                    this);
+            }
         }
 
         /// <summary>확인 다이얼로그의 '취소' 클릭 시 호출된다(인스펙터 onClick 연결).</summary>

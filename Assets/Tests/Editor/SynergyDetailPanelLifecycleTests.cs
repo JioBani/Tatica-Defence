@@ -55,7 +55,8 @@ namespace Tests.Editor
             SynergyCoordinator coordinator = _coordinatorGo.AddComponent<SynergyCoordinator>();
             SetPrivateField(coordinator, "_synergyMembersPublic", new Dictionary<SynergyAsset, IReadOnlyList<UnitLoadoutAsset>>());
             var events = new EventBus();
-            _panel.SetDependencies(coordinator, events);
+            _panel.SetDependency(coordinator);
+            _panel.SetDependency(events);
 
             VisualTreeAsset uxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(UxmlPath);
             Assert.That(uxml, Is.Not.Null, UxmlPath);

@@ -12,7 +12,8 @@ using UnityEngine;
 namespace Tatica.Battle.Combat.Infrastructure
 {
     /// <summary>사거리 안의 대상을 고르고 공격 상태인 동안 공격 속도에 맞춰 투사체를 쏜다.</summary>
-    public class Attacker : AttackSource, IStateListener<UnitActionState>
+    public class Attacker : AttackSource,
+        IStateListener<UnitActionState>, IDependencyReceiver<ProjectileGenerator>, IDependencyReceiver<ICombatResolver>
     {
         private static readonly ShotRequest NormalShot =
             new ShotRequest(AttackCause.BasicAttack, stats => stats.Attack.CurrentValue);
@@ -40,10 +41,13 @@ namespace Tatica.Battle.Combat.Infrastructure
         private ProjectileGenerator _projectiles;
         private ICombatResolver _combat;
 
-        /// <summary>풀이 객체를 만들 때 Awake보다 먼저 한 번 부른다.</summary>
-        public void SetDependencies(ProjectileGenerator projectiles, ICombatResolver combat)
+        public void SetDependency(ProjectileGenerator projectiles)
         {
             _projectiles = projectiles;
+        }
+
+        public void SetDependency(ICombatResolver combat)
+        {
             _combat = combat;
         }
 

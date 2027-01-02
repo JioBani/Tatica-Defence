@@ -5,7 +5,7 @@
 ## 생성과 재사용
 
 1. `Spawn` 또는 `SpawnUI`를 호출하면 해당 프리팹의 비활성 객체를 찾는다.
-2. 새로 만들 때는 꺼진 부모 아래에서 생성한다. `Awake`가 실행되기 전에 풀과 보관 위치를 지정하고, [PooledObjectConnection](../../../../Assets/Game/Battle/Bootstrap/PooledObjectConnection.cs)이 전장 의존성을 연결한다. 연결에 실패한 객체는 폐기한다.
+2. 새로 만들 때는 꺼진 부모 아래에서 생성한다. `Awake`가 실행되기 전에 풀과 보관 위치를 지정하고, [DependencyConnections](../../../../Assets/Game/Battle/Bootstrap/DependencyConnections.cs)가 전장 의존성을 연결한다. 연결에 실패한 객체는 폐기한다.
 3. 꺼낼 때 사용처가 지정한 부모와 위치를 반영한 뒤 활성화한다. 일반 객체는 월드 좌표, UI는 `anchoredPosition`을 사용한다.
 4. `Poolable.DeSpawn()`이 원래 풀에 반환한다. 다른 풀로의 반환은 거절한다. 원래 풀은 객체를 끄고 보관 위치로 옮긴다.
 

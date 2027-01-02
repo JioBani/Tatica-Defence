@@ -2,7 +2,6 @@ using Tatica.Battle.Deployment.Application.Contracts;
 using Tatica.Battle.Deployment.Domain.Contracts;
 using Tatica.Battle.Deployment.Infrastructure.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
-using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Battle.SummonTerminal.Application.Contracts;
 using TMPro;
 using Tatica.Battle.Units.Infrastructure.Contracts;
@@ -12,28 +11,40 @@ using UnityEngine;
 namespace Tatica.Battle.SummonTerminal.Presentation
 {
     /// <summary>전장에 놓은 소환수 수와 배치 상한을 표시한다.</summary>
-    public class DeploymentLimitText : MonoBehaviour, IStateListener<RoundPhase>
+    public class DeploymentLimitText : MonoBehaviour, IStateListener<RoundPhase>,
+        IDependencyReceiver<IDeployment>, IDependencyReceiver<ISummonTerminal>,
+        IDependencyReceiver<IStateSource<RoundPhase>>, IDependencyReceiver<EventBus>
     {
         private TextMeshProUGUI _text;
         private IDeployment _deployment;
         private ISummonTerminal _terminal;
-        private RoundCoordinator _roundCoordinator;
+        private IStateSource<RoundPhase> _phases;
         private EventBus _events;
 
-        /// <summary>전장을 조립할 때 Awake보다 먼저 한 번 부른다.</summary>
-        public void SetDependencies(
-            IDeployment deployment, ISummonTerminal terminal, RoundCoordinator roundCoordinator, EventBus events)
+        public void SetDependency(IDeployment deployment)
         {
             _deployment = deployment;
+        }
+
+        public void SetDependency(ISummonTerminal terminal)
+        {
             _terminal = terminal;
-            _roundCoordinator = roundCoordinator;
+        }
+
+        public void SetDependency(IStateSource<RoundPhase> phases)
+        {
+            _phases = phases;
+        }
+
+        public void SetDependency(EventBus events)
+        {
             _events = events;
         }
 
         private void Awake()
         {
             _text = GetComponent<TextMeshProUGUI>();
-            _roundCoordinator.RegisterListener(this);
+            _phases.RegisterListener(this);
         }
 
         private void OnEnable()
@@ -52,7 +63,7 @@ namespace Tatica.Battle.SummonTerminal.Presentation
 
         private void OnDestroy()
         {
-            _roundCoordinator.UnregisterListener(this);
+            _phases.UnregisterListener(this);
         }
 
         void IStateListener<RoundPhase>.OnStateEnter(RoundPhase phaseType)

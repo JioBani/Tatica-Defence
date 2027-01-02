@@ -17,26 +17,23 @@ namespace Tatica.Battle.Bootstrap
             _roots = scene.GetRootGameObjects();
         }
 
+        public IReadOnlyList<GameObject> Roots => _roots;
+
         /// <summary>씬에 하나만 있어야 하는 컴포넌트. 없거나 둘 이상이면 예외를 던진다.</summary>
         public T GetSingle<T>()
-        {
-            List<T> found = GetAll<T>();
-            if (found.Count != 1)
-            {
-                throw new InvalidOperationException(
-                    $"[BattleBootstrap] '{_scene.name}' 씬에는 {typeof(T).Name}이 하나 있어야 하는데 {found.Count}개 있다.");
-            }
-            return found[0];
-        }
-
-        public List<T> GetAll<T>()
         {
             var found = new List<T>();
             foreach (GameObject root in _roots)
             {
                 found.AddRange(root.GetComponentsInChildren<T>(true));
             }
-            return found;
+
+            if (found.Count != 1)
+            {
+                throw new InvalidOperationException(
+                    $"[BattleBootstrap] '{_scene.name}' 씬에는 {typeof(T).Name}이 하나 있어야 하는데 {found.Count}개 있다.");
+            }
+            return found[0];
         }
 
         /// <summary>조립이나 첫 정비에 실패한 전장이 일부만 준비된 채 진행되지 않도록 씬 전체를 끈다.</summary>
