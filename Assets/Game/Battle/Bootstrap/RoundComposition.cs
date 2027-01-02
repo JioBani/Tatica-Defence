@@ -2,6 +2,7 @@ using Tatica.Battle.Rounds.Application;
 using Tatica.Battle.Rounds.Application.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using Tatica.Battle.Rounds.Infrastructure.Contracts;
+using Tatica.Battle.Waves.Application;
 using Tatica.Battle.Waves.Infrastructure;
 using Tatica.Battle.Waves.Infrastructure.Contracts;
 using Tatica.Shared;
@@ -22,9 +23,14 @@ namespace Tatica.Battle.Bootstrap
             _waves = parts.GetSingle<WaveSpawner>();
             _exit = parts.GetSingle<IBattleExit>();
             _flow = new RoundFlow(
-                _rounds, new BattlePhaseSteps(summoning.Terminal, summoning.Fusion, summoning.Synergies, _waves));
+                _rounds,
+                summonTerminal: summoning.Terminal,
+                fusion: summoning.Fusion,
+                synergies: summoning.Synergies,
+                wave: _waves);
 
-            _waves.SetDependencies(_flow, _rounds, events);
+            var lanes = new WaveLanes(count => UnityEngine.Random.Range(0, count));
+            _waves.SetDependencies(_flow, _rounds, new WaveProgress(), lanes, events);
             _rounds.SetDependencies(_flow, events);
         }
 

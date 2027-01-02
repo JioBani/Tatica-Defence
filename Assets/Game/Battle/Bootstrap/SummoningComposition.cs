@@ -13,6 +13,7 @@ using Tatica.Battle.SummonTerminal.Application;
 using Tatica.Battle.SummonTerminal.Application.Contracts;
 using Tatica.Battle.SummonTerminal.Infrastructure;
 using Tatica.Battle.SummonTerminal.Infrastructure.Contracts;
+using Tatica.Battle.Synergies.Application;
 using Tatica.Battle.Synergies.Infrastructure.Contracts;
 using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Shared;
@@ -28,11 +29,12 @@ namespace Tatica.Battle.Bootstrap
         private readonly BattleEconomy _economy;
         private readonly DeploymentFlow _deployment;
 
-        public SummoningComposition(BattleSceneParts parts, EventBus events)
+        public SummoningComposition(BattleSceneParts parts, BattleLoadouts loadouts, EventBus events)
         {
             _roster = parts.GetSingle<SummonedUnitRoster>();
             var messages = parts.GetSingle<BubbleMessageSpawner>();
             _summons = parts.GetSingle<SummonCoordinator>();
+            _summons.SetLoadouts(loadouts);
             _cells = parts.GetSingle<DeploymentCoordinator>();
             Synergies = parts.GetSingle<SynergyCoordinator>();
 
@@ -55,7 +57,12 @@ namespace Tatica.Battle.Bootstrap
             _cells.SetDependencies(_deployment);
             _summons.SetDependencies(Terminal, _economy);
             Synergies.SetDependencies(
-                new SynergyFactory(), parts.GetSingle<UnitGenerator>().SpawnedUnits, _roster, messages, events);
+                new SynergyFactory(),
+                new SummonTraitDraw(count => UnityEngine.Random.Range(0, count)),
+                parts.GetSingle<UnitGenerator>().SpawnedUnits,
+                _roster,
+                messages,
+                events);
             events.Subscribe<SummonedUnitRosterChanged>(HandleRosterChanged);
         }
 

@@ -2,6 +2,7 @@ using Tatica.Battle.Hud.Presentation.Contracts;
 using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Battle.Synergies.Infrastructure.Contracts;
 using Tatica.Battle.Units.Infrastructure.Contracts;
+using Tatica.Battle.Waves.Infrastructure;
 using Tatica.Shared;
 using Tatica.Shared.Infrastructure;
 using UnityEngine;
@@ -36,9 +37,12 @@ namespace Tatica.Battle.Bootstrap
         {
             try
             {
-                var summoners = _parts.GetSingle<SummonerRoster>();
-                summoners.SpawnSummoners();
-                _parts.GetSingle<SynergyCoordinator>().PrepareSynergies(summoners.Formation, summoners.Summoners);
+                var entry = _parts.GetSingle<BattleEntry>();
+                _parts.GetSingle<WaveSpawner>().ValidateLanes(entry.BattleStart.Battlefield);
+
+                BattleLoadouts loadouts = entry.Loadouts;
+                _parts.GetSingle<SummonerRoster>().SpawnSummoners(loadouts.Summoners);
+                _parts.GetSingle<SynergyCoordinator>().PrepareSynergies(loadouts);
                 _parts.GetSingle<RoundCoordinator>().StartRound();
             }
             catch
@@ -60,8 +64,10 @@ namespace Tatica.Battle.Bootstrap
             var messages = _parts.GetSingle<BubbleMessageSpawner>();
             messages.SetDependencies(pooler);
 
-            var combat = new CombatComposition(_parts);
-            var summoning = new SummoningComposition(_parts, events);
+            // 편성에 문제가 있으면 여기서 드러난다. 이후 모든 기능은 이때 확정한 편성을 쓴다.
+            BattleLoadouts loadouts = _parts.GetSingle<BattleEntry>().Loadouts;
+            var combat = new CombatComposition(_parts, loadouts);
+            var summoning = new SummoningComposition(_parts, loadouts, events);
             var round = new RoundComposition(_parts, events, summoning);
 
             var connections = new DependencyConnections();

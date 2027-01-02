@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Tatica.Battle.Economy.Application.Contracts;
+using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Battle.SummonTerminal.Application.Contracts;
 using Tatica.Content.SummonTerminal;
 using Tatica.Content.SummonTerminal.Infrastructure;
@@ -16,18 +17,20 @@ namespace Tatica.Battle.SummonTerminal.Infrastructure.Contracts
     /// </summary>
     public class SummonCoordinator : MonoBehaviour, ISummonLoadouts
     {
-        [SerializeField] private List<UnitLoadoutAsset> appearUnits;
         [SerializeField] private DeploymentLimitAsset deploymentLimits;
         [SerializeField] private StarRateAsset starRates;
 
-        private Dictionary<int, UnitLoadoutAsset> _loadouts;
+        private BattleLoadouts _loadouts;
 
         public ISummonTerminal Terminal { get; private set; }
 
         public IEconomy Economy { get; private set; }
 
-        /// <summary>스캔에 나올 수 있는 소환수.</summary>
-        public IReadOnlyList<UnitLoadoutAsset> AppearUnits => appearUnits;
+        /// <summary>스캔에 나올 소환수를 이번 전장의 편성으로 정한다. 전장을 조립할 때 다른 메서드보다 먼저 한 번 부른다.</summary>
+        public void SetLoadouts(BattleLoadouts loadouts)
+        {
+            _loadouts = loadouts ?? throw new ArgumentNullException(nameof(loadouts));
+        }
 
         /// <summary>전장을 조립할 때 화면의 Awake보다 먼저 한 번 부른다.</summary>
         public void SetDependencies(ISummonTerminal terminal, IEconomy economy)
@@ -36,20 +39,18 @@ namespace Tatica.Battle.SummonTerminal.Infrastructure.Contracts
             Economy = economy ?? throw new ArgumentNullException(nameof(economy));
         }
 
-        /// <summary>카드의 소환수 종류에 해당하는 출전 구성. CreateCandidates로 목록을 만든 뒤에 쓰며, 목록에 없는 종류면 예외를 던진다.</summary>
+        /// <summary>카드의 소환수 종류에 해당하는 출전 구성. 편성에 없는 종류면 예외를 던진다.</summary>
         public UnitLoadoutAsset GetLoadout(int unitDefinitionId)
         {
-            return _loadouts[unitDefinitionId];
+            return _loadouts.GetSummon(unitDefinitionId);
         }
 
-        /// <summary>유닛이 빠졌거나 가격이 잘못된 출전 구성은 정의를 만들 때 에셋 이름과 함께 드러난다.</summary>
+        /// <summary>가격이 잘못된 출전 구성은 정의를 만들 때 에셋 이름과 함께 드러난다.</summary>
         public IReadOnlyList<SummonCandidate> CreateCandidates()
         {
-            SummonCandidate[] candidates = appearUnits.Select(asset => asset.CreateDefinition())
+            return _loadouts.Summons.Select(asset => asset.CreateDefinition())
                 .Select(loadout => new SummonCandidate(loadout.Unit.Id, loadout.Unit.Cost, loadout.Prices))
                 .ToArray();
-            _loadouts = CreateLoadouts();
-            return candidates;
         }
 
         public DeploymentLimitDefinition CreateDeploymentLimit()
@@ -69,19 +70,6 @@ namespace Tatica.Battle.SummonTerminal.Infrastructure.Contracts
                 throw new InvalidOperationException($"[SummonCoordinator] {label}가 연결되지 않았습니다.");
             }
             return asset;
-        }
-
-        private Dictionary<int, UnitLoadoutAsset> CreateLoadouts()
-        {
-            var loadouts = new Dictionary<int, UnitLoadoutAsset>();
-            foreach (UnitLoadoutAsset loadout in appearUnits)
-            {
-                if (!loadouts.TryAdd(loadout.Unit.ID, loadout))
-                {
-                    throw new InvalidOperationException($"[SummonCoordinator] 스캔 목록에 소환수 {loadout.Unit.ID}이 두 번 있습니다.");
-                }
-            }
-            return loadouts;
         }
     }
 }

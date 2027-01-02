@@ -22,13 +22,13 @@ namespace Tatica.Tests.Editor.Battle.Rounds
         public void SetUp()
         {
             _host = new FakeHost { Reward = new BattleReward(RewardMana, RewardExperience) };
-            _flow = new RoundFlow(_host, new FakePhaseSteps());
+            _flow = FakePhaseSteps.CreateFlow(_host);
         }
 
         [Test]
         public void PhaseSteps_WholeRound_RunInOrderBeforeEachNotification()
         {
-            _flow = new RoundFlow(_host, new FakePhaseSteps(_host.Trace));
+            _flow = FakePhaseSteps.CreateFlow(_host, _host.Trace);
 
             _flow.TryStart(NormalRoundCount, false);
             WinRound();
@@ -48,7 +48,7 @@ namespace Tatica.Tests.Editor.Battle.Rounds
         [Test]
         public void PhaseSteps_RetryAfterLoss_OpensSameRound()
         {
-            _flow = new RoundFlow(_host, new FakePhaseSteps(_host.Trace));
+            _flow = FakePhaseSteps.CreateFlow(_host, _host.Trace);
             _flow.TryStart(NormalRoundCount, false);
             LoseCombat();
             _host.Trace.Clear();

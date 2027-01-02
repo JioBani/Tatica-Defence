@@ -2,15 +2,13 @@
 // SynergyCoordinator: 편성의 시너지를 준비해 SynergyBinder에 넘기고, 디버그 표시를 연결한다.
 // 수와 티어 판정은 SynergySession이, 효과 적용은 SynergyController가 담당한다.
 // ─────────────────────────────────────────────
-using System;
 using System.Collections.Generic;
 using Tatica.Battle.Hud.Presentation.Contracts;
+using Tatica.Battle.Rounds.Application.Contracts;
 using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Battle.Synergies.Application.Contracts;
 using Tatica.Battle.Synergies.Infrastructure;
 using Tatica.Battle.Units.Infrastructure.Contracts;
-using Tatica.Content.Summoners;
-using Tatica.Content.Summoners.Infrastructure;
 using Tatica.Content.Synergies.Infrastructure;
 using Tatica.Content.Units.Infrastructure;
 using Tatica.Shared;
@@ -19,13 +17,14 @@ using UnityEngine;
 
 namespace Tatica.Battle.Synergies.Infrastructure.Contracts
 {
-    public class SynergyCoordinator : MonoBehaviour, ISynergyOverview
+    public class SynergyCoordinator : MonoBehaviour, ISynergyOverview, ICombatStep
     {
         private readonly Dictionary<SynergyAsset, SynergyActivation> _synergyActivations = new();
         private readonly Dictionary<SynergyAsset, SynergyController> _controllers = new();
 
         private SynergyBinder _binder;
         private ISynergyFactory _factory;
+        private ISummonTraitDraw _traitDraw;
         private SpawnedUnits _units;
         private ISummonedUnitList _roster;
         private BubbleMessageSpawner _messages;
@@ -44,8 +43,7 @@ namespace Tatica.Battle.Synergies.Infrastructure.Contracts
         ///       본 필드와 관련 메서드(DistributeAndIntegrateSummonTraits, GetSummonTrait,
         ///       OnBattleWin/Lose 핸들러의 SummonTrait 정리 부분, summonTraitMap 사용처)를
         ///       묶어 SummonTrait 전담 클래스로 분리한다. 분리 시 *데이터와 동작을 함께 묶어* 응집도를
-        ///       유지한다 — 단순 데이터 홀더(Store)와 외부 서비스로 갈라놓는 패턴은 회피
-        ///       (이전 SummonTraitStore + SummonTraitDistributor 분리 시 발생했던 스파게티 결합 회귀 방지).
+        ///       유지한다 — 데이터 보관과 외부 서비스로 갈라놓으면 둘이 서로의 상태를 알아야 한다.
         /// </remarks>
         [Header("SummonTrait 런타임 상태")]
         [SerializeField] private SerializableDictionary<UnitLoadoutAsset, SynergyAsset> summonTraitMap = new();
@@ -71,18 +69,17 @@ namespace Tatica.Battle.Synergies.Infrastructure.Contracts
         [Header("SummonTrait")]
         [SerializeField] private SummonTraitRegistry summonTraitRegistry;
 
-        /// <summary>SummonTrait 균등 랜덤 분배 로직 서비스.</summary>
-        private readonly SummonTraitDistributor _summonTraitDistributor = new();
-
         // TODO: 디버그용. 시너지 UI 구현 후 제거한다.
         [Header("디버그 (런타임 확인용)")]
         [SerializeField] private SerializableDictionary<string, string> debugSynergyStatus = new();
 
         /// <summary>전장을 조립할 때 다른 메서드보다 먼저 한 번 부른다.</summary>
         public void SetDependencies(
-            ISynergyFactory factory, SpawnedUnits units, ISummonedUnitList roster, BubbleMessageSpawner messages, EventBus events)
+            ISynergyFactory factory, ISummonTraitDraw traitDraw, SpawnedUnits units, ISummonedUnitList roster,
+            BubbleMessageSpawner messages, EventBus events)
         {
             _factory = factory;
+            _traitDraw = traitDraw;
             _units = units;
             _roster = roster;
             _messages = messages;
@@ -90,9 +87,9 @@ namespace Tatica.Battle.Synergies.Infrastructure.Contracts
         }
 
         /// <summary>편성의 시너지를 정하고 배치 변화를 듣기 시작한다. 첫 정비와 화면의 Start보다 먼저 한 번 부른다.</summary>
-        public void PrepareSynergies(IReadOnlyList<SummonerDefinition> formation, IReadOnlyList<SummonerLoadoutAsset> summoners)
+        public void PrepareSynergies(BattleLoadouts loadouts)
         {
-            InitializeAllSynergies(formation, summoners);
+            InitializeAllSynergies(loadouts);
             _binder = new SynergyBinder(_controllers.Values, _factory, _events);
         }
 
@@ -156,24 +153,21 @@ namespace Tatica.Battle.Synergies.Infrastructure.Contracts
         ///   Phase 3. 유니크 시너지마다 SynergyActivation 및 SynergyController 생성.
         ///   Phase 4. 외부 노출용 readonly 뷰 재구성.
         /// </summary>
-        private void InitializeAllSynergies(IReadOnlyList<SummonerDefinition> formation, IReadOnlyList<SummonerLoadoutAsset> summoners)
+        private void InitializeAllSynergies(BattleLoadouts loadouts)
         {
+            BattleFormation formation = loadouts.Formation;
+
             // ── Phase 1: 데이터 결정 ──
 
             // SummonerEffect: 편성에서 결정적으로 unit → effect 매핑 구축
             _unitSummonerEffectMap.Clear();
-            var loadouts = new Dictionary<int, UnitLoadoutAsset>();
-            foreach (SummonerLoadoutAsset summoner in summoners)
+            for (int i = 0; i < formation.Summoners.Count; i++)
             {
-                // 빠진 시너지와 소환수는 편성 정의를 만들 때 이미 에셋 이름과 함께 드러났다.
-                foreach (UnitLoadoutAsset unit in summoner.Summoner.SummonPool)
+                // 빠진 시너지와 겹친 소환수는 편성을 확정할 때 이미 드러났다.
+                SynergyAsset summonerEffect = loadouts.Summoners[i].Summoner.SummonerEffect;
+                foreach (int summonId in formation.Summoners[i].SummonIds)
                 {
-                    if (!loadouts.TryAdd(unit.Unit.ID, unit) && loadouts[unit.Unit.ID] != unit)
-                    {
-                        throw new InvalidOperationException(
-                            $"[SynergyCoordinator] 소환수 '{loadouts[unit.Unit.ID].name}'과 '{unit.name}'이 같은 유닛 ID {unit.Unit.ID}을 씁니다.");
-                    }
-                    _unitSummonerEffectMap[unit] = summoner.Summoner.SummonerEffect;
+                    _unitSummonerEffectMap[loadouts.GetSummon(summonId)] = summonerEffect;
                 }
             }
 
@@ -192,9 +186,16 @@ namespace Tatica.Battle.Synergies.Infrastructure.Contracts
                 }
 
                 IReadOnlyList<SynergyAsset> traits = summonTraitRegistry.Traits;
-                foreach ((int summonId, int traitIndex) in _summonTraitDistributor.Distribute(formation, traits.Count))
+                if (traits.Count == 0)
                 {
-                    summonTraitMap[loadouts[summonId]] = traits[traitIndex];
+                    Debug.LogError("[SynergyCoordinator] 특성 풀이 비어 있음 — SummonTrait 분배 스킵");
+                }
+                else
+                {
+                    foreach ((int summonId, int traitIndex) in _traitDraw.Draw(formation.Summoners, traits.Count))
+                    {
+                        summonTraitMap[loadouts.GetSummon(summonId)] = traits[traitIndex];
+                    }
                 }
             }
 

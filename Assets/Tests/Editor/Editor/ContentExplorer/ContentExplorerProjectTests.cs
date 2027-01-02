@@ -122,12 +122,10 @@ namespace Tatica.Tests.Editor.Editor.ContentExplorer
         }
 
         [Test]
-        public void DescribeId_SummonersWithZero_ExplainsInsteadOfError()
+        public void GetIncoming_SummonerLoadouts_IncludeSceneFormation()
         {
-            ContentItem summoner = Find(Game + "Summoners/녹서스/Definition/녹서스 소환술사.asset");
-
-            Assert.That(ContentOverview.DescribeId(_catalog, summoner), Does.StartWith("ID 0 · 같은 ID"));
-            Assert.That(_catalog.GetIncoming(Find(Game + "Summoners/녹서스/Definition/녹서스 출전구성.asset"))
+            Assert.That(_catalog.Items.Where(item => item.Kind == ContentKind.SummonerLoadout)
+                .SelectMany(loadout => _catalog.GetIncoming(loadout))
                 .Select(link => _catalog.Get(link.FromGuid).Kind), Does.Contain(ContentKind.Scene), "씬의 편성이 사용처에 나온다.");
         }
 

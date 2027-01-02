@@ -5,6 +5,7 @@ using System.Runtime.ExceptionServices;
 using Tatica.Battle.Fusion.Application.Contracts;
 using Tatica.Battle.Fusion.Domain;
 using Tatica.Battle.Fusion.Domain.Contracts;
+using Tatica.Battle.Rounds.Application.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
 
 namespace Tatica.Battle.Fusion.Application
@@ -12,7 +13,7 @@ namespace Tatica.Battle.Fusion.Application
     /// <summary>
     /// 합성의 순서를 정한다. 재료를 모두 뺀 뒤 대상을 올리고, 제거와 완료는 그 다음에 알린다.
     /// </summary>
-    public sealed class FusionFlow : IUnitFusion
+    public sealed class FusionFlow : IUnitFusion, IMaintenanceStep
     {
         private readonly IFusionUnits _units;
         private readonly BasicFusionRule _basicRule = new BasicFusionRule();
@@ -32,6 +33,12 @@ namespace Tatica.Battle.Fusion.Application
         {
             _isMaintenance = true;
             FuseAll();
+        }
+
+        /// <summary>합성은 회차와 관계없다.</summary>
+        void IMaintenanceStep.BeginMaintenance(int roundNumber)
+        {
+            BeginMaintenance();
         }
 
         public void EndMaintenance()

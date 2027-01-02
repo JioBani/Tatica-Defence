@@ -1,152 +1,181 @@
+using System;
 using System.Collections.Generic;
-using System.Reflection;
+using System.Linq;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
+using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Battle.Units.Infrastructure.Contracts;
+using Tatica.Battle.Waves.Application;
 using Tatica.Battle.Waves.Infrastructure;
+using Tatica.Content.Battlefields;
+using Tatica.Content.Units;
+using Tatica.Content.Units.Infrastructure;
 using Tatica.Shared;
+using UnityEditor;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace Tests.Editor
 {
     /// <summary>
-    /// DoD-S4: 남은 침략자 수 관측 표면(RemainingWaveInvaderCount)이 처치 이벤트로 정확히 단조 감소한다.
+    /// 전투의 시작·끝과 처치 사건이 화면이 읽는 남은 침략자 수로 이어지는지 확인한다.
+    /// 시험 중에는 침략자가 나오지 않도록 등장 시간을 멀리 둔다.
     /// </summary>
     public class WaveSpawnerRemainingCountTests
     {
-        private readonly List<Object> _spawned = new List<Object>();
-        private GameObject _waveSpawnerGo;
-        private WaveSpawner _waveSpawner;
+        private const int LaneCount = 3;
+
+        private GameObject _root;
+        private WaveSpawner _waves;
+        private EventBus _events;
+        private FakeContent _content;
 
         [SetUp]
         public void SetUp()
         {
-            _waveSpawnerGo = new GameObject("WaveSpawner(Test)");
-            _waveSpawnerGo.SetActive(false);
-            _waveSpawner = _waveSpawnerGo.AddComponent<WaveSpawner>();
-            // 처치 수와 정리만 시험하므로 회차의 상태와 구성은 읽지 않는다.
-            _waveSpawner.SetDependencies(null, null, new EventBus());
-            _spawned.Add(_waveSpawnerGo);
+            _root = new GameObject("WaveSpawner(Test)");
+            _root.SetActive(false);
+            _waves = _root.AddComponent<WaveSpawner>();
+            var serialized = new SerializedObject(_waves);
+            serialized.FindProperty("spawnPoints").arraySize = LaneCount;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            _events = new EventBus();
+            _content = new FakeContent();
+            _waves.SetDependencies(round: null, _content, new WaveProgress(), new WaveLanes(_ => 0), _events);
         }
 
         [TearDown]
         public void TearDown()
         {
-            foreach (var obj in _spawned)
+            // 켜진 적 없는 객체에는 OnDestroy가 오지 않으므로 등장 예약을 직접 취소한다.
+            _waves.EndCombat();
+            UnityEngine.Object.DestroyImmediate(_root);
+        }
+
+        [Test]
+        public void BeginCombat_SeveralSpawns_StartsFromTotalCount()
+        {
+            _content.Round = CreateRound(2, 3);
+
+            _waves.BeginCombat();
+
+            Assert.That(_waves.RemainingWaveInvaderCount.Value, Is.EqualTo(5));
+        }
+
+        [Test]
+        public void InvaderDefeated_EachEvent_DecreasesByOneToZero()
+        {
+            _content.Round = CreateRound(3);
+            _waves.BeginCombat();
+            var observed = new List<int>();
+            _waves.RemainingWaveInvaderCount.OnChange += value => observed.Add(value);
+
+            for (int count = 0; count < 3; count++)
             {
-                if (obj != null)
-                {
-                    Object.DestroyImmediate(obj);
-                }
+                _events.Publish(new InvaderDefeated());
             }
-            _spawned.Clear();
+
+            Assert.That(observed, Is.EqualTo(new[] { 2, 1, 0 }));
         }
 
-        // TC-S4-101: 처치 이벤트 1회 수신 시 남은 침략자 수가 총량 - 1 이 된다.
         [Test]
-        public void Test_TC401_OneDefeatedEvent_DecreasesRemainingCountByOne()
+        public void InvaderDefeated_MoreThanTotal_ReportsAndStaysZero()
         {
-            const int waveTotal = 5;
-            SetPrivateField(_waveSpawner, "_waveTotal", waveTotal);
-            SetPrivateField(_waveSpawner, "_defeatedCount", 0);
-            SetRemainingCount(waveTotal);
+            _content.Round = CreateRound(1);
+            _waves.BeginCombat();
+            _events.Publish(new InvaderDefeated());
 
-            InvokeOnInvaderDefeated(_waveSpawner);
+            LogAssert.Expect(LogType.Error, new Regex("많은 처치"));
+            _events.Publish(new InvaderDefeated());
 
-            Assert.That(
-                _waveSpawner.RemainingWaveInvaderCount.Value,
-                Is.EqualTo(4),
-                "처치 이벤트 1회 후 남은 침략자 수는 waveTotal - 1 이어야 한다."
-            );
+            Assert.That(_waves.RemainingWaveInvaderCount.Value, Is.Zero);
         }
 
-        // TC-S4-102: 처치 이벤트 연속 수신 시 값이 단조 감소한다(OnChange 발행 순서 검증).
         [Test]
-        public void Test_TC402_MultipleDefeatedEvents_MonotonicallyDecreasingViaOnChange()
+        public void ValidateLanes_LaterRoundExceedsLanes_Throws()
         {
-            const int waveTotal = 3;
-            SetPrivateField(_waveSpawner, "_waveTotal", waveTotal);
-            SetPrivateField(_waveSpawner, "_defeatedCount", 0);
-            SetRemainingCount(waveTotal);
+            BattlefieldDefinition battlefield = CreateBattlefield(
+                isExtraEnabled: false, CreateRound(1), CreateRound(1), CreateRound(1, LaneCount + 1));
 
-            var observedValues = new List<int>();
-            _waveSpawner.RemainingWaveInvaderCount.OnChange += v => observedValues.Add(v);
-
-            InvokeOnInvaderDefeated(_waveSpawner);
-            InvokeOnInvaderDefeated(_waveSpawner);
-            InvokeOnInvaderDefeated(_waveSpawner);
-
-            Assert.That(
-                observedValues,
-                Is.EqualTo(new[] { 2, 1, 0 }),
-                "처치 이벤트마다 OnChange 가 정확히 1씩 감소하는 값으로 발행되어야 한다(단조 감소)."
-            );
+            Assert.That(() => _waves.ValidateLanes(battlefield), Throws.InvalidOperationException.With.Message.Contains("레인"));
         }
 
-        // TC-S4-103: 처치 수가 웨이브 총량에 도달하면 값이 0 이 된다(전멸 경계값).
         [Test]
-        public void Test_TC403_AllDefeated_RemainingCountBecomesZero()
+        public void ValidateLanes_ExtraRoundExceedsLanes_ThrowsOnlyWhenEnabled()
         {
-            const int waveTotal = 2;
-            SetPrivateField(_waveSpawner, "_waveTotal", waveTotal);
-            SetPrivateField(_waveSpawner, "_defeatedCount", 0);
-            SetRemainingCount(waveTotal);
+            RoundDefinition extra = CreateRound(LaneCount + 1);
 
-            InvokeOnInvaderDefeated(_waveSpawner);
-            InvokeOnInvaderDefeated(_waveSpawner);
-
-            Assert.That(
-                _waveSpawner.RemainingWaveInvaderCount.Value,
-                Is.EqualTo(0),
-                "처치 수가 웨이브 총량과 같아지면 남은 침략자 수는 0 이어야 한다(전멸 표시)."
-            );
+            Assert.That(() => _waves.ValidateLanes(CreateBattlefield(isExtraEnabled: true, extra, CreateRound(1))),
+                Throws.InvalidOperationException.With.Message.Contains("레인"));
+            Assert.That(() => _waves.ValidateLanes(CreateBattlefield(isExtraEnabled: false, extra, CreateRound(1))), Throws.Nothing);
         }
 
-        // TC-S4-104: 라운드 종료(전투 페이즈 이탈) 시 남은 침략자 수가 0 으로 리셋된다.
         [Test]
-        public void Test_TC404_CombatPhaseExit_ResetsRemainingCountToZero()
+        public void ValidateLanes_SpawnFillsEveryLane_Accepts()
         {
-            SetRemainingCount(3);
-            Assume.That(_waveSpawner.RemainingWaveInvaderCount.Value, Is.EqualTo(3),
-                "사전 조건: 리셋 전 값이 0 이 아니어야 한다.");
+            RoundDefinition full = CreateRound(LaneCount, LaneCount);
 
-            _waveSpawner.EndCombat();
-
-            Assert.That(
-                _waveSpawner.RemainingWaveInvaderCount.Value,
-                Is.EqualTo(0),
-                "라운드 종료(전투 페이즈 이탈) 시 남은 침략자 수가 0 으로 리셋되어야 한다."
-            );
+            Assert.That(() => _waves.ValidateLanes(CreateBattlefield(isExtraEnabled: true, full, full)), Throws.Nothing);
         }
 
-        // ── helpers ──
-
-        /// <summary>값은 WaveSpawner만 바꿀 수 있으므로 시험의 시작 값은 내부 필드에 직접 넣는다.</summary>
-        private void SetRemainingCount(int count)
+        [Test]
+        public void EndCombat_InvadersRemaining_ResetsAndStopsCounting()
         {
-            FieldInfo field = typeof(WaveSpawner).GetField(
-                "_remainingWaveInvaderCount", BindingFlags.NonPublic | BindingFlags.Instance);
-            Assert.That(field, Is.Not.Null, "WaveSpawner._remainingWaveInvaderCount 필드를 찾지 못했다.");
-            ((RxValue<int>)field.GetValue(_waveSpawner)).Value = count;
+            _content.Round = CreateRound(3);
+            _waves.BeginCombat();
+
+            _waves.EndCombat();
+            _events.Publish(new InvaderDefeated());
+
+            Assert.That(_waves.RemainingWaveInvaderCount.Value, Is.Zero);
         }
 
-        private static void InvokeOnInvaderDefeated(WaveSpawner waveSpawner)
+        [Test]
+        public void BeginCombat_AfterEnd_CountsNewWaveOncePerDefeat()
         {
-            MethodInfo method = typeof(WaveSpawner).GetMethod(
-                "HandleInvaderDefeated",
-                BindingFlags.Instance | BindingFlags.NonPublic
-            );
-            Assert.That(method, Is.Not.Null,
-                "WaveSpawner.HandleInvaderDefeated 를 찾지 못했다. 메서드명이 변경됐을 수 있다.");
-            method.Invoke(waveSpawner, new object[] { new InvaderDefeated() });
+            _content.Round = CreateRound(3);
+            _waves.BeginCombat();
+            _events.Publish(new InvaderDefeated());
+            _waves.EndCombat();
+            _content.Round = CreateRound(2);
+
+            _waves.BeginCombat();
+            Assert.That(_waves.RemainingWaveInvaderCount.Value, Is.EqualTo(2));
+
+            _events.Publish(new InvaderDefeated());
+            Assert.That(_waves.RemainingWaveInvaderCount.Value, Is.EqualTo(1));
         }
 
-        private static void SetPrivateField(object target, string fieldName, object value)
+        private static RoundDefinition CreateRound(params int[] counts)
         {
-            FieldInfo field = target.GetType()
-                .GetField(fieldName, BindingFlags.NonPublic | BindingFlags.Instance);
-            Assert.That(field, Is.Not.Null,
-                $"리플렉션 픽스처: {target.GetType().Name}.{fieldName} 필드를 찾지 못했다. 필드명이 변경됐을 수 있다.");
-            field.SetValue(target, value);
+            var invader = new UnitDefinition(1, "침략자", cost: 0);
+            return new RoundDefinition(
+                counts.Select(count => new SpawnDefinition(invader, 1, count, TimeSpan.FromHours(1))).ToArray());
+        }
+
+        private static BattlefieldDefinition CreateBattlefield(
+            bool isExtraEnabled, RoundDefinition extraRound, params RoundDefinition[] rounds)
+        {
+            var extraRounds = new ExtraRoundDefinition(
+                isExtraEnabled, extraRound, baseDifficultyPercent: 0f, difficultyGrowthPerRound: 1f);
+            return new BattlefieldDefinition(1, "시험 전장", rounds, extraRounds, reward: null);
+        }
+
+        private sealed class FakeContent : IRoundContent
+        {
+            public RoundDefinition Round;
+
+            public BattlefieldDefinition Battlefield => throw new NotSupportedException();
+
+            public RoundDefinition GetCurrentRoundDefinition()
+            {
+                return Round;
+            }
+
+            public UnitLoadoutAsset GetInvaderLoadout(int unitDefinitionId)
+            {
+                throw new NotSupportedException();
+            }
         }
     }
 }

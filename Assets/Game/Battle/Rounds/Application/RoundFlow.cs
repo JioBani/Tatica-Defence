@@ -25,11 +25,15 @@ namespace Tatica.Battle.Rounds.Application
         private bool _isProcessing;
         private BattleReward? _confirmedReward;
 
-        /// <param name="steps">페이즈가 바뀔 때 기능들이 할 일. 화면이 바뀐 상태를 읽도록 host에 알리기 전에 부른다.</param>
-        public RoundFlow(IRoundHost host, IBattlePhaseSteps steps)
+        /// <summary>
+        /// 페이즈가 바뀔 때 움직일 기능을 받는다. 화면이 바뀐 상태를 읽도록 host에 알리기 전에 부른다.
+        /// 부르는 순서는 BattlePhaseSequence가 정한다.
+        /// </summary>
+        public RoundFlow(
+            IRoundHost host, IMaintenanceStep summonTerminal, IMaintenanceStep fusion, ICombatStep synergies, ICombatStep wave)
         {
             _host = host ?? throw new ArgumentNullException(nameof(host));
-            _sequence = new BattlePhaseSequence(steps);
+            _sequence = new BattlePhaseSequence(summonTerminal, fusion, synergies, wave);
             _failureCount = new RoundValue<int>(() => _progress.FailureCount);
             _isExtraActive = new RoundValue<bool>(() => _progress.IsExtraActive);
         }

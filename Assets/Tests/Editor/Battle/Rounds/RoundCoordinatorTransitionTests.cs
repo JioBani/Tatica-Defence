@@ -42,6 +42,7 @@ namespace Tatica.Tests.Editor.Battle.Rounds
 
         private EventBus _events;
         private GameObject _coordinatorObject;
+        private TestFormationAssets _formation;
         private BattlefieldAsset _battlefield;
         private UnitAsset _invaderUnit;
         private UnitLoadoutAsset _invader;
@@ -79,11 +80,14 @@ namespace Tatica.Tests.Editor.Battle.Rounds
             _coordinatorObject = new GameObject("RoundCoordinator(Test)");
             var battleEntry = _coordinatorObject.AddComponent<BattleEntry>();
             SetField(battleEntry, "battlefield", _battlefield);
+            // 전환 순서에는 영향이 없지만 편성이 없으면 전장을 시작할 수 없다.
+            _formation = new TestFormationAssets();
+            SetField(battleEntry, "summoners", new[] { _formation.CreateSummoner(1, 1) });
             _coordinator = _coordinatorObject.AddComponent<RoundCoordinator>();
             SetField(_coordinator, "battleEntry", battleEntry);
             SetField(_coordinator, "readyPhaseDuration", PhaseDurationSeconds);
             SetField(_coordinator, "endPhaseDuration", PhaseDurationSeconds);
-            _flow = new RoundFlow(_coordinator, new FakePhaseSteps());
+            _flow = FakePhaseSteps.CreateFlow(_coordinator);
             _coordinator.SetDependencies(_flow, _events);
         }
 
@@ -100,6 +104,7 @@ namespace Tatica.Tests.Editor.Battle.Rounds
                 UnityEngine.Object.DestroyImmediate(_battlefield);
                 UnityEngine.Object.DestroyImmediate(_invader);
                 UnityEngine.Object.DestroyImmediate(_invaderUnit);
+                _formation.Dispose();
             }
         }
 

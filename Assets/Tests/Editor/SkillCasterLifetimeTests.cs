@@ -48,7 +48,7 @@ namespace Tatica.Tests.Editor
             _scheduler = root.AddComponent<TimerScheduler>();
 
             // 씬의 전장을 시작하지 않고 단계만 바꿀 수 있도록 라운드 진행만 만든다.
-            _round = new RoundFlow(new FakeRoundHost(), new FakePhaseSteps());
+            _round = FakePhaseSteps.CreateFlow(new FakeRoundHost());
             _round.TryStart(2, false);
 
             root.AddComponent<UnitFlowFactory>();

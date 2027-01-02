@@ -7,28 +7,32 @@ using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Content.Battlefields.Infrastructure;
 using Tatica.Content.Summoners;
 using Tatica.Content.Summoners.Infrastructure;
-using UnityEditor;
 using UnityEngine;
 
 namespace Tatica.Tests.Editor.Battle.Rounds
 {
-    /// <summary>씬에 지정한 전장과 편성이 시작 정보로 옮겨지는지 실제 에셋으로 확인한다.</summary>
+    /// <summary>씬에 지정한 전장과 편성이 시작 정보로 옮겨지는지 임의의 편성으로 확인한다.</summary>
     public class BattleEntryTests
     {
         private readonly List<GameObject> _created = new List<GameObject>();
 
+        private TestFormationAssets _assets;
         private BattlefieldAsset _battlefield;
         private SummonerLoadoutAsset[] _summoners;
 
         [SetUp]
         public void SetUp()
         {
-            _battlefield = AssetDatabase.LoadAssetAtPath<BattlefieldAsset>("Assets/Game/Content/Battlefields/Battlefield.asset");
-            _summoners = new[] { "슈리마", "녹서스", "빌지워터", "데마시아" }
-                .Select(name => AssetDatabase.LoadAssetAtPath<SummonerLoadoutAsset>($"Assets/Game/Summoners/{name}/Definition/{name} 출전구성.asset"))
-                .ToArray();
-            Assert.That(_battlefield, Is.Not.Null);
-            Assert.That(_summoners, Has.All.Not.Null);
+            _assets = new TestFormationAssets();
+            _battlefield = _assets.CreateBattlefield(id: 6, roundCount: 2);
+
+            // 편성 순서와 ID 순서를 어긋나게 두어 어느 쪽을 따르는지 구분한다.
+            _summoners = new[]
+            {
+                _assets.CreateSummoner(40, 9, 8),
+                _assets.CreateSummoner(10, 3),
+                _assets.CreateSummoner(70, 5, 12, 4),
+            };
         }
 
         [TearDown]
@@ -39,6 +43,7 @@ namespace Tatica.Tests.Editor.Battle.Rounds
                 Object.DestroyImmediate(created);
             }
             _created.Clear();
+            _assets.Dispose();
         }
 
         [Test]
@@ -51,10 +56,13 @@ namespace Tatica.Tests.Editor.Battle.Rounds
             Assert.That(start.Battlefield.Id, Is.EqualTo(_battlefield.BattlefieldId));
             Assert.That(start.Battlefield.Rounds, Has.Count.EqualTo(_battlefield.CreateDefinition().Rounds.Count));
             SummonerDefinition[] expected = _summoners.Select(loadout => loadout.Summoner.CreateDefinition()).ToArray();
-            Assert.That(start.Summoners.Select(summoner => summoner.Id), Is.EqualTo(expected.Select(summoner => summoner.Id)));
-            Assert.That(start.Summoners.SelectMany(summoner => summoner.SummonIds),
+            Assert.That(start.Formation.Summoners.Select(summoner => summoner.Id), Is.EqualTo(expected.Select(summoner => summoner.Id)));
+            Assert.That(start.Formation.Summoners.SelectMany(summoner => summoner.SummonIds),
                 Is.EqualTo(expected.SelectMany(summoner => summoner.SummonIds)));
-            Assert.That(entry.SummonerLoadouts, Is.EqualTo(_summoners), "에셋 목록도 같은 순서여야 한다.");
+            Assert.That(entry.Loadouts.Formation, Is.SameAs(start.Formation), "규칙과 에셋 연결은 같은 편성을 써야 한다.");
+            Assert.That(entry.Loadouts.Summoners, Is.EqualTo(_summoners), "에셋 목록도 같은 순서여야 한다.");
+            Assert.That(entry.Loadouts.Summons.Select(loadout => loadout.Unit.ID), Is.EqualTo(start.Formation.SummonIds));
+            Assert.That(entry.Loadouts.Summons, Is.EquivalentTo(_summoners.SelectMany(loadout => loadout.Summoner.SummonPool)));
         }
 
         [Test]
@@ -70,13 +78,25 @@ namespace Tatica.Tests.Editor.Battle.Rounds
         [Test]
         public void BattleStart_SourceArrayChangedLater_KeepsFormation()
         {
-            SummonerDefinition[] source = _summoners.Select(loadout => loadout.Summoner.CreateDefinition()).ToArray();
-            var start = new BattleStart(_battlefield.CreateDefinition(), source);
-            SummonerDefinition first = source[0];
+            BattleEntry entry = CreateEntry(_battlefield, _summoners);
+            SummonerLoadoutAsset first = _summoners[0];
+            BattleLoadouts loadouts = entry.Loadouts;
 
-            source[0] = null;
+            _summoners[0] = _summoners[1];
 
-            Assert.That(start.Summoners[0], Is.SameAs(first));
+            Assert.That(entry.Loadouts, Is.SameAs(loadouts));
+            Assert.That(loadouts.Summoners[0], Is.SameAs(first));
+            Assert.That(entry.BattleStart.Formation.Summoners[0].Id, Is.EqualTo(first.Summoner.CreateDefinition().Id));
+        }
+
+        [Test]
+        public void BattleStart_SameSummonerTwice_Throws()
+        {
+            _summoners[1] = _summoners[0];
+            BattleEntry entry = CreateEntry(_battlefield, _summoners);
+
+            Assert.That(() => entry.BattleStart, Throws.ArgumentException.With.Message.Contains("소환술사 ID"));
+            Assert.That(() => entry.Loadouts, Throws.ArgumentException, "실패한 편성의 에셋도 내주지 않는다.");
         }
 
         [Test]

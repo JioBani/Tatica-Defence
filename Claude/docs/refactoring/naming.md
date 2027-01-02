@@ -74,7 +74,7 @@
 | `RoundManager` | 페이즈·회차·시도는 `RoundProgress`, 진행 순서는 `RoundFlow`, Unity 시간과 리스너 연결은 `RoundCoordinator`가 맡는다. |
 | `RoundCounterUiManager` | 회차 표시만 남긴 `RoundCounterView`로 옮긴다. |
 | `MarketManager` | 소환 목록은 `SummonOffer`의 집합으로, 마나 상태는 `ManaBalance`로 분리하고 여러 기능에 걸친 요청은 `SummonTerminalFlow`가 조율한다. `SummonCoordinator`는 정비 입력을 연결한다. |
-| `SummonTraitService.Distribute` | 특성 배정을 담당하는 `SummonTraitDistributor`로 표현한다. |
+| `SummonTraitService.Distribute` | 소환수 종류별 특성 추첨은 `SummonTraitDraw.Draw`로 표현한다. |
 | `SynergyIndicatorService.CalculateRatios` | 비율 계산은 `SynergyIndicatorRatioCalculator`, 표시는 `SynergyIndicatorView`가 맡는다. |
 | `ActionStateTransitionService` | 행동 상태 전이를 판정하는 `ActionStateTransitionRule`로 표현한다. |
 | `OnRoundLoseEventDto` | 소환술사 다운 사실이면 `SummonerDowned`, 승패가 확정된 뒤라면 `RoundLost`다. 발행 지점을 확인한다. |
@@ -110,7 +110,7 @@
 | RoundManager | RoundCoordinator |
 | WaveManager | WaveMarker |
 | AggressorSideSellManager | InvaderGrid |
-| SummonTraitService | SummonTraitDistributor |
+| SummonTraitService, SummonTraitDistributor | SummonTraitDraw |
 | SynergyManager | SynergyCoordinator |
 | AlertManager | 호출이 없어 전장 조립 이관 중 제거 |
 | SwitchViewManager | BattlePerspectiveView |

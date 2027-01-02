@@ -1,56 +1,70 @@
+using System;
 using System.Collections.Generic;
+using Tatica.Battle.Rounds.Application;
 using Tatica.Battle.Rounds.Application.Contracts;
 
 namespace Tatica.Tests.Editor.Battle.Rounds
 {
-    /// <summary>기능을 움직이지 않고 불린 단계를 기록한다.</summary>
-    public sealed class FakePhaseSteps : IBattlePhaseSteps
+    /// <summary>기능을 움직이지 않고 불린 단계만 기록하는 라운드 진행을 만든다.</summary>
+    public static class FakePhaseSteps
     {
-        private readonly List<string> _trace;
-
-        public FakePhaseSteps(List<string> trace = null)
+        public static RoundFlow CreateFlow(IRoundHost host, List<string> trace = null)
         {
-            _trace = trace ?? new List<string>();
+            List<string> steps = trace ?? new List<string>();
+            return new RoundFlow(
+                host,
+                summonTerminal: new MaintenanceStep(steps, roundNumber => $"OpenSummonTerminal {roundNumber}", "CloseSummonTerminal"),
+                fusion: new MaintenanceStep(steps, _ => "ResumeFusion", "PauseFusion"),
+                synergies: new CombatStep(steps, "LockSynergies", "UnlockSynergies"),
+                wave: new CombatStep(steps, "StartWave", "ClearWave"));
         }
 
-        public void OpenSummonTerminal(int roundNumber)
+        private sealed class MaintenanceStep : IMaintenanceStep
         {
-            _trace.Add($"{nameof(OpenSummonTerminal)} {roundNumber}");
+            private readonly List<string> _trace;
+            private readonly Func<int, string> _describeBegin;
+            private readonly string _end;
+
+            public MaintenanceStep(List<string> trace, Func<int, string> describeBegin, string end)
+            {
+                _trace = trace;
+                _describeBegin = describeBegin;
+                _end = end;
+            }
+
+            public void BeginMaintenance(int roundNumber)
+            {
+                _trace.Add(_describeBegin(roundNumber));
+            }
+
+            public void EndMaintenance()
+            {
+                _trace.Add(_end);
+            }
         }
 
-        public void CloseSummonTerminal()
+        private sealed class CombatStep : ICombatStep
         {
-            _trace.Add(nameof(CloseSummonTerminal));
-        }
+            private readonly List<string> _trace;
+            private readonly string _begin;
+            private readonly string _end;
 
-        public void ResumeFusion()
-        {
-            _trace.Add(nameof(ResumeFusion));
-        }
+            public CombatStep(List<string> trace, string begin, string end)
+            {
+                _trace = trace;
+                _begin = begin;
+                _end = end;
+            }
 
-        public void PauseFusion()
-        {
-            _trace.Add(nameof(PauseFusion));
-        }
+            public void BeginCombat()
+            {
+                _trace.Add(_begin);
+            }
 
-        public void LockSynergies()
-        {
-            _trace.Add(nameof(LockSynergies));
-        }
-
-        public void UnlockSynergies()
-        {
-            _trace.Add(nameof(UnlockSynergies));
-        }
-
-        public void StartWave()
-        {
-            _trace.Add(nameof(StartWave));
-        }
-
-        public void ClearWave()
-        {
-            _trace.Add(nameof(ClearWave));
+            public void EndCombat()
+            {
+                _trace.Add(_end);
+            }
         }
     }
 }

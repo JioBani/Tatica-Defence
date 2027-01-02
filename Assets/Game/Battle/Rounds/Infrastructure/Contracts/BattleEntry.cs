@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Tatica.Battle.Rounds.Application.Contracts;
+using Tatica.Content.Battlefields;
 using Tatica.Content.Battlefields.Infrastructure;
 using Tatica.Content.Summoners.Infrastructure;
 using Tatica.Content.Units.Infrastructure;
@@ -16,16 +16,31 @@ namespace Tatica.Battle.Rounds.Infrastructure.Contracts
     public class BattleEntry : MonoBehaviour
     {
         [SerializeField] private BattlefieldAsset battlefield;
-        [Tooltip("배치 순서(위→아래)대로 넣은 출전 소환술사")]
+        [Tooltip("배치 순서(위→아래)대로 넣은 출전 소환술사. 소환 카드에 나올 소환수도 이 편성에서 정한다.")]
         [SerializeField] private SummonerLoadoutAsset[] summoners = Array.Empty<SummonerLoadoutAsset>();
 
         private BattleStart _battleStart;
+        private BattleLoadouts _loadouts;
 
         /// <summary>이번 전장의 시작 정보. 다른 컴포넌트의 Awake에서도 읽을 수 있도록 처음 읽을 때 한 번 만든다.</summary>
-        public BattleStart BattleStart => _battleStart ??= CreateBattleStart();
+        public BattleStart BattleStart
+        {
+            get
+            {
+                ConfirmStart();
+                return _battleStart;
+            }
+        }
 
-        /// <summary>편성한 소환술사의 출전 구성. 순서는 BattleStart.Summoners와 같다.</summary>
-        public IReadOnlyList<SummonerLoadoutAsset> SummonerLoadouts => summoners;
+        /// <summary>BattleStart의 편성에 쓸 에셋. 시작 정보와 함께 확정되며 나중에 씬 설정을 바꿔도 달라지지 않는다.</summary>
+        public BattleLoadouts Loadouts
+        {
+            get
+            {
+                ConfirmStart();
+                return _loadouts;
+            }
+        }
 
         /// <summary>전장 정의에 나온 침략자의 UnitDefinition.Id로 출전 구성을 찾는 표를 만든다.</summary>
         public IReadOnlyDictionary<int, UnitLoadoutAsset> CreateInvaderLoadouts()
@@ -33,7 +48,19 @@ namespace Tatica.Battle.Rounds.Infrastructure.Contracts
             return battlefield.CreateInvaderLoadouts();
         }
 
-        private BattleStart CreateBattleStart()
+        private void ConfirmStart()
+        {
+            if (_battleStart == null)
+            {
+                ValidateAssets();
+                BattlefieldDefinition definition = battlefield.CreateDefinition();
+                var loadouts = new BattleLoadouts(summoners);
+                _battleStart = new BattleStart(definition, loadouts.Formation);
+                _loadouts = loadouts;
+            }
+        }
+
+        private void ValidateAssets()
         {
             if (battlefield == null)
             {
@@ -45,10 +72,6 @@ namespace Tatica.Battle.Rounds.Infrastructure.Contracts
             {
                 throw new InvalidOperationException($"[BattleEntry] '{name}'의 {missing + 1}번째 소환술사가 비어 있거나 소환술사 정의가 없다.");
             }
-
-            return new BattleStart(
-                battlefield.CreateDefinition(),
-                summoners.Select(loadout => loadout.Summoner.CreateDefinition()));
         }
     }
 }

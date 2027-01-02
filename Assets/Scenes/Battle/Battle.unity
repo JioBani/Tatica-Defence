@@ -4630,7 +4630,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 923476023b894564386e3b53c1c7bf8a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  battleEntry: {fileID: 74425181}
   unitGenerator: {fileID: 1387143021}
   spawnPoints:
   - {fileID: 885786122}
@@ -10666,39 +10665,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8bc80792784911948a69e49338fd8f3d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  appearUnits:
-  - {fileID: 11400000, guid: fd8b2d2954adecb42aa02bd0de0d8ce0, type: 2}
-  - {fileID: 11400000, guid: 1ee05083858a38c4ba4dddc58f6876df, type: 2}
-  - {fileID: 11400000, guid: 1152ed3e98b3cf44cbf1af01017650fd, type: 2}
-  - {fileID: 11400000, guid: acb99b1316c0f7047b1e0dc62cb73dfe, type: 2}
-  - {fileID: 11400000, guid: acbea1a9c4af4c147a64d6146d74fb8b, type: 2}
-  - {fileID: 11400000, guid: 4dab0347cb9d0aa4a8d6965873675bd2, type: 2}
-  - {fileID: 11400000, guid: 439c404638ab25343adca39d60001c51, type: 2}
-  - {fileID: 11400000, guid: a145f0a9b0e577d43b862fdc258f486b, type: 2}
-  - {fileID: 11400000, guid: 8161e5e63a6a68146876d8032f6ceffa, type: 2}
-  - {fileID: 11400000, guid: a983d76c028601b4f947aa48fdb42ae6, type: 2}
-  - {fileID: 11400000, guid: 7ae04c24d1336c54cbf51566963d49a3, type: 2}
-  - {fileID: 11400000, guid: 2ca4c48257c73824cbe24b5d087a22a7, type: 2}
-  - {fileID: 11400000, guid: 9164c6298293b564e9b92caa1d397245, type: 2}
-  - {fileID: 11400000, guid: 944ee23b65142034ebbad6166efbd955, type: 2}
-  - {fileID: 11400000, guid: 22bcdd9e3c570154b98bb7d9e5ac8cab, type: 2}
-  - {fileID: 11400000, guid: 4c26b9f3f086fd441a80a92e8e40bb07, type: 2}
-  - {fileID: 11400000, guid: 83c0a2716adde2f4d991db704c457184, type: 2}
-  - {fileID: 11400000, guid: 95067aa946afe6b4ea4211d82c4b2bd0, type: 2}
-  - {fileID: 11400000, guid: fa032faf2fbe2a248b0c70d44b993907, type: 2}
-  - {fileID: 11400000, guid: cadc21680cd646d49950b604132de321, type: 2}
-  - {fileID: 11400000, guid: bf7bdf9bcf4ceeb48b656c4a0beb262f, type: 2}
-  - {fileID: 11400000, guid: fcebbdaead9bf304098503b8645a0b16, type: 2}
-  - {fileID: 11400000, guid: 50d5ea97a7860bb49994309bad3a23bb, type: 2}
-  - {fileID: 11400000, guid: 88b58d7c07e1c55449a01f14530ec13a, type: 2}
-  - {fileID: 11400000, guid: 90593f3c9e088ae44b6df8bf374affb2, type: 2}
-  - {fileID: 11400000, guid: b1140a34106db0a4991fb2ff648f341b, type: 2}
-  - {fileID: 11400000, guid: fcc5a7d2b4ec64040b1b367e1573c447, type: 2}
-  - {fileID: 11400000, guid: edab9e6ac3178de40b2807b7bc1d206e, type: 2}
-  - {fileID: 11400000, guid: d127f14c1f8496845b89fbeef5b6556a, type: 2}
-  - {fileID: 11400000, guid: 8bbae6690e094f144bf7d3b428356ec1, type: 2}
-  - {fileID: 11400000, guid: 2b5aef75443a7b940b7813c4b0126cd4, type: 2}
-  - {fileID: 11400000, guid: 0dea8112af42da146b50698f3410a2e7, type: 2}
   deploymentLimits: {fileID: 11400000, guid: db88bc6100e80954b875c7aeaef47383, type: 2}
   starRates: {fileID: 11400000, guid: 038f5071a69ffe34d9b1ba473f5f0be9, type: 2}
 --- !u!114 &1041871075

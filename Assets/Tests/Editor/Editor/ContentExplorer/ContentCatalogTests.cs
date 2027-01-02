@@ -64,6 +64,13 @@ namespace Tatica.Tests.Editor.Editor.ContentExplorer
         }
 
         [Test]
+        public void DescribeId_SharedOrUniqueId_ExplainsOnlyShared()
+        {
+            Assert.That(ContentOverview.DescribeId(_catalog, First), Does.StartWith("ID 0 · 같은 ID 2개"));
+            Assert.That(ContentOverview.DescribeId(_catalog, FirstUnit), Is.EqualTo("ID 10"));
+        }
+
+        [Test]
         public void Constructor_LinkToUnknownFile_Throws()
         {
             Assert.That(() => new ContentCatalog(Items, new[] { ContentLink.Connect("a1", "unit", "zz") }),

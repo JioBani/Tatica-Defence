@@ -5,6 +5,10 @@ using System.Reflection;
 using NUnit.Framework;
 using Tatica.Battle.Bootstrap;
 using Tatica.Battle.Rounds.Application.Contracts;
+using Tatica.Battle.Rounds.Infrastructure.Contracts;
+using Tatica.Battle.SummonTerminal.Infrastructure.Contracts;
+using Tatica.Battle.Synergies.Infrastructure.Contracts;
+using Tatica.Content.Summoners.Infrastructure;
 using Tatica.Shared;
 using Tatica.Shared.Infrastructure;
 using UnityEditor;
@@ -97,6 +101,59 @@ namespace Tatica.Tests.Editor.Battle.Bootstrap
         }
 
         [Test]
+        public void Assemble_CurrentFormation_OffersEverySummonInIdOrder()
+        {
+            Assemble();
+
+            int[] expected = GetSortedSummonIds(FindSingle<BattleEntry>().Loadouts.Summoners);
+            Assert.That(expected, Is.Not.Empty);
+            Assert.That(GetCandidateIds(), Is.EqualTo(expected), "순서가 바뀌면 같은 난수에서 다른 카드가 나온다.");
+        }
+
+        /// <summary>소환수는 편성을 거쳐서만 전장에 들어온다. 씬에 목록을 따로 두면 편성과 어긋날 수 있다.</summary>
+        [Test]
+        public void Scene_Summons_AreReferencedOnlyThroughFormation()
+        {
+            IEnumerable<string> summons = FindSingle<BattleEntry>().Loadouts.Summons
+                .Select(summon => AssetDatabase.GetAssetPath(summon));
+
+            Assert.That(AssetDatabase.GetDependencies(BattleScenePath, false).Intersect(summons), Is.Empty);
+        }
+
+        [Test]
+        public void Assemble_FormationReplaced_ShopAndSynergiesFollow()
+        {
+            BattleEntry entry = FindSingle<BattleEntry>();
+            FieldInfo field = typeof(BattleEntry).GetField("summoners", BindingFlags.Instance | BindingFlags.NonPublic);
+            var current = (SummonerLoadoutAsset[])field.GetValue(entry);
+
+            // 씬의 편성이 무엇이든 순서를 뒤집고 첫 소환술사를 뺀다. 한 명뿐이면 그대로 둔다.
+            SummonerLoadoutAsset[] formation = current.Reverse().Take(Math.Max(1, current.Length - 1)).ToArray();
+            field.SetValue(entry, formation);
+
+            Assemble();
+            SynergyCoordinator synergies = FindSingle<SynergyCoordinator>();
+            synergies.PrepareSynergies(entry.Loadouts);
+
+            int[] expected = GetSortedSummonIds(formation);
+            SummonCoordinator summons = FindSingle<SummonCoordinator>();
+            Assert.That(GetCandidateIds(), Is.EqualTo(expected));
+            Assert.That(expected.Select(id => summons.GetLoadout(id).Unit.ID), Is.EqualTo(expected));
+            foreach (int excluded in GetSortedSummonIds(current).Except(expected))
+            {
+                Assert.That(() => summons.GetLoadout(excluded), Throws.TypeOf<KeyNotFoundException>());
+            }
+
+            foreach (SummonerLoadoutAsset summoner in formation)
+            {
+                Assert.That(synergies.SynergyMembers[summoner.Summoner.SummonerEffect], Is.SupersetOf(summoner.Summoner.SummonPool));
+            }
+            Assert.That(synergies.SynergyMembers.Values.SelectMany(members => members).Select(unit => unit.Unit.ID).Distinct(),
+                Is.EquivalentTo(expected), "빠진 소환술사의 소환수는 시너지에도 남지 않는다.");
+            Assert.That(entry.Loadouts.Summons.Select(unit => synergies.GetSummonTrait(unit)), Has.All.Not.Null);
+        }
+
+        [Test]
         public void Provide_MissingOrRepeatedContract_Throws()
         {
             var connections = new DependencyConnections();
@@ -111,6 +168,19 @@ namespace Tatica.Tests.Editor.Battle.Bootstrap
         {
             MethodInfo assemble = typeof(BattleBootstrap).GetMethod("Assemble", BindingFlags.Instance | BindingFlags.NonPublic);
             assemble.Invoke(FindSingle<BattleBootstrap>(), null);
+        }
+
+        private int[] GetCandidateIds()
+        {
+            return FindSingle<SummonCoordinator>().CreateCandidates().Select(candidate => candidate.UnitDefinitionId).ToArray();
+        }
+
+        private static int[] GetSortedSummonIds(IEnumerable<SummonerLoadoutAsset> formation)
+        {
+            return formation.SelectMany(summoner => summoner.Summoner.SummonPool)
+                .Select(summon => summon.Unit.ID)
+                .OrderBy(id => id)
+                .ToArray();
         }
 
         private T FindSingle<T>() where T : Component

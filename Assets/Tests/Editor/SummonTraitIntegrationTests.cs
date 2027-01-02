@@ -125,10 +125,11 @@ namespace Tests.Editor
         }
 
         /// <summary>주어진 SummonPool 과 SummonerEffect 를 가진 SummonerLoadoutAsset 생성.</summary>
-        private SummonerLoadoutAsset CreateSummoner(UnitLoadoutAsset[] summonPool, SynergyAsset summonerEffect)
+        private SummonerLoadoutAsset CreateSummoner(int id, UnitLoadoutAsset[] summonPool, SynergyAsset summonerEffect)
         {
             var summonerDef = ScriptableObject.CreateInstance<SummonerAsset>();
             _createdAssets.Add(summonerDef);
+            SetPrivateField(summonerDef, "id", id);
             SetPrivateField(summonerDef, "summonPool", summonPool);
             SetPrivateField(summonerDef, "summonerEffect", summonerEffect);
 
@@ -176,14 +177,15 @@ namespace Tests.Editor
                 SetPrivateField(synergyCoordinator, "summonTraitRegistry", registry);
             }
             synergyCoordinator.SetDependencies(
-                new SynergyFactory(), new SpawnedUnits(), roster: null, messages: null, _events);
+                new SynergyFactory(), new SummonTraitDraw(count => Random.Range(0, count)),
+                new SpawnedUnits(), roster: null, messages: null, _events);
             return synergyCoordinator;
         }
 
         /// <summary>전장을 조립할 때처럼 편성을 넘겨 시너지를 준비한다.</summary>
         private void PrepareSynergies(SynergyCoordinator synergyCoordinator)
         {
-            synergyCoordinator.PrepareSynergies(_battleEntry.BattleStart.Summoners, _battleEntry.SummonerLoadouts);
+            synergyCoordinator.PrepareSynergies(_battleEntry.Loadouts);
         }
 
         /// <summary>StubSummonedUnit + UnitLoadoutAsset 주입.</summary>
@@ -219,7 +221,7 @@ namespace Tests.Editor
                 {
                     pool[j] = CreateUnit(unitIdCounter++);
                 }
-                summoners[i] = CreateSummoner(pool, summonerEffect);
+                summoners[i] = CreateSummoner(i + 1, pool, summonerEffect);
             }
             CreateBattleEntry(summoners);
 
@@ -509,7 +511,7 @@ namespace Tests.Editor
         {
             var summonerEffect = CreateSummonerEffect();
             var unit = CreateUnit(1);
-            var summoner = CreateSummoner(new[] { unit }, summonerEffect);
+            var summoner = CreateSummoner(1, new[] { unit }, summonerEffect);
             CreateBattleEntry(new[] { summoner });
             var synergyCoordinator = CreateSynergyCoordinatorInScene(registry: null);
 
@@ -524,6 +526,19 @@ namespace Tests.Editor
                 Assert.That(kv.Key.SynergyType, Is.Not.EqualTo(SynergyType.SummonTrait),
                     "registry 미연결 시 SummonTrait 활성화는 등록되지 않아야 함");
             }
+        }
+
+        [Test]
+        public void PrepareSynergies_EmptyTraitPool_LogsErrorAndKeepsSummonerEffect()
+        {
+            var summonerEffect = CreateSummonerEffect();
+            CreateBattleEntry(new[] { CreateSummoner(1, new[] { CreateUnit(1) }, summonerEffect) });
+            var synergyCoordinator = CreateSynergyCoordinatorInScene(CreateRegistry(new SynergyAsset[0]));
+
+            LogAssert.Expect(LogType.Error, new Regex(@"\[SynergyCoordinator\].*특성 풀"));
+            PrepareSynergies(synergyCoordinator);
+
+            Assert.That(synergyCoordinator.SynergyActivations.Keys, Is.EquivalentTo(new[] { summonerEffect }));
         }
 
         // ── DoD-S7: Factory routing ──

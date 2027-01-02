@@ -5,7 +5,6 @@ using Tatica.Battle.Effects.Application;
 using Tatica.Battle.Effects.Application.Contracts;
 using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Battle.Skills.Application.Contracts;
-using Tatica.Battle.SummonTerminal.Infrastructure.Contracts;
 using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Shared.Infrastructure;
 
@@ -20,7 +19,7 @@ namespace Tatica.Battle.Bootstrap
         private readonly ProjectileGenerator _projectiles;
         private readonly TimerScheduler _timers;
 
-        public CombatComposition(BattleSceneParts parts)
+        public CombatComposition(BattleSceneParts parts, BattleLoadouts loadouts)
         {
             var rounds = parts.GetSingle<RoundCoordinator>();
             _skills = new SkillRegistry(BattleSkills.Registrations);
@@ -32,7 +31,7 @@ namespace Tatica.Battle.Bootstrap
             // 구현이 없는 스킬은 소환할 때가 아니라 전장을 시작하기 전에 드러낸다.
             var units = parts.GetSingle<UnitGenerator>();
             units.SetDependencies(_skills);
-            units.ValidateSkills(parts.GetSingle<SummonCoordinator>().AppearUnits);
+            units.ValidateSkills(loadouts.Summons);
         }
 
         public void Provide(DependencyConnections connections)

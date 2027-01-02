@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.ExceptionServices;
 using Tatica.Battle.Economy.Application.Contracts;
+using Tatica.Battle.Rounds.Application.Contracts;
 using Tatica.Battle.SummonTerminal.Application.Contracts;
 using Tatica.Battle.SummonTerminal.Domain;
 using Tatica.Battle.SummonTerminal.Domain.Contracts;
@@ -15,7 +16,7 @@ namespace Tatica.Battle.SummonTerminal.Application
     /// 어느 행동이든 검사, 확정, 알림 순서로 진행한다. 알림은 모아 두었다가 확정이 모두 끝난 뒤 보내므로
     /// 구독자는 마나만 줄고 소환수는 아직 없는 것 같은 중간 상태를 읽지 않는다.
     /// </summary>
-    public sealed class SummonTerminalFlow : ISummonTerminal
+    public sealed class SummonTerminalFlow : ISummonTerminal, IMaintenanceStep
     {
         private const int SlotCount = 4;
         private const int CostPerScan = 2;

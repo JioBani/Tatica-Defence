@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: efcb3cd6a840c2b488d40a2d9655124d, type: 3}
   m_Name: "\uB370\uB9C8\uC2DC\uC544 \uC18C\uD658\uC220\uC0AC"
   m_EditorClassIdentifier: 
-  id: 0
+  id: 1
   displayName: "\uC544\uB974\uD1A0\uB9AC\uC544 "
   description: 
   icon: {fileID: 21300000, guid: 0522e38478c02e54bb63f90afe002ed1, type: 3}

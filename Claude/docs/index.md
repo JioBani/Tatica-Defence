@@ -12,6 +12,7 @@
 
 ## 설계와 이관
 
+- [2차 리팩토링](./refactoring/second-pass.md) — 편성에서 후보를 만드는 과정, 단계 순서와 독립 시험 기준
 - [전체 아키텍처 설계 및 리팩토링 계획서](./refactoring/README.md) — 진행 단계, 설계 결정, 용어 이관과 검증 기준
 - [공통 설계 원칙](./refactoring/design-principles.md) — 기능별 레이어드 아키텍처와 참조 방향, 디자인 패턴 적용 기준
 - [라운드 진행과 효과 훅 설계](./refactoring/round-and-effect-hooks.md) — 라운드별 처리 순서, 사건 반응, 지속 조건과 계산 개입
@@ -105,7 +106,7 @@
 | `SynergySession` / `BattleSynergies.Registrations` | 시너지 | `Assets/Game/Battle/Synergies/Application/`, `Assets/Game/Battle/Bootstrap/BattleSynergies.cs` | 전장 구성과 효과 적용, 동작 키별 구현 추적 |
 | `EffectReactionQueue` / `IEffectReaction<TEvent>` | 상태효과 | `Assets/Game/Battle/Effects/Application/` | 효과 순서와 연쇄 행동, 재귀 발동 방지 |
 | `SynergyCoordinator.SynergyActivations/SynergyMembers` | 시너지 | `Assets/Game/Battle/Synergies/Infrastructure/Contracts/SynergyCoordinator.cs` | UI에서 시너지 티어·소속 조회 |
-| `SummonTraitDistributor.Distribute` | 소환수 특성 | `Assets/Game/Battle/Synergies/Infrastructure/SummonTraitDistributor.cs` | 소환수 풀에 특성 균등 랜덤 배정 |
+| `SummonTraitDraw.Draw` | 소환수 특성 | `Assets/Game/Battle/Synergies/Application/SummonTraitDraw.cs` | 소환수 풀에 특성 균등 랜덤 배정 |
 | `SummonerRoster` | 소환술사 | `Assets/Game/Battle/Units/Infrastructure/Contracts/SummonerRoster.cs` | 편성 주입·소환술사 목록 조회(`SetFormation`·`Summoners`) |
 | `InvaderPreview` / `NextWaveView` | 침략자 | `Assets/Game/Battle/Waves/Presentation/` | 웨이브 미리보기와 등장 수 표시 |
 | `SynergyIndicatorRatioCalculator` / `StatInfoPanel` / `SynergyDetailPanel` | 전투 UI | `Assets/Game/Battle/Synergies/Presentation/`과 `Units/Presentation/Stats/` | 시너지 도트 비율 계산·스탯/시너지 패널 표시 |

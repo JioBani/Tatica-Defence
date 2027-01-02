@@ -2,6 +2,8 @@
 
 작성일 2027-01-01 · 갱신 2027-01-02 · 조사 기준 `3f9d174` · **8단계까지 구현·검증 완료** · [검증 결과와 남은 제약](integration-results.md)
 
+[2차 리팩토링](second-pass.md)은 `d847fd1` 이후의 출전 구성, 라운드, 웨이브와 효과 테스트를 다룬다.
+
 **[개발 표준](development-standard.md)**과 [어셈블리 경계](assembly-boundaries.md)를 정했다. [시범 이관](pilot.md)에서 [전체 아키텍처](architecture.md), [공통 설계 원칙](design-principles.md), [라운드와 효과 훅](round-and-effect-hooks.md)의 적용 결과를 검증한다.
 
 [아키텍처와 폴더 구조](architecture.md#폴더-구조)에 승인한 배치 원칙을 통합했다. [이관 사례](folder-layout.md)와 [경로 미리보기](folder-preview.html)는 이전 구조를 대조하는 자료다. 기능별 코드 위치와 연결 경로는 아래 상태표에서 확인한다.

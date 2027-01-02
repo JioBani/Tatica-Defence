@@ -21,7 +21,7 @@ Rounds의 Application이 전이 순서를 관리하고 Domain이 전이 가능 �
 
 ### 현재 구현
 
-[BattlePhaseSequence](../../../Assets/Game/Battle/Rounds/Application/BattlePhaseSequence.cs)가 실행 순서를 정한다. [BattlePhaseSteps](../../../Assets/Game/Battle/Bootstrap/BattlePhaseSteps.cs)가 실제 객체에 작업을 연결한다. [RoundFlow](../../../Assets/Game/Battle/Rounds/Application/RoundFlow.cs)는 화면에 진입을 알리기 전에 필수 처리를 진행한다.
+[BattlePhaseSequence](../../../Assets/Game/Battle/Rounds/Application/BattlePhaseSequence.cs)가 실행 순서를 정한다. [RoundComposition](../../../Assets/Game/Battle/Bootstrap/RoundComposition.cs)이 정비 참여자(`IMaintenanceStep`)와 전투 참여자(`ICombatStep`)를 연결한다. [RoundFlow](../../../Assets/Game/Battle/Rounds/Application/RoundFlow.cs)는 화면에 진입을 알리기 전에 필수 처리를 진행한다.
 
 | 전환 | 호출 순서 |
 |---|---|
