@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 
-namespace QA.Editor
+namespace Tatica.QA.Editor
 {
     // ─────────────────────────────────────────────
     // QaWaitEngine: 조건 충족 또는 타임아웃까지 매 프레임 폴링하는 블로킹 대기 엔진(T8 RunUntil 토대).

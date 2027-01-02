@@ -1,0 +1,29 @@
+{
+    "name": "Tatica.Qa.Editor",
+    "rootNamespace": "",
+    "references": [
+        "GUID:8d3e61f0b24a4c7e95f1a0c7d26b83e4",
+        "GUID:19d6f3c8a24e4b7f8c05e7b1693fd2a4",
+        "GUID:7c1e94b2d05f4a38b6e27f9143ad58c0",
+        "GUID:a94c7f25e1d84063b5f72c08d6e3914b",
+        "GUID:5d2b80e6f4a3471c9e07b3c5a8162fd9",
+        "GUID:c7d41e5a90b34f2e8a16d35bf02c974e",
+        "GUID:3f0c8d61b7a24e95a1d64b82ce7059f3",
+        "GUID:f51ebe6a0ceec4240a699833d6309b23",
+        "GUID:2bafac87e7f4b9b418d9448d219b01ab",
+        "GUID:98f702da6ca044be59a864a9419c4eab"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Newtonsoft.Json.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

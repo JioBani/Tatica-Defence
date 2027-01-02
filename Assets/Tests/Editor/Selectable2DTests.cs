@@ -1,6 +1,6 @@
-using Common.Scripts.GlobalEventBus;
-using Common.Scripts.Selectable;
 using NUnit.Framework;
+using Tatica.Shared;
+using Tatica.Shared.Infrastructure;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -10,12 +10,15 @@ namespace Tests.Editor
     {
         private GameObject _go;
         private Selectable2D _selectable;
+        private EventBus _events;
 
         [SetUp]
         public void SetUp()
         {
+            _events = new EventBus();
             _go = new GameObject("TestSelectable");
             _selectable = _go.AddComponent<Selectable2D>();
+            _selectable.SetDependency(_events);
         }
 
         [TearDown]
@@ -31,7 +34,7 @@ namespace Tests.Editor
         {
             OnObjectSelectedEvent? received = null;
             void Handler(OnObjectSelectedEvent evt) => received = evt;
-            GlobalEventBus.Subscribe<OnObjectSelectedEvent>(Handler);
+            _events.Subscribe<OnObjectSelectedEvent>(Handler);
 
             try
             {
@@ -44,7 +47,7 @@ namespace Tests.Editor
             }
             finally
             {
-                GlobalEventBus.Unsubscribe<OnObjectSelectedEvent>(Handler);
+                _events.Unsubscribe<OnObjectSelectedEvent>(Handler);
             }
         }
 
@@ -53,7 +56,7 @@ namespace Tests.Editor
         {
             OnObjectSelectedEvent? received = null;
             void Handler(OnObjectSelectedEvent evt) => received = evt;
-            GlobalEventBus.Subscribe<OnObjectSelectedEvent>(Handler);
+            _events.Subscribe<OnObjectSelectedEvent>(Handler);
 
             try
             {
@@ -67,7 +70,7 @@ namespace Tests.Editor
             }
             finally
             {
-                GlobalEventBus.Unsubscribe<OnObjectSelectedEvent>(Handler);
+                _events.Unsubscribe<OnObjectSelectedEvent>(Handler);
             }
         }
 
@@ -78,7 +81,7 @@ namespace Tests.Editor
         {
             bool received = false;
             void Handler(OnObjectSelectedEvent evt) => received = true;
-            GlobalEventBus.Subscribe<OnObjectSelectedEvent>(Handler);
+            _events.Subscribe<OnObjectSelectedEvent>(Handler);
 
             try
             {
@@ -90,7 +93,7 @@ namespace Tests.Editor
             }
             finally
             {
-                GlobalEventBus.Unsubscribe<OnObjectSelectedEvent>(Handler);
+                _events.Unsubscribe<OnObjectSelectedEvent>(Handler);
             }
         }
 
@@ -99,7 +102,7 @@ namespace Tests.Editor
         {
             bool received = false;
             void Handler(OnObjectSelectedEvent evt) => received = true;
-            GlobalEventBus.Subscribe<OnObjectSelectedEvent>(Handler);
+            _events.Subscribe<OnObjectSelectedEvent>(Handler);
 
             try
             {
@@ -111,7 +114,7 @@ namespace Tests.Editor
             }
             finally
             {
-                GlobalEventBus.Unsubscribe<OnObjectSelectedEvent>(Handler);
+                _events.Unsubscribe<OnObjectSelectedEvent>(Handler);
             }
         }
 
@@ -122,7 +125,7 @@ namespace Tests.Editor
         {
             bool received = false;
             void Handler(OnObjectSelectedEvent evt) => received = true;
-            GlobalEventBus.Subscribe<OnObjectSelectedEvent>(Handler);
+            _events.Subscribe<OnObjectSelectedEvent>(Handler);
 
             try
             {
@@ -139,7 +142,7 @@ namespace Tests.Editor
             }
             finally
             {
-                GlobalEventBus.Unsubscribe<OnObjectSelectedEvent>(Handler);
+                _events.Unsubscribe<OnObjectSelectedEvent>(Handler);
             }
         }
 
@@ -148,7 +151,7 @@ namespace Tests.Editor
         {
             OnObjectSelectedEvent? received = null;
             void Handler(OnObjectSelectedEvent evt) => received = evt;
-            GlobalEventBus.Subscribe<OnObjectSelectedEvent>(Handler);
+            _events.Subscribe<OnObjectSelectedEvent>(Handler);
 
             try
             {
@@ -166,7 +169,7 @@ namespace Tests.Editor
             }
             finally
             {
-                GlobalEventBus.Unsubscribe<OnObjectSelectedEvent>(Handler);
+                _events.Unsubscribe<OnObjectSelectedEvent>(Handler);
             }
         }
 
@@ -177,10 +180,11 @@ namespace Tests.Editor
         {
             var go2 = new GameObject("TestSelectable2");
             var selectable2 = go2.AddComponent<Selectable2D>();
+            selectable2.SetDependency(_events);
 
             GameObject lastReceived = null;
             void Handler(OnObjectSelectedEvent evt) => lastReceived = evt.SelectedObject;
-            GlobalEventBus.Subscribe<OnObjectSelectedEvent>(Handler);
+            _events.Subscribe<OnObjectSelectedEvent>(Handler);
 
             try
             {
@@ -195,7 +199,7 @@ namespace Tests.Editor
             }
             finally
             {
-                GlobalEventBus.Unsubscribe<OnObjectSelectedEvent>(Handler);
+                _events.Unsubscribe<OnObjectSelectedEvent>(Handler);
                 Object.DestroyImmediate(go2);
             }
         }

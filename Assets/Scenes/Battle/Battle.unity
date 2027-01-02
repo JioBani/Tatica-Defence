@@ -133,7 +133,7 @@ PrefabInstance:
       objectReference: {fileID: 969552028, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (8)
+      value: InvaderCell (8)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -531,7 +531,7 @@ GameObject:
   m_Component:
   - component: {fileID: 57793774}
   m_Layer: 0
-  m_Name: AggressorSpawnPoints
+  m_Name: InvaderSpawnPoints
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -648,13 +648,9 @@ PrefabInstance:
       propertyPath: index
       value: 2
       objectReference: {fileID: 0}
-    - target: {fileID: 2224071446855053469, guid: e48a55b99d9ef0a4ab0cb6a226a44fdd, type: 3}
-      propertyPath: defenderManager
-      value: 
-      objectReference: {fileID: 1890914476}
     - target: {fileID: 2311946610920002949, guid: e48a55b99d9ef0a4ab0cb6a226a44fdd, type: 3}
       propertyPath: m_Name
-      value: DefenderSlot (2)
+      value: SummonOfferView (2)
       objectReference: {fileID: 0}
     - target: {fileID: 3044021763708027709, guid: e48a55b99d9ef0a4ab0cb6a226a44fdd, type: 3}
       propertyPath: m_AnchorMax.x
@@ -701,7 +697,7 @@ GameObject:
   - component: {fileID: 74425182}
   - component: {fileID: 74425181}
   m_Layer: 0
-  m_Name: SceneDataManager
+  m_Name: BattleEntry
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -718,11 +714,13 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cc98c0c5b695bfb499fbf298903f684f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Common.Scripts.SceneDataManager.SceneDataManager
-  _dontDestroyOnLoad: 1
-  selectedBattlefield:
-    _data: {fileID: 11400000, guid: 64c2b50c05358b1429482307a00b02f7, type: 2}
-    _hasData: 0
+  m_EditorClassIdentifier: Tatica.Battle.Unity::Tatica.Battle.Rounds.Infrastructure.Contracts.BattleEntry
+  battlefield: {fileID: 11400000, guid: 64c2b50c05358b1429482307a00b02f7, type: 2}
+  summoners:
+  - {fileID: 11400000, guid: f9d1836b36d2d1d46aecf2260ebabb3c, type: 2}
+  - {fileID: 11400000, guid: 44ab050447b522c42ac10071e2cde85b, type: 2}
+  - {fileID: 11400000, guid: 73127974a9ae8e44eadfce838aebfd10, type: 2}
+  - {fileID: 11400000, guid: 29bae55ed3fed3f49a64bd0c090fb2c4, type: 2}
 --- !u!4 &74425182
 Transform:
   m_ObjectHideFlags: 0
@@ -752,7 +750,7 @@ PrefabInstance:
       objectReference: {fileID: -1101471301, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (14)
+      value: InvaderCell (14)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -818,7 +816,7 @@ PrefabInstance:
       objectReference: {fileID: -8311565650131077811, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (35)
+      value: InvaderCell (35)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1052,7 +1050,7 @@ PrefabInstance:
       objectReference: {fileID: 969552028, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (9)
+      value: InvaderCell (9)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1118,7 +1116,7 @@ PrefabInstance:
       objectReference: {fileID: -1101471301, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (27)
+      value: InvaderCell (27)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1989,7 +1987,7 @@ PrefabInstance:
       objectReference: {fileID: 1733520630, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (15)
+      value: DeploymentCell 0 (15)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -2056,7 +2054,7 @@ GameObject:
   - component: {fileID: 169685560}
   - component: {fileID: 169685561}
   m_Layer: 0
-  m_Name: RoundInfoViewer
+  m_Name: NextWaveView
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2141,7 +2139,7 @@ PrefabInstance:
       objectReference: {fileID: 1733520630, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (11)
+      value: DeploymentCell 0 (11)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -2211,7 +2209,7 @@ PrefabInstance:
       objectReference: {fileID: -467840079, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (4)
+      value: DeploymentCell 0 (4)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -2276,8 +2274,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 238958326}
-  - component: {fileID: 238958327}
-  - component: {fileID: 238958328}
   m_Layer: 5
   m_Name: UiEventHandler
   m_TagString: Untagged
@@ -2304,34 +2300,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &238958327
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 238958325}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cb664cdefb821934db0c1e91c08850ed, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  battleField: {fileID: 111035655}
-  unitGenerator: {fileID: 1387143021}
-  tempUnitLoadOutData: {fileID: 11400000, guid: 88c99cd1d964d5349b40b45c03623977, type: 2}
-  defenderManager: {fileID: 1890914476}
---- !u!114 &238958328
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 238958325}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46afcec70478b0b45ae284917f02635a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1001 &265250636
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2346,7 +2314,7 @@ PrefabInstance:
       objectReference: {fileID: -1363231799, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (30)
+      value: DeploymentCell 0 (30)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -2416,7 +2384,7 @@ PrefabInstance:
       objectReference: {fileID: -1897183204, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (19)
+      value: DeploymentCell 0 (19)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -2486,7 +2454,7 @@ PrefabInstance:
       objectReference: {fileID: -8311565650131077811, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (34)
+      value: InvaderCell (34)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2622,8 +2590,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 30
-  m_fontSizeBase: 30
+  m_fontSize: 13
+  m_fontSizeBase: 13
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -2689,7 +2657,7 @@ PrefabInstance:
       objectReference: {fileID: 969552028, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (1)
+      value: InvaderCell (1)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2953,7 +2921,7 @@ PrefabInstance:
       objectReference: {fileID: 969552028, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell
+      value: InvaderCell
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3089,7 +3057,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 647a33588a1dd574aae7c874973deaca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sellsParents: {fileID: 325629261}
+  cellParent: {fileID: 325629261}
 --- !u!1001 &328273138
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3166,7 +3134,7 @@ PrefabInstance:
       objectReference: {fileID: 1060626705, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (14)
+      value: DeploymentCell 0 (14)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -3236,7 +3204,7 @@ PrefabInstance:
       objectReference: {fileID: -1101471301, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (19)
+      value: InvaderCell (19)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3620,7 +3588,7 @@ PrefabInstance:
       objectReference: {fileID: 969552028, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (4)
+      value: InvaderCell (4)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3713,7 +3681,6 @@ GameObject:
   m_Component:
   - component: {fileID: 379441940}
   - component: {fileID: 379441943}
-  - component: {fileID: 379441944}
   m_Layer: 0
   m_Name: ObjectPoolers
   m_TagString: Untagged
@@ -3748,22 +3715,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d04ea9988e0455f4cafebfebb07897ab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _dontDestroyOnLoad: 0
   poolParent: {fileID: 38857623}
---- !u!114 &379441944
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 379441939}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7448f37c6f9d018439ee4bfe50ac5bcf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _dontDestroyOnLoad: 0
-  unitPrefab: {fileID: 714470639557013153, guid: 55f271110f86e19488c6665236798e12, type: 3}
 --- !u!1001 &417158270
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4211,7 +4163,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -4311,7 +4263,7 @@ PrefabInstance:
       objectReference: {fileID: -1101471301, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (16)
+      value: InvaderCell (16)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -4447,9 +4399,9 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1041871075}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.Markets.MarketUiManager,
-          Assembly-CSharp
-        m_MethodName: OnClickReroll
+        m_TargetAssemblyTypeName: Tatica.Battle.SummonTerminal.Presentation.SummonTerminalView,
+          Tatica.Battle.Unity
+        m_MethodName: OnClickScan
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -4645,7 +4597,7 @@ GameObject:
   - component: {fileID: 466652025}
   - component: {fileID: 466652026}
   m_Layer: 0
-  m_Name: SummonerManager
+  m_Name: SummonerRoster
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4678,18 +4630,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 923476023b894564386e3b53c1c7bf8a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _dontDestroyOnLoad: 0
+  battleEntry: {fileID: 74425181}
   unitGenerator: {fileID: 1387143021}
   spawnPoints:
   - {fileID: 885786122}
   - {fileID: 1131278686}
   - {fileID: 378056829}
   - {fileID: 47990460}
-  testSummoners:
-  - {fileID: 11400000, guid: f9d1836b36d2d1d46aecf2260ebabb3c, type: 2}
-  - {fileID: 11400000, guid: 44ab050447b522c42ac10071e2cde85b, type: 2}
-  - {fileID: 11400000, guid: 73127974a9ae8e44eadfce838aebfd10, type: 2}
-  - {fileID: 11400000, guid: 29bae55ed3fed3f49a64bd0c090fb2c4, type: 2}
 --- !u!1 &469706578
 GameObject:
   m_ObjectHideFlags: 0
@@ -5087,7 +5034,7 @@ PrefabInstance:
       objectReference: {fileID: 1733520630, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (10)
+      value: DeploymentCell 0 (10)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -5168,7 +5115,7 @@ PrefabInstance:
       objectReference: {fileID: -1101471301, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (21)
+      value: InvaderCell (21)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -5427,33 +5374,19 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 502835343}
-  - component: {fileID: 502835342}
   - component: {fileID: 502835344}
   - component: {fileID: 502835345}
   - component: {fileID: 502835347}
-  - component: {fileID: 502835348}
   - component: {fileID: 502835349}
-  - component: {fileID: 502835350}
+  - component: {fileID: 502835351}
+  - component: {fileID: 502835352}
   m_Layer: 0
-  m_Name: SceneSingleton
+  m_Name: BattleSystems
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &502835342
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 502835341}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 278b3b2c3f5b45fdb78192b561e8f991, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _dontDestroyOnLoad: 0
 --- !u!4 &502835343
 Transform:
   m_ObjectHideFlags: 0
@@ -5481,9 +5414,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 50d491294adc00344ae19b2c013b3113, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  battleEntry: {fileID: 74425181}
   showState: 0
-  roundAggressorManager: {fileID: 581890152}
-  defenderManager: {fileID: 1890914476}
   readyPhaseDuration: 3
   endPhaseDuration: 3
 --- !u!114 &502835345
@@ -5496,9 +5428,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ca0bc148afc5b2d40bd88a70ebfd29ee, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _dontDestroyOnLoad: 0
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!114 &502835347
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5511,25 +5442,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5b1dab33d0e72a34fa6d631b6f518934, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _dontDestroyOnLoad: 0
   config: {fileID: 11400000, guid: 6beb83bb6c2893345aec3ce57d5687a4, type: 2}
   bubbleMessagePrefab: {fileID: 7257087092003051280, guid: 99e0dca0448855745b7348fbf0952717, type: 3}
   screenSpaceParent: {fileID: 1976546784}
   mainCamera: {fileID: 1007864557}
---- !u!114 &502835348
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 502835341}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dbfac8cf8fc94ed40866f26f388ce889, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _dontDestroyOnLoad: 0
-  defenderManager: {fileID: 1890914476}
 --- !u!114 &502835349
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5542,7 +5458,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f999c2b07dff6944181c4f643a54d272, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _dontDestroyOnLoad: 0
   summonTraitMap:
     keys: []
     values: []
@@ -5550,7 +5465,7 @@ MonoBehaviour:
   debugSynergyStatus:
     keys: []
     values: []
---- !u!114 &502835350
+--- !u!114 &502835351
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -5559,12 +5474,21 @@ MonoBehaviour:
   m_GameObject: {fileID: 502835341}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b0ae0018876819b4cb21aefdc8670217, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _dontDestroyOnLoad: 0
-  defenderManager: {fileID: 1890914476}
-  arcanistSpellPowerDefinition: {fileID: 11400000, guid: ecf931608657bd3468db97a902cb6176, type: 2}
+  m_Script: {fileID: 11500000, guid: c3f8a16e7d9b42058e4fb6d21a70c985, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &502835352
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 502835341}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e4b19d2c85f4a63b0d1f69a3c27e508, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1 &513231045
 GameObject:
   m_ObjectHideFlags: 0
@@ -5607,7 +5531,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 440, y: 540}
+  m_SizeDelta: {x: 440, y: 320}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &513231047
 MonoBehaviour:
@@ -5805,8 +5729,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 629689425}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.RoundInfos.ClearAndExitUiManager,
-          Assembly-CSharp
+        m_TargetAssemblyTypeName: Tatica.Battle.Settlement.Presentation.ClearAndExitView,
+          Tatica.Battle.Unity
         m_MethodName: OnClickClearAndExit
         m_Mode: 0
         m_Arguments:
@@ -5872,8 +5796,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 350}
-  m_SizeDelta: {x: 300, y: 80}
+  m_AnchoredPosition: {x: -132, y: 152}
+  m_SizeDelta: {x: 110, y: 40}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &534867289
 GameObject:
@@ -6284,8 +6208,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 85}
-  m_SizeDelta: {x: 400, y: 40}
+  m_AnchoredPosition: {x: 0, y: 48}
+  m_SizeDelta: {x: 400, y: 32}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1001 &563319072
 PrefabInstance:
@@ -6301,7 +6225,7 @@ PrefabInstance:
       objectReference: {fileID: -467840079, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (3)
+      value: DeploymentCell 0 (3)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -6371,7 +6295,7 @@ PrefabInstance:
       objectReference: {fileID: -1101471301, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (23)
+      value: InvaderCell (23)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -6434,7 +6358,7 @@ GameObject:
   - component: {fileID: 581890151}
   - component: {fileID: 581890152}
   m_Layer: 0
-  m_Name: RoundAggressorManager
+  m_Name: WaveSpawner
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6563,7 +6487,7 @@ PrefabInstance:
       objectReference: {fileID: -1101471301, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (28)
+      value: InvaderCell (28)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -6629,7 +6553,7 @@ PrefabInstance:
       objectReference: {fileID: -467840079, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (5)
+      value: DeploymentCell 0 (5)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -6699,7 +6623,7 @@ PrefabInstance:
       objectReference: {fileID: -8311565650131077811, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (38)
+      value: InvaderCell (38)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -6902,7 +6826,7 @@ PrefabInstance:
       objectReference: {fileID: -8311565650131077811, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (30)
+      value: InvaderCell (30)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -7031,8 +6955,9 @@ GameObject:
   - component: {fileID: 629689424}
   - component: {fileID: 629689425}
   - component: {fileID: 629689426}
+  - component: {fileID: 629689427}
   m_Layer: 0
-  m_Name: UiManager
+  m_Name: BattleHud
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7066,6 +6991,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   gameOverPanel: {fileID: 720305580}
+  uiQueue: {fileID: 629689427}
 --- !u!114 &629689422
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7080,6 +7006,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   roundPanel: {fileID: 583301412}
   phaseText: {fileID: 2126939974}
+  uiQueue: {fileID: 629689427}
 --- !u!114 &629689423
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7093,6 +7020,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   battleWinPanel: {fileID: 513231045}
+  uiQueue: {fileID: 629689427}
   totalRoundsText: {fileID: 1703228845}
   extraOrdinalRow: {fileID: 538579218}
   extraOrdinalText: {fileID: 538579219}
@@ -7124,7 +7052,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b3287f160eec6304da95a5ef005208cc, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Scenes.Battle.Feature.Ui.RoundInfos.ClearAndExitUiManager
+  m_EditorClassIdentifier: Tatica.Battle.Unity::Tatica.Battle.Settlement.Presentation.ClearAndExitView
   exitButtonRoot: {fileID: 526018245}
   confirmDialogPanel: {fileID: 1495006132}
 --- !u!114 &629689426
@@ -7138,10 +7066,21 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b38eac28c5b7be14b8ef26d7a34b1134, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Scenes.Battle.Feature.Ui.RoundInfos.RemainingAggressorCountUiManager
-  aggressorManager: {fileID: 581890152}
+  m_EditorClassIdentifier: Tatica.Battle.Unity::Tatica.Battle.Waves.Presentation.RemainingInvaderCountView
   displayRoot: {fileID: 1842919629}
   remainingCountText: {fileID: 83076590}
+--- !u!114 &629689427
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 629689419}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c1e5b9a42d84f0e9b36a8d2f05c71e4, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Tatica.Battle.Unity::Tatica.Battle.Hud.Presentation.Contracts.BattleUiQueue
 --- !u!1001 &632908706
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7156,7 +7095,7 @@ PrefabInstance:
       objectReference: {fileID: -1897183204, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (18)
+      value: DeploymentCell 0 (18)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -7246,8 +7185,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 22}
-  m_SizeDelta: {x: 400, y: 40}
+  m_AnchoredPosition: {x: 0, y: 17}
+  m_SizeDelta: {x: 400, y: 32}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &659309257
 CanvasRenderer:
@@ -7667,11 +7606,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -8144,7 +8083,7 @@ PrefabInstance:
       objectReference: {fileID: -1101471301, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (26)
+      value: InvaderCell (26)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -8409,7 +8348,7 @@ PrefabInstance:
       objectReference: {fileID: -1101471301, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (22)
+      value: InvaderCell (22)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -8612,7 +8551,7 @@ PrefabInstance:
       objectReference: {fileID: 46557378, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (21)
+      value: DeploymentCell 0 (21)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -8802,8 +8741,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 25}
-  m_SizeDelta: {x: 400, y: 40}
+  m_AnchoredPosition: {x: 0, y: 16}
+  m_SizeDelta: {x: 400, y: 32}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &864619575
 GameObject:
@@ -9026,8 +8965,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1041871075}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.Markets.MarketUiManager,
-          Assembly-CSharp
+        m_TargetAssemblyTypeName: Tatica.Battle.SummonTerminal.Presentation.SummonTerminalView,
+          Tatica.Battle.Unity
         m_MethodName: OnClickScanLock
         m_Mode: 1
         m_Arguments:
@@ -9200,7 +9139,7 @@ PrefabInstance:
       objectReference: {fileID: -1101471301, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (24)
+      value: InvaderCell (24)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -9266,7 +9205,7 @@ PrefabInstance:
       objectReference: {fileID: -8311565650131077811, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (33)
+      value: InvaderCell (33)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -9332,7 +9271,7 @@ PrefabInstance:
       objectReference: {fileID: 1733520630, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (9)
+      value: DeploymentCell 0 (9)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -9422,8 +9361,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -75}
-  m_SizeDelta: {x: 400, y: 90}
+  m_AnchoredPosition: {x: 0, y: -38}
+  m_SizeDelta: {x: 400, y: 72}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1001 &925328803
 PrefabInstance:
@@ -9517,13 +9456,9 @@ PrefabInstance:
       propertyPath: index
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 2224071446855053469, guid: e48a55b99d9ef0a4ab0cb6a226a44fdd, type: 3}
-      propertyPath: defenderManager
-      value: 
-      objectReference: {fileID: 1890914476}
     - target: {fileID: 2311946610920002949, guid: e48a55b99d9ef0a4ab0cb6a226a44fdd, type: 3}
       propertyPath: m_Name
-      value: DefenderSlot (1)
+      value: SummonOfferView (1)
       objectReference: {fileID: 0}
     - target: {fileID: 3044021763708027709, guid: e48a55b99d9ef0a4ab0cb6a226a44fdd, type: 3}
       propertyPath: m_AnchorMax.x
@@ -9573,7 +9508,7 @@ PrefabInstance:
       objectReference: {fileID: -1363231799, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (34)
+      value: DeploymentCell 0 (34)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -9734,7 +9669,7 @@ PrefabInstance:
       objectReference: {fileID: 1733520630, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (13)
+      value: DeploymentCell 0 (13)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -9804,7 +9739,7 @@ PrefabInstance:
       objectReference: {fileID: 969552028, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (7)
+      value: InvaderCell (7)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -9940,7 +9875,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 502835344}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Rounds.RoundManager, Assembly-CSharp
+        m_TargetAssemblyTypeName: Tatica.Battle.Rounds.Infrastructure.Contracts.RoundCoordinator, Tatica.Battle.Unity
         m_MethodName: SetReady
         m_Mode: 1
         m_Arguments:
@@ -10003,7 +9938,7 @@ PrefabInstance:
       objectReference: {fileID: -467840079, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (2)
+      value: DeploymentCell 0 (2)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -10084,7 +10019,7 @@ PrefabInstance:
       objectReference: {fileID: -1363231799, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (33)
+      value: DeploymentCell 0 (33)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -10337,7 +10272,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4be7444e2b911c3409225919be90adef, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Scenes.Battle.Feature.CameraControl.Letterbox.LetterboxCameraController
+  m_EditorClassIdentifier: Tatica.Battle.Unity::Tatica.Battle.CameraControl.Presentation.LetterboxCameraController
 --- !u!1 &1008637179
 GameObject:
   m_ObjectHideFlags: 0
@@ -10489,7 +10424,7 @@ PrefabInstance:
       objectReference: {fileID: 2019695991, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0
+      value: DeploymentCell 0
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -10559,7 +10494,7 @@ PrefabInstance:
       objectReference: {fileID: -1101471301, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (20)
+      value: InvaderCell (20)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -10645,7 +10580,7 @@ MonoBehaviour:
   buttonText: {fileID: 2037510597}
   roundPanel: {fileID: 2123597468}
   roundInfoText: {fileID: 719593140}
-  cameraControlManager: {fileID: 1382895712}
+  battleCameraController: {fileID: 1382895712}
   cameraToggleButton: {fileID: 1656381656}
 --- !u!4 &1031017538
 Transform:
@@ -10682,7 +10617,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4cf0c633b6f8d314b8d6fa7408bde328, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Scenes.Battle.Feature.Ui.RoundInfos.RoundCounterUiManager
+  m_EditorClassIdentifier: Tatica.Battle.Unity::Tatica.Battle.Rounds.Presentation.RoundCounterView
   counterRoot: {fileID: 2036628894}
   counterText: {fileID: 419491124}
 --- !u!1 &1041871072
@@ -10696,8 +10631,9 @@ GameObject:
   - component: {fileID: 1041871073}
   - component: {fileID: 1041871074}
   - component: {fileID: 1041871075}
+  - component: {fileID: 1041871076}
   m_Layer: 0
-  m_Name: MarketManager
+  m_Name: SummonCoordinator
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10730,10 +10666,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8bc80792784911948a69e49338fd8f3d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _dontDestroyOnLoad: 0
-  market: {fileID: 2073980387}
-  sellZone: {fileID: 1484167290}
-  defenderManager: {fileID: 1890914476}
   appearUnits:
   - {fileID: 11400000, guid: fd8b2d2954adecb42aa02bd0de0d8ce0, type: 2}
   - {fileID: 11400000, guid: 1ee05083858a38c4ba4dddc58f6876df, type: 2}
@@ -10767,9 +10699,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8bbae6690e094f144bf7d3b428356ec1, type: 2}
   - {fileID: 11400000, guid: 2b5aef75443a7b940b7813c4b0126cd4, type: 2}
   - {fileID: 11400000, guid: 0dea8112af42da146b50698f3410a2e7, type: 2}
-  manaIncomeConfig: {fileID: 11400000, guid: 76f953e4eb0caef41a99cf6b42606c25, type: 2}
-  placementConfig: {fileID: 11400000, guid: db88bc6100e80954b875c7aeaef47383, type: 2}
-  starProbabilityConfig: {fileID: 11400000, guid: 038f5071a69ffe34d9b1ba473f5f0be9, type: 2}
+  deploymentLimits: {fileID: 11400000, guid: db88bc6100e80954b875c7aeaef47383, type: 2}
+  starRates: {fileID: 11400000, guid: 038f5071a69ffe34d9b1ba473f5f0be9, type: 2}
 --- !u!114 &1041871075
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10782,7 +10713,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a3e1c3d57d7d7a5408828d157169820d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  marketManager: {fileID: 1041871074}
+  terminalRoot: {fileID: 2073980387}
+  refundDropZone: {fileID: 1484167290}
   manaText: {fileID: 534867291}
   incomeEstimateText: {fileID: 1522951276}
   levelUpCostText: {fileID: 1440850142}
@@ -10792,6 +10724,19 @@ MonoBehaviour:
   slideDuration: 0.3
   toggleText: {fileID: 139035395}
   toggleButton: {fileID: 1696266666}
+--- !u!114 &1041871076
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1041871072}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e1c7a90b3d2486fa5f06e8c19d7b24a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  manaIncome: {fileID: 11400000, guid: 76f953e4eb0caef41a99cf6b42606c25, type: 2}
 --- !u!1001 &1054575850
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10806,7 +10751,7 @@ PrefabInstance:
       objectReference: {fileID: -467840079, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (24)
+      value: DeploymentCell 0 (24)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -10876,7 +10821,7 @@ PrefabInstance:
       objectReference: {fileID: -467840079, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (6)
+      value: DeploymentCell 0 (6)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -10946,7 +10891,7 @@ PrefabInstance:
       objectReference: {fileID: -1101471301, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (11)
+      value: InvaderCell (11)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -11012,7 +10957,7 @@ PrefabInstance:
       objectReference: {fileID: -8311565650131077811, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (37)
+      value: InvaderCell (37)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -11109,7 +11054,7 @@ PrefabInstance:
       objectReference: {fileID: 1733520630, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (8)
+      value: DeploymentCell 0 (8)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -11215,7 +11160,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   document: {fileID: 1178205387}
-  defenderManager: {fileID: 1890914476}
 --- !u!114 &1178205387
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11391,7 +11335,7 @@ PrefabInstance:
       objectReference: {fileID: 1733520630, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (12)
+      value: DeploymentCell 0 (12)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -11481,7 +11425,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: 220}
+  m_AnchoredPosition: {x: 0, y: -12}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &1210605446
@@ -11734,7 +11678,7 @@ GameObject:
   - component: {fileID: 1238769952}
   - component: {fileID: 1238769954}
   m_Layer: 5
-  m_Name: DefenderPlaclementLimitText
+  m_Name: DeploymentLimitText
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11869,9 +11813,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9ea3f3f8090b5b048951d643b62322bd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  defenderManager: {fileID: 1890914476}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1 &1239879262
 GameObject:
   m_ObjectHideFlags: 0
@@ -11956,8 +11899,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 629689425}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.RoundInfos.ClearAndExitUiManager,
-          Assembly-CSharp
+        m_TargetAssemblyTypeName: Tatica.Battle.Settlement.Presentation.ClearAndExitView,
+          Tatica.Battle.Unity
         m_MethodName: OnClickCancelExit
         m_Mode: 0
         m_Arguments:
@@ -12020,7 +11963,7 @@ PrefabInstance:
       objectReference: {fileID: -1101471301, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (25)
+      value: InvaderCell (25)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -12116,9 +12059,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e9b842f939204ad0b8d15472f1ddabaa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _dontDestroyOnLoad: 0
   projectilePrefab: {fileID: 8359980960431677335, guid: 1c50d45ad70b7e4439dc30b21997a4f6, type: 3}
   projectileParent: {fileID: 2002476533}
+  objectPooler: {fileID: 379441943}
 --- !u!114 &1260296441 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8101773103967495397, guid: 6694a12b3cb83514aa9fb67429a2e5a6, type: 3}
@@ -12309,7 +12252,7 @@ PrefabInstance:
       objectReference: {fileID: -1101471301, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (18)
+      value: InvaderCell (18)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -12549,7 +12492,7 @@ GameObject:
   - component: {fileID: 1382895711}
   - component: {fileID: 1382895712}
   m_Layer: 0
-  m_Name: CameraControlManager
+  m_Name: BattleCameraController
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12626,12 +12569,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c88d48caa6fdafe4daedd28c8286d63b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  unitPrefab: {fileID: 714470639557013153, guid: 55f271110f86e19488c6665236798e12, type: 3}
-  defenderPrefab: {fileID: 5471618386058694091, guid: 66d85881d18ea4347a5da9679849591f, type: 3}
-  aggressorPrefab: {fileID: 811125581725547199, guid: d9b00ffe4e2ee9d47aa3a0f084112b07, type: 3}
-  aggressorSamplePrefab: {fileID: 106699602015114965, guid: 3486ace55eae16244906f9f022e4ccd4, type: 3}
+  summonedUnitPrefab: {fileID: 5471618386058694091, guid: 66d85881d18ea4347a5da9679849591f, type: 3}
+  invaderPrefab: {fileID: 811125581725547199, guid: d9b00ffe4e2ee9d47aa3a0f084112b07, type: 3}
   summonerPrefab: {fileID: 5950751746414718305, guid: 0a78977b968b35a40b932c82df7546fb, type: 3}
   enemyField: {fileID: 111035655}
+  objectPooler: {fileID: 379441943}
 --- !u!1001 &1395122079
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12646,7 +12588,7 @@ PrefabInstance:
       objectReference: {fileID: -467840079, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (1)
+      value: DeploymentCell 0 (1)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -12899,7 +12841,7 @@ PrefabInstance:
       objectReference: {fileID: 1733520630, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (26)
+      value: DeploymentCell 0 (26)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -13106,7 +13048,7 @@ PrefabInstance:
       objectReference: {fileID: 969552028, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (2)
+      value: InvaderCell (2)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -13308,7 +13250,7 @@ GameObject:
   - component: {fileID: 1484167291}
   - component: {fileID: 1484167290}
   m_Layer: 5
-  m_Name: DefenderSellZone
+  m_Name: RefundDropZone
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13595,7 +13537,7 @@ PrefabInstance:
       objectReference: {fileID: -1363231799, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (32)
+      value: DeploymentCell 0 (32)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -13743,7 +13685,7 @@ PrefabInstance:
       objectReference: {fileID: 1733520630, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (17)
+      value: DeploymentCell 0 (17)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -13883,7 +13825,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1031017537}
-        m_TargetAssemblyTypeName: Scenes.Battle.Scripts.Ui.SwitchViewManager, Assembly-CSharp
+        m_TargetAssemblyTypeName: Tatica.Battle.CameraControl.Presentation.BattlePerspectiveView, Tatica.Battle.Unity
         m_MethodName: SwitchView
         m_Mode: 1
         m_Arguments:
@@ -13946,7 +13888,7 @@ PrefabInstance:
       objectReference: {fileID: -1101471301, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (15)
+      value: InvaderCell (15)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -14221,7 +14163,7 @@ PrefabInstance:
       objectReference: {fileID: -1101471301, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (29)
+      value: InvaderCell (29)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -14335,7 +14277,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -14497,7 +14439,7 @@ PrefabInstance:
       objectReference: {fileID: -1363231799, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (31)
+      value: DeploymentCell 0 (31)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -14715,9 +14657,9 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1041871075}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.Markets.MarketUiManager,
-          Assembly-CSharp
-        m_MethodName: OnClickLevelUp
+        m_TargetAssemblyTypeName: Tatica.Battle.SummonTerminal.Presentation.SummonTerminalView,
+          Tatica.Battle.Unity
+        m_MethodName: OnClickIncreaseDeploymentLimit
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -14857,13 +14799,9 @@ PrefabInstance:
       propertyPath: index
       value: 3
       objectReference: {fileID: 0}
-    - target: {fileID: 2224071446855053469, guid: e48a55b99d9ef0a4ab0cb6a226a44fdd, type: 3}
-      propertyPath: defenderManager
-      value: 
-      objectReference: {fileID: 1890914476}
     - target: {fileID: 2311946610920002949, guid: e48a55b99d9ef0a4ab0cb6a226a44fdd, type: 3}
       propertyPath: m_Name
-      value: DefenderSlot (3)
+      value: SummonOfferView (3)
       objectReference: {fileID: 0}
     - target: {fileID: 3044021763708027709, guid: e48a55b99d9ef0a4ab0cb6a226a44fdd, type: 3}
       propertyPath: m_AnchorMax.x
@@ -14913,7 +14851,7 @@ PrefabInstance:
       objectReference: {fileID: -1897183204, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (20)
+      value: DeploymentCell 0 (20)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -14983,7 +14921,7 @@ PrefabInstance:
       objectReference: {fileID: 1733520630, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (16)
+      value: DeploymentCell 0 (16)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -15090,7 +15028,7 @@ PrefabInstance:
       objectReference: {fileID: -8311565650131077811, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (31)
+      value: InvaderCell (31)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -15156,7 +15094,7 @@ PrefabInstance:
       objectReference: {fileID: -8311565650131077811, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (32)
+      value: InvaderCell (32)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -15292,8 +15230,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1031017537}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Rounds.Ui.SwitchViewManager,
-          Assembly-CSharp
+        m_TargetAssemblyTypeName: Tatica.Battle.CameraControl.Presentation.BattlePerspectiveView,
+          Tatica.Battle.Unity
         m_MethodName: SwitchView
         m_Mode: 1
         m_Arguments:
@@ -15356,7 +15294,7 @@ PrefabInstance:
       objectReference: {fileID: 969552028, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (3)
+      value: InvaderCell (3)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -15690,8 +15628,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 629689425}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.RoundInfos.ClearAndExitUiManager,
-          Assembly-CSharp
+        m_TargetAssemblyTypeName: Tatica.Battle.Settlement.Presentation.ClearAndExitView,
+          Tatica.Battle.Unity
         m_MethodName: OnClickConfirmExit
         m_Mode: 0
         m_Arguments:
@@ -15824,8 +15762,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1041871075}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.Markets.MarketUiManager,
-          Assembly-CSharp
+        m_TargetAssemblyTypeName: Tatica.Battle.SummonTerminal.Presentation.SummonTerminalView,
+          Tatica.Battle.Unity
         m_MethodName: OnClickToggle
         m_Mode: 1
         m_Arguments:
@@ -15884,7 +15822,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1703059072}
   m_Layer: 0
-  m_Name: Defender Side
+  m_Name: DeploymentCells
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16071,8 +16009,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 130}
-  m_SizeDelta: {x: 400, y: 40}
+  m_AnchoredPosition: {x: 0, y: 80}
+  m_SizeDelta: {x: 400, y: 32}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1001 &1706635368
 PrefabInstance:
@@ -16297,7 +16235,7 @@ PrefabInstance:
       objectReference: {fileID: 1060626705, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (7)
+      value: DeploymentCell 0 (7)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -16696,8 +16634,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -22}
-  m_SizeDelta: {x: 400, y: 40}
+  m_AnchoredPosition: {x: 0, y: -17}
+  m_SizeDelta: {x: 400, y: 32}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1001 &1741761810
 PrefabInstance:
@@ -16713,7 +16651,7 @@ PrefabInstance:
       objectReference: {fileID: -8311565650131077811, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (39)
+      value: InvaderCell (39)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -16790,7 +16728,7 @@ PrefabInstance:
       objectReference: {fileID: -1101471301, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (10)
+      value: InvaderCell (10)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -16878,8 +16816,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -215}
-  m_SizeDelta: {x: 100, y: 75}
+  m_AnchoredPosition: {x: 0, y: -116}
+  m_SizeDelta: {x: 100, y: 56}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1765555813
 MonoBehaviour:
@@ -16926,8 +16864,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 629689423}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.RoundInfos.BattleWinUiManager,
-          Assembly-CSharp
+        m_TargetAssemblyTypeName: Tatica.Battle.Settlement.Presentation.BattleVictoryView,
+          Tatica.Battle.Unity
         m_MethodName: OnConfirmButtonClick
         m_Mode: 1
         m_Arguments:
@@ -16990,7 +16928,7 @@ PrefabInstance:
       objectReference: {fileID: -8311565650131077811, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (36)
+      value: InvaderCell (36)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -17126,8 +17064,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 629689421}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.RoundInfos.BattleLoseUiManager,
-          Assembly-CSharp
+        m_TargetAssemblyTypeName: Tatica.Battle.Settlement.Presentation.BattleDefeatView,
+          Tatica.Battle.Unity
         m_MethodName: OnLobbyButtonClick
         m_Mode: 0
         m_Arguments:
@@ -17190,7 +17128,7 @@ PrefabInstance:
       objectReference: {fileID: -1101471301, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (17)
+      value: InvaderCell (17)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -17256,7 +17194,7 @@ PrefabInstance:
       objectReference: {fileID: -1363231799, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (22)
+      value: DeploymentCell 0 (22)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -17472,8 +17410,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 629689421}
-        m_TargetAssemblyTypeName: Scenes.Battle.Feature.Ui.RoundInfos.BattleLoseUiManager,
-          Assembly-CSharp
+        m_TargetAssemblyTypeName: Tatica.Battle.Settlement.Presentation.BattleDefeatView,
+          Tatica.Battle.Unity
         m_MethodName: OnRetryButtonClick
         m_Mode: 0
         m_Arguments:
@@ -17532,7 +17470,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1842919630}
   m_Layer: 5
-  m_Name: RemainingAggressorCountPanel
+  m_Name: RemainingInvaderCountPanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17572,7 +17510,7 @@ PrefabInstance:
       objectReference: {fileID: -1101471301, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (13)
+      value: InvaderCell (13)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -18015,7 +17953,7 @@ GameObject:
   - component: {fileID: 1890914475}
   - component: {fileID: 1890914476}
   m_Layer: 0
-  m_Name: DefenderManager
+  m_Name: SummonedUnitRoster
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18258,51 +18196,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4711d5785ff69354eabd37929ebdea58, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!1 &1915809061
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1915809062}
-  - component: {fileID: 1915809063}
-  m_Layer: 0
-  m_Name: AlertManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1915809062
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1915809061}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 180, y: 400, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1915809063
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1915809061}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 15c0e3347ce4d9c469cdb0875fece9c3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _dontDestroyOnLoad: 0
 --- !u!1001 &1919114619
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -18659,7 +18552,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1924994400}
   m_Layer: 0
-  m_Name: Sells
+  m_Name: Cells
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18773,13 +18666,9 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2224071446855053469, guid: e48a55b99d9ef0a4ab0cb6a226a44fdd, type: 3}
-      propertyPath: defenderManager
-      value: 
-      objectReference: {fileID: 1890914476}
     - target: {fileID: 2311946610920002949, guid: e48a55b99d9ef0a4ab0cb6a226a44fdd, type: 3}
       propertyPath: m_Name
-      value: DefenderSlot
+      value: SummonOfferView
       objectReference: {fileID: 0}
     - target: {fileID: 3044021763708027709, guid: e48a55b99d9ef0a4ab0cb6a226a44fdd, type: 3}
       propertyPath: m_AnchorMax.x
@@ -19065,7 +18954,6 @@ MonoBehaviour:
   - {fileID: 1919114621}
   - {fileID: 712505658}
   - {fileID: 1848951397}
-  - {fileID: 1518213935}
   - {fileID: 1518213935}
   - {fileID: 1730674034}
   - {fileID: 980034351}
@@ -19493,7 +19381,7 @@ PrefabInstance:
       objectReference: {fileID: -1101471301, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (12)
+      value: InvaderCell (12)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -19559,7 +19447,7 @@ PrefabInstance:
       objectReference: {fileID: -1363231799, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (23)
+      value: DeploymentCell 0 (23)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -19660,7 +19548,7 @@ PrefabInstance:
       objectReference: {fileID: 969552028, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (5)
+      value: InvaderCell (5)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -19857,7 +19745,7 @@ PrefabInstance:
       objectReference: {fileID: 969552028, guid: bb8889172b4d12c4a9343f8bec516ac7, type: 3}
     - target: {fileID: 3185210687163189379, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_Name
-      value: Aggressor Side Sell (6)
+      value: InvaderCell (6)
       objectReference: {fileID: 0}
     - target: {fileID: 4712176195149006509, guid: 8e869018cc60fbd40b4795e720bb063b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -20231,7 +20119,7 @@ PrefabInstance:
       objectReference: {fileID: 1733520630, guid: 602d7f0fbab69464ea0e06988b9b03a3, type: 3}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell 0 (28)
+      value: DeploymentCell 0 (28)
       objectReference: {fileID: 0}
     - target: {fileID: 3429132515120802427, guid: f3d23af669e0a8940a90a61a92697b67, type: 3}
       propertyPath: m_Layer
@@ -20591,9 +20479,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 972e206a86535b148a8cbc384b36f22d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _dontDestroyOnLoad: 0
-  waitingAreaParent: {fileID: 1852590873}
-  waitingAreas: []
+  benchParent: {fileID: 1852590873}
+  battlefieldParent: {fileID: 1703059071}
 --- !u!4 &2129753056
 Transform:
   m_ObjectHideFlags: 0
@@ -21187,7 +21074,6 @@ SceneRoots:
   - {fileID: 502835343}
   - {fileID: 1041871073}
   - {fileID: 1246565938}
-  - {fileID: 1915809062}
   - {fileID: 1031017538}
   - {fileID: 131607116}
   - {fileID: 74425182}

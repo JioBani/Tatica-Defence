@@ -17,17 +17,17 @@
 
 | 주요 추상 | 코드 식별자 | 위치(파일 경로) | 책임 (한 줄) |
 |------------|------------|----------------|-------------|
-| 관찰 가능한 값 | `RxValue<T>` | `Assets/Common/Scripts/Rx/RxValue.cs` | 단일 값을 보유하고 변경 시 통지할 책임을 진다 |
-| 현재 값 접근/대입 | `RxValue<T>.Value` | `Assets/Common/Scripts/Rx/RxValue.cs` | 외부가 값을 읽고 쓰는 단일 표면 |
-| 변경 통지 | `RxValue<T>.OnChange` | `Assets/Common/Scripts/Rx/RxValue.cs` | 값이 바뀌었음을 구독자에게 알리는 이벤트 표면 |
+| 관찰 가능한 값 | `RxValue<T>` | `Assets/Game/Shared/RxValue.cs` | 단일 값을 보유하고 변경 시 통지할 책임을 진다 |
+| 현재 값 접근/대입 | `RxValue<T>.Value` | `Assets/Game/Shared/RxValue.cs` | 외부가 값을 읽고 쓰는 단일 표면 |
+| 변경 통지 | `RxValue<T>.OnChange` | `Assets/Game/Shared/RxValue.cs` | 값이 바뀌었음을 구독자에게 알리는 이벤트 표면 |
 
 > 도메인 개념에 직접 대응하지 않는 순수 기술 기반이므로 위 표는 "주요 추상" 으로 읽는다.
 
 ## 3. 구조 맵 (위치 중심)
 
-- **진입점**: `new RxValue<T>(T value)` — `Assets/Common/Scripts/Rx/RxValue.cs` (초기값으로 생성)
-- **값 표면**: `RxValue<T>.Value` (get/set) — `Assets/Common/Scripts/Rx/RxValue.cs`
-- **통지 표면**: `RxValue<T>.OnChange` (`event Action<T>`) — `Assets/Common/Scripts/Rx/RxValue.cs`
+- **진입점**: `new RxValue<T>(T value)` — `Assets/Game/Shared/RxValue.cs` (초기값으로 생성)
+- **값 표면**: `RxValue<T>.Value` (get/set) — `Assets/Game/Shared/RxValue.cs`
+- **통지 표면**: `RxValue<T>.OnChange` (`event Action<T>`) — `Assets/Game/Shared/RxValue.cs`
 - **네임스페이스**: `Common.Scripts.Rxs`
 - 디렉토리에는 단일 파일(`RxValue.cs`)만 존재한다. 별도 서브영역 없음.
 
@@ -35,14 +35,14 @@
 
 | 헬퍼 | 위치(파일 경로) | 이럴 때 쓴다 |
 |------|----------------|-------------|
-| `RxValue<T>` | `Assets/Common/Scripts/Rx/RxValue.cs` | 어떤 상태 값을 보유하면서 변경을 다른 코드에 통지하고 싶을 때 (마나·레벨·체력 등) |
-| `RxValue<T>.OnChange` | `Assets/Common/Scripts/Rx/RxValue.cs` | 값 변경을 구독해 UI 갱신·파생 계산 등을 반응형으로 트리거하고 싶을 때 |
-| `RxValue<T>.Value` | `Assets/Common/Scripts/Rx/RxValue.cs` | 현재 값을 읽거나, 통지를 동반해 새 값을 대입하고 싶을 때 |
+| `RxValue<T>` | `Assets/Game/Shared/RxValue.cs` | 어떤 상태 값을 보유하면서 변경을 다른 코드에 통지하고 싶을 때 (마나·레벨·체력 등) |
+| `RxValue<T>.OnChange` | `Assets/Game/Shared/RxValue.cs` | 값 변경을 구독해 UI 갱신·파생 계산 등을 반응형으로 트리거하고 싶을 때 |
+| `RxValue<T>.Value` | `Assets/Game/Shared/RxValue.cs` | 현재 값을 읽거나, 통지를 동반해 새 값을 대입하고 싶을 때 |
 
 ### 3.2 의존 관계
 
 - **밖으로 의존**: `System` (`Action<T>`), `UnityEngine` — 외부 게임 모듈 의존 없음 (자족적 기반)
-- **밖에서 의존**: `MarketManager`(마나·배치 상한·레벨·리롤 비용·스캔 잠금 등) · `UnitStatSheet`(체력 등 스탯) · `SynergyActivation` · `SynergyDetailEffectSection` · `RoundManager` — `Assets/Scenes/Battle/Feature/**`
+- 라운드 상태와 시너지 단계처럼 현재 값을 처음 읽고 변경 통지를 받아야 하는 화면에서 사용한다. [소환 터미널과 경제](../소환터미널.md)는 거래 완료 후 공개 계약으로 통지한다.
 
 ## 4. +α — 코드만 봐선 모르는 것
 

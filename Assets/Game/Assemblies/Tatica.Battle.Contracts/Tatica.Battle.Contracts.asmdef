@@ -1,0 +1,17 @@
+{
+    "name": "Tatica.Battle.Contracts",
+    "rootNamespace": "",
+    "references": [
+        "GUID:7c1e94b2d05f4a38b6e27f9143ad58c0",
+        "GUID:a94c7f25e1d84063b5f72c08d6e3914b"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

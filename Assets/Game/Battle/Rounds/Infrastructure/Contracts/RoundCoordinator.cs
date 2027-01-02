@@ -1,0 +1,286 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using Cysharp.Threading.Tasks;
+using Tatica.Battle.Rounds.Application.Contracts;
+using Tatica.Battle.Rounds.Domain.Contracts;
+using Tatica.Battle.Units.Infrastructure.Contracts;
+using Tatica.Battle.Waves.Infrastructure.Contracts;
+using Tatica.Content.Battlefields;
+using Tatica.Content.Units.Infrastructure;
+using Tatica.Shared;
+using UnityEngine;
+
+namespace Tatica.Battle.Rounds.Infrastructure.Contracts
+{
+    /// <summary>
+    /// 라운드 진행을 씬에 연결한다. 대기 시간, 전장 이벤트와 페이즈 리스너를 맡는다.
+    /// 페이즈·회차·패배의 원본과 전환 순서는 RoundFlow에 있다.
+    /// </summary>
+    public class RoundCoordinator : MonoBehaviour, IRoundHost, IStateSource<RoundPhase>, IRoundContent
+    {
+        [SerializeField] private BattleEntry battleEntry;
+        [SerializeField] private RoundPhase showState; // 인스펙터 노출용
+
+        [Header("Phase Transition Times")]
+        [SerializeField] private float readyPhaseDuration = 3f;
+        [SerializeField] private float endPhaseDuration = 3f;
+
+        private readonly SafeIterationList<IStateListener<RoundPhase>> _listeners = new();
+
+        private IRoundControl _flow;
+        private EventBus _events;
+        private IDisposable _waveClearedSubscription;
+        private IDisposable _summonerDownedSubscription;
+
+        /// <summary>진행 중인 페이즈 대기. 페이즈는 한 번에 하나이므로 새 대기가 이전 대기를 대신한다.</summary>
+        private CancellationTokenSource _phaseDelay;
+
+        /// <summary>OnEnable과 OnDisable 사이인지 나타낸다. 꺼진 동안에는 대기를 시작하지 않는다.</summary>
+        private bool _isRunning;
+
+        private IReadOnlyDictionary<int, UnitLoadoutAsset> _invaderLoadouts;
+
+        public RoundPhase CurrentState => _flow.CurrentPhase;
+
+        /// <summary>1부터 세는 현재 회차. 시작 전에는 0이고, 엑스트라는 정규 마지막 회차에 이어서 센다.</summary>
+        public int RoundNumber => _flow.RoundNumber;
+
+        /// <summary>진행 중인 전투. 전투 단계가 아니면 None이다.</summary>
+        public BattleAttempt CurrentBattle => _flow.CurrentBattle;
+
+        /// <summary>이번 전장에서 앞으로 더 허용되는 패배 횟수를 반환한다. 엑스트라 구간에서는 0이다.</summary>
+        public int RemainingFailCount => _flow.RemainingFailureCount;
+
+        /// <summary>이번 전장의 정의. 전장이 끝날 때까지 같은 값을 쓴다.</summary>
+        public BattlefieldDefinition Battlefield => battleEntry.BattleStart.Battlefield;
+
+        /// <summary>전장을 조립할 때 다른 컴포넌트의 Awake보다 먼저 한 번 부른다.</summary>
+        public void SetDependencies(IRoundControl flow, EventBus events)
+        {
+            _flow = flow ?? throw new ArgumentNullException(nameof(flow));
+            _events = events ?? throw new ArgumentNullException(nameof(events));
+        }
+
+        private void OnEnable()
+        {
+            _waveClearedSubscription = _events.Subscribe<WaveCleared>(HandleWaveCleared);
+            _summonerDownedSubscription = _events.Subscribe<SummonerDowned>(HandleSummonerDowned);
+
+            // 꺼지면서 취소한 대기만 다시 건다. 페이즈는 그대로이므로 리스너에 다시 알리지 않는다.
+            _isRunning = true;
+            RestartPhaseDelay();
+        }
+
+        private void OnDisable()
+        {
+            _isRunning = false;
+            _waveClearedSubscription?.Dispose();
+            _waveClearedSubscription = null;
+            _summonerDownedSubscription?.Dispose();
+            _summonerDownedSubscription = null;
+            CancelPhaseDelay();
+        }
+
+        private void Update()
+        {
+            RoundPhase phase = CurrentState;
+            showState = phase;
+
+            foreach (IStateListener<RoundPhase> listener in _listeners)
+            {
+                listener.OnStateRun(phase);
+            }
+        }
+
+        /// <summary>페이즈 리스너를 등록한다. 먼저 등록한 순서대로 알리며, 이미 등록된 리스너는 무시한다.</summary>
+        public void RegisterListener(IStateListener<RoundPhase> listener)
+        {
+            if (listener != null && !_listeners.Contains(listener))
+            {
+                _listeners.Add(listener);
+            }
+        }
+
+        /// <summary>씬을 내릴 때 이 객체가 먼저 파괴되어도 부를 수 있다.</summary>
+        public void UnregisterListener(IStateListener<RoundPhase> listener)
+        {
+            if (listener != null)
+            {
+                _listeners.Remove(listener);
+            }
+        }
+
+        // IRoundHost 명시적 구현
+        void IRoundHost.NotifyPhaseExited(RoundPhase phase)
+        {
+            foreach (IStateListener<RoundPhase> listener in _listeners)
+            {
+                listener.OnStateExit(phase);
+            }
+        }
+
+        void IRoundHost.NotifyPhaseEntered(RoundPhase phase)
+        {
+            Debug.Log($"[RoundCoordinator] 페이즈 진입: {phase}(회차={RoundNumber}, 시도={_flow.AttemptNumber}, 누적 패배={_flow.FailureCount.Value})");
+            RestartPhaseDelay();
+
+            foreach (IStateListener<RoundPhase> listener in _listeners)
+            {
+                listener.OnStateEnter(phase);
+            }
+        }
+
+        BattleReward IRoundHost.ReadReward()
+        {
+            RewardDefinition reward = Battlefield.Reward;
+
+            // 보상 결손이면 "보상 확정" 계약이 성립하지 않으므로, 널을 확정값으로 성공처럼 전파하지 않고 즉시 드러낸다.
+            if (reward == null)
+            {
+                throw new InvalidOperationException(
+                    $"[RoundCoordinator] 전장 '{Battlefield.Name}' 의 클리어 보상이 설정되지 않았다(임무 완수 보상 확정 불가).");
+            }
+
+            return new BattleReward(reward.Mana, reward.Experience);
+        }
+
+        void IRoundHost.PublishMissionCompleted(BattleReward reward)
+        {
+            _events.Publish(new MissionCompleted(reward.Mana, reward.Experience));
+        }
+
+        void IRoundHost.PublishBattleWon()
+        {
+            _events.Publish(new BattleWon());
+        }
+
+        void IRoundHost.PublishBattleLost()
+        {
+            _events.Publish(new BattleLost());
+        }
+
+        /// <summary>전장을 시작한다. 페이즈를 들을 객체가 모두 등록된 뒤 한 번 부른다.</summary>
+        public void StartRound()
+        {
+            int normalRoundCount = Battlefield.Rounds.Count;
+
+            // 임무 완수(승리 확정) 판정은 정규 라운드가 최소 1개 있어야 정의된다. 0개 전장은 지원 대상이 아니므로 조용히 두지 않고 즉시 드러낸다.
+            if (normalRoundCount < 1)
+            {
+                throw new InvalidOperationException(
+                    $"[RoundCoordinator] 전장 '{Battlefield.Name}' 에 정규 라운드가 없다(정규 라운드는 최소 1개 필요).");
+            }
+
+            // 침략자 ID가 겹친 전장은 정비에 들어가기 전에 막는다. 전투 중에 드러나면 스폰이 모두 실패해 승리로 처리될 수 있다.
+            _invaderLoadouts = battleEntry.CreateInvaderLoadouts();
+
+            if (!_flow.TryStart(normalRoundCount, Battlefield.ExtraRounds.IsEnabled))
+            {
+                Debug.LogError($"[RoundCoordinator] 이미 시작한 전장을 다시 시작하려 했다(페이즈={CurrentState}, 회차={RoundNumber}). 진행 상태를 유지한다.");
+            }
+        }
+
+        /// <summary>현재 회차의 라운드 구성을 반환한다. 엑스트라 구간이면 엑스트라 기본 구성을 반환한다.</summary>
+        public RoundDefinition GetCurrentRoundDefinition()
+        {
+            if (!_flow.HasStarted)
+            {
+                throw new InvalidOperationException("[RoundCoordinator] 전장을 시작하기 전에는 현재 라운드 구성이 없다.");
+            }
+
+            if (_flow.DefinitionIndex >= 0)
+            {
+                return Battlefield.Rounds[_flow.DefinitionIndex];
+            }
+
+            // 엑스트라 활성인데 기본 구성이 비어 있으면 진행 불가한 데이터 셋업 오류다 — 빈 라운드로 진행하지 않고 즉시 중단한다.
+            RoundDefinition baseRound = Battlefield.ExtraRounds.BaseRound;
+            if (baseRound.Spawns.Count == 0)
+            {
+                throw new InvalidOperationException(
+                    $"[RoundCoordinator] 엑스트라 활성 전장 '{Battlefield.Name}' 의 엑스트라 기본 라운드 구성이 비어 있다. 전장 데이터를 확인하라.");
+            }
+
+            return baseRound;
+        }
+
+        /// <summary>전장 정의에 나온 침략자의 프리팹과 이미지를 찾을 출전 구성. 전장을 시작한 뒤에 쓰며, 이 전장에 나오지 않는 유닛이면 예외를 던진다.</summary>
+        public UnitLoadoutAsset GetInvaderLoadout(int unitDefinitionId)
+        {
+            return _invaderLoadouts[unitDefinitionId];
+        }
+
+        /// <summary>정비 중이면 전투 준비를 시작한다(인스펙터 onClick 연결).</summary>
+        public void SetReady()
+        {
+            _flow.RequestReady();
+        }
+
+        // 라운드의 모든 침략자가 처치되었을 때
+        private void HandleWaveCleared(WaveCleared _)
+        {
+            _flow.WinCombat();
+        }
+
+        // 소환술사가 다운되어 라운드 실패
+        private void HandleSummonerDowned(SummonerDowned _)
+        {
+            _flow.LoseCombat();
+        }
+
+        /// <summary>이전 대기를 취소하고, 현재 페이즈가 시간으로 끝나면 그 대기를 처음부터 시작한다.</summary>
+        private void RestartPhaseDelay()
+        {
+            CancelPhaseDelay();
+            if (!_isRunning)
+            {
+                return;
+            }
+
+            switch (CurrentState)
+            {
+                case RoundPhase.Ready:
+                    CompletePhaseAfterDelayAsync(readyPhaseDuration, _flow.CompleteReady).Forget();
+                    break;
+
+                case RoundPhase.End:
+                    CompletePhaseAfterDelayAsync(endPhaseDuration, _flow.CompleteVictory).Forget();
+                    break;
+
+                case RoundPhase.RoundLose:
+                    CompletePhaseAfterDelayAsync(endPhaseDuration, _flow.CompleteDefeat).Forget();
+                    break;
+            }
+        }
+
+        /// <summary>대기 시간이 지나면 페이즈 완료를 입력한다. 취소되었거나 새 대기로 바뀌었으면 입력하지 않는다.</summary>
+        private async UniTaskVoid CompletePhaseAfterDelayAsync(float seconds, Action complete)
+        {
+            var delay = new CancellationTokenSource();
+            _phaseDelay = delay;
+
+            bool isCanceled = await UniTask.Delay(TimeSpan.FromSeconds(seconds), cancellationToken: delay.Token)
+                .SuppressCancellationThrow();
+
+            if (!isCanceled && _phaseDelay == delay)
+            {
+                // 완료 입력이 곧바로 다음 대기를 시작할 수 있어 먼저 정리한다.
+                _phaseDelay = null;
+                delay.Dispose();
+                complete();
+            }
+        }
+
+        private void CancelPhaseDelay()
+        {
+            CancellationTokenSource delay = _phaseDelay;
+            _phaseDelay = null;
+            if (delay != null)
+            {
+                delay.Cancel();
+                delay.Dispose();
+            }
+        }
+    }
+}

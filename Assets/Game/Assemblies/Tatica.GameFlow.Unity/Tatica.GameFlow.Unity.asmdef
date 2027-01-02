@@ -1,0 +1,17 @@
+{
+    "name": "Tatica.GameFlow.Unity",
+    "rootNamespace": "",
+    "references": [
+        "GUID:19d6f3c8a24e4b7f8c05e7b1693fd2a4",
+        "GUID:7c1e94b2d05f4a38b6e27f9143ad58c0"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

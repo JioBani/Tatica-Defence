@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
-using Scenes.Battle.Feature.Rounds;
-using Scenes.Battle.Feature.Unit.Defenders;
-using Scenes.Battle.Feature.Unit.Summoners;
-using Scenes.Battle.Feature.Units;
+using Tatica.Battle.Rounds.Infrastructure.Contracts;
+using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Battle.Units.Infrastructure.Contracts;
+using Tatica.Battle.Waves.Infrastructure;
 using UnityEngine;
 
-namespace QA.Editor
+namespace Tatica.QA.Editor
 {
     // ─────────────────────────────────────────────
     // QaConditionFactory: RunUntil 조건 명세(JObject {type, ...params})를 평가 probe(Func<object>)로 변환한다(T8 RunUntil).
@@ -19,9 +19,6 @@ namespace QA.Editor
     // ─────────────────────────────────────────────
     internal static class QaConditionFactory
     {
-        /// <summary>ActionState 의 Downed 상태명(문자열 비교 — 게임 enum 타입 비의존).</summary>
-        private const string DownedStateName = "Downed";
-
         /// <summary>조건 명세를 매 프레임 평가할 probe(충족 시 matchedCondition, 아니면 null)로 빌드한다. 미지원 type 은 거부한다.</summary>
         internal static Func<object> Build(JObject condition)
         {
@@ -38,12 +35,12 @@ namespace QA.Editor
                     return BuildPhaseTransition(condition, entering: true);
                 case "phaseExited":
                     return BuildPhaseTransition(condition, entering: false);
-                case "aggressorDied":
-                    return BuildAggressorDied();
+                case "invaderDied":
+                    return BuildInvaderDied();
                 case "summonerDowned":
                     return BuildDownedNew(DownedScope.Summoner);
-                case "defenderDowned":
-                    return BuildDownedNew(DownedScope.Defender);
+                case "summonedUnitDowned":
+                    return BuildDownedNew(DownedScope.SummonedUnit);
                 default:
                     Debug.LogError($"[QA] 미지원 RunUntil 조건 type '{type}' — 조건 유니온에 등록되지 않았습니다.");
                     throw new NotSupportedException($"미지원 RunUntil 조건 type '{type}'.");
@@ -55,11 +52,11 @@ namespace QA.Editor
         /// <summary>지정 페이즈로의 진입(entering)·이탈(!entering) 전이를 기준선 이후 엣지로 검출하는 probe 를 만든다.</summary>
         private static Func<object> BuildPhaseTransition(JObject condition, bool entering)
         {
-            RoundManager round = RoundManager.Instance;
+            RoundCoordinator round = UnityEngine.Object.FindAnyObjectByType<RoundCoordinator>();
             if (round == null)
             {
-                Debug.LogError("[QA] RunUntil phase 조건 — RoundManager 가 없습니다.");
-                throw new InvalidOperationException("RoundManager 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
+                Debug.LogError("[QA] RunUntil phase 조건 — RoundCoordinator 가 없습니다.");
+                throw new InvalidOperationException("RoundCoordinator 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
             }
 
             string phase = QaSpec.Get(condition, "phase")?.ToString();
@@ -73,8 +70,8 @@ namespace QA.Editor
             Type phaseEnumType = round.CurrentState.GetType();
             if (!Enum.IsDefined(phaseEnumType, phase))
             {
-                Debug.LogError($"[QA] 미지 phase '{phase}' — 유효한 PhaseType 이 아닙니다.");
-                throw new ArgumentException($"미지 phase '{phase}' — 유효한 PhaseType 이 아닙니다.");
+                Debug.LogError($"[QA] 미지 phase '{phase}' — 유효한 RoundPhase 가 아닙니다.");
+                throw new ArgumentException($"미지 phase '{phase}' — 유효한 RoundPhase 가 아닙니다.");
             }
 
             string transitionType = entering ? "phaseEntered" : "phaseExited";
@@ -95,43 +92,43 @@ namespace QA.Editor
             };
         }
 
-        // ── aggressorDied ──
+        // ── invaderDied ──
 
         /// <summary>침략자 잔존 수의 프레임 단위 감소(단일 죽음)를 검출하는 probe 를 만든다. 스폰 증가와 무관하게 감소 엣지만.</summary>
-        private static Func<object> BuildAggressorDied()
+        private static Func<object> BuildInvaderDied()
         {
-            RoundAggressorManager manager = UnityEngine.Object.FindAnyObjectByType<RoundAggressorManager>();
-            if (manager == null)
+            WaveSpawner waveSpawner = UnityEngine.Object.FindAnyObjectByType<WaveSpawner>();
+            if (waveSpawner == null)
             {
-                Debug.LogError("[QA] aggressorDied 조건 — RoundAggressorManager 가 없습니다.");
-                throw new InvalidOperationException("RoundAggressorManager 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
+                Debug.LogError("[QA] invaderDied 조건 — WaveSpawner 가 없습니다.");
+                throw new InvalidOperationException("WaveSpawner 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
             }
 
             // 직전 폴 값 추적 — 기준선=호출 시점 현재 잔존 수. 감소가 보이면 그 프레임에 죽음이 일어난 것.
-            int previous = manager.RemainingAggressorCount;
+            int previous = waveSpawner.RemainingInvaderCount;
             return () =>
             {
-                int now = manager.RemainingAggressorCount;
+                int now = waveSpawner.RemainingInvaderCount;
                 bool died = now < previous;
                 previous = now;
                 if (died)
                 {
-                    return new Dictionary<string, object> { ["type"] = "aggressorDied", ["remaining"] = now };
+                    return new Dictionary<string, object> { ["type"] = "invaderDied", ["remaining"] = now };
                 }
                 return null;
             };
         }
 
-        // ── summonerDowned / defenderDowned ──
+        // ── summonerDowned / summonedUnitDowned ──
 
         /// <summary>Downed 검출 대상 범위(소환술사/전장 소환수).</summary>
-        private enum DownedScope { Summoner, Defender }
+        private enum DownedScope { Summoner, SummonedUnit }
 
         /// <summary>기준선에 없던 유닛이 새로 Downed 로 진입하는 순간을 검출하는 probe 를 만든다(재무장 시 기존 Downed 무시 — 원칙 3).</summary>
         private static Func<object> BuildDownedNew(DownedScope scope)
         {
             Func<IEnumerable<Unit>> source = ResolveDownedSource(scope);
-            string type = scope == DownedScope.Summoner ? "summonerDowned" : "defenderDowned";
+            string type = scope == DownedScope.Summoner ? "summonerDowned" : "summonedUnitDowned";
 
             // 기준선: 호출 시점에 이미 Downed 인 인스턴스는 무시 대상이다(재무장 안전).
             HashSet<int> baseline = new HashSet<int>(DownedIds(source));
@@ -162,24 +159,24 @@ namespace QA.Editor
         {
             if (scope == DownedScope.Summoner)
             {
-                SummonerManager manager = SummonerManager.Instance;
-                if (manager == null)
+                SummonerRoster summonerRoster = UnityEngine.Object.FindAnyObjectByType<SummonerRoster>();
+                if (summonerRoster == null)
                 {
-                    Debug.LogError("[QA] summonerDowned 조건 — SummonerManager 가 없습니다.");
-                    throw new InvalidOperationException("SummonerManager 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
+                    Debug.LogError("[QA] summonerDowned 조건 — SummonerRoster 가 없습니다.");
+                    throw new InvalidOperationException("SummonerRoster 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
                 }
-                return () => manager.SpawnedSummoners;
+                return () => summonerRoster.SpawnedSummoners;
             }
             else
             {
-                DefenderManager manager = UnityEngine.Object.FindAnyObjectByType<DefenderManager>();
-                if (manager == null)
+                SummonedUnitRoster summonedUnitRoster = UnityEngine.Object.FindAnyObjectByType<SummonedUnitRoster>();
+                if (summonedUnitRoster == null)
                 {
-                    Debug.LogError("[QA] defenderDowned 조건 — DefenderManager 가 없습니다.");
-                    throw new InvalidOperationException("DefenderManager 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
+                    Debug.LogError("[QA] summonedUnitDowned 조건 — SummonedUnitRoster가 없습니다.");
+                    throw new InvalidOperationException("SummonedUnitRoster 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
                 }
                 // 죽음은 전장에서만 일어난다(대기석은 Waiting 무적). 전장 배치 소환수만 본다.
-                return () => manager.GetBattleAreaDefenders();
+                return () => summonedUnitRoster.GetDeployedUnits();
             }
         }
 
@@ -198,13 +195,13 @@ namespace QA.Editor
         /// <summary>유닛이 Downed 행동 상태인지 판정한다.</summary>
         private static bool IsDowned(Unit unit)
         {
-            return unit.ActionStateController.CurrentState.ToString() == DownedStateName;
+            return unit.ActionStateController.CurrentState == UnitActionState.Downed;
         }
 
         /// <summary>유닛 표시명(로드아웃 우선, 없으면 GameObject 이름) — matchedCondition 식별 보조.</summary>
         private static string UnitName(Unit unit)
         {
-            return unit.UnitLoadOutData != null ? unit.UnitLoadOutData.Unit.DisplayName : unit.name;
+            return unit.Loadout != null ? unit.Definition.DisplayName : unit.name;
         }
     }
 }

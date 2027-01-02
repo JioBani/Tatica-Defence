@@ -1,9 +1,14 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
-using Common.Data.Synergies;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Ui.SynergyInfo;
+using Tatica.Battle.Synergies.Infrastructure.Contracts;
+using Tatica.Battle.Synergies.Presentation;
+using Tatica.Battle.Units.Infrastructure.Contracts;
+using Tatica.Content.Synergies.Infrastructure;
+using Tatica.Content.Units.Infrastructure;
+using Tatica.Shared;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -18,21 +23,23 @@ namespace Tests.Editor
     ///
     /// 픽스처 전략: SynergyDetailPanel 의 OnEnable 은 UIDocument 의 visualTree (PlayMode 영역) 에
     /// 의존하므로, 비활성 GameObject 에 AddComponent 하여 OnEnable 을 회피하고
-    /// private 필드 (_root / _closeButton / _effectSection / _memberList) 를 수동 구축한
-    /// VisualElement 트리로 리플렉션 주입한다. 닫기 버튼 핸들러(`HandleCloseButton`)도
+    /// private 필드 (_root / _closeButton / _effectSection / _memberList) 를 실제 UXML 에서 복제한
+    /// VisualElement 트리로 리플렉션 주입하여 초기화를 마친 상태로 만든다. 닫기 버튼 핸들러(`HandleCloseButton`)도
     /// 수동으로 wire-up 하여 클릭 트리거 경로를 EditMode 에서 재현한다.
     /// </summary>
     public class SynergyDetailPanelLifecycleTests
     {
-        private const string HiddenUssClass = "synergy-detail-panel--hidden";
+        private const string UxmlPath = "Assets/Game/Battle/Synergies/Presentation/SynergyDetailPanel.uxml";
+        private const string HiddenUssClass = "synergy-detail-overlay--hidden";
 
+        private GameObject _coordinatorGo;
         private GameObject _go;
         private SynergyDetailPanel _panel;
         private VisualElement _root;
         private Button _closeButton;
 
-        private SynergyDefinitionData _defA;
-        private SynergyDefinitionData _defB;
+        private SynergyAsset _defA;
+        private SynergyAsset _defB;
         private SynergyActivation _activationA;
         private SynergyActivation _activationB;
 
@@ -43,30 +50,37 @@ namespace Tests.Editor
             _go.SetActive(false);
             _panel = _go.AddComponent<SynergyDetailPanel>();
 
-            _root = new VisualElement { name = "synergy-detail-root" };
-            _root.AddToClassList("synergy-detail-panel");
-            _root.AddToClassList(HiddenUssClass);
+            // 보유 소환수 목록이 조회하는 역참조. 시험 시너지에는 보유 소환수가 없다.
+            _coordinatorGo = new GameObject("SynergyCoordinator(Test)");
+            _coordinatorGo.SetActive(false);
+            SynergyCoordinator coordinator = _coordinatorGo.AddComponent<SynergyCoordinator>();
+            SetPrivateField(coordinator, "_synergyMembersPublic", new Dictionary<SynergyAsset, IReadOnlyList<UnitLoadoutAsset>>());
+            var events = new EventBus();
+            _panel.SetDependency(coordinator);
+            _panel.SetDependency(events);
 
-            _closeButton = new Button { name = "close-button" };
-            _root.Add(_closeButton);
+            VisualTreeAsset uxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(UxmlPath);
+            Assert.That(uxml, Is.Not.Null, UxmlPath);
+            _root = uxml.CloneTree().Q<VisualElement>("synergy-detail-root");
+            _closeButton = _root.Q<Button>("close-button");
+            VisualElement effectRoot = _root.Q<VisualElement>("effect-section");
+            VisualElement memberRoot = _root.Q<VisualElement>("member-section");
+            Assert.That(_root.ClassListContains(HiddenUssClass), Is.True, "패널은 숨겨진 채 시작한다.");
 
-            var effectRoot = new VisualElement { name = "effect-section" };
-            _root.Add(effectRoot);
-
-            var memberRoot = new VisualElement { name = "member-section" };
-            _root.Add(memberRoot);
-
+            SetPrivateField(_panel, "_initialized", true);
             SetPrivateField(_panel, "_root", _root);
             SetPrivateField(_panel, "_closeButton", _closeButton);
-            SetPrivateField(_panel, "_effectSection", new SynergyDetailEffectSection(effectRoot));
-            SetPrivateField(_panel, "_memberList", new SynergyDetailMemberList(memberRoot));
+            SetPrivateField(_panel, "_effectSection", new SynergyDetailEffectSection(effectRoot, events));
+            SetPrivateField(
+                _panel, "_memberList",
+                new SynergyDetailMemberList(memberRoot, _coordinatorGo.AddComponent<SummonedUnitRoster>(), coordinator, events));
 
             MethodInfo handleClose = typeof(SynergyDetailPanel).GetMethod(
                 "HandleCloseButton", BindingFlags.Instance | BindingFlags.NonPublic);
             _closeButton.clicked += () => handleClose.Invoke(_panel, null);
 
-            _defA = ScriptableObject.CreateInstance<SynergyDefinitionData>();
-            _defB = ScriptableObject.CreateInstance<SynergyDefinitionData>();
+            _defA = ScriptableObject.CreateInstance<SynergyAsset>();
+            _defB = ScriptableObject.CreateInstance<SynergyAsset>();
             _activationA = new SynergyActivation(_defA);
             _activationB = new SynergyActivation(_defB);
         }
@@ -74,9 +88,16 @@ namespace Tests.Editor
         [TearDown]
         public void TearDown()
         {
+            // 편집 모드에서는 OnDisable 이 오지 않으므로 열린 패널의 구독을 직접 끊는다.
+            _panel.Hide();
+
             if (_go != null)
             {
                 UnityEngine.Object.DestroyImmediate(_go);
+            }
+            if (_coordinatorGo != null)
+            {
+                UnityEngine.Object.DestroyImmediate(_coordinatorGo);
             }
             if (_defA != null) UnityEngine.Object.DestroyImmediate(_defA);
             if (_defB != null) UnityEngine.Object.DestroyImmediate(_defB);

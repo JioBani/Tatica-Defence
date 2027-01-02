@@ -1,62 +1,32 @@
-# StatusEffect — 시스템 관점
+# 상태효과와 전투 반응
 
-> 이 문서는 AI 에이전트가 코드 레이어에 맞게 이해하고 빠르게 코드를 찾아가도록 하는 시스템 관점 컨텍스트 문서다.
-> 코드가 단일 진실이다. 이 문서는 코드를 재설명하지 않는다 — "인덱스 + α"에 한정한다.
->
-> - **분류**: 인프라 — UR 미매핑 횡단 기반 (다수 시너지·유닛이 공통으로 사용하는 상태이상/효과 프레임워크). 본래 클래스 단위라 일반 SR 에는 안 들어갈 내용이나, 중요 공통 기반이라 별도 문서화한다.
+[설계 원칙](../../refactoring/round-and-effect-hooks.md)에서 계산 개입·사건 반응·지속 조건을 구분한다. 여기서는 현재 구현된 적중과 행동 전환의 반응 경로를 다룬다.
 
-## 1. 한 줄 정의
+## 효과를 만들거나 해제할 때
 
-유닛에 부여되는 상태이상/효과(SE)를 표현·관리하고, 유닛 유형마다 다른 게임 이벤트(행동 상태 변화·공격 적중 등)를 관심 있는 SE에 전달하는 플러그인형 상태이상 프레임워크.
+- [StatusEffectController](../../../../Assets/Game/Battle/Effects/Infrastructure/Contracts/StatusEffectController.cs)가 부착·갱신·만료와 제거를 관리한다. [공통 공급자](../../../../Assets/Game/Battle/Effects/Infrastructure/Contracts/StatusEffectHookProvider.cs)는 효과의 등록과 해제를 관리한다. [전장 반응 공급자](../../../../Assets/Game/Battle/Effects/Infrastructure/EffectReactionProvider.cs)는 효과에 직접 구현된 반응과 [IEffectReactionSource](../../../../Assets/Game/Battle/Effects/Infrastructure/Contracts/IEffectReactionSource.cs)가 제공한 반응을 처리한다.
+- 전장에 속한 [연결부](../../../../Assets/Game/Battle/Effects/Infrastructure/)가 실제 이벤트를 구독한다. 입력값은 [적중](../../../../Assets/Game/Battle/Combat/Domain/Contracts/AttackHit.cs)과 [행동 전환](../../../../Assets/Game/Battle/Units/Domain/Contracts/UnitStateChange.cs)으로 분리한다.
+- 효과를 제거할 때는 그 효과가 만든 수정자와 구독을 해제한다. 반환 뒤 같은 객체를 다시 꺼내도 이전 스폰의 상태를 적용하지 않는다. [전투와 풀 수명](../../refactoring/units-and-combat.md#풀과-투사체)을 참고한다.
 
-## 2. 도메인 ↔ 코드 매핑
+## 반응을 추가할 때
 
-| 도메인 개념 | 코드 식별자 | 위치(파일 경로) | 책임 (한 줄) |
-|------------|------------|----------------|-------------|
-| 상태이상/효과 한 개 | `StatusEffect` (abstract) | `Assets/Common/Scripts/StatusEffect/StatusEffect.cs` | SE 한 개의 생명주기 훅과 만료 상태를 가진 추상 단위 |
-| 효과 메타데이터(ID·이름·아이콘) | `StatusEffectDefinitionData` | `Assets/Common/Data/StatusEffects/` (외부 모듈) | SE의 정적 정의. 본 모듈은 참조만 |
-| 유닛이 가진 효과 묶음·적용/해제 | `StatusEffectController` | `Assets/Common/Scripts/StatusEffect/StatusEffectController.cs` | 유닛에 붙어 SE 컬렉션과 생명주기를 관리하는 MonoBehaviour |
-| 효과 부여 시 전달되는 상황 데이터 | `StatusEffectContext` | `Assets/Common/Scripts/StatusEffect/StatusEffectContext.cs` | 게임별 Context가 상속해 데이터를 추가하는 빈 베이스 |
-| "이 효과는 ~할 때 반응한다"의 ~ (반응 지점) | `IStatusEffectHook` 파생 인터페이스 | `Assets/Common/Scripts/StatusEffect/HookProvider/` | SE가 구현하면 특정 게임 이벤트를 수신 |
+1. [IEffectReaction](../../../../Assets/Game/Battle/Effects/Application/Contracts/IEffectReaction.cs)에 대상 사건과 우선순위를 명시한다. 현재 전장에서는 [EffectKey](../../../../Assets/Game/Battle/Effects/Domain/Contracts/EffectKey.cs)로 효과 종류와 소유 유닛의 생성 건을 구분한다.
+2. 사건을 관찰할 때 판정에 필요한 값을 읽고, 변경할 행동을 [IEffectRequests](../../../../Assets/Game/Battle/Effects/Application/Contracts/IEffectRequests.cs)에 넣는다. 이 시점에 추가 피해를 직접 적용하면 다른 반응이 같은 타격을 다른 조건으로 관찰한다.
+3. [EffectReactionQueue](../../../../Assets/Game/Battle/Effects/Application/EffectReactionQueue.cs)는 우선순위와 효과 키로 순서를 정한다. 같은 사건의 반응을 판정한 뒤 요청 순서대로 실행한다. 파생 사건의 요청은 이미 대기 중인 행동 뒤에 들어간다.
+4. 실행 직전에 전투 시도, 대상의 생성 건과 출처 수명을 확인한다. 독립 수명인 행동만 출처가 사라진 뒤에도 실행할 수 있다. 원인 경로에 이미 참여한 효과가 자기 결과를 반복해서 발동시키지 않도록 한다.
 
-## 3. 구조 맵 (위치 중심)
+[시너지](../시너지.md) · [공격과 타겟팅](../공격과타겟팅.md) · [능력치](../유닛공통.md)
 
-진입점부터.
+## 개별 효과와 전장 연결
 
-- **효과 정의**: `StatusEffect` 를 상속해 `OnApply/OnUpdate/OnRemove` 오버라이드 — `StatusEffect.cs`
-- **효과 부여/해제**: `StatusEffectController.Apply` / `RemoveImmediate` — `StatusEffectController.cs`
-- **반응 지점 추가**: `HookProvider/` 의 훅 인터페이스 + Provider + Binder 3종 세트
-  - 마커: `IStatusEffectHook` — `HookProvider/IStatusEffectHook.cs`
-  - 플러그인 계약: `IStatusEffectHookProvider` — `HookProvider/IStatusEffectHookProvider.cs`
-  - 캐싱 베이스: `StatusEffectHookProvider<T>` — `HookProvider/StatusEffectHookProvider.cs`
-  - 구체 반응 지점(행동 상태): `IOnActionStateChangedHook` / `OnActionStateChangedHookProvider` / `ActionStateHookBinder` — `HookProvider/ActionStateHookBinder.cs`
-  - 구체 반응 지점(공격 적중): `IOnAttackHitHook` / `OnAttackHitHookProvider` / `AttackHitHookBinder` — `HookProvider/AttackHitHookBinder.cs`
+[ISynergyEffectHost](../../../../Assets/Game/Battle/Synergies/Application/Contracts/ISynergyEffectHost.cs)가 능력치, 같은 시너지 소유자, 행동 생성을 제공한다. [시너지별 구현](../시너지.md#항목별-구현)은 생성 ID와 사건 값을 받는다. 공통 반응 처리와 단계별 능력치 변경은 [공용 부품](../../../../Assets/Game/Battle/Effects/Components)에 둔다.
 
-### 3.1 제공 헬퍼 (다른 코드가 찾아오는 곳)
+예를 들어 [총잡이](../../../../Assets/Game/Summoners/빌지워터/Synergy/Application/GunslingerEffect.cs)는 적중 횟수를 세고 추가 피해를 요청한다. [전장 연결부](../../../../Assets/Game/Battle/Effects/Infrastructure/UnitEffectTarget.cs)가 실제 타격을 처리한다. [표시 구현](../../../../Assets/Game/Summoners/빌지워터/Synergy/Presentation/GunslingerPresentation.cs)은 결과를 보여 준다.
 
-| 헬퍼 | 위치(파일 경로) | 이럴 때 쓴다 |
-|------|----------------|-------------|
-| `StatusEffect` (추상 베이스) | `Assets/Common/Scripts/StatusEffect/StatusEffect.cs` | 새 상태이상/효과를 만들 때 상속 |
-| `StatusEffectController` | `Assets/Common/Scripts/StatusEffect/StatusEffectController.cs` | 유닛류 MonoBehaviour에 효과 관리 기능을 붙일 때 상속 |
-| `StatusEffectHookProvider<T>` | `Assets/Common/Scripts/StatusEffect/HookProvider/StatusEffectHookProvider.cs` | 새로운 게임 이벤트를 효과에 연결하는 반응 지점을 추가할 때 상속 |
-| `IStatusEffectHook` | `Assets/Common/Scripts/StatusEffect/HookProvider/IStatusEffectHook.cs` | 새 훅 인터페이스를 정의할 때 마커로 상속 |
+## 적용 중인 수명 규칙
 
-### 3.2 의존 관계
+전장 하나에서 한 대기열을 공유한다. [SpawnedUnits](../../../../Assets/Game/Battle/Units/Infrastructure/Contracts/SpawnedUnits.cs)로 생성 ID에 대응하는 유닛을 조회한다. `UnitGenerator`가 생성한 유닛의 훅 연결부에 이를 전달한다. 우선순위가 같은 반응은 키 순서로 실행하며 현재 구현한 효과의 우선순위는 모두 0이다.
 
-- **밖으로 의존**: `Common.Data.StatusEffects`(`StatusEffectDefinitionData`), `Common.Scripts.SafeIterationList`(순회 중 안전 수정), `Common.Scripts.StateBase`(`IStateListener<T>`), `Scenes.Battle.Feature.Units.ActionStates`(`ActionStateController`·`ActionStateType`), `Scenes.Battle.Feature.Units.Attackers`/`Attackables`(`Attacker`·`AttackContext`)
-- **밖에서 의존**: `Unit`(`Assets/Scenes/Battle/Feature/Unit/Unit/Scripts/Unit.cs`), 다수 `Synergy*Controller`·`Synergy*Effect`(`Assets/Scenes/Battle/Feature/Synergy/Scripts/`)가 SE를 정의·부여
+시너지 효과는 소속 유닛과 비소속 유닛 모두 `SynergyStatusEffect`를 쓴다. 단계가 내려가면 시너지 적용을 관리하는 쪽에서 제거한다. 효과가 스스로 만료를 요청해 중복으로 정리하지 않는다. 전쟁기계의 다운 시 회복은 출처가 사라진 뒤에도 적용할 수 있지만 대상의 생성 건과 전투는 유효해야 한다.
 
-## 4. +α — 코드만 봐선 모르는 것
-
-- **분할 의도 (SE ↔ Controller)**: `StatusEffect` 를 MonoBehaviour에서 떼어내 순수 C#으로 둔 것은 효과 로직을 엔진 생명주기·씬에서 독립시켜 단위 테스트와 재사용을 쉽게 하기 위함이다. 엔진에 묶이는 책임(컬렉션·Update 루프·인스펙터 디버그)은 `StatusEffectController` 한쪽에 모았다.
-- **분할 의도 (HookProvider 플러그인 구조)**: 컨트롤러 본체에 이벤트 종류를 하드코딩하지 않고 훅 인터페이스 + Provider로 개방-확장한 것은, 유닛 유형마다 관심 있는 게임 이벤트(행동 상태 변화/공격 적중/…)가 다르기 때문이다. 서브클래스가 자기 유형에 맞는 Provider 조합만 등록하면 된다.
-- **분할 의도 (Binder를 MonoBehaviour로 분리)**: Provider는 순수 C#인데 Binder만 MonoBehaviour인 이유는, 프리팹 인스펙터에서 어떤 컨트롤러·소스(ActionStateController·Attacker)에 연결할지를 사람이 시각적으로 지정하게 하기 위함이다.
-- **도메인적 의도**: "상태이상은 다양한 전투 사건에 반응한다"는 도메인 요구를 훅 인터페이스라는 개방 지점으로 인코딩했다. 새 반응 지점(예: 피격 시·턴 시작 시)은 3종 세트(훅 인터페이스/Provider/Binder)를 추가하는 것으로 확장한다.
-- **비자명한 제약/관례**:
-  - 만료는 즉시 제거가 아니라 `IsExpired` 표시 → Update 루프 끝 일괄 제거다 (순회 중 컬렉션 변경 회피). `SafeIterationList` 사용도 같은 이유.
-  - `OnActionStateRun`(상태 유지 매 프레임 훅)은 성능을 이유로 의도적으로 비활성 상태다.
-
-## 5. 레이어 링크
-
-- 전역 네비게이션: [index.md](../../index.md)
-- UR 미매핑(횡단 기반): [game-system.md](../../ur/game-system.md) §시스템 인프라
+2027-01-02 편집 모드 817건 중 791건이 통과했다. 기존 상세 화면의 실패 20건, 보류 1건과 건너뜀 5건이 남았다. 전장 시험 13건과 어셈블리 참조 검사 36건이 통과했다.

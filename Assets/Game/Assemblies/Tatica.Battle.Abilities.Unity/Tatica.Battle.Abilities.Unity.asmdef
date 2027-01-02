@@ -1,0 +1,19 @@
+{
+    "name": "Tatica.Battle.Abilities.Unity",
+    "rootNamespace": "",
+    "references": [
+        "GUID:82e5a7390fd14cb6b94c1e70d5a86f2d",
+        "GUID:19d6f3c8a24e4b7f8c05e7b1693fd2a4",
+        "GUID:a94c7f25e1d84063b5f72c08d6e3914b",
+        "GUID:5d2b80e6f4a3471c9e07b3c5a8162fd9"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

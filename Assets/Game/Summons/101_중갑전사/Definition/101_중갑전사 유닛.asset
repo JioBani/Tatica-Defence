@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db0c5eb2e7e440648a329b17a98c0ced, type: 3}
+  m_Name: "101_\uC911\uAC11\uC804\uC0AC \uC720\uB2DB"
+  m_EditorClassIdentifier: 
+  id: 101
+  displayName: "\uC911\uAC11\uC804\uC0AC"
+  description: 
+  cost: 1
+  icon: {fileID: 21300000, guid: 52151cbc97142654f8b269e69bbddfd2, type: 3}
+  illustration: {fileID: 21300000, guid: 6a7b8456ce67f034da1783bfd0aee1c1, type: 3}
+  animatorByStars:
+  - {fileID: 22100000, guid: 1e8abf1190f49174193b9925149219ac, type: 2}
+  - {fileID: 22100000, guid: 1e8abf1190f49174193b9925149219ac, type: 2}
+  - {fileID: 22100000, guid: 1e8abf1190f49174193b9925149219ac, type: 2}
+  - {fileID: 22100000, guid: 1e8abf1190f49174193b9925149219ac, type: 2}
+  roleGroup: {fileID: 11400000, guid: fec9d818fbf047841bd62fe0751592ea, type: 2}
