@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Units;
+using Tatica.Battle.Bootstrap;
 using Tatica.Battle.Combat.Application;
 using Tatica.Battle.Combat.Application.Contracts;
 using Tatica.Battle.Combat.Domain.Contracts;
@@ -9,6 +9,7 @@ using Tatica.Battle.Combat.Infrastructure;
 using Tatica.Battle.Combat.Infrastructure.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Content.Units;
 using Tatica.Shared.Infrastructure;
 using Tatica.Tests.Editor.Battle.Units;
@@ -53,12 +54,14 @@ namespace Tatica.Tests.Editor.Battle.Combat
             SetField(projectile, typeof(Projectile), "maxLifetime", LongLifetime);
 
             GameObject attackerRoot = CreateRoot("Attacker");
+            attackerRoot.AddComponent<UnitFlowFactory>();
             _attacker = attackerRoot.AddComponent<FakeAttackSource>();
             _attacker.Owner = attackerRoot.AddComponent<Unit>();
             SetAttack(10f);
             SetSpawn(_attacker.Unit, new UnitSpawnId(1));
 
             GameObject victimRoot = CreateRoot("Victim");
+            victimRoot.AddComponent<UnitFlowFactory>();
             _victim = victimRoot.AddComponent<Victim>();
             SetField(_victim, typeof(Victim), "unit", victimRoot.AddComponent<Unit>());
             SetDefense(0f);

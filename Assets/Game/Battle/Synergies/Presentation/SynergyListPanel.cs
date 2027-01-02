@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Synergy;
+using Tatica.Battle.Synergies.Infrastructure.Contracts;
 using Tatica.Content.Synergies.Infrastructure;
 using Tatica.Shared;
 using UnityEngine;
@@ -58,7 +58,7 @@ namespace Tatica.Battle.Synergies.Presentation
 
         private void OnEnable()
         {
-            _recalculatedSubscription = GlobalEventBus.Subscribe<OnSynergyRecalculatedEventDto>(HandleSynergyRecalculated);
+            _recalculatedSubscription = GlobalEventBus.Subscribe<SynergiesRecalculated>(HandleSynergyRecalculated);
 
             // 첫 활성화는 Start가 처리한다.
             if (_isBound)
@@ -144,7 +144,7 @@ namespace Tatica.Battle.Synergies.Presentation
         }
 
         /// <summary>시너지 재계산 이벤트 수신 시 해당 인디케이터와 가시성, 정렬을 갱신한다.</summary>
-        private void HandleSynergyRecalculated(OnSynergyRecalculatedEventDto dto)
+        private void HandleSynergyRecalculated(SynergiesRecalculated dto)
         {
             // Start 전의 재계산은 Start가 현재 값을 읽어 반영한다.
             if (!_isBound)

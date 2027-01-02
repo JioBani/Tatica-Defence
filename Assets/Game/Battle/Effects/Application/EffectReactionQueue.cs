@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Tatica.Battle.Effects.Application.Contracts;
 using Tatica.Battle.Effects.Domain.Contracts;
+using Tatica.Battle.Rounds.Application.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
 
 namespace Tatica.Battle.Effects.Application
@@ -11,7 +12,7 @@ namespace Tatica.Battle.Effects.Application
     /// 한 전장의 사건 반응을 순서대로 처리한다. 사건이 일어나면 그때 걸려 있던 효과를 우선순위와 키 순으로 모두 판정하고,
     /// 요청받은 행동은 먼저 들어온 것부터 실행한다. 행동이 일으킨 사건은 바로 판정하지만 그 행동은 대기열 뒤에 선다.
     /// </summary>
-    public sealed class EffectReactionQueue
+    public sealed class EffectReactionQueue : IEffectReactionQueue
     {
         private readonly Func<BattleAttempt> _readBattle;
         private readonly Queue<Request> _requests = new Queue<Request>();
@@ -26,11 +27,19 @@ namespace Tatica.Battle.Effects.Application
             _readBattle = readBattle ?? throw new ArgumentNullException(nameof(readBattle));
         }
 
-        /// <summary>
-        /// 확정된 사건을 알린다. 가장 바깥의 호출은 이어지는 행동까지 모두 끝낸 뒤 돌아온다.
-        /// 효과가 예외를 던지면 그대로 전달하고, 남은 요청은 다음 사건에 섞이지 않게 버린다.
-        /// </summary>
-        /// <param name="reactions">지금 걸려 있는 효과. 처리하는 동안 늘거나 줄어도 된다.</param>
+        /// <summary>라운드가 진행 중인 전투를 따라가는 대기열을 만든다.</summary>
+        // Tatica.Bootstrap은 BattleAttempt가 있는 어셈블리를 참조하지 않으므로 전투를 읽는 함수를 여기서 만든다.
+        public static EffectReactionQueue CreateFor(IRoundFlow rounds)
+        {
+            if (rounds == null)
+            {
+                throw new ArgumentNullException(nameof(rounds));
+            }
+
+            return new EffectReactionQueue(() => rounds.CurrentBattle);
+        }
+
+        /// <inheritdoc/>
         public void Publish<TEvent>(IReadOnlyList<IEffectReaction<TEvent>> reactions, TEvent battleEvent)
         {
             bool isOutermost = !_isRunning;

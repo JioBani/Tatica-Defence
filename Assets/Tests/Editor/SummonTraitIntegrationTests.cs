@@ -3,16 +3,13 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Events;
-using Scenes.Battle.Feature.Events.RoundEvents;
-using Scenes.Battle.Feature.Rounds;
 using Scenes.Battle.Feature.SummonTrait;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Unit.SummonedUnits;
-using Scenes.Battle.Feature.Unit.Summoners;
-using Scenes.Battle.Feature.Units;
+using Tatica.Battle.Bootstrap;
+using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Battle.Synergies.Application;
 using Tatica.Battle.Synergies.Application.Contracts;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Content.Summoners.Infrastructure;
 using Tatica.Content.Synergies;
 using Tatica.Content.Synergies.Infrastructure;
@@ -222,6 +219,7 @@ namespace Tests.Editor
             // Start에서 라운드 단계를 구독하므로 씬에 RoundCoordinator가 있어야 한다.
             var rounds = new GameObject("TestRoundCoordinator");
             _createdGameObjects.Add(rounds);
+            rounds.AddComponent<BattleFlowFactory>();
             rounds.AddComponent<RoundCoordinator>();
 
             var go = new GameObject("TestSynergyCoordinator");
@@ -240,6 +238,7 @@ namespace Tests.Editor
         {
             var go = new GameObject("TestStubSummonedUnit");
             _createdGameObjects.Add(go);
+            go.AddComponent<UnitFlowFactory>();
             var summonedUnit = go.AddComponent<StubSummonedUnit>();
             summonedUnit.Loadout = unit;
             return summonedUnit;
@@ -419,7 +418,7 @@ namespace Tests.Editor
             InvokeNonPublic(synergyCoordinator, "OnEnable"); // EditMode 자동 비발화 보정 — Battle 이벤트 구독
             Assert.That(GetTraitMap(synergyCoordinator).Count, Is.EqualTo(32), "전제 검증: Start 후 분배됨");
 
-            GlobalEventBus.Publish(new OnBattleWinEventDto());
+            GlobalEventBus.Publish(new BattleWon());
 
             Assert.That(GetTraitMap(synergyCoordinator).Count, Is.EqualTo(0));
         }
@@ -432,7 +431,7 @@ namespace Tests.Editor
             InvokeNonPublic(synergyCoordinator, "OnEnable");
             Assert.That(GetTraitMap(synergyCoordinator).Count, Is.EqualTo(32));
 
-            GlobalEventBus.Publish(new OnBattleLoseEventDto());
+            GlobalEventBus.Publish(new BattleLost());
 
             Assert.That(GetTraitMap(synergyCoordinator).Count, Is.EqualTo(0));
         }
@@ -446,8 +445,8 @@ namespace Tests.Editor
             Assert.That(GetTraitMap(synergyCoordinator).Count, Is.EqualTo(32));
 
             InvokeNonPublic(synergyCoordinator, "OnDisable");
-            GlobalEventBus.Publish(new OnBattleWinEventDto());
-            GlobalEventBus.Publish(new OnBattleLoseEventDto());
+            GlobalEventBus.Publish(new BattleWon());
+            GlobalEventBus.Publish(new BattleLost());
 
             Assert.That(GetTraitMap(synergyCoordinator).Count, Is.EqualTo(32),
                 "OnDisable 후에는 Battle 이벤트가 SummonTraitMap 을 비우지 않아야 함");
@@ -479,7 +478,7 @@ namespace Tests.Editor
             var summonedUnit = CreateStubSummonedUnit(unit);
 
             InvokeNonPublic(synergyCoordinator, "HandleSummonedUnitChanged",
-                new OnSummonedUnitChangedEventDto(summonedUnit, SummonedUnitChanges.Spawn));
+                new SummonedUnitRosterChanged(summonedUnit, SummonedUnitChanges.Spawn));
 
             Assert.That(summonedUnit.HasSynergy(effect), Is.True);
             Assert.That(summonedUnit.HasSynergy(trait), Is.True);
@@ -499,11 +498,11 @@ namespace Tests.Editor
                 new Dictionary<UnitLoadoutAsset, SynergyAsset>());
             var summonedUnit = CreateStubSummonedUnit(oldUnit);
             InvokeNonPublic(synergyCoordinator, "HandleSummonedUnitChanged",
-                new OnSummonedUnitChangedEventDto(summonedUnit, SummonedUnitChanges.Spawn));
+                new SummonedUnitRosterChanged(summonedUnit, SummonedUnitChanges.Spawn));
 
             summonedUnit.Loadout = newUnit;
             InvokeNonPublic(synergyCoordinator, "HandleSummonedUnitChanged",
-                new OnSummonedUnitChangedEventDto(summonedUnit, SummonedUnitChanges.Spawn));
+                new SummonedUnitRosterChanged(summonedUnit, SummonedUnitChanges.Spawn));
 
             Assert.That(summonedUnit.Synergies, Is.EqualTo(new[] { newEffect }));
         }
@@ -519,7 +518,7 @@ namespace Tests.Editor
             var summonedUnit = CreateStubSummonedUnit(unit);
 
             InvokeNonPublic(synergyCoordinator, "HandleSummonedUnitChanged",
-                new OnSummonedUnitChangedEventDto(summonedUnit, SummonedUnitChanges.Spawn));
+                new SummonedUnitRosterChanged(summonedUnit, SummonedUnitChanges.Spawn));
 
             Assert.That(summonedUnit.HasSynergy(effect), Is.True);
             Assert.That(summonedUnit.Synergies.Count, Is.EqualTo(1));
@@ -536,7 +535,7 @@ namespace Tests.Editor
             var summonedUnit = CreateStubSummonedUnit(unit);
 
             InvokeNonPublic(synergyCoordinator, "HandleSummonedUnitChanged",
-                new OnSummonedUnitChangedEventDto(summonedUnit, SummonedUnitChanges.Spawn));
+                new SummonedUnitRosterChanged(summonedUnit, SummonedUnitChanges.Spawn));
 
             Assert.That(summonedUnit.HasSynergy(trait), Is.True);
             Assert.That(summonedUnit.Synergies.Count, Is.EqualTo(1));
@@ -552,7 +551,7 @@ namespace Tests.Editor
             var summonedUnit = CreateStubSummonedUnit(unit);
 
             InvokeNonPublic(synergyCoordinator, "HandleSummonedUnitChanged",
-                new OnSummonedUnitChangedEventDto(summonedUnit, SummonedUnitChanges.Spawn));
+                new SummonedUnitRosterChanged(summonedUnit, SummonedUnitChanges.Spawn));
 
             Assert.That(summonedUnit.Synergies.Count, Is.EqualTo(0));
         }
@@ -569,7 +568,7 @@ namespace Tests.Editor
             var summonedUnit = CreateStubSummonedUnit(unit);
 
             InvokeNonPublic(synergyCoordinator, "HandleSummonedUnitChanged",
-                new OnSummonedUnitChangedEventDto(summonedUnit, SummonedUnitChanges.Despawn));
+                new SummonedUnitRosterChanged(summonedUnit, SummonedUnitChanges.Despawn));
 
             Assert.That(summonedUnit.Synergies.Count, Is.EqualTo(0),
                 "본 핸들러는 Spawn 만 처리, Despawn 은 SynergyBinder 책임");

@@ -4,7 +4,7 @@ using Tatica.Content.Units;
 
 namespace Tatica.Battle.Units.Application.Contracts
 {
-    /// <summary>유닛의 성급, 능력치와 체력을 읽는 창구. 변경은 UnitStatSheet의 행동으로만 한다.</summary>
+    /// <summary>유닛의 성급, 능력치와 체력을 읽는 창구. 변경은 IUnitStatSheet의 행동으로만 한다.</summary>
     public interface IUnitStats
     {
         int Star { get; }

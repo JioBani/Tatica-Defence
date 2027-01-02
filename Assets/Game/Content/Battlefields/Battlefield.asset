@@ -21,21 +21,21 @@ MonoBehaviour:
   rounds:
   - roundIndex: 1
     spawnEntries:
-    - aggressor: {fileID: 11400000, guid: bde97786450c65e4b8a9cd0be48a788a, type: 2}
+    - invader: {fileID: 11400000, guid: bde97786450c65e4b8a9cd0be48a788a, type: 2}
       count: 2
       spawnTime:
         hours: 0
         minutes: 0
         seconds: 2
       star: 1
-    - aggressor: {fileID: 11400000, guid: bde97786450c65e4b8a9cd0be48a788a, type: 2}
+    - invader: {fileID: 11400000, guid: bde97786450c65e4b8a9cd0be48a788a, type: 2}
       count: 3
       spawnTime:
         hours: 0
         minutes: 0
         seconds: 2
       star: 1
-    - aggressor: {fileID: 11400000, guid: bde97786450c65e4b8a9cd0be48a788a, type: 2}
+    - invader: {fileID: 11400000, guid: bde97786450c65e4b8a9cd0be48a788a, type: 2}
       count: 2
       spawnTime:
         hours: 0
@@ -44,7 +44,7 @@ MonoBehaviour:
       star: 2
   - roundIndex: 2
     spawnEntries:
-    - aggressor: {fileID: 11400000, guid: bde97786450c65e4b8a9cd0be48a788a, type: 2}
+    - invader: {fileID: 11400000, guid: bde97786450c65e4b8a9cd0be48a788a, type: 2}
       count: 2
       spawnTime:
         hours: 0
@@ -53,7 +53,7 @@ MonoBehaviour:
       star: 1
   - roundIndex: 0
     spawnEntries:
-    - aggressor: {fileID: 11400000, guid: bde97786450c65e4b8a9cd0be48a788a, type: 2}
+    - invader: {fileID: 11400000, guid: bde97786450c65e4b8a9cd0be48a788a, type: 2}
       count: 2
       spawnTime:
         hours: 0
@@ -62,7 +62,7 @@ MonoBehaviour:
       star: 1
   - roundIndex: 3
     spawnEntries:
-    - aggressor: {fileID: 11400000, guid: bde97786450c65e4b8a9cd0be48a788a, type: 2}
+    - invader: {fileID: 11400000, guid: bde97786450c65e4b8a9cd0be48a788a, type: 2}
       count: 2
       spawnTime:
         hours: 0
@@ -71,7 +71,7 @@ MonoBehaviour:
       star: 1
   - roundIndex: 4
     spawnEntries:
-    - aggressor: {fileID: 11400000, guid: bde97786450c65e4b8a9cd0be48a788a, type: 2}
+    - invader: {fileID: 11400000, guid: bde97786450c65e4b8a9cd0be48a788a, type: 2}
       count: 2
       spawnTime:
         hours: 0

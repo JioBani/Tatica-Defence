@@ -4,7 +4,7 @@ using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Units;
+using Tatica.Battle.Bootstrap;
 using Tatica.Battle.Combat.Application.Contracts;
 using Tatica.Battle.Combat.Domain.Contracts;
 using Tatica.Battle.Combat.Infrastructure;
@@ -53,6 +53,7 @@ namespace Tatica.Tests.Editor.Battle.Effects
         public void SetUp()
         {
             GameObject attackerRoot = CreateRoot("Attacker");
+            attackerRoot.AddComponent<UnitFlowFactory>();
             _attackerEffects = attackerRoot.AddComponent<StatusEffectController>();
             _attacker = attackerRoot.AddComponent<FakeAttackSource>();
             _attacker.Owner = attackerRoot.AddComponent<Unit>();
@@ -60,6 +61,7 @@ namespace Tatica.Tests.Editor.Battle.Effects
             _attacker.Owner.AssignSpawnId(1);
 
             GameObject victimRoot = CreateRoot("Victim");
+            victimRoot.AddComponent<UnitFlowFactory>();
             _victimUnit = victimRoot.AddComponent<Unit>();
             SetField(typeof(Unit), _victimUnit, "statusEffectController", victimRoot.AddComponent<StatusEffectController>());
             _victimUnit.StatSheet.Initialize(TestStatTables.Create(

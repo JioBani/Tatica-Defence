@@ -6,10 +6,11 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using Common.Scripts.SceneTransfer;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Events;
-using Scenes.Battle.Feature.Events.RoundEvents;
-using Scenes.Battle.Feature.Rounds;
+using Tatica.Battle.Bootstrap;
 using Tatica.Battle.Rounds.Domain.Contracts;
+using Tatica.Battle.Rounds.Infrastructure.Contracts;
+using Tatica.Battle.Units.Infrastructure.Contracts;
+using Tatica.Battle.Waves.Infrastructure.Contracts;
 using Tatica.Content.Battlefields;
 using Tatica.Content.Battlefields.Infrastructure;
 using Tatica.Content.Units.Infrastructure;
@@ -94,6 +95,7 @@ namespace Tatica.Tests.Editor.Battle.Rounds
             _storeInstanceField.SetValue(null, store);
 
             _coordinatorObject = new GameObject("RoundCoordinator(Test)");
+            _coordinatorObject.AddComponent<BattleFlowFactory>();
             _coordinator = _coordinatorObject.AddComponent<RoundCoordinator>();
             SetField(_coordinator, "readyPhaseDuration", PhaseDurationSeconds);
             SetField(_coordinator, "endPhaseDuration", PhaseDurationSeconds);
@@ -156,8 +158,8 @@ namespace Tatica.Tests.Editor.Battle.Rounds
             {
                 SetField(duplicate, "unit", _invaderUnit);
                 var rounds = (List<RoundRecord>)GetField(typeof(BattlefieldAsset), "rounds").GetValue(_battlefield);
-                rounds[0].spawnEntries.Add(new SpawnEntryRecord { aggressor = _invader });
-                rounds[LastNormalRound - 1].spawnEntries.Add(new SpawnEntryRecord { aggressor = duplicate });
+                rounds[0].spawnEntries.Add(new SpawnEntryRecord { invader = _invader });
+                rounds[LastNormalRound - 1].spawnEntries.Add(new SpawnEntryRecord { invader = duplicate });
 
                 Assert.That(() => StartBattle(), Throws.InvalidOperationException.With.Message.Contains("같은 유닛 ID"));
 
@@ -190,10 +192,10 @@ namespace Tatica.Tests.Editor.Battle.Rounds
                 var rounds = (List<RoundRecord>)GetField(typeof(BattlefieldAsset), "rounds").GetValue(_battlefield);
                 for (int position = 0; position < NormalRoundCount; position++)
                 {
-                    rounds[position].spawnEntries.Add(new SpawnEntryRecord { aggressor = _invader, count = position + 1 });
+                    rounds[position].spawnEntries.Add(new SpawnEntryRecord { invader = _invader, count = position + 1 });
                 }
                 EnableExtraRounds();
-                GetExtraRounds().baseRound.spawnEntries.Add(new SpawnEntryRecord { aggressor = _invader });
+                GetExtraRounds().baseRound.spawnEntries.Add(new SpawnEntryRecord { invader = _invader });
                 StartBattle();
 
                 for (int position = 0; position < NormalRoundCount; position++)
@@ -529,8 +531,8 @@ namespace Tatica.Tests.Editor.Battle.Rounds
 
                 AssertTrace();
                 Assert.That(_coordinator.CurrentState, Is.EqualTo(RoundPhase.Ready));
-                Assert.That(_eventHandlers.ContainsKey(typeof(RoundAggressorCompletedEventDto)), Is.False);
-                Assert.That(_eventHandlers.ContainsKey(typeof(OnRoundLoseEventDto)), Is.False);
+                Assert.That(_eventHandlers.ContainsKey(typeof(WaveCleared)), Is.False);
+                Assert.That(_eventHandlers.ContainsKey(typeof(SummonerDowned)), Is.False);
             }
         }
 
@@ -700,9 +702,9 @@ namespace Tatica.Tests.Editor.Battle.Rounds
             _coordinator.RegisterListener(new PhaseObserver("뒤", _coordinator, _trace));
             EnableCoordinator();
 
-            GlobalEventBus.Subscribe<OnMissionCompletedEventDto>(HandleMissionCompleted);
-            GlobalEventBus.Subscribe<OnBattleWinEventDto>(HandleBattleWin);
-            GlobalEventBus.Subscribe<OnBattleLoseEventDto>(HandleBattleLose);
+            GlobalEventBus.Subscribe<MissionCompleted>(HandleMissionCompleted);
+            GlobalEventBus.Subscribe<BattleWon>(HandleBattleWin);
+            GlobalEventBus.Subscribe<BattleLost>(HandleBattleLose);
 
             _coordinator.StartRound();
         }
@@ -804,28 +806,28 @@ namespace Tatica.Tests.Editor.Battle.Rounds
 
         private static void PublishWin()
         {
-            GlobalEventBus.Publish(new RoundAggressorCompletedEventDto());
+            GlobalEventBus.Publish(new WaveCleared());
         }
 
         private static void PublishLoss()
         {
-            GlobalEventBus.Publish(new OnRoundLoseEventDto());
+            GlobalEventBus.Publish(new SummonerDowned());
         }
 
-        private void HandleMissionCompleted(OnMissionCompletedEventDto completed)
+        private void HandleMissionCompleted(MissionCompleted completed)
         {
             _missionCompletedCount++;
             _trace.Add($"통지 MissionCompleted 마나{completed.ConfirmedMana} 경험치{completed.ConfirmedExperience}");
         }
 
-        private void HandleBattleWin(OnBattleWinEventDto _)
+        private void HandleBattleWin(BattleWon _)
         {
             _battleWinCount++;
             _wasExtraActiveAtBattleWin = _coordinator.IsExtraRoundActive.Value;
             _trace.Add("통지 BattleWin");
         }
 
-        private void HandleBattleLose(OnBattleLoseEventDto _)
+        private void HandleBattleLose(BattleLost _)
         {
             _battleLoseCount++;
             _trace.Add("통지 BattleLose");

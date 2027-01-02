@@ -17,7 +17,7 @@
 | 전장 배치 칸 | DefenderSideSell | DeploymentCell | 점유와 교환을 담당한다. |
 | 침략자 측 칸 | AggressorSideSell, GetEmptySell | InvaderCell, FindEmptyCell | 빈 칸이 없을 수 있다. |
 | 대기석 | WaitingArea, WaitingAreaReferences | BenchSlot, DeploymentCoordinator | 대기석과 전장 칸은 같은 점유표를 쓴다. |
-| 배치 영역 | WaitingArea, BattleArea | Placement.Bench, Placement.Battlefield | QA 외부 문자열은 명세와 호출자를 함께 이관할 때 바꾼다. |
+| 배치 영역 | WaitingArea, BattleArea | Placement.Bench, Placement.Battlefield | QA 값도 `Bench`와 `Battlefield`를 쓴다. |
 | 웨이브 미리보기 | RoundInfoViewer | NextWaveView | 화면이 읽는 구성은 `WavePlan`이다. |
 | 라운드 단계 | PhaseType | RoundPhase | 유닛 행동 상태와 구별한다. |
 | 출전 구성 | UnitLoadOutData, SummonerLoadOutData | UnitLoadoutAsset, SummonerLoadoutAsset | 제작 원본이다. 순수 값은 `UnitLoadout`, `SummonerLoadout`이다. |
@@ -150,5 +150,18 @@ Common·Scenes·Editor·QA·Tests의 C# 278개에서 대소문자를 구분해 �
 
 1. 각 이름의 정의와 사용처를 확인한다. `Sell`처럼 서로 다른 의미가 섞였을 때는 타입과 동작을 기준으로 나눠 변경한다.
 2. 스크립트와 프리팹을 이동할 때 기존 `.meta`와 GUID를 유지한다. 직렬화 필드, 타입명 문자열, UnityEvent, 에셋 생성 메뉴, 에디터 도구, 풀 키까지 함께 대조한다.
-3. QA의 `defender`, `aggressor`, `defenderDowned`는 명세와 호출자까지 조사한다. 변경한 계약은 `qa-spec.json`과 구현, 자동화 시나리오에 함께 반영하고 명세 검증을 실행한다.
+3. QA 진영 `defender`와 `aggressor`를 `summonedUnit`과 `invader`로 바꾼다. 배치 영역 `WaitingArea`와 `BattleArea`는 `Bench`와 `Battlefield`로 바꾼다. [명세와 호출 경로](../../../Assets/QA/README.md)를 함께 검사한다.
 4. 컴파일과 테스트 후 씬·프리팹을 로드한다. 배치·교환·환원, 침략자 표시, 마나 변동을 실제로 확인한다. 이전 이름이 현행 코드·도구·문서에 남으면 이유를 기록하거나 정리한다. 과거 작업 이력은 당시 표기를 보존한다.
+
+## 전장 QA 명칭 이관
+
+기존 자동화 시나리오를 다시 쓸 때 [QA 명세](../../../Assets/QA/README.md)와 대조한다. 아래 왼쪽 열은 이관 전 입력과 응답을 해석하기 위한 기록이다.
+
+| 이관 전 | 현재 |
+|---|---|
+| `aggressorDied`, `defenderDowned` | `invaderDied`, `summonedUnitDowned` |
+| `defenders`, `aggressors` | `summonedUnits`, `invaders` |
+| kind의 `defender`, `aggressor` | `summonedUnit`, `invader` |
+| faction의 `Aggressor` | `Invader` |
+| `BattleArea`, `WaitingArea` | `Battlefield`, `Bench` |
+| `ForceSpawnAggressor` | `ForceSpawnInvader` (미구현) |

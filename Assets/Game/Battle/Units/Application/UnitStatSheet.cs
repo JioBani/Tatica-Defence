@@ -11,7 +11,7 @@ namespace Tatica.Battle.Units.Application
     /// 유닛의 능력치와 체력을 바꾸는 행동. 상태를 모두 확정한 뒤 능력치, 체력, 성급 순서로 알린다.
     /// 통지를 받은 쪽이 다시 행동을 부르면 상태는 바로 바뀌고, 그 변경은 진행 중인 통지에 이어서 알린다.
     /// </summary>
-    public sealed class UnitStatSheet : IUnitStats
+    public sealed class UnitStatSheet : IUnitStatSheet
     {
         private readonly UnitStats _stats = new UnitStats();
         private readonly Dictionary<UnitStatKind, StatValue> _values = new Dictionary<UnitStatKind, StatValue>();
@@ -64,7 +64,7 @@ namespace Tatica.Battle.Units.Application
                 : throw new ArgumentOutOfRangeException(nameof(kind), kind, "정의하지 않은 능력치다.");
         }
 
-        /// <summary>스폰할 때마다 부른다. 이전 유닛의 수정자를 지우고 체력을 가득 채운다.</summary>
+        /// <inheritdoc/>
         public void Initialize(UnitStatTable table, int star = 1, int reinforcement = 0)
         {
             _stats.Initialize(table, star, reinforcement);
@@ -74,30 +74,28 @@ namespace Tatica.Battle.Units.Application
             Publish();
         }
 
-        /// <summary>성급을 1 올리고 강화를 0으로 되돌린다. 수정자는 유지하고 체력을 가득 채운다.</summary>
+        /// <inheritdoc/>
         public void UpgradeStar()
         {
             _stats.UpgradeStar();
             PublishGrade();
         }
 
-        /// <summary>강화 단계를 올린다. 수정자는 유지하고 체력을 가득 채운다.</summary>
+        /// <inheritdoc/>
         public void Reinforce(int amount)
         {
             _stats.Reinforce(amount);
             PublishGrade();
         }
 
-        /// <summary>
-        /// 이 출처가 해당 능력치에 준 수정을 새 값으로 바꾼다. 최대 체력이 줄면 넘친 현재 체력만 깎는다.
-        /// </summary>
+        /// <inheritdoc/>
         public void SetModifier(UnitStatKind kind, StatModifierSource source, StatModifierType type, float value)
         {
             _stats.SetModifier(kind, new StatModifier(source, type, value));
             Publish();
         }
 
-        /// <summary>이 출처가 준 수정만 모든 능력치에서 걷는다. 준 적이 없으면 아무것도 바뀌지 않는다.</summary>
+        /// <inheritdoc/>
         public void RemoveModifiers(StatModifierSource source)
         {
             _stats.RemoveModifiers(source);

@@ -2,8 +2,8 @@
 // BattleCameraController: 페이즈별 카메라 전환과 아군/침략자 뷰 전환을 담당한다.
 // ─────────────────────────────────────────────
 using DG.Tweening;
-using Scenes.Battle.Feature.Rounds;
 using Tatica.Battle.Rounds.Domain.Contracts;
+using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Shared;
 using UnityEngine;
 
@@ -69,14 +69,14 @@ namespace Tatica.Battle.CameraControl.Presentation
         }
 
         /// <summary>침략자 프리뷰 카메라 위치(X=3)로 이동한다.</summary>
-        public void ShowAggressorSide()
+        public void ShowInvaderSide()
         {
             KillActiveTweens();
             Play(_mainCamera.transform.DOMoveX(3f, TransitionDuration));
         }
 
         /// <summary>아군 배치 카메라 위치(X=0)로 이동한다.</summary>
-        public void ShowDefenderSide()
+        public void ShowSummonedUnitSide()
         {
             KillActiveTweens();
             Play(_mainCamera.transform.DOMoveX(0f, TransitionDuration));

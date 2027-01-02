@@ -1,7 +1,5 @@
 using System.Reflection;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Unit.SummonedUnits;
-using Scenes.Battle.Feature.Units;
 using Tatica.Battle.Bootstrap;
 using Tatica.Battle.Combat.Domain.Contracts;
 using Tatica.Battle.Combat.Infrastructure.Contracts;

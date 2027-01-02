@@ -4,8 +4,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Scenes.Battle.Feature.Rounds;
 using Tatica.Battle.Rounds.Domain.Contracts;
+using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Content.Battlefields;
 using TMPro;
 using Tatica.Shared;
@@ -72,13 +72,13 @@ namespace Tatica.Battle.CameraControl.Presentation
 
             if (isEnemySideView)
             {
-                battleCameraController.ShowAggressorSide();
+                battleCameraController.ShowInvaderSide();
                 buttonText.text = "아군 진영";
                 roundPanel.SetActive(true);
             }
             else
             {
-                battleCameraController.ShowDefenderSide();
+                battleCameraController.ShowSummonedUnitSide();
                 buttonText.text = "적 진영";
                 roundPanel.SetActive(false);
             }

@@ -1,5 +1,4 @@
 using System;
-using Scenes.Battle.Feature.Units;
 using Tatica.Battle.Combat.Domain.Contracts;
 using Tatica.Battle.Combat.Infrastructure.Contracts;
 using Tatica.Battle.Effects.Application.Contracts;

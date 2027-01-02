@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Synergy;
+using Tatica.Battle.Synergies.Infrastructure.Contracts;
 using Tatica.Battle.Synergies.Presentation;
 using Tatica.Content.Synergies.Infrastructure;
 using Tatica.Shared;
@@ -395,7 +395,7 @@ namespace Tests.Editor
         private static void RecalculateAndNotify(SynergyActivation activation, int count)
         {
             activation.Recalculate(count);
-            GlobalEventBus.Publish(new OnSynergyRecalculatedEventDto(activation));
+            GlobalEventBus.Publish(new SynergiesRecalculated(activation));
         }
 
         private void AssertActiveStage(int expectedActiveStage, int stageCount)

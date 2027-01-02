@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Units;
+using Tatica.Battle.Bootstrap;
 using Tatica.Battle.Combat.Infrastructure;
 using Tatica.Battle.Effects.Application;
 using Tatica.Battle.Effects.Infrastructure.Contracts;
@@ -54,6 +54,7 @@ namespace Tatica.Tests.Editor.Summoners.Bilgewater
 
             _units = new SpawnedUnits();
             _gameObject = new GameObject("TestUnit");
+            _gameObject.AddComponent<UnitFlowFactory>();
             _unit = _gameObject.AddComponent<StubUnit>();
             _unit.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.Attack, BaseAttack)));
         }
@@ -196,6 +197,7 @@ namespace Tatica.Tests.Editor.Summoners.Bilgewater
         private Victim CreateVictim(float maxHealth)
         {
             var victimGo = new GameObject("Victim");
+            victimGo.AddComponent<UnitFlowFactory>();
             var victimUnit = victimGo.AddComponent<StubUnit>();
             victimUnit.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, maxHealth)));
             var victim = victimGo.AddComponent<Victim>();

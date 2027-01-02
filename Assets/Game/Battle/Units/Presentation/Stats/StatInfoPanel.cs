@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Scenes.Battle.Feature.Events;
-using Scenes.Battle.Feature.Units;
+using Tatica.Battle.Fusion.Infrastructure.Contracts;
 using Tatica.Battle.Units.Application.Contracts;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Content.Skills.Infrastructure;
 using Tatica.Content.Units;
 using TMPro;
@@ -79,7 +79,7 @@ namespace Tatica.Battle.Units.Presentation.Stats
 
             closeButton.onClick.AddListener(Hide);
             GlobalEventBus.Subscribe<OnObjectSelectedEvent>(OnObjectSelected);
-            GlobalEventBus.Subscribe<OnSummonedUnitFusedEventDto>(OnSummonedUnitFused);
+            GlobalEventBus.Subscribe<SummonedUnitFused>(OnSummonedUnitFused);
             gameObject.SetActive(false);
         }
 
@@ -87,7 +87,7 @@ namespace Tatica.Battle.Units.Presentation.Stats
         {
             closeButton.onClick.RemoveListener(Hide);
             GlobalEventBus.Unsubscribe<OnObjectSelectedEvent>(OnObjectSelected);
-            GlobalEventBus.Unsubscribe<OnSummonedUnitFusedEventDto>(OnSummonedUnitFused);
+            GlobalEventBus.Unsubscribe<SummonedUnitFused>(OnSummonedUnitFused);
         }
 
         private void OnObjectSelected(OnObjectSelectedEvent evt)
@@ -154,7 +154,7 @@ namespace Tatica.Battle.Units.Presentation.Stats
             }
         }
 
-        private void OnSummonedUnitFused(OnSummonedUnitFusedEventDto evt)
+        private void OnSummonedUnitFused(SummonedUnitFused evt)
         {
             if (_currentUnit == null || !gameObject.activeSelf) return;
             if ((Unit)evt.Survivor != _currentUnit) return;

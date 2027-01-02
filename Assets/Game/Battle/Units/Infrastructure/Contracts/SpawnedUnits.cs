@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using Scenes.Battle.Feature.Units;
 using Tatica.Battle.Units.Domain.Contracts;
 
 namespace Tatica.Battle.Units.Infrastructure.Contracts

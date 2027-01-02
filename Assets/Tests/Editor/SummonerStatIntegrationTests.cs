@@ -1,6 +1,5 @@
 using NUnit.Framework;
-using Scenes.Battle.Feature.Unit.Summoners;
-using Scenes.Battle.Feature.Units;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 
 namespace Tests.Editor
 {

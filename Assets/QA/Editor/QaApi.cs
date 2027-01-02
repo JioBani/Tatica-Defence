@@ -5,20 +5,19 @@ using System.Linq;
 using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
 using Newtonsoft.Json.Linq;
-using Scenes.Battle.Feature.Rounds;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Unit.SummonedUnits;
-using Scenes.Battle.Feature.Unit.Summoners;
-using Scenes.Battle.Feature.Units;
 using Tatica.Battle.Deployment.Application.Contracts;
 using Tatica.Battle.Deployment.Domain.Contracts;
 using Tatica.Battle.Deployment.Infrastructure.Contracts;
 using Tatica.Battle.Deployment.Presentation;
+using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Battle.SummonTerminal.Application.Contracts;
 using Tatica.Battle.SummonTerminal.Domain.Contracts;
 using Tatica.Battle.SummonTerminal.Infrastructure.Contracts;
 using Tatica.Battle.SummonTerminal.Presentation;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Battle.Units.Infrastructure.Contracts;
+using Tatica.Battle.Waves.Infrastructure;
 using Tatica.Content.Summoners.Infrastructure;
 using Tatica.Content.Synergies.Infrastructure;
 using Tatica.Content.Units.Infrastructure;
@@ -148,20 +147,20 @@ namespace QA.Editor
             }
 
             // 침략자: 살아있는(활성) 유닛만 통일 Unit 베이스로 조회.
-            var aggressors = new List<object>();
-            foreach (Scenes.Battle.Feature.Units.Unit aggressor in waveSpawner.Aggressors)
+            var invaders = new List<object>();
+            foreach (Unit invader in waveSpawner.Invaders)
             {
-                if (aggressor != null && aggressor.gameObject.activeInHierarchy)
+                if (invader != null && invader.gameObject.activeInHierarchy)
                 {
-                    aggressors.Add(BuildUnitBaseDto(aggressor, "aggressor"));
+                    invaders.Add(BuildUnitBaseDto(invader, "invader"));
                 }
             }
 
             return new Dictionary<string, object>
             {
-                ["defenders"] = summonedUnits,
-                ["aggressors"] = aggressors,
-                ["remaining"] = waveSpawner.RemainingAggressorCount,
+                ["summonedUnits"] = summonedUnits,
+                ["invaders"] = invaders,
+                ["remaining"] = waveSpawner.RemainingInvaderCount,
                 ["result"] = MapResult(round.CurrentState.ToString()),
             };
         }
@@ -477,7 +476,7 @@ namespace QA.Editor
         // ── DTO 빌더 ──
 
         /// <summary>유닛 공통 관측면(Unit 베이스)을 평탄 DTO로 만든다.</summary>
-        private static Dictionary<string, object> BuildUnitBaseDto(Scenes.Battle.Feature.Units.Unit unit, string kind)
+        private static Dictionary<string, object> BuildUnitBaseDto(Unit unit, string kind)
         {
             UnitActionState actionState = unit.ActionStateController.CurrentState;
             var dto = new Dictionary<string, object>
@@ -506,9 +505,9 @@ namespace QA.Editor
         /// <summary>소환수 DTO(Unit 베이스 + 배치·위치·시너지)를 만든다. position 은 호출자가 영역에 맞게 계산해 넘긴다.</summary>
         private static Dictionary<string, object> BuildSummonedUnitDto(SummonedUnit summonedUnit, object position)
         {
-            Dictionary<string, object> dto = BuildUnitBaseDto(summonedUnit, "defender");
+            Dictionary<string, object> dto = BuildUnitBaseDto(summonedUnit, "summonedUnit");
             // 외부 계약인 qa-spec.json 의 값은 코드의 이름과 따로 유지한다.
-            dto["placement"] = summonedUnit.Placement == Placement.Battlefield ? "BattleArea" : "WaitingArea";
+            dto["placement"] = summonedUnit.Placement == Placement.Battlefield ? "Battlefield" : "Bench";
             dto["position"] = position;
             dto["synergies"] = summonedUnit.Synergies.Select(s => s != null ? s.name : null).ToList();
             return dto;

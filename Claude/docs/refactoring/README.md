@@ -39,7 +39,7 @@ main이 리뷰 의견을 근거와 대조해 채택 여부를 판단한다. 설�
 
 | 기능 | 현재 상태와 연결 | 전환 완료 기준 |
 |---|---|---|
-| 라운드 | `RoundProgress`가 페이즈·회차·시도·패배를 소유한다. `RoundFlow`는 전환과 임무 완수, 승패 결과를 관리하고 `RoundCoordinator`는 기존 Unity 소비자와 연결한다. | 나머지 리스너와 씬 조립을 명시적 계약으로 전환하고 전역 조회를 제거한다. |
+| 라운드 | `RoundProgress`가 페이즈·회차·시도·패배를 소유한다. `RoundFlow`는 전환과 임무 완수, 승패 결과를 관리하고 `RoundCoordinator`는 Unity의 대기·입력과 연결한다. [웨이브](../system/침략자.md)는 `WaveSpawner`가 생성하고 전멸을 알린다. | 나머지 리스너와 씬 조립을 명시적 계약으로 전환하고 전역 조회를 제거한다. |
 | [유닛·전투](units-and-combat.md) | 행동 상태, 대상 선택, 피해 계산, 능력치·체력과 투사체 수명을 검증했다. `Tatica.Content`와 `Tatica.Content.Unity`는 기본 어셈블리에서 임시 자동 참조한다. | 유닛 생성과 개별 유닛 연결부를 이관한 뒤 기본 어셈블리 자동 참조를 끈다. |
 | [공통 도구와 콘텐츠](../common-architecture-map.md) | 순수 정의와 범용 도구는 Content와 Shared, 각 Unity 연결부는 하위 Infrastructure에 둔다. 소환수 32종의 동일한 수치표를 한 곳에서 관리한다. | 플러그인 연동과 씬 전환 코드를 분리하고 기본 어셈블리 참조를 제거한다. |
 | 전장 자동 참조 | 기본 어셈블리의 페이즈 리스너는 `Tatica.Battle.Values`, 관측값·연동부는 `Tatica.Battle.Contracts`, `RoundCoordinator`의 조립 코드는 `Tatica.Battle.Application`을 참조한다. | 소비자를 명시 참조 어셈블리로 옮길 때 각 자동 참조를 끈다. Domain은 처음부터 자동 참조 금지. |

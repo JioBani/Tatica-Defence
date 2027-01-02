@@ -21,7 +21,7 @@ MonoBehaviour:
   rounds:
   - roundIndex: 1
     spawnEntries:
-    - aggressor: {fileID: 11400000, guid: bde97786450c65e4b8a9cd0be48a788a, type: 2}
+    - invader: {fileID: 11400000, guid: bde97786450c65e4b8a9cd0be48a788a, type: 2}
       count: 1
       spawnTime:
         hours: 0
@@ -29,7 +29,7 @@ MonoBehaviour:
         seconds: 1
   - roundIndex: 1
     spawnEntries:
-    - aggressor: {fileID: 11400000, guid: bde97786450c65e4b8a9cd0be48a788a, type: 2}
+    - invader: {fileID: 11400000, guid: bde97786450c65e4b8a9cd0be48a788a, type: 2}
       count: 1
       spawnTime:
         hours: 0

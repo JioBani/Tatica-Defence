@@ -51,7 +51,7 @@ namespace Tests.Editor
         public void CreateInvaderLoadouts_TwoLoadoutsWithSameUnitId_ThrowsInvalidOperationException()
         {
             BattlefieldAsset asset = CreateBattlefield(
-                new SpawnEntryRecord { aggressor = CreateLoadout(7) }, new SpawnEntryRecord { aggressor = CreateLoadout(7) });
+                new SpawnEntryRecord { invader = CreateLoadout(7) }, new SpawnEntryRecord { invader = CreateLoadout(7) });
 
             Assert.That(() => asset.CreateInvaderLoadouts(), Throws.InvalidOperationException.With.Message.Contains("유닛 ID 7"));
         }
@@ -62,7 +62,7 @@ namespace Tests.Editor
             UnitLoadoutAsset invader = CreateLoadout(7);
             BattlefieldAsset asset = CreateBattlefield(new SpawnEntryRecord
             {
-                aggressor = invader, star = 2, count = 3, spawnTime = SerializableTime.FromSeconds(1.5)
+                invader = invader, star = 2, count = 3, spawnTime = SerializableTime.FromSeconds(1.5)
             });
 
             SpawnDefinition spawn = asset.CreateDefinition().Rounds[0].Spawns[0];

@@ -1,10 +1,10 @@
 using DG.Tweening;
-using Scenes.Battle.Feature.Events;
 using Tatica.Battle.Economy.Application.Contracts;
 using Tatica.Battle.SummonTerminal.Application.Contracts;
 using Tatica.Battle.SummonTerminal.Domain.Contracts;
 using Tatica.Battle.SummonTerminal.Infrastructure.Contracts;
 using TMPro;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Shared;
 using Tatica.Shared.Infrastructure;
 using UnityEngine;
@@ -66,7 +66,7 @@ namespace Tatica.Battle.SummonTerminal.Presentation
             _terminal.DeploymentLimitChanged += HandleDeploymentLimitChanged;
             _terminal.ScanLockChanged += HandleScanLockChanged;
             _terminal.AvailabilityChanged += HandleAvailabilityChanged;
-            GlobalEventBus.Subscribe<OnSummonedUnitDragEventDto>(HandleSummonedUnitDragged);
+            GlobalEventBus.Subscribe<SummonedUnitDragged>(HandleSummonedUnitDragged);
 
             // 구독할 때 현재 값을 알려주지 않으므로 한 번 직접 표시한다.
             HandleDeploymentLimitChanged();
@@ -80,7 +80,7 @@ namespace Tatica.Battle.SummonTerminal.Presentation
             _terminal.DeploymentLimitChanged -= HandleDeploymentLimitChanged;
             _terminal.ScanLockChanged -= HandleScanLockChanged;
             _terminal.AvailabilityChanged -= HandleAvailabilityChanged;
-            GlobalEventBus.Unsubscribe<OnSummonedUnitDragEventDto>(HandleSummonedUnitDragged);
+            GlobalEventBus.Unsubscribe<SummonedUnitDragged>(HandleSummonedUnitDragged);
         }
 
         /// <summary>배치 상한 증가 버튼이 호출한다.</summary>
@@ -147,7 +147,7 @@ namespace Tatica.Battle.SummonTerminal.Presentation
             toggleButton.interactable = isAvailable;
         }
 
-        private void HandleSummonedUnitDragged(OnSummonedUnitDragEventDto dto)
+        private void HandleSummonedUnitDragged(SummonedUnitDragged dto)
         {
             if (dto.State == DragState.DragStart)
             {

@@ -17,9 +17,9 @@
 //   A-11. [경계] count=0, 단일 티어 → 비율 0
 //
 // B. SynergyController 이벤트 발행 (CD-1)
-//   B-1. [정상] SummonedUnit 전장 진입 → OnSynergyRecalculatedEventDto 발행
-//   B-2. [정상] SummonedUnit 전장 퇴장 → OnSynergyRecalculatedEventDto 발행
-//   B-3. [정상] SummonedUnit 판매(Despawn) → OnSynergyRecalculatedEventDto 발행
+//   B-1. [정상] SummonedUnit 전장 진입 → SynergiesRecalculated 발행
+//   B-2. [정상] SummonedUnit 전장 퇴장 → SynergiesRecalculated 발행
+//   B-3. [정상] SummonedUnit 판매(Despawn) → SynergiesRecalculated 발행
 //   B-4. [상태] 시너지 비보유 SummonedUnit 진입 → 이벤트 미발행
 //
 // C. MonoBehaviour 의존 테스트 (Ignore)
@@ -32,14 +32,15 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Unit.SummonedUnits;
-using Scenes.Battle.Feature.Units;
+using Tatica.Battle.Bootstrap;
 using Tatica.Battle.Deployment.Domain.Contracts;
+using Tatica.Battle.Deployment.Infrastructure.Contracts;
 using Tatica.Battle.Effects.Infrastructure.Contracts;
 using Tatica.Battle.Synergies.Infrastructure;
+using Tatica.Battle.Synergies.Infrastructure.Contracts;
 using Tatica.Battle.Synergies.Presentation;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Content.Synergies.Infrastructure;
 using Tatica.Content.Units;
 using Tatica.Content.Units.Infrastructure;
@@ -226,7 +227,7 @@ namespace Tests.Editor
     }
 
     /// <summary>
-    /// SynergyController의 OnSynergyRecalculatedEventDto 이벤트 발행을 검증한다. (CD-1)
+    /// SynergyController의 SynergiesRecalculated 이벤트 발행을 검증한다. (CD-1)
     /// </summary>
     public class SynergyControllerEventPublishTests
     {
@@ -244,7 +245,7 @@ namespace Tests.Editor
         private readonly List<ScriptableObject> _createdAssets = new();
 
         /// <summary>이벤트 수신 기록.</summary>
-        private readonly List<OnSynergyRecalculatedEventDto> _receivedEvents = new();
+        private readonly List<SynergiesRecalculated> _receivedEvents = new();
 
         [SetUp]
         public void SetUp()
@@ -277,13 +278,13 @@ namespace Tests.Editor
             _binder = new SynergyBinder(new[] { _activation.CreateController("Bruiser") });
 
             _receivedEvents.Clear();
-            GlobalEventBus.Subscribe<OnSynergyRecalculatedEventDto>(RecordEvent);
+            GlobalEventBus.Subscribe<SynergiesRecalculated>(RecordEvent);
         }
 
         [TearDown]
         public void TearDown()
         {
-            GlobalEventBus.Unsubscribe<OnSynergyRecalculatedEventDto>(RecordEvent);
+            GlobalEventBus.Unsubscribe<SynergiesRecalculated>(RecordEvent);
             _binder.Dispose();
             Object.DestroyImmediate(_go1);
             Object.DestroyImmediate(_go2);
@@ -326,7 +327,7 @@ namespace Tests.Editor
             PublishPlacement(_summonedUnit1, Placement.Battlefield);
             _receivedEvents.Clear();
 
-            GlobalEventBus.Publish(new OnSummonedUnitChangedEventDto(_summonedUnit1, SummonedUnitChanges.Despawn));
+            GlobalEventBus.Publish(new SummonedUnitRosterChanged(_summonedUnit1, SummonedUnitChanges.Despawn));
 
             Assert.AreEqual(1, _receivedEvents.Count);
             Assert.AreEqual(new[] { _activation }, _receivedEvents[0].Changed);
@@ -408,19 +409,20 @@ namespace Tests.Editor
         // 헬퍼
         // ══════════════════════════════════════════════
 
-        private void RecordEvent(OnSynergyRecalculatedEventDto dto)
+        private void RecordEvent(SynergiesRecalculated dto)
         {
             _receivedEvents.Add(dto);
         }
 
         private static void PublishPlacement(SummonedUnit summonedUnit, Placement placement)
         {
-            GlobalEventBus.Publish(new OnSummonedUnitPlacementChangedEventDto((summonedUnit, placement)));
+            GlobalEventBus.Publish(new SummonedUnitPlacementChanged((summonedUnit, placement)));
         }
 
         /// <summary>SummonedUnit에 StatusEffectController와 UnitLoadoutAsset를 설정한다.</summary>
         private SummonedUnit CreateSummonedUnitWithSynergy(GameObject go, SynergyAsset synergy, int unitId)
         {
+            go.AddComponent<UnitFlowFactory>();
             var sec = go.AddComponent<StatusEffectController>();
             var summonedUnit = go.AddComponent<StubSummonedUnit>();
 

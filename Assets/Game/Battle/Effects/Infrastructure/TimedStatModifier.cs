@@ -1,7 +1,7 @@
-using Scenes.Battle.Feature.Units;
 using Tatica.Battle.Effects.Application.Contracts;
 using Tatica.Battle.Effects.Infrastructure.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Content.Effects.Infrastructure;
 using Tatica.Content.Units;
 using UnityEngine;

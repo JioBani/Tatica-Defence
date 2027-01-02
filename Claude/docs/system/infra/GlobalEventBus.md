@@ -40,7 +40,7 @@
 ### 3.2 의존 관계
 
 - **밖으로 의존**: 없음 (`System` BCL 만 사용. 엔진·게임 모듈에 의존하지 않는 독립 코어)
-- **밖에서 의존**: 발행처 `Selectable2D`(`Assets/Common/Scripts/Selectable/Selectable2D.cs`); 다수 구독처 — `Synergy*`(`Assets/Scenes/Battle/Feature/Synergy/`, `.../Ui/SynergyInfo/`), `Round*`(`.../Round/`), `Unit`계열 `Defender`·`Summoner`·`SummonedUnitRoster`(`.../Unit/`), `SummonCoordinator`·`FusionCoordinator`·`StatInfoPanel`·`BattleWin/LoseBattleHud` 등 전장 전반
+- **밖에서 의존**: 발행처 `Selectable2D`(`Assets/Common/Scripts/Selectable/Selectable2D.cs`); 다수 구독처 — `Synergy*`(`Assets/Scenes/Battle/Feature/Synergy/`, `.../Ui/SynergyInfo/`), `Round*`(`.../Round/`), `Unit`계열 `SummonedUnit`·`Summoner`·`SummonedUnitRoster`(`.../Unit/`), `SummonCoordinator`·`FusionCoordinator`·`StatInfoPanel`·`BattleWin/LoseBattleHud` 등 전장 전반
 
 ## 4. +α — 코드만 봐선 모르는 것
 

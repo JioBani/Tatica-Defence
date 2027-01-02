@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Units.HealthBars;
 using Tatica.Battle.SummonTerminal.Presentation;
+using Tatica.Battle.Units.Presentation;
 using Tatica.Content.Units;
 using Tatica.Content.Units.Infrastructure;
 using UnityEngine;

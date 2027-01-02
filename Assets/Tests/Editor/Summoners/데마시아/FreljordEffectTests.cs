@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Units;
+using Tatica.Battle.Bootstrap;
 using Tatica.Battle.Combat.Infrastructure;
 using Tatica.Battle.Effects.Application;
 using Tatica.Battle.Effects.Infrastructure.Contracts;
@@ -53,10 +53,12 @@ namespace Tatica.Tests.Editor.Summoners.Demacia
 
             // 공격자 유닛 (SSE 부여 대상)
             _attackerGo = new GameObject("AttackerUnit");
+            _attackerGo.AddComponent<UnitFlowFactory>();
             _attackerUnit = _attackerGo.AddComponent<StubUnit>();
 
             // 피해자 유닛 (둔화 적용 대상)
             _victimGo = new GameObject("VictimUnit");
+            _victimGo.AddComponent<UnitFlowFactory>();
             _victimUnit = _victimGo.AddComponent<StubUnit>();
             _victimUnit.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MoveSpeed, BaseMoveSpeed)));
 

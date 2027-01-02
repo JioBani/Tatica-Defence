@@ -1,13 +1,12 @@
 using System;
 using System.Collections.Generic;
 using Common.Scripts.DynamicRepeater;
-using Scenes.Battle.Feature.Units;
-using Scenes.Battle.Feature.Units.ActionStates;
 using Tatica.Battle.Combat.Application;
 using Tatica.Battle.Combat.Application.Contracts;
 using Tatica.Battle.Combat.Domain.Contracts;
 using Tatica.Battle.Combat.Infrastructure.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Shared;
 using UnityEngine;
 

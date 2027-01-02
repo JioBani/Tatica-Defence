@@ -1,13 +1,13 @@
 using System;
 using System.Reflection;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Units;
-using Scenes.Battle.Feature.Units.ActionStates;
-using Scenes.Battle.Feature.Units.HealthBars;
+using Tatica.Battle.Bootstrap;
 using Tatica.Battle.Combat.Infrastructure;
 using Tatica.Battle.Units.Application.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
 using Tatica.Battle.Units.Infrastructure;
+using Tatica.Battle.Units.Infrastructure.Contracts;
+using Tatica.Battle.Units.Presentation;
 using Tatica.Content.Units;
 using UnityEngine;
 
@@ -25,6 +25,7 @@ namespace Tatica.Tests.Editor.Battle.Units
         public void SetUp()
         {
             _root = new GameObject("Unit");
+            _root.AddComponent<UnitFlowFactory>();
             _unit = _root.AddComponent<Unit>();
         }
 

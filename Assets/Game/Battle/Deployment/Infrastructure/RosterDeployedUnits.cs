@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Scenes.Battle.Feature.Events;
-using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Tatica.Battle.Deployment.Application.Contracts;
 using Tatica.Battle.Deployment.Domain.Contracts;
+using Tatica.Battle.Deployment.Infrastructure.Contracts;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Shared;
 using UnityEngine;
 
@@ -30,7 +30,7 @@ namespace Tatica.Battle.Deployment.Infrastructure
             {
                 moved[position].unit.ShowPlacement(moved[position].placement, _getPosition(placements[position].Cell));
             }
-            return () => GlobalEventBus.Publish(new OnSummonedUnitPlacementChangedEventDto(moved));
+            return () => GlobalEventBus.Publish(new SummonedUnitPlacementChanged(moved));
         }
     }
 }

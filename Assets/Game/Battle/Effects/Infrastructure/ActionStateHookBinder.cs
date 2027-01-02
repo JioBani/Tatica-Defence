@@ -1,5 +1,5 @@
-using Scenes.Battle.Feature.Units.ActionStates;
 using Tatica.Battle.Effects.Infrastructure.Contracts;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 using UnityEngine;
 
 namespace Tatica.Battle.Effects.Infrastructure

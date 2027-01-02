@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Unit.SummonedUnits;
-using Scenes.Battle.Feature.Units;
+using Tatica.Battle.Bootstrap;
 using Tatica.Battle.Deployment.Domain.Contracts;
+using Tatica.Battle.Deployment.Infrastructure.Contracts;
 using Tatica.Battle.Effects.Infrastructure.Contracts;
 using Tatica.Battle.Synergies.Infrastructure;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Content.Synergies.Infrastructure;
 using Tatica.Content.Units;
 using Tatica.Content.Units.Infrastructure;
@@ -133,12 +133,13 @@ namespace Tatica.Tests.Editor.Summoners.Shurima
 
         private static void PublishPlacement(SummonedUnit summonedUnit, Placement placement)
         {
-            GlobalEventBus.Publish(new OnSummonedUnitPlacementChangedEventDto((summonedUnit, placement)));
+            GlobalEventBus.Publish(new SummonedUnitPlacementChanged((summonedUnit, placement)));
         }
 
         /// <summary>SummonedUnit에 StatusEffectController와 UnitLoadoutAsset를 설정한다.</summary>
         private SummonedUnit CreateSummonedUnitWithSynergy(GameObject go, SynergyAsset synergy, int unitId)
         {
+            go.AddComponent<UnitFlowFactory>();
             var sec = go.AddComponent<StatusEffectController>();
             var summonedUnit = go.AddComponent<StubSummonedUnit>();
 

@@ -1,260 +1,37 @@
 # 전장 아키텍처 맵
 
-캐릭터별 자료는 [출전 구성의 참조 경로](refactoring/architecture.md#폴더-구조)를 따른다. 전장에서 사용할 웨이브는 [전장 에셋](../../Assets/Game/Content/Battlefields/Battlefield.asset)에서 확인한다.
+이 문서는 현재 코드에서 변경할 곳을 찾는 목차다. [새 파일 배치 기준](refactoring/architecture.md#폴더-구조)과 [어셈블리 경계](refactoring/assembly-boundaries.md)는 별도 문서에서 관리한다. 아래 경로는 [Assets/Game/Battle](../../Assets/Game/Battle)을 기준으로 한다.
 
-[폴더 구조와 소유권](refactoring/architecture.md#폴더-구조) · [라운드와 훅](refactoring/round-and-effect-hooks.md) · [기존 파일 대조](refactoring/folder-preview.html)
+## 전장 흐름
 
-현재 동작을 찾을 때 아래 클래스 목록을 사용한다. 새 파일을 배치할 때는 작업 대상이 공통 실행 규칙인지, 특정 캐릭터나 독립 콘텐츠인지 먼저 구분한다.
-
-| 현재 출발점 | 이관할 책임 | 확인할 경계 |
+| 시점 | 먼저 읽을 코드 | 이어지는 동작 |
 |---|---|---|
-| RoundCoordinator와 페이즈 | 회차·시도, 진행 순서, 시간, 표시 | [전장 시스템](refactoring/architecture.md#시스템을-수정할-때)에서 Rounds와 Waves를 분리 |
-| SummonCoordinator와 드롭 처리 | 소환 목록, 마나, 칸 점유 | SummonTerminal이 요청하고 Economy와 Deployment가 각각 확정 |
-| Summoner와 소환수 로드아웃 | 유닛 공통 상태, 각 캐릭터의 제작 자료와 전용 구현 | [소환술사 사례](refactoring/folder-layout.md#1-소환술사-한-명의-연결을-따라가기) |
-| SkillFactory와 SynergyControllerFactory | 공통 처리, 실행 구현, 등록 | [의존 방향](refactoring/architecture.md#파일-배치와-코드-의존성)을 따라 조립 위치를 구분 |
-
-**이관 전 클래스 목록** · 아래 경로와 타입은 현재 구현을 찾기 위한 기록이다. 새 코드의 배치와 등록 규칙은 위 아키텍처를 따른다.
-
-## 1. 유닛
-
-유닛 공통(소환수/침략자 모두 해당)의 능력치, 스탯, 데미지, 공격, 스킬, 행동 상태 관련 클래스.
-
-### 1.1 유닛 기본
-
-| 클래스 | 역할 | 경로 |
-|--------|------|------|
-| Unit | 모든 유닛의 기본 클래스. 스탯 시트, 상태머신, 체력바를 포함 | Unit/Scripts/Unit.cs |
-| UnitGenerator | 씬에서 받은 풀로 유닛을 꺼내고 스킬 시전기에 팩토리·타이머 스케줄러를 전달한 뒤 `Unit.SetSpawn`을 호출한다. | [UnitGenerator.cs](../../Assets/Scenes/Battle/Feature/Unit/Unit/UnitGenerator.cs) |
-
-### 1.2 스탯 시스템
-
-| 클래스 | 역할 | 경로 |
-|--------|------|------|
-| UnitStatSheet | 유닛의 모든 스탯 시트. 성급/강화 변경 시 스탯 업데이트 | Assets/Game/Battle/Units/Application/UnitStatSheet.cs |
-| UnitStat | 개별 능력치와 출처별 수정자 합산 | Assets/Game/Battle/Units/Domain/UnitStat.cs |
-| StatModifier | 스탯 수정자 데이터 구조 (Flat/Percent 타입) | Assets/Game/Battle/Units/Domain/StatModifier.cs |
-
-### 1.3 데미지 계산
-
-| 클래스 | 역할 | 경로 |
-|--------|------|------|
-| DamageCalculator | 기획서 기반 데미지 공식 실행 | Assets/Game/Battle/Combat/Domain/DamageCalculator.cs |
-| SkillCoefficient | 스킬 계수와 스탯으로부터 최종 계수값 계산 | Assets/Game/Content/Skills/SkillCoefficient.cs |
-
-### 1.4 공격 시스템
-
-[공격과 타겟팅](system/공격과타겟팅.md)에서 일반 공격과 불화살이 공유하는 발사·피해 경로를 확인한다. 발사 당시의 공격자가 유효할 때만 적중 훅을 전달한다.
-
-| 클래스 | 역할 | 경로 |
-|--------|------|------|
-| Attacker | 대상 감지 및 공격 실행. DynamicRepeater로 공격 루프 관리. OnAttackHitEvent로 적중 이벤트 발행 | Assets/Game/Battle/Combat/Infrastructure/Attacker.cs |
-| Victim | 피해를 받는 대상 컴포넌트. Hit 시 Attacker에 적중 알림 | Assets/Game/Battle/Combat/Infrastructure/Victim.cs |
-| AttackStrike | 발사자 유무에 따라 피해 입력 선택과 적중 처리 | Assets/Game/Battle/Combat/Infrastructure/AttackStrike.cs |
-| ProjectileFlight | 대상과 전투 시도, 도달과 만료 판정 | Assets/Game/Battle/Combat/Application/ProjectileFlight.cs |
-
-### 1.6 스킬 시스템
-
-| 클래스 | 역할 | 경로 |
-|---|---|---|
-| SkillCaster | 스폰별 스킬과 대기 시간 | Assets/Game/Battle/Skills/Infrastructure/SkillCaster.cs |
-| SkillFactory | 구체 스킬 조립 | Assets/Game/Battle/Bootstrap/SkillFactory.cs |
-| SkillCasting, ISkill | 시전과 발사 건별 적중·취소 | Assets/Game/Battle/Skills/Application/ |
-| FireArrowSkill, FireArrowPresentation | 불화살 전용 동작과 연출 | Assets/Game/Skills/불화살/ |
-
-### 1.7 행동 상태
-
-| 클래스 | 역할 | 경로 |
-|--------|------|------|
-| UnitActionState | 유닛 행동 상태 enum (Idle/Move/Attack/Downed/Freeze/Waiting) | Assets/Game/Battle/Units/Domain/Contracts/UnitActionState.cs |
-| ActionStateController | 유닛 행동과 Unity 리스너 연결 | Unit/ActionState/ActionStateController.cs |
-| UnitActionProgress | 행동 상태 전환 판정 로직 (순수 C# 클래스) | Assets/Game/Battle/Units/Domain/UnitActionProgress.cs |
-
-### 1.8 이동
-
-| 클래스 | 역할 | 경로 |
-|--------|------|------|
-| Mover | 유닛의 이동 로직 및 Rigidbody2D 속도 제어 | Assets/Game/Battle/Units/Infrastructure/Mover.cs |
-
-### 1.9 발사체
-
-| 클래스 | 역할 | 경로 |
-|--------|------|------|
-| Projectile | 목표를 추적하며 충돌 판정 후 풀에 반환 | Assets/Game/Battle/Combat/Infrastructure/Projectile.cs |
-| ProjectileGenerator | ObjectPooler를 통해 발사체 인스턴스를 생성하는 싱글톤 | Assets/Game/Battle/Combat/Infrastructure/ProjectileGenerator.cs |
-
-### 1.10 체력바
-
-| 클래스 | 역할 | 경로 |
-|--------|------|------|
-| HealthBar | HP 바 UI 렌더링. 성급에 따른 테두리 색 변경 | Unit/HealthBar/Scripts/HealthBar.cs |
-
-### 1.11 유닛 데이터 (ScriptableObject)
-
-| 클래스 | 역할 | 경로 |
-|--------|------|------|
-| UnitAsset | 유닛 식별 정보 (ID, 이름, 비용, 아이콘). 심상은 소환술사 정의에서 스폰 시 결정한다. | Game/Content/Units/Infrastructure/UnitAsset.cs |
-| UnitStatTableAsset | 성급별 능력치 10종의 제작 원본 | Assets/Game/Content/Units/Infrastructure/UnitStatTableAsset.cs |
-| UnitLoadoutAsset | 유닛 완전 설정 번들 (정의 + 스킬 + 스탯 + 성급별 비용) | Game/Content/Units/Infrastructure/UnitLoadoutAsset.cs |
-| SkillAsset | 스킬 정의 ScriptableObject | Assets/Game/Content/Skills/Infrastructure/SkillAsset.cs |
-| SkillCoefficient | 스킬 계수 데이터 | Assets/Game/Content/Skills/SkillCoefficient.cs |
-| StatScaling | 스탯 스케일링 정의 | Assets/Game/Content/Skills/StatScaling.cs |
-
----
-
-## 2. 소환수
-
-소환수(플레이어 유닛)의 라이프사이클, 합성(승급), 배치 관련 클래스.
-
-### 2.1 소환수 명단, [배치](system/배치드롭존.md)와 [합성](system/합성.md)
-
-| 타입 | 역할 | 경로 |
-|---|---|---|
-| SummonedUnit, SummonedUnitRoster | 개체별 시너지, 생성 건과 보유 목록 | Unit/Defender/ |
-| Placement, CellId, DeploymentBoard | 대기석과 전장 칸 점유 | Assets/Game/Battle/Deployment/Domain/ |
-| DeploymentFlow | 이동·강화 시도·교환 순서 | Assets/Game/Battle/Deployment/Application/ |
-| DeploymentCell, BenchSlot | 전장 칸과 대기석 입력 | Assets/Game/Battle/Deployment/Presentation/ |
-| BasicFusionRule, EnhancementRule | 승급 후보와 강화량 | Assets/Game/Battle/Fusion/Domain/ |
-| FusionFlow | 승급과 강화 실행, 재료 소비와 통지 | Assets/Game/Battle/Fusion/Application/ |
-
----
-
-## 3. 소환 터미널
-
-소환(구매), 스캔(리롤), 잠금, 환원(판매), 배치상한 증가, 마나 충전 관련 클래스.
-
-### 3.1 소환 터미널과 경제
-
-[거래 절차와 통지](system/소환터미널.md)를 참고한다. 경로는 `Assets/Game/` 아래다.
-
-| 책임 | 타입 | 경로 |
-|---|---|---|
-| 스캔·구매·환원·배치 한도 | SummonTerminalFlow | Battle/SummonTerminal/Application/ |
-| 카드와 추첨 | SummonOffer, SummonDraw | Battle/SummonTerminal/Domain/ |
-| 라운드 연결과 보유 유닛 연동 | SummonCoordinator, RosterSummonedUnits | Battle/SummonTerminal/Infrastructure/ |
-| 마나, 가격, 수입 | BattleEconomy, ManaIncomeRule, UnitPriceRule | Battle/Economy/ |
-| 설정 원본 | ManaIncomeAsset, DeploymentLimitAsset, StarRateAsset | Content/Economy/, Content/SummonTerminal/ |
-| 카드와 환원 영역 | SummonOfferView, RefundDropZone | Battle/SummonTerminal/Presentation/ |
-| 터미널, 배치 상한과 확률 표시 | SummonTerminalView, DeploymentLimitText, StarRatesPanel | Battle/SummonTerminal/Presentation/ |
-
----
-
-## 4. 라운드
-
-라운드 진행, 페이즈(정비/전투), 승패 조건 관련 클래스.
-
-### 4.1 라운드 관리
-
-| 클래스 | 역할 | 경로 |
-|--------|------|------|
-| RoundCoordinator | 라운드 진행 계약과 Unity 시간·에셋·리스너 연결 | Round/RoundCoordinator.cs |
-| RoundProgress | 회차, 누적 패배, 재도전, 종료와 엑스트라 판정 | Assets/Game/Battle/Rounds/Domain/RoundProgress.cs |
-| RoundFlow | 행동 요청과 시스템 입력 처리, 정비 진입과 통지 순서 | Assets/Game/Battle/Rounds/Application/RoundFlow.cs |
-| RoundPhase | 라운드 페이즈 enum (Maintenance/Ready/Combat/End/RoundLose/BattleWin/BattleLose) | Assets/Game/Battle/Rounds/Domain/Contracts/RoundPhase.cs |
-| WaveMarker | 웨이브 관리 (현재 미구현) | Round/Wave/WaveMarker.cs |
-
-### 4.2 라운드 UI
-
-페이즈 배너, 카운터와 패배 횟수는 `Assets/Game/Battle/Rounds/Presentation`, 승패와 정산은 `Settlement/Presentation`이 소유한다. [전장 화면](system/전투UI.md)에서 화면별 코드와 표시 순서를 확인한다.
-
----
-
-## 5. 침략자
-
-침략자(적 유닛) 스폰, 웨이브, 전장 데이터 관련 클래스.
-
-### 5.1 침략자 유닛
-
-| 클래스 | 역할 | 경로 |
-|--------|------|------|
-| Aggressor | 침략자 유닛. 다운 시 오브젝트 풀 반납, 방어선 진입 시 즉시 제거 | Unit/Aggressor/Scripts/Aggressor.cs |
-| AggressorPreview | 프리뷰 모드에서 침략자를 Freeze 상태로 고정하고 등장 숫자 표시 | Unit/Aggressor/Scripts/AggressorPreview.cs |
-| AggressorSample | 침략자 그룹의 등장 숫자를 텍스트로 표시하는 UI 컴포넌트 | Unit/Aggressor/Scripts/AggressorSample.cs |
-
-### 5.2 스폰 관리
-
-| 클래스 | 역할 | 경로 |
-|--------|------|------|
-| WaveSpawner | Combat 진입 시 SpawnEntry를 순회하며 침략자를 시간차 비동기 스폰 | Round/WaveSpawner.cs |
-
-### 5.3 전장 데이터 (ScriptableObject)
-
-| 클래스 | 역할 | 경로 |
-|--------|------|------|
-| BattlefieldAsset | 전장 메타데이터 (이름, 타입, 라운드 목록) | Game/Content/Battlefields/Infrastructure/BattlefieldAsset.cs |
-| BattlefieldAsset.RoundDefinition | 라운드의 모든 침략자 스폰 정보 (내부 클래스) | (위와 동일) |
-| BattlefieldAsset.SpawnEntry | 침략자 유닛, 수량, 스폰 시간, 성급 정의 (내부 클래스) | (위와 동일) |
-| BattlefieldAsset.BattlefieldType | 전장 타입 enum (일반/정예/보스) | (위와 동일) |
-| BattlefieldAsset.RewardDefinition | 전장 클리어 시 보상 정의 (내부 클래스) | (위와 동일) |
-
-### 5.4 방어선 (라운드 실패 판정)
-
-| 클래스 | 역할 | 경로 |
-|--------|------|------|
-| LifeCrystalAttacker | 침략자 방어선 통과 시 라운드 실패 이벤트 발행 | LifeCrystal/Scripts/LifeCrystalAttacker.cs |
-| LifeCrystalMarker | 생명력 크리스탈 관리 (현재 미구현) | LifeCrystal/Scripts/LifeCrystalMarker.cs |
-
----
-
-## 6. 시너지
-
-시너지 데이터 정의 및 런타임 효과 적용 시스템.
-
-### 6.1 시너지 데이터
-
-| 클래스 | 역할 | 경로 |
-|--------|------|------|
-| SynergyAsset | 시너지 정의 ScriptableObject (id, displayName, icon, synergyType, tiers) | Game/Content/Synergies/Infrastructure/SynergyAsset.cs |
-| SynergyTier | 시너지 단계별 정의 struct (requiredCount, constants) | Game/Content/Synergies/Infrastructure/SynergyTier.cs |
-| SynergyType | 시너지 종류 enum (SummonerEffect / SummonTrait) | Game/Content/Synergies/SynergyType.cs |
-| SynergyId | 시너지 고유 식별자 enum | Game/Content/Synergies/SynergyId.cs |
-
-### 6.2 시너지 프레임워크
-
-| 클래스 | 역할 | 경로 |
-|--------|------|------|
-| SynergyCoordinator | 소환술사와 특성 구성, 전장별 시너지 연결 | Synergy/Scripts/SynergyCoordinator.cs |
-| SynergySession | 배치에 따른 단계와 효과 차이 계산 | Assets/Game/Battle/Synergies/Application/SynergySession.cs |
-| SynergyActivation | 시너지 구성 수와 활성 단계의 읽기 전용 조회 | Synergy/Scripts/SynergyActivation.cs |
-| SynergyController | 소속과 활성 단계에 따라 개체별 효과 적용·회수 | Synergy/Scripts/SynergyController.cs |
-| SynergyControllerFactory | 씬에서 Bootstrap 등록 목록과 전장 객체를 연결 | Synergy/Scripts/SynergyControllerFactory.cs |
-| SynergyStatusEffect | 현재 단계로 효과를 활성화·갱신하고 해제 시 구독 정리 | Synergy/Scripts/SynergyStatusEffect.cs |
-| BattleSynergies | 시너지별 구현과 동작 키 등록 | Assets/Game/Battle/Bootstrap/BattleSynergies.cs |
-| EffectReactionQueue | 사건별 우선순위와 후속 행동 관리 | Assets/Game/Battle/Effects/Application/EffectReactionQueue.cs |
-
-### 6.3 SE HookProvider (공격 적중 훅)
-
-| 클래스 | 역할 | 경로 |
-|--------|------|------|
-| IEffectReaction | 전용 효과의 사건 판정과 후속 행동 요청 | Assets/Game/Battle/Effects/Application/Contracts/IEffectReaction.cs |
-| OnAttackHitHookProvider | Attacker의 적중 사건에서 AttackHit을 꺼내 반응 대기열에 전달 | Assets/Game/Battle/Effects/Infrastructure/OnAttackHitHookProvider.cs |
-
----
-
-## 보조: 이벤트 (GlobalEventBus DTO)
-
-피처 간 통신에 사용되는 이벤트 DTO 목록.
-
-| 클래스 | 발행 시점 | 경로 |
-|--------|----------|------|
-| OnSummonedUnitDragEventDto | 소환수 드래그 시작/종료 | Events/OnSummonedUnitDragEventDto.cs |
-| OnSummonedUnitPlacementChangedEventDto | 소환수 배치 위치 변경 (대기석/전장) | Events/OnSummonedUnitPlacementChangedEventDto.cs |
-| OnSummonedUnitFusedEventDto | 소환수 합성 완료 시 | Events/OnSummonedUnitFusedEventDto.cs |
-| OnManaNotEnoughDto | 마나 부족 시 | Market/Scripts/OnManaNotEnoughDto.cs |
-| RoundAggressorCompletedEventDto | 라운드의 모든 침략자 처치 시 | Events/RoundAggressorCompletedEventDto.cs |
-| OnRoundLoseEventDto | 침략자 방어선 통과 (라운드 실패) | Events/OnRoundLoseEventDto.cs |
-| OnBattleWinEventDto | 전투 승리 (모든 라운드 클리어) | Events/OnBattleWinEventDto.cs |
-| OnBattleLoseEventDto | 전투 패배 (크리스탈 파괴) | Events/OnBattleLoseEventDto.cs |
-| OnLifeCrystalPointChangedEventDto | 생명력 크리스탈 HP 변화 | Events/OnLifeCrystalPointChangedEventDto.cs |
-
----
-
-## 보조: 기타
-
-| 클래스 | 역할 | 경로 |
-|--------|------|------|
-| BattleCameraController | 페이즈/뷰 전환 시 카메라 위치/줌 애니메이션 | Assets/Game/Battle/CameraControl/Presentation/BattleCameraController.cs |
-| ObjectPoolingReferences | 풀링할 유닛 프리팹 참조. 싱글톤 | ObjectPool/Scripts/ObjectPoolingReferences.cs |
-| AlertLogger | 디버그 알림 메시지 출력. 싱글톤 | Assets/Game/Battle/Hud/Presentation/AlertLogger.cs |
-| StatInfoPanel | 클릭된 유닛의 상세 스탯 패널 표시 | Assets/Game/Battle/Units/Presentation/Stats/StatInfoPanel.cs |
-| StatCell | 유닛 스탯 하나를 표시하는 그리드 셀 | Assets/Game/Battle/Units/Presentation/Stats/StatCell.cs |
-| UnitStatKindExtensions | 스탯 종류별 표시명과 포맷 규칙 확장 메서드 | Assets/Game/Battle/Units/Presentation/Stats/UnitStatKindExtensions.cs |
+| 진입 | [Bootstrap](../../Assets/Game/Battle/Bootstrap) | BattleFlowFactory와 UnitFlowFactory가 실제 진행 객체를 만든다. BattleSkills와 BattleSynergies의 등록 목록으로 동작을 연결한다. |
+| 정비 진입 | [Rounds](../../Assets/Game/Battle/Rounds)의 RoundProgress와 RoundFlow | 회차와 시도를 확정한 뒤 [정비와 재도전](system/라운드와페이즈.md)을 알린다. |
+| 수입과 카드 | [Economy](../../Assets/Game/Battle/Economy)의 BattleEconomy와 [SummonTerminal](../../Assets/Game/Battle/SummonTerminal)의 SummonTerminalFlow | [마나, 추첨과 거래](system/소환터미널.md)를 확정하고 조회값을 갱신한다. |
+| 소환 | [Units](../../Assets/Game/Battle/Units)의 UnitGenerator, SummonedUnitRoster | [새 생성 건](system/소환수.md)을 대기석에 넣는다. |
+| 이동과 교환 | [Deployment](../../Assets/Game/Battle/Deployment)의 DeploymentBoard와 DeploymentFlow | [논리 칸](system/배치드롭존.md)의 점유를 확정한 뒤 유닛 위치를 표시한다. |
+| 승급과 강화 | [Fusion](../../Assets/Game/Battle/Fusion)의 BasicFusionRule, EnhancementRule과 FusionFlow | [재료를 소비하고 생존자를 강화](system/합성.md)한 뒤 통지한다. |
+| 시너지 적용 | [Synergies](../../Assets/Game/Battle/Synergies)의 SynergySession | [소속 종류 수, 적용 개체와 활성 단계](system/시너지.md)를 계산한다. 전투 도중 다운한 소환수도 그 전투의 구성에 남는다. |
+| 미리보기와 전투 | [Waves](../../Assets/Game/Battle/Waves)의 WavePlanAssembler, NextWaveView와 WaveSpawner | [침략자](system/침략자.md)를 표시하고 전투에서 생성한다. |
+| 판정과 종료 | [Rounds](../../Assets/Game/Battle/Rounds)의 RoundFlow와 [Settlement](../../Assets/Game/Battle/Settlement)의 승패 화면 | 임무 완수와 승패를 확정한다. 정산 창은 보관한 결과를 조회한다. |
+
+## 유닛 한 기의 동작
+
+[소환술사](system/소환술사.md), [소환수](system/소환수.md)와 [침략자](system/침략자.md)는 공통 유닛과 스폰 수명을 공유한다. 프리팹은 [Units/Infrastructure/Prefabs](../../Assets/Game/Battle/Units/Infrastructure/Prefabs), 화면용 체력 바와 애니메이션은 [Units/Presentation](../../Assets/Game/Battle/Units/Presentation)에 있다.
+
+| 질문 | 책임과 구현 |
+|---|---|
+| 현재 어떤 행동을 하는가 | [UnitActionProgress](../../Assets/Game/Battle/Units/Domain/UnitActionProgress.cs)가 상태를 보유하고 UnitActionFlow가 [전이 순서](system/행동상태.md)를 정한다. |
+| 능력치와 체력은 어디서 바뀌는가 | [유닛 규칙](../../Assets/Game/Battle/Units/Domain)의 UnitStats와 UnitStat, [행동 처리](../../Assets/Game/Battle/Units/Application)의 UnitStatSheet를 찾는다. [공통 유닛](system/유닛공통.md)에서 생성과 반환을 확인한다. |
+| 누구를 공격하고 피해를 얼마나 주는가 | [Combat](../../Assets/Game/Battle/Combat)의 NearestTargetRule, DamageCalculator와 CombatResolver가 [대상](system/공격과타겟팅.md)과 [피해](system/데미지계산.md)를 결정한다. |
+| 투사체가 늦게 도착하면 어떻게 되는가 | [발사와 적중](system/infra/투사체.md)에서 발사자·대상 생성 ID와 전투 시도를 확인한다. |
+| 어떤 스킬과 효과가 실행되는가 | [스킬](system/스킬.md)은 Skills의 공통 시전 절차와 소유자별 실행으로 나눈다. [반응 대기열](system/infra/StatusEffect.md)은 Effects에서 관리한다. |
+| 어떤 데이터와 그림을 쓰는가 | [공통 기반 맵](common-architecture-map.md)에서 공용 정의와 캐릭터별 자료를 찾는다. |
+
+## 전장 사건과 화면
+
+- `InvaderDefeated`는 한 기의 처치다. 아직 생성할 침략자가 없어야 `WaveCleared`로 전멸을 알린다. `SummonerDowned`는 해당 시도의 패배 입력이다.
+- `MissionCompleted`는 마지막 정규 회차의 보상 확정이다. 엑스트라에 진입하면 최종 승패 통지와 시점이 다르다. 전장 종료는 `BattleWon` 또는 `BattleLost`로 전달한다.
+- `SummonedUnitRosterChanged`, `SummonedUnitPlacementChanged`, `SummonedUnitFused`와 `SynergiesRecalculated`는 각각 명단, 배치, 합성과 시너지 갱신을 알린다.
+- [전장 화면](system/전투UI.md)에서 카메라와 화면 종류별 경로를 확인한다. [공용 표시 대기열](../../Assets/Game/Battle/Hud/Presentation/Contracts/BattleUiQueue.cs)은 연출 순서와 취소를 관리한다.

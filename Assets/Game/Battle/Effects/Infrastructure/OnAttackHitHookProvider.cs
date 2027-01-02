@@ -1,7 +1,7 @@
 using System;
 using Tatica.Battle.Combat.Domain.Contracts;
 using Tatica.Battle.Combat.Infrastructure.Contracts;
-using Tatica.Battle.Effects.Application;
+using Tatica.Battle.Effects.Application.Contracts;
 
 namespace Tatica.Battle.Effects.Infrastructure
 {
@@ -10,7 +10,7 @@ namespace Tatica.Battle.Effects.Infrastructure
     {
         private readonly AttackSource _attacker;
 
-        public OnAttackHitHookProvider(AttackSource attacker, Func<EffectReactionQueue> getReactions) : base(getReactions)
+        public OnAttackHitHookProvider(AttackSource attacker, Func<IEffectReactionQueue> getReactions) : base(getReactions)
         {
             _attacker = attacker;
             _attacker.OnAttackHitEvent += HandleAttackHit;

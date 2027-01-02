@@ -3,9 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Events;
-using Scenes.Battle.Feature.Unit.SummonedUnits;
-using Scenes.Battle.Feature.Units;
+using Tatica.Battle.Bootstrap;
 using Tatica.Battle.Deployment.Application;
 using Tatica.Battle.Deployment.Application.Contracts;
 using Tatica.Battle.Deployment.Domain.Contracts;
@@ -15,6 +13,7 @@ using Tatica.Battle.Deployment.Presentation;
 using Tatica.Battle.Fusion.Infrastructure.Contracts;
 using Tatica.Battle.SummonTerminal.Infrastructure;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Content.Units.Infrastructure;
 using Tatica.Shared;
 using Tatica.Shared.Infrastructure;
@@ -44,12 +43,13 @@ namespace Tatica.Tests.Editor.Battle.SummonTerminal
 
             _prefab = CreateRoot("SummonedUnit");
             _prefab.AddComponent<Poolable>();
+            _prefab.AddComponent<UnitFlowFactory>();
             SummonedUnit summonedUnit = _prefab.AddComponent<SummonedUnit>();
             SetField(summonedUnit, typeof(SummonedUnit), "draggable", _prefab.AddComponent<Draggable2D>());
 
             _generator = CreateRoot("Generator").AddComponent<UnitGenerator>();
             SetField(_generator, typeof(UnitGenerator), "objectPooler", _pooler);
-            SetField(_generator, typeof(UnitGenerator), "defenderPrefab", _prefab);
+            SetField(_generator, typeof(UnitGenerator), "summonedUnitPrefab", _prefab);
             SetField(_generator, typeof(UnitGenerator), "enemyField", CreateRoot("Field").transform);
 
             _roster = CreateRoot("Roster").AddComponent<SummonedUnitRoster>();
@@ -66,15 +66,15 @@ namespace Tatica.Tests.Editor.Battle.SummonTerminal
             SetField(_coordinator, typeof(DeploymentCoordinator), "battlefieldParent", CreateRoot("Battlefield"));
 
             _notices.Clear();
-            GlobalEventBus.Subscribe<OnSummonedUnitPlacementChangedEventDto>(RecordPlacement);
-            GlobalEventBus.Subscribe<OnSummonedUnitChangedEventDto>(RecordChange);
+            GlobalEventBus.Subscribe<SummonedUnitPlacementChanged>(RecordPlacement);
+            GlobalEventBus.Subscribe<SummonedUnitRosterChanged>(RecordChange);
         }
 
         [TearDown]
         public void TearDown()
         {
-            GlobalEventBus.Unsubscribe<OnSummonedUnitPlacementChangedEventDto>(RecordPlacement);
-            GlobalEventBus.Unsubscribe<OnSummonedUnitChangedEventDto>(RecordChange);
+            GlobalEventBus.Unsubscribe<SummonedUnitPlacementChanged>(RecordPlacement);
+            GlobalEventBus.Unsubscribe<SummonedUnitRosterChanged>(RecordChange);
             foreach (UnityEngine.Object created in _created)
             {
                 // 풀로 돌아간 소환수는 풀과 함께 먼저 사라졌을 수 있다.
@@ -274,12 +274,12 @@ namespace Tatica.Tests.Editor.Battle.SummonTerminal
             Assert.That(_notices, Is.Empty);
         }
 
-        private void RecordPlacement(OnSummonedUnitPlacementChangedEventDto dto)
+        private void RecordPlacement(SummonedUnitPlacementChanged dto)
         {
             _notices.Add("배치 " + string.Join(", ", dto.Changes.Select(change => $"{change.unit.SpawnId} {change.placement}")));
         }
 
-        private void RecordChange(OnSummonedUnitChangedEventDto dto)
+        private void RecordChange(SummonedUnitRosterChanged dto)
         {
             _notices.Add($"{dto.Change} {dto.SummonedUnit.SpawnId} {dto.SummonedUnit.gameObject.activeSelf}");
         }

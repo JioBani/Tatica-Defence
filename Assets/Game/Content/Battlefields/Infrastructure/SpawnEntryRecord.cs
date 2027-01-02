@@ -10,7 +10,7 @@ namespace Tatica.Content.Battlefields.Infrastructure
     public class SpawnEntryRecord
     {
         [Tooltip("소환할 적 유닛")]
-        public UnitLoadoutAsset aggressor;
+        public UnitLoadoutAsset invader;
 
         [Tooltip("소환 수")]
         [Min(1)] public int count = 1;
@@ -23,11 +23,11 @@ namespace Tatica.Content.Battlefields.Infrastructure
 
         public SpawnDefinition CreateDefinition()
         {
-            if (aggressor == null || aggressor.Unit == null)
+            if (invader == null || invader.Unit == null)
             {
                 throw new ArgumentException("침략자 출전 구성이나 그 유닛이 연결되지 않았다.");
             }
-            return new SpawnDefinition(aggressor.Unit.CreateDefinition(), star, count, spawnTime.ToTimeSpan());
+            return new SpawnDefinition(invader.Unit.CreateDefinition(), star, count, spawnTime.ToTimeSpan());
         }
     }
 }

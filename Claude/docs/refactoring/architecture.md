@@ -43,11 +43,13 @@ Assets/
 | 공용 스킬의 실제 사례 | `Game/Skills/불화살/` | [불화살](../system/스킬.md)의 설정은 Domain, 실행은 Application, 전용 에셋 변환은 Infrastructure, 말풍선은 Presentation에 있다. 스킬 공통 코드는 `Game/Battle/Skills/`에 있다. |
 | 스킬 동작 등록 | `Game/Battle/Bootstrap/BattleSkills.cs` | 구현 연결은 `Registrations`를 사용한다. 수치만 바꾸는 경우 에셋만 추가한다. |
 | 페이즈 열거형 `RoundPhase` | `Game/Battle/Rounds/Domain/Contracts/` | 여러 기능이 읽는 Battle.Values. 회차를 바꾸는 구현은 상위 Domain에 둔다. |
-| 진행 순서와 화면 관측값 | `Game/Battle/Rounds/Application/`과 그 아래 `Contracts/` | `RoundFlow`가 진행을 조율한다. `IRoundHost` 구현은 기존 씬의 `RoundCoordinator`에 남아 있다. |
+| 진행 순서와 화면 관측값 | `Game/Battle/Rounds/Application/`과 그 아래 `Contracts/` | `RoundFlow`가 진행을 조율한다. `IRoundHost` 구현은 `Rounds/Infrastructure/Contracts/RoundCoordinator.cs`에 있다. |
 | 회차와 페이즈 | `Game/Battle/Rounds/Domain/RoundProgress.cs` | 회차와 시도는 1부터 센다. 배열 위치는 0부터 센다. `RoundCoordinator`는 `IStateListener`를 연결하고 진행 상태는 Domain에서 읽는다. |
 | 전장 종료 결과와 기본 보상 | `Game/Battle/Rounds/Domain/Contracts/BattleResult.cs`, `BattleReward.cs` | 전장 바깥으로 넘길 결과 값이다. UI 레이블이나 연출 정보는 화면이 소유한다. |
+| 유닛과 프리팹 | `Game/Battle/Units/Infrastructure/` | `Contracts/`에는 다른 Unity 연결부가 참조하는 유닛과 로스터, `Prefabs/`에는 공통 유닛과 진영별 프리팹을 둔다. |
+| 웨이브 | `Game/Battle/Waves/` | `WavePlan`은 이번 회차의 구성을 제공한다. 실제 생성은 `Infrastructure/WaveSpawner`, 정비 미리보기는 `Presentation/NextWaveView`에서 처리한다. |
 | 배치와 합성 | `Game/Battle/Deployment/`와 `Game/Battle/Fusion/` | 칸 점유와 생성 ID는 배치에서 관리한다. 합성은 현재 후보와 칸 순서를 읽고 재료 회수와 승급을 요청한다. |
-| 배치 칸과 프리팹 | `Game/Battle/Deployment/Presentation/`과 그 아래 `Prefabs/` | 배치 입력과 화면이 소유한다. 침략자 칸은 아직 기존 위치에 있다. |
+| 배치 칸과 프리팹 | `Game/Battle/Deployment/Presentation/`과 그 아래 `Prefabs/` | 배치 입력과 화면이 소유한다. 침략자 미리보기 칸 `InvaderCell`은 `Game/Battle/Waves/Presentation/`에 둔다. |
 | 소환수 32종 중 102번 창술사 | `Game/Summons/102_창술사/Definition/`과 `Visuals/` | 시트 입력은 `Visuals/Sprites`, 생성 결과는 `Visuals/Animation`, 초상화는 `Visuals/Portraits`에 둔다. |
 | 녹서스 소환술사 | `Game/Summoners/녹서스/` | `Definition/녹서스 출전구성.asset`에서 소환술사와 유닛을 찾는다. `녹서스 소환술사.asset`의 `summonerEffect`는 `Synergy/녹서스.asset`을 가리키고 `summonPool`은 소환수 8종을 가리킨다. |
 | 공뇽 | `Game/Invaders/공뇽/Definition/` | 출전 구성과 유닛, 이 침략자만 쓰는 능력치 표를 함께 둔다. |

@@ -5,14 +5,11 @@
 // ─────────────────────────────────────────────
 using System;
 using System.Collections.Generic;
-using Scenes.Battle.Feature.Events;
-using Scenes.Battle.Feature.Events.RoundEvents;
-using Scenes.Battle.Feature.Rounds;
 using Scenes.Battle.Feature.SummonTrait;
-using Scenes.Battle.Feature.Unit.SummonedUnits;
-using Scenes.Battle.Feature.Unit.Summoners;
 using Tatica.Battle.Rounds.Domain.Contracts;
+using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Battle.Synergies.Infrastructure;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Content.Summoners;
 using Tatica.Content.Summoners.Infrastructure;
 using Tatica.Content.Synergies.Infrastructure;
@@ -88,7 +85,7 @@ namespace Scenes.Battle.Feature.Synergy
             //
             // TODO: 전장 초기화 로직(편성 주입·씬 데이터 로드 등)이 본 호출보다 늦게 완료되어야 하는
             //       라이프사이클 의존성이 추가되면, RoundCoordinator 같은 전장 라이프사이클 주관 클래스에서
-            //       적절한 시점에 이벤트(OnBattleStartEventDto 류)를 발행하고 본 초기화 호출을
+            //       적절한 시점에 이벤트(BattleStarted 류)를 발행하고 본 초기화 호출을
             //       해당 이벤트 구독 핸들러로 이동하여 명시적 라이프사이클 결합으로 전환한다.
             InitializeAllSynergies(summoners);
 
@@ -104,16 +101,16 @@ namespace Scenes.Battle.Feature.Synergy
 
         private void OnEnable()
         {
-            GlobalEventBus.Subscribe<OnSummonedUnitChangedEventDto>(HandleSummonedUnitChanged);
-            GlobalEventBus.Subscribe<OnBattleWinEventDto>(OnBattleWin);
-            GlobalEventBus.Subscribe<OnBattleLoseEventDto>(OnBattleLose);
+            GlobalEventBus.Subscribe<SummonedUnitRosterChanged>(HandleSummonedUnitChanged);
+            GlobalEventBus.Subscribe<BattleWon>(OnBattleWin);
+            GlobalEventBus.Subscribe<BattleLost>(OnBattleLose);
         }
 
         private void OnDisable()
         {
-            GlobalEventBus.Unsubscribe<OnSummonedUnitChangedEventDto>(HandleSummonedUnitChanged);
-            GlobalEventBus.Unsubscribe<OnBattleWinEventDto>(OnBattleWin);
-            GlobalEventBus.Unsubscribe<OnBattleLoseEventDto>(OnBattleLose);
+            GlobalEventBus.Unsubscribe<SummonedUnitRosterChanged>(HandleSummonedUnitChanged);
+            GlobalEventBus.Unsubscribe<BattleWon>(OnBattleWin);
+            GlobalEventBus.Unsubscribe<BattleLost>(OnBattleLose);
 
             // 씬을 내릴 때 RoundCoordinator가 먼저 파괴될 수 있다.
             if (_rounds != null)
@@ -143,10 +140,10 @@ namespace Scenes.Battle.Feature.Synergy
         }
 
         /// <summary>전장 승리 시 SummonTrait 런타임 상태를 초기화한다.</summary>
-        private void OnBattleWin(OnBattleWinEventDto _) => summonTraitMap.Clear();
+        private void OnBattleWin(BattleWon _) => summonTraitMap.Clear();
 
         /// <summary>전장 패배 시 SummonTrait 런타임 상태를 초기화한다.</summary>
-        private void OnBattleLose(OnBattleLoseEventDto _) => summonTraitMap.Clear();
+        private void OnBattleLose(BattleLost _) => summonTraitMap.Clear();
 
         /// <summary>지정 소환수의 SummonTrait 배정 결과를 반환한다. 미배정 시 null.</summary>
         public SynergyAsset GetSummonTrait(UnitLoadoutAsset unit)
@@ -269,7 +266,7 @@ namespace Scenes.Battle.Feature.Synergy
         // ── SummonedUnit Spawn 처리 ──
 
         /// <summary>SummonedUnit 스폰 시 역방향 맵에서 소환술사 효과와 SummonTrait를 조회하여 둘 다 주입한다.</summary>
-        private void HandleSummonedUnitChanged(OnSummonedUnitChangedEventDto dto)
+        private void HandleSummonedUnitChanged(SummonedUnitRosterChanged dto)
         {
             if (dto.Change == SummonedUnitChanges.Spawn)
             {

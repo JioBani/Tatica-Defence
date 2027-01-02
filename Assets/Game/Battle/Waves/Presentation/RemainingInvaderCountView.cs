@@ -1,6 +1,7 @@
-using Scenes.Battle.Feature.Rounds;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using TMPro;
+using Tatica.Battle.Rounds.Infrastructure.Contracts;
+using Tatica.Battle.Waves.Infrastructure;
 using Tatica.Shared;
 using UnityEngine;
 
@@ -68,7 +69,7 @@ namespace Tatica.Battle.Waves.Presentation
         {
             if (!_subscribed)
             {
-                waveSpawner.RemainingWaveAggressorCount.OnChange += OnRemainingCountChange;
+                waveSpawner.RemainingWaveInvaderCount.OnChange += OnRemainingCountChange;
                 _subscribed = true;
             }
         }
@@ -78,7 +79,7 @@ namespace Tatica.Battle.Waves.Presentation
         {
             if (_subscribed)
             {
-                waveSpawner.RemainingWaveAggressorCount.OnChange -= OnRemainingCountChange;
+                waveSpawner.RemainingWaveInvaderCount.OnChange -= OnRemainingCountChange;
                 _subscribed = false;
             }
         }
@@ -90,7 +91,7 @@ namespace Tatica.Battle.Waves.Presentation
 
         private void UpdateText()
         {
-            remainingCountText.text = $"남은 침략자 수: {waveSpawner.RemainingWaveAggressorCount.Value}";
+            remainingCountText.text = $"남은 침략자 수: {waveSpawner.RemainingWaveInvaderCount.Value}";
         }
     }
 }

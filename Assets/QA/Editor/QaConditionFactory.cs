@@ -1,11 +1,10 @@
 using System;
 using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
-using Scenes.Battle.Feature.Rounds;
-using Scenes.Battle.Feature.Unit.SummonedUnits;
-using Scenes.Battle.Feature.Unit.Summoners;
-using Scenes.Battle.Feature.Units;
+using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Battle.Units.Infrastructure.Contracts;
+using Tatica.Battle.Waves.Infrastructure;
 using UnityEngine;
 
 namespace QA.Editor
@@ -36,11 +35,11 @@ namespace QA.Editor
                     return BuildPhaseTransition(condition, entering: true);
                 case "phaseExited":
                     return BuildPhaseTransition(condition, entering: false);
-                case "aggressorDied":
-                    return BuildAggressorDied();
+                case "invaderDied":
+                    return BuildInvaderDied();
                 case "summonerDowned":
                     return BuildDownedNew(DownedScope.Summoner);
-                case "defenderDowned":
+                case "summonedUnitDowned":
                     return BuildDownedNew(DownedScope.SummonedUnit);
                 default:
                     Debug.LogError($"[QA] 미지원 RunUntil 조건 type '{type}' — 조건 유니온에 등록되지 않았습니다.");
@@ -93,34 +92,34 @@ namespace QA.Editor
             };
         }
 
-        // ── aggressorDied ──
+        // ── invaderDied ──
 
         /// <summary>침략자 잔존 수의 프레임 단위 감소(단일 죽음)를 검출하는 probe 를 만든다. 스폰 증가와 무관하게 감소 엣지만.</summary>
-        private static Func<object> BuildAggressorDied()
+        private static Func<object> BuildInvaderDied()
         {
             WaveSpawner waveSpawner = UnityEngine.Object.FindAnyObjectByType<WaveSpawner>();
             if (waveSpawner == null)
             {
-                Debug.LogError("[QA] aggressorDied 조건 — WaveSpawner 가 없습니다.");
+                Debug.LogError("[QA] invaderDied 조건 — WaveSpawner 가 없습니다.");
                 throw new InvalidOperationException("WaveSpawner 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
             }
 
             // 직전 폴 값 추적 — 기준선=호출 시점 현재 잔존 수. 감소가 보이면 그 프레임에 죽음이 일어난 것.
-            int previous = waveSpawner.RemainingAggressorCount;
+            int previous = waveSpawner.RemainingInvaderCount;
             return () =>
             {
-                int now = waveSpawner.RemainingAggressorCount;
+                int now = waveSpawner.RemainingInvaderCount;
                 bool died = now < previous;
                 previous = now;
                 if (died)
                 {
-                    return new Dictionary<string, object> { ["type"] = "aggressorDied", ["remaining"] = now };
+                    return new Dictionary<string, object> { ["type"] = "invaderDied", ["remaining"] = now };
                 }
                 return null;
             };
         }
 
-        // ── summonerDowned / defenderDowned ──
+        // ── summonerDowned / summonedUnitDowned ──
 
         /// <summary>Downed 검출 대상 범위(소환술사/전장 소환수).</summary>
         private enum DownedScope { Summoner, SummonedUnit }
@@ -129,7 +128,7 @@ namespace QA.Editor
         private static Func<object> BuildDownedNew(DownedScope scope)
         {
             Func<IEnumerable<Unit>> source = ResolveDownedSource(scope);
-            string type = scope == DownedScope.Summoner ? "summonerDowned" : "defenderDowned";
+            string type = scope == DownedScope.Summoner ? "summonerDowned" : "summonedUnitDowned";
 
             // 기준선: 호출 시점에 이미 Downed 인 인스턴스는 무시 대상이다(재무장 안전).
             HashSet<int> baseline = new HashSet<int>(DownedIds(source));
@@ -173,7 +172,7 @@ namespace QA.Editor
                 SummonedUnitRoster summonedUnitRoster = UnityEngine.Object.FindAnyObjectByType<SummonedUnitRoster>();
                 if (summonedUnitRoster == null)
                 {
-                    Debug.LogError("[QA] defenderDowned 조건 — SummonedUnitRoster가 없습니다.");
+                    Debug.LogError("[QA] summonedUnitDowned 조건 — SummonedUnitRoster가 없습니다.");
                     throw new InvalidOperationException("SummonedUnitRoster 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
                 }
                 // 죽음은 전장에서만 일어난다(대기석은 Waiting 무적). 전장 배치 소환수만 본다.

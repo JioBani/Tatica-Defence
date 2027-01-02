@@ -1,9 +1,8 @@
-using Scenes.Battle.Feature.Events;
-using Scenes.Battle.Feature.Rounds;
-using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Tatica.Battle.Fusion.Application;
 using Tatica.Battle.Fusion.Application.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
+using Tatica.Battle.Rounds.Infrastructure.Contracts;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Shared;
 using Tatica.Shared.Infrastructure;
 using UnityEngine;
@@ -25,7 +24,7 @@ namespace Tatica.Battle.Fusion.Infrastructure.Contracts
         private void OnEnable()
         {
             RoundCoordinator.Instance.RegisterListener(this);
-            GlobalEventBus.Subscribe<OnSummonedUnitChangedEventDto>(HandleSummonedUnitChanged);
+            GlobalEventBus.Subscribe<SummonedUnitRosterChanged>(HandleSummonedUnitChanged);
         }
 
         private void OnDisable()
@@ -35,7 +34,7 @@ namespace Tatica.Battle.Fusion.Infrastructure.Contracts
             {
                 RoundCoordinator.Instance.UnregisterListener(this);
             }
-            GlobalEventBus.Unsubscribe<OnSummonedUnitChangedEventDto>(HandleSummonedUnitChanged);
+            GlobalEventBus.Unsubscribe<SummonedUnitRosterChanged>(HandleSummonedUnitChanged);
         }
 
         void IStateListener<RoundPhase>.OnStateEnter(RoundPhase phaseType)
@@ -56,7 +55,7 @@ namespace Tatica.Battle.Fusion.Infrastructure.Contracts
             }
         }
 
-        private void HandleSummonedUnitChanged(OnSummonedUnitChangedEventDto dto)
+        private void HandleSummonedUnitChanged(SummonedUnitRosterChanged dto)
         {
             if (dto.Change == SummonedUnitChanges.Spawn)
             {

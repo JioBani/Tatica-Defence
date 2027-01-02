@@ -1,5 +1,5 @@
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Unit.SummonedUnits;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UIElements;

@@ -11,7 +11,7 @@ using UnityEngine;
 /// </summary>
 public static class AnimationFrameworkSetup
 {
-    private static readonly string OutputFolder = "Assets/Scenes/Battle/Feature/Unit/Animation";
+    private static readonly string OutputFolder = "Assets/Game/Battle/Units/Presentation/Animation";
 
     private static readonly string[] StateNames =
     {
@@ -176,7 +176,7 @@ public static class AnimationFrameworkSetup
     private static readonly bool[] RowLoopStates = { true, true, false };
 
     private static readonly string BaseControllerPath =
-        "Assets/Scenes/Battle/Feature/Unit/Animation/UnitBase.controller";
+        "Assets/Game/Battle/Units/Presentation/Animation/UnitBase.controller";
 
     private static readonly int SampleRate = 12;
 

@@ -1,6 +1,5 @@
-using Scenes.Battle.Feature.Units;
-using Scenes.Battle.Feature.Units.ActionStates;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Shared;
 using UnityEngine;
 

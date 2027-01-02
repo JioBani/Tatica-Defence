@@ -2,8 +2,9 @@ using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Units;
+using Tatica.Battle.Bootstrap;
 using Tatica.Battle.Effects.Infrastructure.Contracts;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Content.Synergies.Infrastructure;
 using Tatica.Content.Units;
 using Tatica.Shared.Infrastructure;
@@ -43,6 +44,7 @@ namespace Tatica.Tests.Editor.Summoners.Shurima
             _activation = new SynergyActivation(_definition);
 
             _gameObject = new GameObject("TestUnit");
+            _gameObject.AddComponent<UnitFlowFactory>();
             _unit = _gameObject.AddComponent<StubUnit>();
             _unit.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.Attack, BaseAttack)));
         }

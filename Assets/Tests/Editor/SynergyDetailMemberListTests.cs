@@ -2,11 +2,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Tatica.Battle.Deployment.Domain.Contracts;
+using Tatica.Battle.Deployment.Infrastructure.Contracts;
 using Tatica.Battle.Synergies.Presentation;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Content.Synergies.Infrastructure;
 using Tatica.Content.Units.Infrastructure;
 using Tatica.Shared;
@@ -236,10 +236,10 @@ namespace Tests.Editor
 
             // Battlefield 로 이동 → summonedUnit.Placement 갱신 + 이벤트 publish.
             SetSummonedUnitPlacement(summonedUnit, Placement.Battlefield);
-            GlobalEventBus.Publish(new OnSummonedUnitPlacementChangedEventDto((summonedUnit, Placement.Battlefield)));
+            GlobalEventBus.Publish(new SummonedUnitPlacementChanged((summonedUnit, Placement.Battlefield)));
 
             Assert.That(IsShownAsPlaced(), Is.True,
-                "OnSummonedUnitPlacementChangedEventDto publish 후 해당 unit 항목의 시각이 활성으로 갱신되어야 한다.");
+                "SummonedUnitPlacementChanged publish 후 해당 unit 항목의 시각이 활성으로 갱신되어야 한다.");
         }
 
         [Test]
@@ -257,10 +257,10 @@ namespace Tests.Editor
 
             // 디스폰 — summonedUnit 를 roster 목록에서 제거 + 이벤트 publish.
             _ownedUnits.Remove(summonedUnit);
-            GlobalEventBus.Publish(new OnSummonedUnitChangedEventDto(summonedUnit, SummonedUnitChanges.Despawn));
+            GlobalEventBus.Publish(new SummonedUnitRosterChanged(summonedUnit, SummonedUnitChanges.Despawn));
 
             Assert.That(IsShownAsPlaced(), Is.False,
-                "OnSummonedUnitChangedEventDto(Despawn) publish 후 해당 unit 항목이 비활성으로 갱신되어야 한다.");
+                "SummonedUnitRosterChanged(Despawn) publish 후 해당 unit 항목이 비활성으로 갱신되어야 한다.");
         }
 
         [Test]
@@ -279,8 +279,8 @@ namespace Tests.Editor
             Assert.DoesNotThrow(() =>
             {
                 SetSummonedUnitPlacement(summonedUnit, Placement.Battlefield);
-                GlobalEventBus.Publish(new OnSummonedUnitPlacementChangedEventDto((summonedUnit, Placement.Battlefield)));
-                GlobalEventBus.Publish(new OnSummonedUnitChangedEventDto(summonedUnit, SummonedUnitChanges.Spawn));
+                GlobalEventBus.Publish(new SummonedUnitPlacementChanged((summonedUnit, Placement.Battlefield)));
+                GlobalEventBus.Publish(new SummonedUnitRosterChanged(summonedUnit, SummonedUnitChanges.Spawn));
             },
             "Unbind 후 두 종 알림이 도착해도 핸들러는 호출되지 않아야 한다 (구독 해제).");
 

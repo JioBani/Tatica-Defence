@@ -1,6 +1,6 @@
 {
-  "$comment": "QA 콘솔 커맨드 명세 (TACD-304, D-7). 단일 진실. 응답 봉투는 게이트웨이(벤더 MCP)가 제공하는 단일 봉투만 쓴다: 성공 { success:true, data } / 실패 { success:false, error }. 자체 봉투(ok 레이어) 중복 금지. 각 커맨드 returns.schema는 그 data의 스키마만 기술한다. NOW(카탈로그 [1차]/[2차]/[3차])만 수록. DEFER(보류·미구현·범위밖)는 미수록(future 주석만). 스키마는 반복 객체만 정의(Unit 베이스+Defender/Aggressor/Summoner 변형, StatSheet, TerminalSlot, Synergy, 입력 GridPosition); 스칼라/일회성 반환은 커맨드 returns에 인라인. 식별자 컨벤션: 인스턴스 식별자=instanceId(정수), 타입(정의) 식별자=definitionId(문자열). 구현 상태: 커맨드에 implemented:false 가 있고 설명이 [미구현] 으로 시작하면 명세에는 있으나 아직 미구현 — qa_call 호출 시 거부됨. implemented 필드가 없으면 구현됨. blocking:true 커맨드(Step·RunUntil 등 단일호출 대기형)는 동기 qa_call이 아니라 별도 async 블로킹 툴(async Task<object>, hold-open)로 디스패치된다 — 단일 hold ≤28000ms(30s 브릿지 캡 마진), 내부는 await UniTask.Yield(PlayerLoopTiming.Update)로 매프레임 양보(동기 블로킹 금지). blocking 필드가 없으면 동기 qa_call 경로.",
-  "$futureCommands": "DEFER 미수록 (검수 후 시나리오 요구 시 추가): LoadBattle/SetupLoadout(수동 전제), 적 강제 스폰(ForceSpawnAggressor), 스탯 강제 수정(SetStat), 페이즈 강제 점프(ForcePhase), 웨이브 프리뷰, 출격 모듈, 소환수 특성, 시너지 정보 패널, 전술 지원, 연쇄 합성 검증.",
+  "$comment": "QA 콘솔 커맨드 명세 (TACD-304, D-7). 단일 진실. 응답 봉투는 게이트웨이(벤더 MCP)가 제공하는 단일 봉투만 쓴다: 성공 { success:true, data } / 실패 { success:false, error }. 자체 봉투(ok 레이어) 중복 금지. 각 커맨드 returns.schema는 그 data의 스키마만 기술한다. NOW(카탈로그 [1차]/[2차]/[3차])만 수록. DEFER(보류·미구현·범위밖)는 미수록(future 주석만). 스키마는 반복 객체만 정의(Unit 베이스+SummonedUnit/Invader/Summoner 변형, StatSheet, TerminalSlot, Synergy, 입력 GridPosition); 스칼라/일회성 반환은 커맨드 returns에 인라인. 식별자 컨벤션: 인스턴스 식별자=instanceId(정수), 타입(정의) 식별자=definitionId(문자열). 구현 상태: 커맨드에 implemented:false 가 있고 설명이 [미구현] 으로 시작하면 명세에는 있으나 아직 미구현 — qa_call 호출 시 거부됨. implemented 필드가 없으면 구현됨. blocking:true 커맨드(Step·RunUntil 등 단일호출 대기형)는 동기 qa_call이 아니라 별도 async 블로킹 툴(async Task<object>, hold-open)로 디스패치된다 — 단일 hold ≤28000ms(30s 브릿지 캡 마진), 내부는 await UniTask.Yield(PlayerLoopTiming.Update)로 매프레임 양보(동기 블로킹 금지). blocking 필드가 없으면 동기 qa_call 경로.",
+  "$futureCommands": "DEFER 미수록 (검수 후 시나리오 요구 시 추가): LoadBattle/SetupLoadout(수동 전제), 적 강제 스폰(ForceSpawnInvader), 스탯 강제 수정(SetStat), 페이즈 강제 점프(ForcePhase), 웨이브 프리뷰, 출격 모듈, 소환수 특성, 시너지 정보 패널, 전술 지원, 연쇄 합성 검증.",
   "schemas": {
     "output": {
       "Unit": {
@@ -13,7 +13,7 @@
           },
           "kind": {
             "type": "string",
-            "enum": ["defender", "aggressor", "summoner"],
+            "enum": ["summonedUnit", "invader", "summoner"],
             "description": "유닛 종류. 어느 변형 스키마가 함께 적용되는지 결정."
           },
           "name": {
@@ -26,8 +26,8 @@
           },
           "faction": {
             "type": "string",
-            "enum": ["Guardian", "Aggressor"],
-            "description": "진영. 아군(소환수·소환술사)은 Guardian, 적은 Aggressor."
+            "enum": ["Guardian", "Invader"],
+            "description": "진영. 아군(소환수·소환술사)은 Guardian, 적은 Invader."
           },
           "star": {
             "type": "integer",
@@ -79,7 +79,7 @@
         },
         "required": ["instanceId", "kind", "name", "faction", "health", "maxHealth", "actionState", "alive"]
       },
-      "Defender": {
+      "SummonedUnit": {
         "description": "소환수 = Unit 베이스 + 배치·시너지. 대기석/전장에 존재.",
         "allOf": [
           { "$ref": "#/schemas/output/Unit" },
@@ -88,16 +88,16 @@
             "properties": {
               "placement": {
                 "type": "string",
-                "enum": ["WaitingArea", "BattleArea"],
+                "enum": ["Bench", "Battlefield"],
                 "description": "현재 배치 영역(대기석 또는 전장)."
               },
               "position": {
                 "type": "object",
                 "description": "논리 위치. 대기석이면 슬롯, 전장이면 그리드 칸(lane,column). 영역에 따라 채워지는 필드가 다름.",
                 "properties": {
-                  "slotNumber": { "type": "integer", "description": "대기석 슬롯 번호(placement=WaitingArea일 때, 0-base)." },
-                  "lane": { "type": "integer", "description": "전장 그리드 레인(0~3, placement=BattleArea일 때). GridPosition.lane 컨벤션과 동일(월드 Y 오름차순)." },
-                  "column": { "type": "integer", "description": "전장 그리드 열(0~7, placement=BattleArea일 때). GridPosition.column 컨벤션과 동일(월드 X 오름차순, 왼쪽=0)." }
+                  "slotNumber": { "type": "integer", "description": "대기석 슬롯 번호(placement=Bench일 때, 0-base)." },
+                  "lane": { "type": "integer", "description": "전장 그리드 레인(0~3, placement=Battlefield일 때). GridPosition.lane 컨벤션과 동일(월드 Y 오름차순)." },
+                  "column": { "type": "integer", "description": "전장 그리드 열(0~7, placement=Battlefield일 때). GridPosition.column 컨벤션과 동일(월드 X 오름차순, 왼쪽=0)." }
                 },
                 "$note": "전장 격자 확인됨(4 레인 x 8 열 = 32 DeploymentCell). QA가 드롭존 월드좌표를 정렬해 (lane,column)에 매핑. 코드에 1급 격자 타입은 없으나 씬 배치가 규칙 격자."
               },
@@ -111,7 +111,7 @@
           }
         ]
       },
-      "Aggressor": {
+      "Invader": {
         "description": "침략자 = Unit 베이스 + 레인·진행도. 레인을 따라 이동.",
         "allOf": [
           { "$ref": "#/schemas/output/Unit" },
@@ -258,7 +258,7 @@
           },
           {
             "properties": {
-              "type": { "const": "aggressorDied", "description": "침략자가 한 마리 죽는(줄어드는) 순간. 원자 단위 — 집계가 아니라 단일 죽음. 재무장으로 다음 죽음을 잡는다. 적 전멸=전투 끝은 phaseExited(Combat)로." }
+              "type": { "const": "invaderDied", "description": "침략자가 한 마리 죽는(줄어드는) 순간. 원자 단위 — 집계가 아니라 단일 죽음. 재무장으로 다음 죽음을 잡는다. 적 전멸=전투 끝은 phaseExited(Combat)로." }
             },
             "required": ["type"],
             "additionalProperties": false
@@ -272,7 +272,7 @@
           },
           {
             "properties": {
-              "type": { "const": "defenderDowned", "description": "아군 소환수가 새로 쓰러지는 순간. 재무장 시 이미 쓰러진 것은 무시하고 다음 건만." }
+              "type": { "const": "summonedUnitDowned", "description": "아군 소환수가 새로 쓰러지는 순간. 재무장 시 이미 쓰러진 것은 무시하고 다음 건만." }
             },
             "required": ["type"],
             "additionalProperties": false
@@ -341,7 +341,7 @@
             "occupied": { "type": "integer", "description": "대기석 점유 수." },
             "units": {
               "type": "array",
-              "items": { "$ref": "#/schemas/output/Defender" }
+              "items": { "$ref": "#/schemas/output/SummonedUnit" }
             }
           },
           "required": ["occupied", "units"]
@@ -361,7 +361,7 @@
             "placedCount": { "type": "integer", "description": "총 배치 수." },
             "units": {
               "type": "array",
-              "items": { "$ref": "#/schemas/output/Defender" }
+              "items": { "$ref": "#/schemas/output/SummonedUnit" }
             }
           },
           "required": ["placedCount", "units"]
@@ -378,13 +378,13 @@
         "schema": {
           "type": "object",
           "properties": {
-            "defenders": {
+            "summonedUnits": {
               "type": "array",
-              "items": { "$ref": "#/schemas/output/Defender" }
+              "items": { "$ref": "#/schemas/output/SummonedUnit" }
             },
-            "aggressors": {
+            "invaders": {
               "type": "array",
-              "items": { "$ref": "#/schemas/output/Aggressor" }
+              "items": { "$ref": "#/schemas/output/Invader" }
             },
             "remaining": { "type": "integer", "description": "남은 침략자 수." },
             "result": {
@@ -393,7 +393,7 @@
               "description": "전투 결과(진행중/승리/패배)."
             }
           },
-          "required": ["defenders", "aggressors", "remaining", "result"]
+          "required": ["summonedUnits", "invaders", "remaining", "result"]
         }
       }
     },

@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Scenes.Battle.Feature.Unit.SummonedUnits;
-using Scenes.Battle.Feature.Units;
 using Tatica.Battle.Effects.Application.Contracts;
 using Tatica.Battle.Effects.Domain.Contracts;
 using Tatica.Battle.Effects.Infrastructure.Contracts;

@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Tatica.Battle.Deployment.Domain.Contracts;
+using Tatica.Battle.Deployment.Infrastructure.Contracts;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Content.Units.Infrastructure;
 using Tatica.Shared;
 using UnityEngine;
@@ -190,22 +190,22 @@ namespace Tatica.Battle.Synergies.Presentation
 
         private void SubscribeSummonedUnitEvents()
         {
-            GlobalEventBus.Subscribe<OnSummonedUnitChangedEventDto>(HandleSummonedUnitChanged);
-            GlobalEventBus.Subscribe<OnSummonedUnitPlacementChangedEventDto>(HandlePlacementChanged);
+            GlobalEventBus.Subscribe<SummonedUnitRosterChanged>(HandleSummonedUnitChanged);
+            GlobalEventBus.Subscribe<SummonedUnitPlacementChanged>(HandlePlacementChanged);
         }
 
         private void UnsubscribeSummonedUnitEvents()
         {
-            GlobalEventBus.Unsubscribe<OnSummonedUnitChangedEventDto>(HandleSummonedUnitChanged);
-            GlobalEventBus.Unsubscribe<OnSummonedUnitPlacementChangedEventDto>(HandlePlacementChanged);
+            GlobalEventBus.Unsubscribe<SummonedUnitRosterChanged>(HandleSummonedUnitChanged);
+            GlobalEventBus.Unsubscribe<SummonedUnitPlacementChanged>(HandlePlacementChanged);
         }
 
-        private void HandleSummonedUnitChanged(OnSummonedUnitChangedEventDto dto)
+        private void HandleSummonedUnitChanged(SummonedUnitRosterChanged dto)
         {
             RefreshItemOf(dto.SummonedUnit);
         }
 
-        private void HandlePlacementChanged(OnSummonedUnitPlacementChangedEventDto dto)
+        private void HandlePlacementChanged(SummonedUnitPlacementChanged dto)
         {
             foreach ((SummonedUnit summonedUnit, _) in dto.Changes)
             {

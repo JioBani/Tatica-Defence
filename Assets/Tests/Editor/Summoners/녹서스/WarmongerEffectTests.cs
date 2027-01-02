@@ -2,8 +2,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Unit.SummonedUnits;
-using Scenes.Battle.Feature.Units;
+using Tatica.Battle.Bootstrap;
 using Tatica.Battle.Deployment.Domain.Contracts;
 using Tatica.Battle.Effects.Application;
 using Tatica.Battle.Effects.Application.Contracts;
@@ -59,6 +58,7 @@ namespace Tatica.Tests.Editor.Summoners.Noxus
             _activation = new SynergyActivation(_definition);
 
             _gameObject = new GameObject("TestUnit");
+            _gameObject.AddComponent<UnitFlowFactory>();
             _unit = _gameObject.AddComponent<StubUnit>();
             _unit.StatSheet.Initialize(TestStatTables.Create(
                 (UnitStatKind.MaxHealth, BaseMaxHealth), (UnitStatKind.Defense, BaseDamageReduction)));
@@ -283,6 +283,7 @@ namespace Tatica.Tests.Editor.Summoners.Noxus
         {
             var root = new GameObject($"SummonedUnit({spawnId})");
             root.transform.SetParent(_gameObject.transform);
+            root.AddComponent<UnitFlowFactory>();
             SummonedUnit summonedUnit = root.AddComponent<SummonedUnit>();
             summonedUnit.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, BaseMaxHealth)));
             summonedUnit.StatSheet.TakeDamage(BaseMaxHealth / 2);

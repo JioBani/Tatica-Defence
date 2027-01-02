@@ -65,11 +65,11 @@ namespace Tatica.Content.Battlefields.Infrastructure
             var loadouts = new Dictionary<int, UnitLoadoutAsset>();
             foreach (SpawnEntryRecord entry in rounds.Append(extraRounds.baseRound).SelectMany(round => round.spawnEntries))
             {
-                int id = entry.aggressor.Unit.ID;
-                if (!loadouts.TryAdd(id, entry.aggressor) && loadouts[id] != entry.aggressor)
+                int id = entry.invader.Unit.ID;
+                if (!loadouts.TryAdd(id, entry.invader) && loadouts[id] != entry.invader)
                 {
                     throw new InvalidOperationException(
-                        $"전장 에셋 '{name}'의 침략자 '{loadouts[id].name}'과 '{entry.aggressor.name}'이 같은 유닛 ID {id}을 쓴다.");
+                        $"전장 에셋 '{name}'의 침략자 '{loadouts[id].name}'과 '{entry.invader.name}'이 같은 유닛 ID {id}을 쓴다.");
                 }
             }
             return loadouts;

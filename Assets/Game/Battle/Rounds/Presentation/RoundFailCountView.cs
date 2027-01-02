@@ -1,5 +1,5 @@
-using Scenes.Battle.Feature.Rounds;
 using TMPro;
+using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using UnityEngine;
 
 namespace Tatica.Battle.Rounds.Presentation

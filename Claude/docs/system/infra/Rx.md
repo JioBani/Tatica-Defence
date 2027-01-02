@@ -42,7 +42,7 @@
 ### 3.2 의존 관계
 
 - **밖으로 의존**: `System` (`Action<T>`), `UnityEngine` — 외부 게임 모듈 의존 없음 (자족적 기반)
-- **밖에서 의존**: `SummonCoordinator`(마나·배치 상한·레벨·리롤 비용·스캔 잠금 등) · `SynergyActivation` · `SynergyDetailEffectSection` · `RoundCoordinator` — `Assets/Scenes/Battle/Feature/**`
+- 라운드 상태와 시너지 단계처럼 현재 값을 처음 읽고 변경 통지를 받아야 하는 화면에서 사용한다. [소환 터미널과 경제](../소환터미널.md)는 거래 완료 후 공개 계약으로 통지한다.
 
 ## 4. +α — 코드만 봐선 모르는 것
 

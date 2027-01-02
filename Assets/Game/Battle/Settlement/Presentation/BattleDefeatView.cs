@@ -3,9 +3,9 @@ using Common.Scripts.Extensions;
 using Common.Scripts.SceneTransfer;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
-using Scenes.Battle.Feature.Rounds;
 using Tatica.Battle.Hud.Presentation.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
+using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 

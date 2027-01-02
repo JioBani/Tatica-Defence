@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Rounds;
 using Tatica.Battle.Rounds.Domain.Contracts;
+using Tatica.Battle.Waves.Infrastructure;
 using Tatica.Battle.Waves.Presentation;
 using TMPro;
 using Tatica.Shared;
@@ -85,7 +85,7 @@ namespace Tests.Editor
         public void Test_TC501_CombatEnter_InitializesTextWithCurrentCount()
         {
             // 구독 전에 값을 설정해도 UpdateText()가 진입 시점에 현재 값으로 초기화한다.
-            _waveSpawner.RemainingWaveAggressorCount.Value = 5;
+            _waveSpawner.RemainingWaveInvaderCount.Value = 5;
 
             ((IStateListener<RoundPhase>)_counterView).OnStateEnter(RoundPhase.Combat);
 
@@ -102,7 +102,7 @@ namespace Tests.Editor
         {
             ((IStateListener<RoundPhase>)_counterView).OnStateEnter(RoundPhase.Combat);
 
-            _waveSpawner.RemainingWaveAggressorCount.Value = 3;
+            _waveSpawner.RemainingWaveInvaderCount.Value = 3;
 
             Assert.That(
                 _remainingCountText.text,
@@ -136,7 +136,7 @@ namespace Tests.Editor
             ((IStateListener<RoundPhase>)_counterView).OnStateExit(RoundPhase.Combat);
 
             string textAfterExit = _remainingCountText.text;
-            _waveSpawner.RemainingWaveAggressorCount.Value = 7;
+            _waveSpawner.RemainingWaveInvaderCount.Value = 7;
 
             Assert.That(
                 _remainingCountText.text,

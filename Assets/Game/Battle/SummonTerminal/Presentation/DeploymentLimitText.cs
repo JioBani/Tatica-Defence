@@ -1,12 +1,12 @@
-using Scenes.Battle.Feature.Events;
-using Scenes.Battle.Feature.Rounds;
 using Tatica.Battle.Deployment.Application.Contracts;
 using Tatica.Battle.Deployment.Domain.Contracts;
 using Tatica.Battle.Deployment.Infrastructure.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
+using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Battle.SummonTerminal.Application.Contracts;
 using Tatica.Battle.SummonTerminal.Infrastructure.Contracts;
 using TMPro;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Shared;
 using UnityEngine;
 
@@ -30,15 +30,15 @@ namespace Tatica.Battle.SummonTerminal.Presentation
         private void OnEnable()
         {
             _terminal.DeploymentLimitChanged += Refresh;
-            GlobalEventBus.Subscribe<OnSummonedUnitPlacementChangedEventDto>(HandlePlacementChanged);
-            GlobalEventBus.Subscribe<OnSummonedUnitChangedEventDto>(HandleSummonedUnitChanged);
+            GlobalEventBus.Subscribe<SummonedUnitPlacementChanged>(HandlePlacementChanged);
+            GlobalEventBus.Subscribe<SummonedUnitRosterChanged>(HandleSummonedUnitChanged);
         }
 
         private void OnDisable()
         {
             _terminal.DeploymentLimitChanged -= Refresh;
-            GlobalEventBus.Unsubscribe<OnSummonedUnitPlacementChangedEventDto>(HandlePlacementChanged);
-            GlobalEventBus.Unsubscribe<OnSummonedUnitChangedEventDto>(HandleSummonedUnitChanged);
+            GlobalEventBus.Unsubscribe<SummonedUnitPlacementChanged>(HandlePlacementChanged);
+            GlobalEventBus.Unsubscribe<SummonedUnitRosterChanged>(HandleSummonedUnitChanged);
         }
 
         private void OnDestroy()
@@ -62,12 +62,12 @@ namespace Tatica.Battle.SummonTerminal.Presentation
 
         void IStateListener<RoundPhase>.OnStateExit(RoundPhase phaseType) { }
 
-        private void HandlePlacementChanged(OnSummonedUnitPlacementChangedEventDto dto)
+        private void HandlePlacementChanged(SummonedUnitPlacementChanged dto)
         {
             Refresh();
         }
 
-        private void HandleSummonedUnitChanged(OnSummonedUnitChangedEventDto dto)
+        private void HandleSummonedUnitChanged(SummonedUnitRosterChanged dto)
         {
             Refresh();
         }

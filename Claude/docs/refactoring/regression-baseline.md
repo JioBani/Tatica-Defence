@@ -8,7 +8,7 @@
 
 ### 코드와 에셋에서 확인한 값
 
-[RoundCoordinator](../../../Assets/Scenes/Battle/Feature/Round/RoundCoordinator.cs)는 첫 정비를 알리기 전에 회차를 0에서 1로 올린다. 정규 구간에서 같은 숫자를 배열 위치와 화면 회차로 사용한다. 아래는 그 경로를 따라 계산한 예상값이다. 실제 표시와 소환 결과는 실행 기록에서 따로 확인한다.
+[RoundCoordinator](../../../Assets/Game/Battle/Rounds/Infrastructure/Contracts/RoundCoordinator.cs)는 첫 정비를 알리기 전에 회차를 0에서 1로 올린다. 정규 구간에서 같은 숫자를 배열 위치와 화면 회차로 사용한다. 아래는 그 경로를 따라 계산한 예상값이다. 실제 표시와 소환 결과는 실행 기록에서 따로 확인한다.
 
 | 배열 위치 | 설정의 roundIndex | 카운터 예상 | 웨이브 설정 |
 |---|---|---|---|

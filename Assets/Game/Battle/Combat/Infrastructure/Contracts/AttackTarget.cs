@@ -1,4 +1,4 @@
-using Scenes.Battle.Feature.Units;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 using UnityEngine;
 
 namespace Tatica.Battle.Combat.Infrastructure.Contracts

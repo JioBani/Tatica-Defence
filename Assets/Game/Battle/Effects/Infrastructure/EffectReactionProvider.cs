@@ -1,5 +1,4 @@
 using System;
-using Tatica.Battle.Effects.Application;
 using Tatica.Battle.Effects.Application.Contracts;
 using Tatica.Battle.Effects.Infrastructure.Contracts;
 
@@ -8,9 +7,9 @@ namespace Tatica.Battle.Effects.Infrastructure
     /// <summary>유닛에 걸린 효과 중 한 종류의 사건에 반응하는 것을 모아 두고, 일어난 사건을 반응 대기열에 넘긴다.</summary>
     public abstract class EffectReactionProvider<TEvent> : StatusEffectHookProvider<IEffectReaction<TEvent>>
     {
-        private readonly Func<EffectReactionQueue> _getReactions;
+        private readonly Func<IEffectReactionQueue> _getReactions;
 
-        protected EffectReactionProvider(Func<EffectReactionQueue> getReactions)
+        protected EffectReactionProvider(Func<IEffectReactionQueue> getReactions)
         {
             _getReactions = getReactions;
         }

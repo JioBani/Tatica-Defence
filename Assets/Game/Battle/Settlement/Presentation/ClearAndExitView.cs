@@ -1,5 +1,5 @@
 using DG.Tweening;
-using Scenes.Battle.Feature.Rounds;
+using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Shared;
 using UnityEngine;
 

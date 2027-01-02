@@ -75,7 +75,7 @@ namespace Tatica.Tests.Editor.Synergies
         [Test]
         public void UnitPrefabs_EachUnit_HasOneAttackTarget()
         {
-            GameObject[] prefabs = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Scenes/Battle" })
+            GameObject[] prefabs = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Game/Battle" })
                 .Select(guid => AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid)))
                 .Where(prefab => prefab.GetComponentInChildren<AttackTarget>(true) != null)
                 .ToArray();

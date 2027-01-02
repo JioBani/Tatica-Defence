@@ -1,16 +1,16 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Events;
-using Scenes.Battle.Feature.Rounds;
 using Tatica.Battle.Rounds.Domain.Contracts;
+using Tatica.Battle.Units.Infrastructure.Contracts;
+using Tatica.Battle.Waves.Infrastructure;
 using Tatica.Shared;
 using UnityEngine;
 
 namespace Tests.Editor
 {
     /// <summary>
-    /// DoD-S4: 남은 침략자 수 관측 표면(RemainingWaveAggressorCount)이 처치 이벤트로 정확히 단조 감소한다.
+    /// DoD-S4: 남은 침략자 수 관측 표면(RemainingWaveInvaderCount)이 처치 이벤트로 정확히 단조 감소한다.
     /// </summary>
     public class WaveSpawnerRemainingCountTests
     {
@@ -48,12 +48,12 @@ namespace Tests.Editor
             const int waveTotal = 5;
             SetPrivateField(_waveSpawner, "_waveTotal", waveTotal);
             SetPrivateField(_waveSpawner, "_defeatedCount", 0);
-            _waveSpawner.RemainingWaveAggressorCount.Value = waveTotal;
+            _waveSpawner.RemainingWaveInvaderCount.Value = waveTotal;
 
-            InvokeOnAggressorDefeated(_waveSpawner);
+            InvokeOnInvaderDefeated(_waveSpawner);
 
             Assert.That(
-                _waveSpawner.RemainingWaveAggressorCount.Value,
+                _waveSpawner.RemainingWaveInvaderCount.Value,
                 Is.EqualTo(4),
                 "처치 이벤트 1회 후 남은 침략자 수는 waveTotal - 1 이어야 한다."
             );
@@ -66,14 +66,14 @@ namespace Tests.Editor
             const int waveTotal = 3;
             SetPrivateField(_waveSpawner, "_waveTotal", waveTotal);
             SetPrivateField(_waveSpawner, "_defeatedCount", 0);
-            _waveSpawner.RemainingWaveAggressorCount.Value = waveTotal;
+            _waveSpawner.RemainingWaveInvaderCount.Value = waveTotal;
 
             var observedValues = new List<int>();
-            _waveSpawner.RemainingWaveAggressorCount.OnChange += v => observedValues.Add(v);
+            _waveSpawner.RemainingWaveInvaderCount.OnChange += v => observedValues.Add(v);
 
-            InvokeOnAggressorDefeated(_waveSpawner);
-            InvokeOnAggressorDefeated(_waveSpawner);
-            InvokeOnAggressorDefeated(_waveSpawner);
+            InvokeOnInvaderDefeated(_waveSpawner);
+            InvokeOnInvaderDefeated(_waveSpawner);
+            InvokeOnInvaderDefeated(_waveSpawner);
 
             Assert.That(
                 observedValues,
@@ -89,13 +89,13 @@ namespace Tests.Editor
             const int waveTotal = 2;
             SetPrivateField(_waveSpawner, "_waveTotal", waveTotal);
             SetPrivateField(_waveSpawner, "_defeatedCount", 0);
-            _waveSpawner.RemainingWaveAggressorCount.Value = waveTotal;
+            _waveSpawner.RemainingWaveInvaderCount.Value = waveTotal;
 
-            InvokeOnAggressorDefeated(_waveSpawner);
-            InvokeOnAggressorDefeated(_waveSpawner);
+            InvokeOnInvaderDefeated(_waveSpawner);
+            InvokeOnInvaderDefeated(_waveSpawner);
 
             Assert.That(
-                _waveSpawner.RemainingWaveAggressorCount.Value,
+                _waveSpawner.RemainingWaveInvaderCount.Value,
                 Is.EqualTo(0),
                 "처치 수가 웨이브 총량과 같아지면 남은 침략자 수는 0 이어야 한다(전멸 표시)."
             );
@@ -105,14 +105,14 @@ namespace Tests.Editor
         [Test]
         public void Test_TC404_CombatPhaseExit_ResetsRemainingCountToZero()
         {
-            _waveSpawner.RemainingWaveAggressorCount.Value = 3;
-            Assume.That(_waveSpawner.RemainingWaveAggressorCount.Value, Is.EqualTo(3),
+            _waveSpawner.RemainingWaveInvaderCount.Value = 3;
+            Assume.That(_waveSpawner.RemainingWaveInvaderCount.Value, Is.EqualTo(3),
                 "사전 조건: 리셋 전 값이 0 이 아니어야 한다.");
 
             ((IStateListener<RoundPhase>)_waveSpawner).OnStateExit(RoundPhase.Combat);
 
             Assert.That(
-                _waveSpawner.RemainingWaveAggressorCount.Value,
+                _waveSpawner.RemainingWaveInvaderCount.Value,
                 Is.EqualTo(0),
                 "라운드 종료(전투 페이즈 이탈) 시 남은 침략자 수가 0 으로 리셋되어야 한다."
             );
@@ -120,15 +120,15 @@ namespace Tests.Editor
 
         // ── helpers ──
 
-        private static void InvokeOnAggressorDefeated(WaveSpawner waveSpawner)
+        private static void InvokeOnInvaderDefeated(WaveSpawner waveSpawner)
         {
             MethodInfo method = typeof(WaveSpawner).GetMethod(
-                "OnAggressorDefeated",
+                "HandleInvaderDefeated",
                 BindingFlags.Instance | BindingFlags.NonPublic
             );
             Assert.That(method, Is.Not.Null,
-                "WaveSpawner.OnAggressorDefeated 를 찾지 못했다. 메서드명이 변경됐을 수 있다.");
-            method.Invoke(waveSpawner, new object[] { new AggressorDefeatedEventDto() });
+                "WaveSpawner.HandleInvaderDefeated 를 찾지 못했다. 메서드명이 변경됐을 수 있다.");
+            method.Invoke(waveSpawner, new object[] { new InvaderDefeated() });
         }
 
         private static void SetPrivateField(object target, string fieldName, object value)

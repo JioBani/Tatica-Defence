@@ -50,7 +50,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5068442832248973027, guid: f9e8119b689040b498d6eb31cbcb5b84, type: 3}
       propertyPath: m_Name
-      value: Defender Side Sell
+      value: DeploymentCell
       objectReference: {fileID: 0}
     - target: {fileID: 8517001827978050578, guid: f9e8119b689040b498d6eb31cbcb5b84, type: 3}
       propertyPath: m_Color.b

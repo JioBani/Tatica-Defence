@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Synergy;
+using Tatica.Battle.Synergies.Infrastructure.Contracts;
 using Tatica.Battle.Synergies.Presentation;
 using Tatica.Content.Synergies.Infrastructure;
 using Tatica.Shared;
@@ -130,13 +130,13 @@ namespace Tatica.Tests.Editor.Battle.Hud
         private static void Recalculate(SynergyActivation activation)
         {
             activation.Recalculate(1);
-            GlobalEventBus.Publish(new OnSynergyRecalculatedEventDto(activation));
+            GlobalEventBus.Publish(new SynergiesRecalculated(activation));
         }
 
         private static int CountSubscriptions()
         {
             var handlers = (Dictionary<Type, Delegate>)GetField(typeof(GlobalEventBus), "Handlers").GetValue(null);
-            return handlers.TryGetValue(typeof(OnSynergyRecalculatedEventDto), out Delegate handler)
+            return handlers.TryGetValue(typeof(SynergiesRecalculated), out Delegate handler)
                 ? handler.GetInvocationList().Length
                 : 0;
         }

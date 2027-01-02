@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Synergy;
+using Tatica.Battle.Synergies.Infrastructure.Contracts;
 using Tatica.Content.Synergies.Infrastructure;
 using Tatica.Shared;
 using UnityEngine.UIElements;
@@ -56,7 +56,7 @@ namespace Tatica.Battle.Synergies.Presentation
             _activation = activation;
             RenderStatic();
             RenderActiveTier();
-            _recalculatedSubscription = GlobalEventBus.Subscribe<OnSynergyRecalculatedEventDto>(HandleSynergyRecalculated);
+            _recalculatedSubscription = GlobalEventBus.Subscribe<SynergiesRecalculated>(HandleSynergyRecalculated);
         }
 
         /// <summary>표시 상태 유지 교체 — 이전 구독 해제 + 새 시너지 렌더·구독.</summary>
@@ -204,7 +204,7 @@ namespace Tatica.Battle.Synergies.Presentation
             }
         }
 
-        private void HandleSynergyRecalculated(OnSynergyRecalculatedEventDto dto)
+        private void HandleSynergyRecalculated(SynergiesRecalculated dto)
         {
             if (dto.Changed.Contains(_activation))
             {

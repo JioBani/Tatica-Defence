@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Tatica.Battle.Effects.Infrastructure.Contracts;
 using Tatica.Battle.Synergies.Application.Contracts;
 using Tatica.Battle.Synergies.Infrastructure;

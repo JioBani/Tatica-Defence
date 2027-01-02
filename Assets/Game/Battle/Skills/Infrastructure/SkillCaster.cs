@@ -1,13 +1,13 @@
 ﻿using System;
-using Scenes.Battle.Feature.Rounds;
-using Scenes.Battle.Feature.Units;
-using Scenes.Battle.Feature.Units.ActionStates;
 using Tatica.Battle.Combat.Application.Contracts;
 using Tatica.Battle.Combat.Infrastructure.Contracts;
 using Tatica.Battle.Hud.Presentation.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
+using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Battle.Skills.Application.Contracts;
+using Tatica.Battle.Skills.Infrastructure.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Content.Skills;
 using Tatica.Content.Skills.Infrastructure;
 using Tatica.Shared;
@@ -20,7 +20,7 @@ using UnityEngine;
 namespace Tatica.Battle.Skills.Infrastructure
 {
     public class SkillCaster : MonoBehaviour,
-        IStateListener<RoundPhase>, IStateListener<UnitActionState>, ISkillHost
+        IStateListener<RoundPhase>, IStateListener<UnitActionState>, ISkillHost, ISkillDependencyReceiver
     {
         [SerializeField] private Unit unit; // 이 스킬 실행기를 가진 유닛 참조
         [SerializeField] private AttackSource attacker; // 공격자(타겟을 가진 컴포넌트)
@@ -35,7 +35,7 @@ namespace Tatica.Battle.Skills.Infrastructure
         private ISkillFactory _skillFactory;
         private RoundCoordinator _roundCoordinator; // 리스너를 등록한 라운드. 해제도 이 객체에 요청한다.
 
-        /// <summary>스폰할 때마다 Unit.SetSpawn보다 먼저 호출한다.</summary>
+        /// <inheritdoc/>
         public void SetDependencies(TimerScheduler timerScheduler, ISkillFactory skillFactory)
         {
             if (timerScheduler == null)

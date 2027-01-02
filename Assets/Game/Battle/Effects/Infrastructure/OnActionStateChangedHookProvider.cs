@@ -1,7 +1,7 @@
 using System;
-using Scenes.Battle.Feature.Units.ActionStates;
-using Tatica.Battle.Effects.Application;
+using Tatica.Battle.Effects.Application.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Shared;
 
 namespace Tatica.Battle.Effects.Infrastructure
@@ -12,7 +12,7 @@ namespace Tatica.Battle.Effects.Infrastructure
         private readonly ActionStateController _actionStateController;
 
         public OnActionStateChangedHookProvider(
-            ActionStateController actionStateController, Func<EffectReactionQueue> getReactions) : base(getReactions)
+            ActionStateController actionStateController, Func<IEffectReactionQueue> getReactions) : base(getReactions)
         {
             _actionStateController = actionStateController;
             _actionStateController.RegisterListener(this);

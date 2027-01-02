@@ -1,13 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Scenes.Battle.Feature.Events;
 using Scenes.Battle.Feature.Synergy;
-using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Tatica.Battle.Deployment.Domain.Contracts;
+using Tatica.Battle.Deployment.Infrastructure.Contracts;
 using Tatica.Battle.Synergies.Application;
 using Tatica.Battle.Synergies.Application.Contracts;
+using Tatica.Battle.Synergies.Infrastructure.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Content.Synergies;
 using Tatica.Content.Synergies.Infrastructure;
 using Tatica.Shared;
@@ -35,8 +36,8 @@ namespace Tatica.Battle.Synergies.Infrastructure
             }
 
             _session = new SynergySession(_controllers.Keys, this);
-            _placementSubscription = GlobalEventBus.Subscribe<OnSummonedUnitPlacementChangedEventDto>(HandlePlacementChanged);
-            _unitSubscription = GlobalEventBus.Subscribe<OnSummonedUnitChangedEventDto>(HandleSummonedUnitChanged);
+            _placementSubscription = GlobalEventBus.Subscribe<SummonedUnitPlacementChanged>(HandlePlacementChanged);
+            _unitSubscription = GlobalEventBus.Subscribe<SummonedUnitRosterChanged>(HandleSummonedUnitChanged);
         }
 
         public void Dispose()
@@ -74,11 +75,11 @@ namespace Tatica.Battle.Synergies.Infrastructure
 
         void ISynergyHost.PublishRecalculated(IReadOnlyList<SynergyDefinition> changed)
         {
-            GlobalEventBus.Publish(new OnSynergyRecalculatedEventDto(
+            GlobalEventBus.Publish(new SynergiesRecalculated(
                 changed.Select(synergy => _controllers[synergy].Activation).ToArray()));
         }
 
-        private void HandlePlacementChanged(OnSummonedUnitPlacementChangedEventDto dto)
+        private void HandlePlacementChanged(SummonedUnitPlacementChanged dto)
         {
             foreach ((SummonedUnit unit, Placement placement) in dto.Changes)
             {
@@ -96,7 +97,7 @@ namespace Tatica.Battle.Synergies.Infrastructure
             _session.ApplyChanges();
         }
 
-        private void HandleSummonedUnitChanged(OnSummonedUnitChangedEventDto dto)
+        private void HandleSummonedUnitChanged(SummonedUnitRosterChanged dto)
         {
             if (dto.Change == SummonedUnitChanges.Despawn)
             {

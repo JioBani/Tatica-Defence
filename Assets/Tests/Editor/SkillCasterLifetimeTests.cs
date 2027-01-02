@@ -3,25 +3,26 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Rounds;
-using Scenes.Battle.Feature.Units.ActionStates;
+using Tatica.Battle.Bootstrap;
 using Tatica.Battle.Combat.Application.Contracts;
 using Tatica.Battle.Combat.Domain.Contracts;
 using Tatica.Battle.Combat.Infrastructure.Contracts;
 using Tatica.Battle.Rounds.Application;
 using Tatica.Battle.Rounds.Application.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
+using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Battle.Skills.Application;
 using Tatica.Battle.Skills.Application.Contracts;
 using Tatica.Battle.Skills.Infrastructure;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Content.Skills;
 using Tatica.Content.Skills.Infrastructure;
 using Tatica.Content.Units.Infrastructure;
 using Tatica.Shared;
 using Tatica.Shared.Infrastructure;
 using UnityEngine;
-using BattleUnit = Scenes.Battle.Feature.Units.Unit;
+using BattleUnit = Tatica.Battle.Units.Infrastructure.Contracts.Unit;
 
 namespace Tatica.Tests.Editor
 {
@@ -51,6 +52,7 @@ namespace Tatica.Tests.Editor
             _round.TryStart(2, false);
             SetField(coordinator, "_flow", _round);
 
+            root.AddComponent<UnitFlowFactory>();
             _unit = root.AddComponent<BattleUnit>();
             _unit.Loadout = CreateLoadout(hasSkill: true);
             _attacker = root.AddComponent<FakeAttackSource>();
@@ -289,6 +291,10 @@ namespace Tatica.Tests.Editor
         /// <summary>항상 쓸 수 있는 스킬을 실제 공통 시전 순서에 연결한다.</summary>
         private sealed class FakeSkillFactory : ISkillFactory
         {
+            public void Validate(SkillDefinition definition)
+            {
+            }
+
             public ISkillCasting Create(SkillDefinition definition, ISkillHost host)
             {
                 return new SkillCasting(new FakeSkill(), new FakePresentation(), host);

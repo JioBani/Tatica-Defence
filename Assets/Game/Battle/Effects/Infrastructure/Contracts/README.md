@@ -223,7 +223,7 @@ public interface IOnDamagedHook : IStatusEffectHook
 #### 프리팹 구조
 
 바인더들은 Unit.prefab의 `StatusEffectController` 자식 오브젝트에 부착한다.
-Variant(Defender, Aggressor)가 자동으로 상속받는다.
+Variant(SummonedUnit, Invader, Summoner)가 자동으로 상속받는다.
 
 ```
 Unit

@@ -36,7 +36,7 @@ LLM 에이전트가 게임을 **관측·제어·셋업**하도록 게임 내부�
 
 ## 3. 동작 규약 (명세 일부)
 
-- **입력 = 실제 입력 이벤트**: 버튼은 핸들러/`onClick.Invoke`, 배치/이동은 `Draggable2D.MoveToDropZone`(좌표 X — D-4). 매니저 직접 호출로 가로지르지 않는다. 단 배치 규칙은 `DropZone2D.CanAccept` 로 먼저 검사(MoveToDropZone 자체는 규칙 미검사).
+- **입력 = 플레이어 입력과 같은 행동**: 버튼은 핸들러/`onClick.Invoke`, 배치·이동·환원은 드래그가 부르는 것과 같은 Application 행동(`Deployment.TryPlace`, `Terminal.TryRefund`)을 부른다(좌표 X — D-4). 규칙은 그 행동이 검사하므로 QA 가 따로 판정하거나 상태를 직접 바꾸지 않는다.
 - **관측 = 매니저 상태 직접 조회**, 패널 독립.
 - **전장 격자(lane,column)**: 코드에 1급 격자 타입은 없으나 씬은 4 레인×8 열(32 `DeploymentCell`) 규칙 격자. QA 가 드롭존 월드좌표를 정렬해 매핑(lane=Y 오름차순, column=X 오름차순/왼쪽=0). 컨벤션 정본은 `qa-spec.json` 의 `GridPosition` 설명.
 - **식별자**: instanceId=정수(`GameObject.GetInstanceID()`, 살아있는 동안 유일) / definitionId=문자열(`UnitLoadoutAsset.ID.ToString()`).
@@ -46,7 +46,7 @@ LLM 에이전트가 게임을 **관측·제어·셋업**하도록 게임 내부�
 ## 4. 어셈블리 / 빌드 배제
 
 - QA 코드·`qa-spec.json` 은 `Assets/QA/Editor/` 에 둔다 → **`Assembly-CSharp-Editor`(에디터 전용)** → 플레이어 빌드에서 **Unity 가 자동 제외**. `#if`·별도 asmdef 불필요. 게임은 QA 를 0 참조.
-- 관측용으로 게임 매니저에 더한 **public read-only 게터**(예: `WaveSpawner.Aggressors`, `SummonTerminalView.IsOpen`, `SummonOfferView.Index`, `SummonerRoster.SpawnedSummoners`)는 read 전용이라 게임 동작·빌드에 영향 없음(QA→게임 단방향 유지).
+- 관측용으로 게임 매니저에 더한 **public read-only 게터**(예: `WaveSpawner.Invaders`, `SummonTerminalView.IsOpen`, `SummonOfferView.Index`, `SummonerRoster.SpawnedSummoners`)는 read 전용이라 게임 동작·빌드에 영향 없음(QA→게임 단방향 유지).
 - (이행 메모) 장차 **빌드 통로 QA(AR-3)** 부활 시 파사드를 런타임 어셈블리 + `#if DEVELOPMENT_BUILD`/`QA_ENABLED` 로 이전(게임 asmdef 화 동반).
 
 ## 5. 런타임 카탈로그 (D-5 — 에이전트용)

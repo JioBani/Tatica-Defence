@@ -72,20 +72,20 @@
 |------|------|----------------|-------------|
 | `RoundProgress` | 라운드와 페이즈 | `Assets/Game/Battle/Rounds/Domain/RoundProgress.cs` | 페이즈, 회차와 시도, 누적 패배와 정규·엑스트라 종료 규칙 |
 | `RoundFlow` | 라운드와 페이즈 | `Assets/Game/Battle/Rounds/Application/RoundFlow.cs` | 회차 변경, 임무 완수, 승패 통지와 페이즈 전환의 순서 |
-| `RoundCoordinator` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/RoundCoordinator.cs` | Unity 시간 대기, 에셋 조회, 이벤트, 기존 화면의 행동 요청과 페이즈 구독 |
-| `WaveSpawner.IsAllAggressorsCompleted` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/WaveSpawner.cs` | 현재 라운드 침략자 완료 여부 조회 |
-| `NextWaveCompositionAssembler.Assemble` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/NextWaveCompositionAssembler.cs` | `RoundDefinition`를 종류+성급 그룹·총 마릿수 DTO로 조립. 다음 웨이브 프리뷰·상세 창 공유 지점 (순수 C#) |
+| `RoundCoordinator` | 라운드와 페이즈 | `Assets/Game/Battle/Rounds/Infrastructure/Contracts/RoundCoordinator.cs` | Unity 시간 대기, 에셋 조회, 이벤트, 기존 화면의 행동 요청과 페이즈 구독 |
+| `WaveSpawner` | 라운드와 페이즈 | `Assets/Game/Battle/Waves/Infrastructure/WaveSpawner.cs` | 남은 침략자 수, 생성 예약과 전멸 통지 |
+| `WavePlanAssembler.Assemble` | 라운드와 페이즈 | `Assets/Game/Battle/Waves/Application/Contracts/WavePlanAssembler.cs` | `RoundDefinition`를 종류+성급 그룹·총 마릿수 DTO로 조립. 다음 웨이브 프리뷰·상세 창 공유 지점 (순수 C#) |
 | `ExtraRoundDifficultyScaler.GetDifficultyPercent` | 라운드와 페이즈 | `Assets/Game/Content/Battlefields/ExtraRoundDifficultyScaler.cs` | 엑스트라 회차 서수·구성으로 난이도 배수(비율 수정자 값) 산출 (순수 C#) |
-| `OnMissionCompletedEventDto` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Events/RoundEvents/OnMissionCompletedEventDto.cs` | 임무 완수(승리 확정) 구독. 확정 보상(`ConfirmedMana`·`ConfirmedExperience`) 수신 시 |
-| `RoundCoordinator.IsExtraRoundActive` (읽기 전용) | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/RoundCoordinator.cs` | 엑스트라 구간 진입/종료 구독(UI 버튼 노출 제어 등) |
-| `RoundCoordinator.ConfirmExtraClearAndExit()` | 라운드와 페이즈 | `Assets/Scenes/Battle/Feature/Round/RoundCoordinator.cs` | 플레이어 '클리어 확정 후 퇴장' 확인 시 BattleWin 전이 트리거 |
+| `MissionCompleted` | 라운드와 페이즈 | `Assets/Game/Battle/Rounds/Infrastructure/Contracts/MissionCompleted.cs` | 임무 완수(승리 확정) 구독. 확정 보상(`ConfirmedMana`·`ConfirmedExperience`) 수신 시 |
+| `RoundCoordinator.IsExtraRoundActive` (읽기 전용) | 라운드와 페이즈 | `Assets/Game/Battle/Rounds/Infrastructure/Contracts/RoundCoordinator.cs` | 엑스트라 구간 진입/종료 구독(UI 버튼 노출 제어 등) |
+| `RoundCoordinator.ConfirmExtraClearAndExit()` | 라운드와 페이즈 | `Assets/Game/Battle/Rounds/Infrastructure/Contracts/RoundCoordinator.cs` | 플레이어 '클리어 확정 후 퇴장' 확인 시 BattleWin 전이 트리거 |
 | `ISummonTerminal` / `ISummonOffers` | 소환 터미널 | `Assets/Game/Battle/SummonTerminal/Application/Contracts/` | 구매·스캔·잠금·배치 한도·환원과 판매 가능 목록 변경 |
 | `IEconomy` | 전장 경제 | `Assets/Game/Battle/Economy/Application/Contracts/` | 마나·다음 수입·소환 비용·환원액 조회 |
-| `SummonedUnitRoster` | 소환수 | `Assets/Scenes/Battle/Feature/Unit/Defender/SummonedUnitRoster.cs` | 생성 건별 소환수 조회, 전장 배치 목록과 반환 |
-| `SummonedUnit` | 소환수 | `Assets/Scenes/Battle/Feature/Unit/Defender/SummonedUnit.cs` | 스폰에 부여한 시너지 목록 조회 |
+| `SummonedUnitRoster` | 소환수 | `Assets/Game/Battle/Units/Infrastructure/Contracts/SummonedUnitRoster.cs` | 생성 건별 소환수 조회, 전장 배치 목록과 반환 |
+| `SummonedUnit` | 소환수 | `Assets/Game/Battle/Units/Infrastructure/Contracts/SummonedUnit.cs` | 스폰에 부여한 시너지 목록 조회 |
 | `IDeployment` | 대기석과 배치 | `Assets/Game/Battle/Deployment/Application/Contracts/IDeployment.cs` | 칸 점유, 대기석 조회, 배치·교환 요청 |
 | `DeploymentBoard` | 배치 | `Assets/Game/Battle/Deployment/Domain/DeploymentBoard.cs` | 논리 칸과 생성 ID별 위치 관리 |
-| `InvaderGrid.FindEmptyCell` | 배치 드롭존 | `Assets/Scenes/Battle/Feature/Sell/Scripts/InvaderGrid.cs` | 침략자 측 빈 배치 칸 조회 |
+| `InvaderGrid.FindEmptyCell` | 배치 드롭존 | `Assets/Game/Battle/Waves/Presentation/InvaderGrid.cs` | 침략자 측 빈 배치 칸 조회 |
 | `FusionFlow` | 합성 | `Assets/Game/Battle/Fusion/Application/FusionFlow.cs` | 연쇄 승급과 강화, 재료 회수·통지 |
 | `BasicFusionRule` / `EnhancementRule` | 합성 | `Assets/Game/Battle/Fusion/Domain/` | 그룹 선택, 강화 가능 여부와 강화량 |
 | `Attacker` (`OnAttackHitEvent`·`OnTargetEnter/Exit`) | 공격과 타겟팅 | `Assets/Game/Battle/Combat/Infrastructure/Attacker.cs` | 공격 적중/타겟 획득 구독 |
@@ -97,13 +97,13 @@
 | `SkillFactory.Create` / `SkillCaster.ResetCooldown` | 스킬 | `Assets/Game/Battle/Bootstrap/SkillFactory.cs`, `Assets/Game/Battle/Skills/Infrastructure/SkillCaster.cs` | 스킬 조립과 대기 시간 초기화 |
 | `UnitActionProgress` | 행동 상태 | `Assets/Game/Battle/Units/Domain/UnitActionProgress.cs` | 체력/타겟/페이즈 입력으로 다음 행동 상태 판정(MonoBehaviour 없이) |
 | `IUnitStats` / `UnitStatSheet` | 유닛 공통 | `Assets/Game/Battle/Units/Application/` | 능력치와 체력 조회, 출처별 수정, 피해·회복, 승급·강화 |
-| `UnitGenerator.Generate*` | 유닛 공통 | `Assets/Scenes/Battle/Feature/Unit/Unit/UnitGenerator.cs` | 종류별 유닛 인스턴스 풀 스폰 |
+| `UnitGenerator.Generate*` | 유닛 공통 | `Assets/Game/Battle/Units/Infrastructure/Contracts/UnitGenerator.cs` | 종류별 유닛 인스턴스 풀 스폰 |
 | `SynergySession` / `BattleSynergies.Registrations` | 시너지 | `Assets/Game/Battle/Synergies/Application/`, `Assets/Game/Battle/Bootstrap/BattleSynergies.cs` | 전장 구성과 효과 적용, 동작 키별 구현 추적 |
 | `EffectReactionQueue` / `IEffectReaction<TEvent>` | 상태효과 | `Assets/Game/Battle/Effects/Application/` | 효과 순서와 연쇄 행동, 재귀 발동 방지 |
 | `SynergyCoordinator.SynergyActivations/SynergyMembers` | 시너지 | `Assets/Scenes/Battle/Feature/Synergy/Scripts/SynergyCoordinator.cs` | UI에서 시너지 티어·소속 조회 |
 | `SummonTraitDistributor.Distribute` | 소환수 특성 | `Assets/Scenes/Battle/Feature/SummonTrait/SummonTraitDistributor.cs` | 소환수 풀에 특성 균등 랜덤 배정 |
-| `SummonerRoster` | 소환술사 | `Assets/Scenes/Battle/Feature/Unit/Summoner/SummonerRoster.cs` | 편성 주입·소환술사 목록 조회(`SetFormation`·`Summoners`) |
-| `AggressorPreview` / `AggressorSample` | 침략자 | `Assets/Scenes/Battle/Feature/Unit/Aggressor/Scripts/` | 웨이브 프리뷰 정지·등장 수 표시 |
+| `SummonerRoster` | 소환술사 | `Assets/Game/Battle/Units/Infrastructure/Contracts/SummonerRoster.cs` | 편성 주입·소환술사 목록 조회(`SetFormation`·`Summoners`) |
+| `InvaderPreview` / `NextWaveView` | 침략자 | `Assets/Game/Battle/Waves/Presentation/` | 웨이브 미리보기와 등장 수 표시 |
 | `SynergyIndicatorRatioCalculator` / `StatInfoPanel` / `SynergyDetailPanel` | 전투 UI | `Assets/Game/Battle/Synergies/Presentation/`과 `Units/Presentation/Stats/` | 시너지 도트 비율 계산·스탯/시너지 패널 표시 |
 
 ### 인프라

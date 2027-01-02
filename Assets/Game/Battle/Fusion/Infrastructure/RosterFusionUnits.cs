@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Scenes.Battle.Feature.Events;
-using Scenes.Battle.Feature.Unit.SummonedUnits;
 using Tatica.Battle.Deployment.Application.Contracts;
 using Tatica.Battle.Deployment.Infrastructure.Contracts;
 using Tatica.Battle.Fusion.Application.Contracts;
 using Tatica.Battle.Fusion.Domain.Contracts;
+using Tatica.Battle.Fusion.Infrastructure.Contracts;
 using Tatica.Battle.Hud.Presentation.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
+using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Shared;
 
 namespace Tatica.Battle.Fusion.Infrastructure
@@ -58,7 +58,7 @@ namespace Tatica.Battle.Fusion.Infrastructure
 
         private static void NotifyFused(SummonedUnit unit, string message)
         {
-            GlobalEventBus.Publish(new OnSummonedUnitFusedEventDto(unit, unit.Star));
+            GlobalEventBus.Publish(new SummonedUnitFused(unit, unit.Star));
             BubbleMessageSpawner.Instance.SpawnAtWorld(message, unit.transform.position);
         }
     }
