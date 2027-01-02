@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using Scenes.Battle.Feature.Synergy;
 using Tatica.Shared;
 
 namespace Tatica.Battle.Synergies.Infrastructure.Contracts

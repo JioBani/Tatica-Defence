@@ -26,7 +26,7 @@ namespace Tatica.Battle.Units.Infrastructure.Contracts
         private readonly SafeIterationList<IStateListener<UnitActionState>> _listeners = new();
 
         private IUnitActionFlow _flow;
-        private RoundCoordinator _roundCoordinator; // 리스너를 등록한 라운드. 해제도 이 객체에 요청한다.
+        private RoundCoordinator _roundCoordinator;
 
         // 다른 컴포넌트가 이 컴포넌트의 Awake보다 먼저 상태를 읽을 수 있어 처음 쓸 때 만든다.
         private IUnitActionFlow Flow => _flow ??= CreateFlow();
@@ -36,21 +36,21 @@ namespace Tatica.Battle.Units.Infrastructure.Contracts
         /// <summary>이 상태를 가진 유닛의 생성 번호. 풀로 돌아가면 None이 된다.</summary>
         public UnitSpawnId UnitId => self.SpawnId;
 
+        /// <summary>풀이 객체를 만들 때 Awake보다 먼저 한 번 부른다.</summary>
+        public void SetDependencies(RoundCoordinator roundCoordinator)
+        {
+            _roundCoordinator = roundCoordinator;
+        }
+
         private void OnEnable()
         {
-            _roundCoordinator = RoundCoordinator.Instance;
             _roundCoordinator.RegisterListener(this);
             Flow.Start();
         }
 
         private void OnDisable()
         {
-            // 씬 언로드(재도전 재로드 등) 시 RoundCoordinator가 먼저 파괴될 수 있어 존재를 확인한다.
-            if (_roundCoordinator != null)
-            {
-                _roundCoordinator.UnregisterListener(this);
-            }
-            _roundCoordinator = null;
+            _roundCoordinator.UnregisterListener(this);
         }
 
         private void Update()

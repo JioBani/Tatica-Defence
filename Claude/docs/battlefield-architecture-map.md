@@ -6,7 +6,7 @@
 
 | 시점 | 먼저 읽을 코드 | 이어지는 동작 |
 |---|---|---|
-| 진입 | [Bootstrap](../../Assets/Game/Battle/Bootstrap) | BattleFlowFactory와 UnitFlowFactory가 실제 진행 객체를 만든다. BattleSkills와 BattleSynergies의 등록 목록으로 동작을 연결한다. |
+| 진입 | [Bootstrap](../../Assets/Game/Battle/Bootstrap) | BattleBootstrap이 전장별 객체를 연결하고 UnitFlowFactory가 유닛의 상태와 행동 흐름을 만든다. BattleSkills와 BattleSynergies의 등록 목록으로 동작을 연결한다. |
 | 정비 진입 | [Rounds](../../Assets/Game/Battle/Rounds)의 RoundProgress와 RoundFlow | 회차와 시도를 확정한 뒤 [정비와 재도전](system/라운드와페이즈.md)을 알린다. |
 | 수입과 카드 | [Economy](../../Assets/Game/Battle/Economy)의 BattleEconomy와 [SummonTerminal](../../Assets/Game/Battle/SummonTerminal)의 SummonTerminalFlow | [마나, 추첨과 거래](system/소환터미널.md)를 확정하고 조회값을 갱신한다. |
 | 소환 | [Units](../../Assets/Game/Battle/Units)의 UnitGenerator, SummonedUnitRoster | [새 생성 건](system/소환수.md)을 대기석에 넣는다. |

@@ -8,11 +8,16 @@ namespace Tatica.Battle.Rounds.Presentation
     {
         [SerializeField] private TextMeshProUGUI failCountText;
 
-        private RoundCoordinator _roundCoordinator; // 구독한 라운드. 해제도 이 객체에 요청한다.
+        private RoundCoordinator _roundCoordinator;
+
+        /// <summary>전장을 조립할 때 OnEnable보다 먼저 한 번 부른다.</summary>
+        public void SetDependencies(RoundCoordinator roundCoordinator)
+        {
+            _roundCoordinator = roundCoordinator;
+        }
 
         private void OnEnable()
         {
-            _roundCoordinator = RoundCoordinator.Instance;
             _roundCoordinator.RoundFailCount.OnChange += OnRoundFailCountChange;
             // 엑스트라에 들어가면 누적 패배가 그대로여도 남은 횟수가 0이 된다.
             _roundCoordinator.IsExtraRoundActive.OnChange += OnExtraRoundActiveChange;

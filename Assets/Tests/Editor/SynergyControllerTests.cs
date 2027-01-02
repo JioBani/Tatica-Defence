@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Synergy;
 using Tatica.Battle.Bootstrap;
 using Tatica.Battle.Deployment.Domain.Contracts;
 using Tatica.Battle.Deployment.Infrastructure.Contracts;
 using Tatica.Battle.Effects.Infrastructure.Contracts;
 using Tatica.Battle.Synergies.Infrastructure;
+using Tatica.Battle.Synergies.Infrastructure.Contracts;
 using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Content.Synergies.Infrastructure;
 using Tatica.Content.Units;
@@ -27,6 +27,7 @@ namespace Tests.Editor
         private SynergyAsset _definition;
         private SynergyActivation _activation;
         private SynergyBinder _binder;
+        private EventBus _events;
 
         private SummonedUnit _summonedUnit1;
         private SummonedUnit _summonedUnit2;
@@ -62,7 +63,9 @@ namespace Tests.Editor
             _summonedUnit2 = CreateSummonedUnitWithSynergy(_go2, _definition, unitId: 2);
             _summonedUnit2.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, BaseMaxHealth)));
 
-            _binder = new SynergyBinder(new[] { _activation.CreateController("Bruiser") });
+            _events = new EventBus();
+            _binder = new SynergyBinder(
+                new[] { _activation.CreateController("Bruiser") }, new SynergyFactory(), _events);
         }
 
         [TearDown]
@@ -133,7 +136,7 @@ namespace Tests.Editor
             PublishPlacement(_summonedUnit1, Placement.Battlefield);
             PublishPlacement(_summonedUnit2, Placement.Battlefield);
 
-            GlobalEventBus.Publish(new SummonedUnitRosterChanged(_summonedUnit1, SummonedUnitChanges.Despawn));
+            _events.Publish(new SummonedUnitRosterChanged(_summonedUnit1, SummonedUnitChanges.Despawn));
 
             Assert.AreEqual(BaseMaxHealth, _summonedUnit1.StatSheet.MaxHealth.CurrentValue, 0.01f);
         }
@@ -182,9 +185,9 @@ namespace Tests.Editor
 
         // ── 헬퍼 ──
 
-        private static void PublishPlacement(SummonedUnit summonedUnit, Placement placement)
+        private void PublishPlacement(SummonedUnit summonedUnit, Placement placement)
         {
-            GlobalEventBus.Publish(new SummonedUnitPlacementChanged((summonedUnit, placement)));
+            _events.Publish(new SummonedUnitPlacementChanged((summonedUnit, placement)));
         }
 
         /// <summary>SummonedUnit에 StatusEffectController와 UnitLoadoutAsset를 설정한다.</summary>

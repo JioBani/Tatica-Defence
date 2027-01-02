@@ -1,9 +1,10 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Synergy;
 using Tatica.Battle.Bootstrap;
 using Tatica.Battle.Effects.Infrastructure.Contracts;
+using Tatica.Battle.Synergies.Infrastructure;
+using Tatica.Battle.Synergies.Infrastructure.Contracts;
 using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Content.Synergies.Infrastructure;
 using Tatica.Content.Units;

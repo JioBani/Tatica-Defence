@@ -8,13 +8,13 @@ LLM 에이전트가 게임을 **관측·제어·셋업**하도록 게임 내부�
 ## 1. 아키텍처 (한 줄)
 
 ```
-에이전트 → qa_index/qa_call (네이티브 게이트웨이 2도구, QaDispatch.cs) → QaApi 파사드(통로 독립 순수 로직) → 게임(SceneSingleton.Instance / Find)
+에이전트 → qa_index/qa_call (네이티브 게이트웨이 2도구, QaDispatch.cs) → QaApi 파사드(통로 독립 순수 로직) → 게임(열린 씬의 공개 행동·조회)
                          ↑ 계약(WHAT) = qa-spec.json            드리프트 검증기(QaSpecValidator)가 둘의 정합 강제
 ```
 
 - **노출 도구는 2개로 고정**: `qa_index`(커맨드 발견) · `qa_call`(커맨드 디스패치). 개별 커맨드는 `qa_call` 의 `args` 안에서 자유 → 도구 시그니처가 안 흔들려 스키마 stickiness 무관.
 - **명세 분리(D-7)**: 커맨드 목록·인자 스키마·반환 계약은 전부 `qa-spec.json`. `QaApi` 는 동작만(설명 어트리뷰트 없음). 노출 경계 = **스펙 등재**(스펙에 없으면 `qa_call` 로 호출 불가).
-- **단방향 의존(QA→게임)**: 게임 코드는 QA 를 전혀 모른다. 게임 매니저는 `SceneSingleton.Instance`(또는 비-싱글톤은 `FindAnyObjectByType`)로 접근. 관측에 게임 내부가 필요하면 게임 매니저에 **public read-only 게터**를 더한다(리플렉션 지양 — 견고·자기문서화).
+- **단방향 의존(QA→게임)**: 게임 코드는 QA 를 전혀 모른다. 게임 객체는 호출할 때마다 `FindAnyObjectByType`으로 열린 씬에서 찾는다. 관측에 게임 내부가 필요하면 게임 매니저에 **public read-only 게터**를 더한다(리플렉션 지양 — 견고·자기문서화).
 - **파사드 분리**: 로직은 `QaApi`(MCP 비종속), MCP 어댑팅(JObject 파싱·검증·라우팅·봉투)은 `QaDispatch`. 보조 경로 `execute_code` 도 `QaApi.*` 를 직접 호출할 수 있다.
 - **공통 봉투**: 성공 `{ ok:true, data }` / 실패 `{ ok:false, error }`. (벤더 MCP 가 이를 다시 `{success, data, ...}` 로 감싸므로 에이전트에는 `data.ok`/`data.data` 로 보인다.)
 
@@ -45,9 +45,9 @@ LLM 에이전트가 게임을 **관측·제어·셋업**하도록 게임 내부�
 
 ## 4. 어셈블리 / 빌드 배제
 
-- QA 코드·`qa-spec.json` 은 `Assets/QA/Editor/` 에 둔다 → **`Assembly-CSharp-Editor`(에디터 전용)** → 플레이어 빌드에서 **Unity 가 자동 제외**. `#if`·별도 asmdef 불필요. 게임은 QA 를 0 참조.
+- QA 코드·`qa-spec.json` 은 `Assets/QA/Editor/` 에 둔다 → **`Tatica.Qa.Editor`(에디터 전용 어셈블리)** → 플레이어 빌드에서 제외. 게임 어셈블리는 QA 를 참조하지 않으며 경계 시험이 확인한다.
 - 관측용으로 게임 매니저에 더한 **public read-only 게터**(예: `WaveSpawner.Invaders`, `SummonTerminalView.IsOpen`, `SummonOfferView.Index`, `SummonerRoster.SpawnedSummoners`)는 read 전용이라 게임 동작·빌드에 영향 없음(QA→게임 단방향 유지).
-- (이행 메모) 장차 **빌드 통로 QA(AR-3)** 부활 시 파사드를 런타임 어셈블리 + `#if DEVELOPMENT_BUILD`/`QA_ENABLED` 로 이전(게임 asmdef 화 동반).
+- (이행 메모) 장차 **빌드 통로 QA(AR-3)** 부활 시 파사드를 런타임 어셈블리 + `#if DEVELOPMENT_BUILD`/`QA_ENABLED` 로 이전.
 
 ## 5. 런타임 카탈로그 (D-5 — 에이전트용)
 

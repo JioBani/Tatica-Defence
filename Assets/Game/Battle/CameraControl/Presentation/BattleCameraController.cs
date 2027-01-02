@@ -14,13 +14,18 @@ namespace Tatica.Battle.CameraControl.Presentation
         private const float TransitionDuration = 0.5f;
 
         private Camera _mainCamera;
+        private RoundCoordinator _roundCoordinator;
+
+        /// <summary>전장을 조립할 때 Awake보다 먼저 한 번 부른다.</summary>
+        public void SetDependencies(RoundCoordinator roundCoordinator)
+        {
+            _roundCoordinator = roundCoordinator;
+        }
 
         private void Awake()
         {
             _mainCamera = Camera.main;
-
-            // IStateListener 등록
-            RoundCoordinator.Instance.RegisterListener(this);
+            _roundCoordinator.RegisterListener(this);
         }
 
         // IStateListener 명시적 구현
@@ -47,11 +52,7 @@ namespace Tatica.Battle.CameraControl.Presentation
 
         private void OnDestroy()
         {
-            // 씬 언로드(재도전 재로드 등) 시 RoundCoordinator가 먼저 파괴될 수 있어 존재를 확인한다.
-            if (RoundCoordinator.Instance != null)
-            {
-                RoundCoordinator.Instance.UnregisterListener(this);
-            }
+            _roundCoordinator.UnregisterListener(this);
         }
 
         private void SetCombatMode()

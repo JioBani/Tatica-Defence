@@ -1,5 +1,7 @@
 # 컨텍스트 문서 인덱스
 
+캐릭터와 연결된 코드는 Unity의 **Tools → 콘텐츠 탐색기**에서 ID·이름으로 찾는다. [전용·공유 자료를 따라가는 법](refactoring/architecture.md#연결된-파일을-찾는-법)과 [폴더 배치 기준](refactoring/architecture.md#폴더-구조)을 함께 확인한다.
+
 > AI 에이전트용 네비게이션 진입점. 사용자 기능 계층(UR), 기능/인프라 시스템 문서, 제공 헬퍼를 한곳에서 찾는다.
 
 ## 작업 시작
@@ -51,7 +53,7 @@
 |--------|------------|
 | StatusEffect (상태이상 프레임워크) | [infra](./system/infra/StatusEffect.md) |
 | 투사체 | [infra](./system/infra/투사체.md) |
-| GlobalEventBus (전역 이벤트 버스) | [infra](./system/infra/GlobalEventBus.md) |
+| EventBus (전장별 사건 통지) | [infra](./system/infra/EventBus.md) |
 | StateBase (상태 머신 베이스) | [infra](./system/infra/StateBase.md) |
 | ObjectPool (오브젝트 풀) | [infra](./system/infra/ObjectPool.md) |
 | Rx (관찰 가능 값) | [infra](./system/infra/Rx.md) |
@@ -94,14 +96,14 @@
 | `CombatResolver.ResolveDamage` | 데미지 계산 | `Assets/Game/Battle/Combat/Application/CombatResolver.cs` | 입력과 난수에 따라 치명타를 정하고 공통 피해 규칙 호출 |
 | `SkillCoefficient.Evaluate` | 데미지 계산 | `Assets/Game/Content/Skills/SkillCoefficient.cs` | 스킬 계수+시전자 스탯으로 기본 데미지 산출 |
 | `SkillCasting` / `ISkill` | 스킬 | `Assets/Game/Battle/Skills/Application/` | 스킬 시전과 개별 실행 건의 종료 |
-| `SkillFactory.Create` / `SkillCaster.ResetCooldown` | 스킬 | `Assets/Game/Battle/Bootstrap/SkillFactory.cs`, `Assets/Game/Battle/Skills/Infrastructure/SkillCaster.cs` | 스킬 조립과 대기 시간 초기화 |
+| `SkillRegistry.Create` / `SkillCaster.ResetCooldown` | 스킬 | `Assets/Game/Battle/Bootstrap/SkillRegistry.cs`, `Assets/Game/Battle/Skills/Infrastructure/SkillCaster.cs` | 스킬 조립과 대기 시간 초기화 |
 | `UnitActionProgress` | 행동 상태 | `Assets/Game/Battle/Units/Domain/UnitActionProgress.cs` | 체력/타겟/페이즈 입력으로 다음 행동 상태 판정(MonoBehaviour 없이) |
 | `IUnitStats` / `UnitStatSheet` | 유닛 공통 | `Assets/Game/Battle/Units/Application/` | 능력치와 체력 조회, 출처별 수정, 피해·회복, 승급·강화 |
 | `UnitGenerator.Generate*` | 유닛 공통 | `Assets/Game/Battle/Units/Infrastructure/Contracts/UnitGenerator.cs` | 종류별 유닛 인스턴스 풀 스폰 |
 | `SynergySession` / `BattleSynergies.Registrations` | 시너지 | `Assets/Game/Battle/Synergies/Application/`, `Assets/Game/Battle/Bootstrap/BattleSynergies.cs` | 전장 구성과 효과 적용, 동작 키별 구현 추적 |
 | `EffectReactionQueue` / `IEffectReaction<TEvent>` | 상태효과 | `Assets/Game/Battle/Effects/Application/` | 효과 순서와 연쇄 행동, 재귀 발동 방지 |
-| `SynergyCoordinator.SynergyActivations/SynergyMembers` | 시너지 | `Assets/Scenes/Battle/Feature/Synergy/Scripts/SynergyCoordinator.cs` | UI에서 시너지 티어·소속 조회 |
-| `SummonTraitDistributor.Distribute` | 소환수 특성 | `Assets/Scenes/Battle/Feature/SummonTrait/SummonTraitDistributor.cs` | 소환수 풀에 특성 균등 랜덤 배정 |
+| `SynergyCoordinator.SynergyActivations/SynergyMembers` | 시너지 | `Assets/Game/Battle/Synergies/Infrastructure/Contracts/SynergyCoordinator.cs` | UI에서 시너지 티어·소속 조회 |
+| `SummonTraitDistributor.Distribute` | 소환수 특성 | `Assets/Game/Battle/Synergies/Infrastructure/SummonTraitDistributor.cs` | 소환수 풀에 특성 균등 랜덤 배정 |
 | `SummonerRoster` | 소환술사 | `Assets/Game/Battle/Units/Infrastructure/Contracts/SummonerRoster.cs` | 편성 주입·소환술사 목록 조회(`SetFormation`·`Summoners`) |
 | `InvaderPreview` / `NextWaveView` | 침략자 | `Assets/Game/Battle/Waves/Presentation/` | 웨이브 미리보기와 등장 수 표시 |
 | `SynergyIndicatorRatioCalculator` / `StatInfoPanel` / `SynergyDetailPanel` | 전투 UI | `Assets/Game/Battle/Synergies/Presentation/`과 `Units/Presentation/Stats/` | 시너지 도트 비율 계산·스탯/시너지 패널 표시 |
@@ -112,7 +114,7 @@
 |------|------|----------------|-------------|
 | `StatusEffect` / `StatusEffectController` / `StatusEffectHookProvider<T>` / `IStatusEffectHook` | StatusEffect | `Assets/Game/Battle/Effects/Infrastructure/Contracts/` | 새 상태이상·효과 관리·반응 지점 추가 시 상속 |
 | `ProjectileGenerator.Launch` / `ProjectileFlight` | 투사체 | `Assets/Game/Battle/Combat/Infrastructure/`, `Assets/Game/Battle/Combat/Application/` | 발사·추적·적중 및 취소 |
-| `GlobalEventBus.Subscribe/Publish` / `IGameEvent` | GlobalEventBus | `Assets/Game/Shared/GlobalEventBus.cs` | 전역 이벤트 수신/발행, 새 이벤트 정의 |
+| `EventBus.Subscribe/Publish` / `IGameEvent` | EventBus | `Assets/Game/Shared/EventBus.cs` | 전장 안에서 사건 수신·발행, 새 이벤트 정의 |
 | `IStateSource<T>` / `IStateListener<T>` / `StateAnimator<T>` | StateBase | `Assets/Game/Shared/` | 현재 상태 조회, 상태 구독과 애니메이션 연결 |
 | `ObjectPooler.Spawn/SpawnUI/DeSpawn` / `Poolable` | ObjectPool | `Assets/Game/Shared/Infrastructure/` | 오브젝트 풀 대여/반납 |
 | `RxValue<T>` (`OnChange`·`Value`) | Rx | `Assets/Game/Shared/RxValue.cs` | 상태 값 보유·변경 통지(반응형) |

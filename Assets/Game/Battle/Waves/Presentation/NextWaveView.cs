@@ -27,6 +27,14 @@ namespace Tatica.Battle.Waves.Presentation
         /// <summary>다음 웨이브 구성을 종류+성급별 그룹·총 마릿수로 조립하는 순수 계층.</summary>
         private readonly WavePlanAssembler _planAssembler = new();
 
+        private RoundCoordinator _roundCoordinator;
+
+        /// <summary>전장을 조립할 때 Awake보다 먼저 한 번 부른다.</summary>
+        public void SetDependencies(RoundCoordinator roundCoordinator)
+        {
+            _roundCoordinator = roundCoordinator;
+        }
+
         private void Awake()
         {
             // 자식 Transform을 수집하고, 왼→오른(X 오름) → 위→아래(Y 내림) 순으로 정렬하여
@@ -42,7 +50,7 @@ namespace Tatica.Battle.Waves.Presentation
                 return xCompare != 0 ? xCompare : b.position.y.CompareTo(a.position.y);
             });
 
-            RoundCoordinator.Instance.RegisterListener(this);
+            _roundCoordinator.RegisterListener(this);
         }
 
         void IStateListener<RoundPhase>.OnStateEnter(RoundPhase phaseType)
@@ -67,11 +75,7 @@ namespace Tatica.Battle.Waves.Presentation
 
         private void OnDestroy()
         {
-            // 씬 언로드(재도전 재로드 등) 시 RoundCoordinator가 먼저 파괴될 수 있어 존재를 확인한다.
-            if (RoundCoordinator.Instance != null)
-            {
-                RoundCoordinator.Instance.UnregisterListener(this);
-            }
+            _roundCoordinator.UnregisterListener(this);
         }
 
         /// <summary>
@@ -80,7 +84,7 @@ namespace Tatica.Battle.Waves.Presentation
         /// </summary>
         private void ShowRoundInfo()
         {
-            RoundDefinition roundDefinition = RoundCoordinator.Instance.GetCurrentRoundDefinition();
+            RoundDefinition roundDefinition = _roundCoordinator.GetCurrentRoundDefinition();
             WavePlan plan = _planAssembler.Assemble(roundDefinition);
 
             int slotIndex = 0;
@@ -92,7 +96,7 @@ namespace Tatica.Battle.Waves.Presentation
                 }
 
                 Unit unit = unitGenerator.GenerateInvader(
-                    RoundCoordinator.Instance.GetInvaderLoadout(group.Invader.Id), group.Star);
+                    _roundCoordinator.GetInvaderLoadout(group.Invader.Id), group.Star);
 
                 var preview = unit.GetComponent<InvaderPreview>();
                 preview.Activate(group.Count);

@@ -42,6 +42,7 @@ Unity 6.4의 [스크립트 소속](https://docs.unity3d.com/6000.4/Documentation
 | `Battle.Abilities` | 전용 설정값·규칙·실행, 콘텐츠끼리 재사용하는 조건·수정자 | Contracts, Values, Content |
 | `Battle.Abilities.Unity` | 전용 SO 타입·변환, 개별 스킬·캐릭터 연출 | Abilities, Contracts, Values, Content, Content.Unity |
 | `Battle.Unity` | 전장 화면·입력, 물리·시간, 공통 투사체·연출 연결 | Contracts, Values, Content, Content.Unity |
+| `GameFlow.Unity` | 전장 결과를 받아 재시작하거나 복귀할 씬을 연다. | Battle.Contracts, Battle.Values |
 | `Bootstrap` | 씬 조립, 구현 생성·등록·해제 | 조립에 필요한 위 어셈블리 중 Domain 제외 |
 
 `BattleStart`는 Content의 전장·소환술사 정의를 받는 진입 계약이다. `Tatica.Battle.Contracts`에 두어 `Tatica.Battle.Values`가 정의를 참조할 필요가 없다.
@@ -65,7 +66,7 @@ Shared의 실제 도구가 필요하면 해당 소비자가 직접 참조한다.
 
 - GameFlow는 전장 진입·결과 계약으로 Battle을 호출한다. Formation·Progression·Campaign은 Content의 공용 정의를 사용한다. 편성 화면에서 초상화를 읽기 위해 Battle 구현을 참조하지 않는다. 새 모듈은 외부 공개 범위와 변경 권한이 갈릴 때만 위 경계를 추가한다.
 - 제작 도구는 `Tatica.Editor`, QA는 `Tatica.Qa.Editor`에 둔다. 도구는 콘텐츠와 등록 정보에 필요한 참조를, QA는 플레이어와 같은 행동·조회 계약 및 필요한 Unity 연동만 갖는다. 런타임에서 이들을 참조하지 않는다.
-- 테스트는 `Tatica.Battle.Domain.Tests` 등 대상에 맞는 Editor 전용 테스트 어셈블리에 둔다. 순수 규칙 테스트는 Domain과 필요한 값만, 통합 테스트는 검증 대상 계약·조립부만 참조한다. 테스트 프레임워크 의존성은 테스트 쪽에만 둔다. 기존 기본 어셈블리 타입을 직접 쓰는 테스트와 QA는 해당 타입을 이관한 뒤 옮긴다.
+- 테스트는 `Tatica.Battle.Domain.Tests` 등 대상에 맞는 Editor 전용 테스트 어셈블리에 둔다. 순수 규칙 테스트는 Domain과 필요한 값만, 통합 테스트는 검증 대상 계약·조립부만 참조한다. 테스트 프레임워크 의존성은 테스트 쪽에만 둔다. 편집 도구와 QA, 통합 시험은 각각 별도의 Editor 전용 어셈블리에 둔다.
 
 ## 4. 파일 배치
 
@@ -117,7 +118,18 @@ Assets/Game/
 
 시범 이관의 첫 컴파일에서는 순수 규칙 테스트에 엔진 참조를 허용하자 Unity가 `UnityEditor.UI`와 `UnityEngine.UI`를 추가했다. 해당 참조를 차단한 뒤에도 편집 모드 시험 604건이 모두 발견됐다. [어셈블리 검사](../../../Assets/Tests/Editor/AssemblyBoundaryTests.cs)는 에디터와 테스트 제외 플레이어 양쪽의 소스 소속과 참조, 공개 API의 Domain 구현 노출, 컴파일된 순수 코드의 참조 및 설정을 확인한다.
 
-기본 어셈블리는 명시 참조를 추가할 수 없고, 새 asmdef는 `Assembly-CSharp`를 참조할 수 없다. 이관 중 기존 코드에서 직접 호출해야 하는 계약·값·조립 진입점만 일시적으로 `autoReferenced=true`를 사용한다. 대상과 호출자, 해제 조건을 [이관 상태표](README.md#시스템별-이관-상태)에 남긴다. 마지막 기본 어셈블리 소비자가 사라질 때 끈다. **Battle.Domain은 처음부터 자동 참조를 끈다.** 기존 RoundCoordinator에서 Domain을 직접 호출하는 중간 단계는 만들지 않는다.
+기본 어셈블리에 남은 연결부를 위해 임시로 열었던 자동 참조는 전장 조립 단계에서 모두 껐다. 프로젝트 내 17개 어셈블리가 필요한 의존성을 명시한다. 새 코드를 추가하면 소속 폴더의 asmref가 올바른지 확인한다.
+
+| 실제 코드 위치 | 소속 어셈블리 |
+|---|---|
+| `Assets/Game/Battle/<기능>/Infrastructure`, `Presentation` | `Tatica.Battle.Unity` |
+| `Assets/Game/Battle/Bootstrap` | `Tatica.Bootstrap` |
+| `Assets/Game/GameFlow` | `Tatica.GameFlow.Unity` |
+| `Assets/Editor` | `Tatica.Editor` |
+| `Assets/QA/Editor` | `Tatica.Qa.Editor` |
+| `Assets/Tests/Editor` | `Tatica.Tests.Editor`. 하위 순수 규칙 시험은 `Tatica.Battle.Domain.Tests` |
+
+같은 기능 안에서도 규칙과 Unity 연결부의 소속이 다르다. 새 기능 폴더에 코드를 넣을 때는 기존 기능의 같은 계층에서 asmref 대상을 확인한다. [경계 검사](../../../Assets/Tests/Editor/FeatureBoundaryTests.cs)로 기능 간에 내부 구현을 직접 사용하는지도 확인한다.
 
 ## 6. 콘텐츠를 추가하는 경로
 

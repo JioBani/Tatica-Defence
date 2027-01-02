@@ -1,5 +1,5 @@
 ﻿using System;
-using Tatica.Battle.Combat.Application;
+using Tatica.Battle.Combat.Application.Contracts;
 using Tatica.Battle.Combat.Domain.Contracts;
 using Tatica.Battle.Combat.Infrastructure.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
@@ -16,24 +16,22 @@ namespace Tatica.Battle.Combat.Infrastructure
         [SerializeField] private float hitRadius;// 타겟에 도달했다고 보는 거리
         [SerializeField] private float maxLifetime;// 안전 타이머
 
-        private ProjectileFlight _flight;
+        private IProjectileFlight _flight;
         private AttackSource _attacker;
         private AttackTarget _target;
         private IShotExecution _execution;
-        private ObjectPooler _pooler;
         private Func<BattleAttempt> _readBattle;
 
         /// <summary>풀에서 꺼낼 때마다 한 번 호출한다. 전투 중이 아니거나 유닛이 전장에 없으면 예외가 난다.</summary>
         public void Launch(
             AttackSource attacker, AttackTarget target, IShotExecution execution,
-            ObjectPooler pooler, Func<BattleAttempt> readBattle)
+            ICombatResolver combat, Func<BattleAttempt> readBattle)
         {
-            _flight = new ProjectileFlight(
+            _flight = combat.StartFlight(
                 attacker.Unit.SpawnId, target.Unit.SpawnId, readBattle(), hitRadius, maxLifetime);
             _attacker = attacker;
             _target = target;
             _execution = execution;
-            _pooler = pooler;
             _readBattle = readBattle;
 
             Vector3 origin = attacker.transform.position;
@@ -90,7 +88,7 @@ namespace Tatica.Battle.Combat.Infrastructure
             }
             finally
             {
-                _pooler.DeSpawn(poolable);
+                poolable.DeSpawn();
             }
         }
 

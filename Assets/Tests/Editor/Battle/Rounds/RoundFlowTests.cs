@@ -22,7 +22,43 @@ namespace Tatica.Tests.Editor.Battle.Rounds
         public void SetUp()
         {
             _host = new FakeHost { Reward = new BattleReward(RewardMana, RewardExperience) };
-            _flow = new RoundFlow(_host);
+            _flow = new RoundFlow(_host, new FakePhaseSteps());
+        }
+
+        [Test]
+        public void PhaseSteps_WholeRound_RunInOrderBeforeEachNotification()
+        {
+            _flow = new RoundFlow(_host, new FakePhaseSteps(_host.Trace));
+
+            _flow.TryStart(NormalRoundCount, false);
+            WinRound();
+
+            Assert.That(_host.Trace, Is.EqualTo(new[]
+            {
+                "OpenSummonTerminal 1", "ResumeFusion", "Enter Maintenance",
+                "CloseSummonTerminal", "PauseFusion", "Exit Maintenance",
+                "Enter Ready", "Exit Ready",
+                "LockSynergies", "StartWave", "Enter Combat",
+                "ClearWave", "UnlockSynergies", "Exit Combat",
+                "Enter End", "Exit End",
+                "OpenSummonTerminal 2", "ResumeFusion", "Enter Maintenance",
+            }));
+        }
+
+        [Test]
+        public void PhaseSteps_RetryAfterLoss_OpensSameRound()
+        {
+            _flow = new RoundFlow(_host, new FakePhaseSteps(_host.Trace));
+            _flow.TryStart(NormalRoundCount, false);
+            LoseCombat();
+            _host.Trace.Clear();
+
+            _flow.CompleteDefeat();
+
+            Assert.That(_host.Trace, Is.EqualTo(new[]
+            {
+                "Exit RoundLose", "OpenSummonTerminal 1", "ResumeFusion", "Enter Maintenance",
+            }));
         }
 
         [Test]

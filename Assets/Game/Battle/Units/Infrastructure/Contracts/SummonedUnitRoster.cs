@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Tatica.Battle.Deployment.Application.Contracts;
 using Tatica.Battle.Deployment.Domain.Contracts;
-using Tatica.Battle.Deployment.Infrastructure.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
 using Tatica.Content.Units.Infrastructure;
 using Tatica.Shared;
@@ -22,11 +21,18 @@ namespace Tatica.Battle.Units.Infrastructure.Contracts
     {
         [SerializeField] private UnitGenerator unitGenerator;
         private List<SummonedUnit> units = new List<SummonedUnit>();
+        private IDeployment _deployment;
+        private EventBus _events;
 
         /// <summary>대기석과 전장의 모든 소환수. 보유한 순서다.</summary>
         public IReadOnlyList<SummonedUnit> SummonedUnits => units;
 
-        private static IDeployment Deployment => DeploymentCoordinator.Instance.Deployment;
+        /// <summary>전장을 조립할 때 첫 소환보다 먼저 한 번 부른다.</summary>
+        public void SetDependencies(IDeployment deployment, EventBus events)
+        {
+            _deployment = deployment ?? throw new ArgumentNullException(nameof(deployment));
+            _events = events ?? throw new ArgumentNullException(nameof(events));
+        }
 
         /// <summary>소환할 수 있는 유닛의 스킬을 전장을 시작할 때 확인한다. 잘못된 스킬이 있으면 예외를 던진다.</summary>
         public void ValidateSkills(IReadOnlyList<UnitLoadoutAsset> loadouts)
@@ -57,7 +63,13 @@ namespace Tatica.Battle.Units.Infrastructure.Contracts
             return unit;
         }
 
-        public bool HasBenchSpace => Deployment.HasBenchSpace;
+        public bool HasBenchSpace => _deployment.HasBenchSpace;
+
+        /// <summary>놓인 칸의 위치 순서. 합성할 재료와 남길 소환수를 고르는 데 쓴다.</summary>
+        public int GetOrder(SummonedUnit unit)
+        {
+            return _deployment.GetOrder(unit.SpawnId);
+        }
 
         /// <summary>소환수를 만든다. 아직 보유한 것이 아니므로 이어서 AddToBench나 Discard를 호출한다.</summary>
         /// <param name="unitLoadout">유닛 설정 데이터.</param>
@@ -79,7 +91,7 @@ namespace Tatica.Battle.Units.Infrastructure.Contracts
             }
 
             units.Add(unit);
-            Action announcePlacement = Deployment.AddToBench(unit.SpawnId);
+            Action announcePlacement = _deployment.AddToBench(unit.SpawnId);
             return () =>
             {
                 try
@@ -88,7 +100,7 @@ namespace Tatica.Battle.Units.Infrastructure.Contracts
                 }
                 finally
                 {
-                    GlobalEventBus.Publish(new SummonedUnitRosterChanged(unit, SummonedUnitChanges.Spawn));
+                    _events.Publish(new SummonedUnitRosterChanged(unit, SummonedUnitChanges.Spawn));
                 }
             };
         }
@@ -107,13 +119,13 @@ namespace Tatica.Battle.Units.Infrastructure.Contracts
                 throw new InvalidOperationException($"[SummonedUnitRoster] '{unit.name}'은 보유 목록에 없다.");
             }
 
-            Deployment.Remove(unit.SpawnId);
+            _deployment.Remove(unit.SpawnId);
             return () =>
             {
                 // 제거를 듣는 쪽이 생성 번호로 소환수를 찾으므로 알린 뒤에 풀로 돌려보낸다.
                 try
                 {
-                    GlobalEventBus.Publish(new SummonedUnitRosterChanged(unit, SummonedUnitChanges.Despawn));
+                    _events.Publish(new SummonedUnitRosterChanged(unit, SummonedUnitChanges.Despawn));
                 }
                 finally
                 {

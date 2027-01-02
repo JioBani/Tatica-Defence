@@ -1,3 +1,4 @@
+using Tatica.Battle.Hud.Presentation.Contracts;
 using Tatica.Battle.SummonTerminal.Application.Contracts;
 using Tatica.Battle.SummonTerminal.Domain.Contracts;
 using Tatica.Battle.SummonTerminal.Infrastructure.Contracts;
@@ -27,9 +28,15 @@ namespace Tatica.Battle.SummonTerminal.Presentation
         /// <summary>지금 보여주는 카드. 누르기 직전에 다시 스캔되면 터미널이 낡은 카드로 거절한다.</summary>
         private SummonOfferId _offerId;
 
-        private void Awake()
+        private SummonCoordinator _summonCoordinator;
+        private BubbleMessageSpawner _messages;
+
+        /// <summary>전장을 조립할 때 OnEnable보다 먼저 한 번 부른다.</summary>
+        public void SetDependencies(SummonCoordinator summonCoordinator, BubbleMessageSpawner messages)
         {
-            _terminal = SummonCoordinator.Instance.Terminal;
+            _summonCoordinator = summonCoordinator;
+            _terminal = summonCoordinator.Terminal;
+            _messages = messages;
         }
 
         private void OnEnable()
@@ -53,14 +60,14 @@ namespace Tatica.Battle.SummonTerminal.Presentation
         {
             if (!_terminal.TrySummon(_offerId, out SummonFailure failure))
             {
-                SummonFailureMessage.Show(failure);
+                SummonFailureMessage.Show(failure, _messages);
             }
         }
 
         private void HandleOffersChanged()
         {
             SummonOffer offer = _terminal.Offers[index];
-            UnitAsset unit = SummonCoordinator.Instance.GetLoadout(offer.UnitDefinitionId).Unit;
+            UnitAsset unit = _summonCoordinator.GetLoadout(offer.UnitDefinitionId).Unit;
 
             _offerId = offer.Id;
             image.sprite = unit.Illustration;

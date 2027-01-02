@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Synergy;
 using Tatica.Battle.Bootstrap;
 using Tatica.Battle.Deployment.Domain.Contracts;
 using Tatica.Battle.Deployment.Infrastructure.Contracts;
@@ -29,6 +28,7 @@ namespace Tatica.Tests.Editor.Battle.Synergies
         private SynergyAsset _synergy;
         private SynergyActivation _activation;
         private SynergyBinder _binder;
+        private EventBus _events;
         private int _notices;
 
         [SetUp]
@@ -38,16 +38,17 @@ namespace Tatica.Tests.Editor.Battle.Synergies
             SetField(_synergy, "displayName", "시험");
             SetField(_synergy, "tiers", new List<SynergyTier> { CreateTier(requiredCount: 2) });
             _activation = new SynergyActivation(_synergy);
-            _binder = new SynergyBinder(new[] { _activation.CreateController("SummonTrait") });
+            _events = new EventBus();
+            _binder = new SynergyBinder(
+                new[] { _activation.CreateController("SummonTrait") }, new SynergyFactory(), _events);
 
             _notices = 0;
-            GlobalEventBus.Subscribe<SynergiesRecalculated>(CountNotice);
+            _events.Subscribe<SynergiesRecalculated>(CountNotice);
         }
 
         [TearDown]
         public void TearDown()
         {
-            GlobalEventBus.Unsubscribe<SynergiesRecalculated>(CountNotice);
             _binder.Dispose();
             foreach (UnityEngine.Object created in _created)
             {
@@ -68,7 +69,7 @@ namespace Tatica.Tests.Editor.Battle.Synergies
             _activation.ActiveTier.OnChange += _ => tierChanges++;
             _notices = 0;
 
-            GlobalEventBus.Publish(new SummonedUnitPlacementChanged(
+            _events.Publish(new SummonedUnitPlacementChanged(
                 (leaving, Placement.Bench), (entering, Placement.Battlefield)));
 
             Assert.That(_activation.Count, Is.EqualTo(2));
@@ -93,7 +94,7 @@ namespace Tatica.Tests.Editor.Battle.Synergies
         {
             SummonedUnit summonedUnit = CreateSummonedUnit(1, unitId: 1);
             Move(summonedUnit, Placement.Battlefield);
-            GlobalEventBus.Publish(new SummonedUnitRosterChanged(summonedUnit, SummonedUnitChanges.Despawn));
+            _events.Publish(new SummonedUnitRosterChanged(summonedUnit, SummonedUnitChanges.Despawn));
             Assert.That(_activation.Count, Is.Zero);
 
             Invoke(summonedUnit, "OnDisable");
@@ -114,7 +115,7 @@ namespace Tatica.Tests.Editor.Battle.Synergies
             _notices = 0;
 
             LogAssert.Expect(LogType.Error, new Regex("전투 중에.*제거"));
-            GlobalEventBus.Publish(new SummonedUnitRosterChanged(first, SummonedUnitChanges.Despawn));
+            _events.Publish(new SummonedUnitRosterChanged(first, SummonedUnitChanges.Despawn));
             Assert.That(_activation.Count, Is.EqualTo(2));
             Assert.That(_notices, Is.Zero);
 
@@ -140,9 +141,9 @@ namespace Tatica.Tests.Editor.Battle.Synergies
             _notices++;
         }
 
-        private static void Move(SummonedUnit summonedUnit, Placement placement)
+        private void Move(SummonedUnit summonedUnit, Placement placement)
         {
-            GlobalEventBus.Publish(new SummonedUnitPlacementChanged((summonedUnit, placement)));
+            _events.Publish(new SummonedUnitPlacementChanged((summonedUnit, placement)));
         }
 
         private SummonedUnit CreateSummonedUnit(long spawnId, int unitId)

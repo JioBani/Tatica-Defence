@@ -2,109 +2,73 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Tatica.Battle.Economy.Application.Contracts;
-using Tatica.Battle.Economy.Infrastructure.Contracts;
-using Tatica.Battle.Rounds.Domain.Contracts;
-using Tatica.Battle.Rounds.Infrastructure.Contracts;
-using Tatica.Battle.SummonTerminal.Application;
 using Tatica.Battle.SummonTerminal.Application.Contracts;
-using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Content.SummonTerminal;
 using Tatica.Content.SummonTerminal.Infrastructure;
 using Tatica.Content.Units.Infrastructure;
-using Tatica.Shared;
-using Tatica.Shared.Infrastructure;
 using UnityEngine;
 
 namespace Tatica.Battle.SummonTerminal.Infrastructure.Contracts
 {
     /// <summary>
-    /// 씬에서 소환 터미널을 찾는 곳. 씬에 입력한 설정으로 터미널을 만들고 정비의 시작과 끝을 전달한다.
+    /// 씬에 입력한 소환 터미널 설정을 제공하고, 화면이 쓸 터미널과 경제를 찾는 곳.
     /// 거래 규칙과 순서는 Terminal이, 표시는 SummonTerminalView가 맡는다.
     /// </summary>
-    public class SummonCoordinator : SceneSingleton<SummonCoordinator>, IStateListener<RoundPhase>
+    public class SummonCoordinator : MonoBehaviour
     {
-        [SerializeField] private EconomyProvider economyProvider;
-        [SerializeField] private SummonedUnitRoster summonedUnitRoster;
         [SerializeField] private List<UnitLoadoutAsset> appearUnits;
         [SerializeField] private DeploymentLimitAsset deploymentLimits;
         [SerializeField] private StarRateAsset starRates;
 
-        private SummonTerminalFlow _flow;
         private Dictionary<int, UnitLoadoutAsset> _loadouts;
 
-        /// <summary>다른 컴포넌트의 Awake 순서와 관계없이 쓸 수 있도록 처음 읽을 때 만든다.</summary>
-        public ISummonTerminal Terminal => Flow;
+        public ISummonTerminal Terminal { get; private set; }
 
-        public IEconomy Economy => economyProvider.Ledger;
+        public IEconomy Economy { get; private set; }
 
-        private SummonTerminalFlow Flow => _flow ??= CreateFlow();
+        /// <summary>스캔에 나올 수 있는 소환수.</summary>
+        public IReadOnlyList<UnitLoadoutAsset> AppearUnits => appearUnits;
 
-        /// <summary>카드의 소환수 종류에 해당하는 출전 구성. 스캔 목록에 없는 종류면 예외를 던진다.</summary>
+        /// <summary>전장을 조립할 때 화면의 Awake보다 먼저 한 번 부른다.</summary>
+        public void SetDependencies(ISummonTerminal terminal, IEconomy economy)
+        {
+            Terminal = terminal ?? throw new ArgumentNullException(nameof(terminal));
+            Economy = economy ?? throw new ArgumentNullException(nameof(economy));
+        }
+
+        /// <summary>카드의 소환수 종류에 해당하는 출전 구성. CreateCandidates로 목록을 만든 뒤에 쓰며, 목록에 없는 종류면 예외를 던진다.</summary>
         public UnitLoadoutAsset GetLoadout(int unitDefinitionId)
         {
             return _loadouts[unitDefinitionId];
         }
 
-        protected override void OnAwakeSingleton()
+        /// <summary>유닛이 빠졌거나 가격이 잘못된 출전 구성은 정의를 만들 때 에셋 이름과 함께 드러난다.</summary>
+        public IReadOnlyList<SummonCandidate> CreateCandidates()
         {
-            base.OnAwakeSingleton();
-
-            // 잘못된 설정과 스킬은 첫 소환까지 미루지 않고 전장을 시작할 때 드러낸다.
-            summonedUnitRoster.ValidateSkills(appearUnits);
-            _ = Flow;
-        }
-
-        private void OnEnable()
-        {
-            RoundCoordinator.Instance.RegisterListener(this);
-        }
-
-        private void OnDisable()
-        {
-            // 씬 언로드(재도전 재로드 등) 시 RoundCoordinator가 먼저 파괴될 수 있어 존재를 확인한다.
-            if (RoundCoordinator.Instance != null)
-            {
-                RoundCoordinator.Instance.UnregisterListener(this);
-            }
-        }
-
-        void IStateListener<RoundPhase>.OnStateEnter(RoundPhase phaseType)
-        {
-            if (phaseType == RoundPhase.Maintenance)
-            {
-                Flow.BeginMaintenance(RoundCoordinator.Instance.RoundNumber);
-            }
-        }
-
-        void IStateListener<RoundPhase>.OnStateRun(RoundPhase phaseType) { }
-
-        void IStateListener<RoundPhase>.OnStateExit(RoundPhase phaseType)
-        {
-            if (phaseType == RoundPhase.Maintenance)
-            {
-                Flow.EndMaintenance();
-            }
-        }
-
-        private SummonTerminalFlow CreateFlow()
-        {
-            if (economyProvider == null || deploymentLimits == null || starRates == null)
-            {
-                throw new InvalidOperationException("[SummonCoordinator] 경제, 배치 상한표, 성급 확률표를 모두 연결해야 합니다.");
-            }
-
-            // 유닛이 빠졌거나 가격이 잘못된 출전 구성은 정의를 만들 때 에셋 이름과 함께 드러난다.
             SummonCandidate[] candidates = appearUnits.Select(asset => asset.CreateDefinition())
                 .Select(loadout => new SummonCandidate(loadout.Unit.Id, loadout.Unit.Cost, loadout.Prices))
                 .ToArray();
             _loadouts = CreateLoadouts();
-            return new SummonTerminalFlow(
-                economyProvider.Ledger,
-                new RosterSummonedUnits(summonedUnitRoster, GetLoadout),
-                candidates,
-                deploymentLimits.CreateDefinition(),
-                starRates.CreateTable(),
-                new UnitySummonRandom());
+            return candidates;
+        }
+
+        public DeploymentLimitDefinition CreateDeploymentLimit()
+        {
+            return Require(deploymentLimits, "배치 상한표").CreateDefinition();
+        }
+
+        public StarRateTable CreateStarRates()
+        {
+            return Require(starRates, "성급 확률표").CreateTable();
+        }
+
+        private static T Require<T>(T asset, string label) where T : UnityEngine.Object
+        {
+            if (asset == null)
+            {
+                throw new InvalidOperationException($"[SummonCoordinator] {label}가 연결되지 않았습니다.");
+            }
+            return asset;
         }
 
         private Dictionary<int, UnitLoadoutAsset> CreateLoadouts()

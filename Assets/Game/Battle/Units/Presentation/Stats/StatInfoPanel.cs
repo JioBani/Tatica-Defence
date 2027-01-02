@@ -49,6 +49,13 @@ namespace Tatica.Battle.Units.Presentation.Stats
         private RectTransform _canvasRect;
         private Unit _currentUnit;
         private int _showFrame;
+        private EventBus _events;
+
+        /// <summary>전장을 조립할 때 Awake보다 먼저 한 번 부른다.</summary>
+        public void SetDependencies(EventBus events)
+        {
+            _events = events;
+        }
 
         // 상단 그리드에 표시할 스탯 (목업 기준)
         private static readonly UnitStatKind[] MainStats =
@@ -78,16 +85,16 @@ namespace Tatica.Battle.Units.Presentation.Stats
             _canvasRect = _canvas.GetComponent<RectTransform>();
 
             closeButton.onClick.AddListener(Hide);
-            GlobalEventBus.Subscribe<OnObjectSelectedEvent>(OnObjectSelected);
-            GlobalEventBus.Subscribe<SummonedUnitFused>(OnSummonedUnitFused);
+            _events.Subscribe<OnObjectSelectedEvent>(OnObjectSelected);
+            _events.Subscribe<SummonedUnitFused>(OnSummonedUnitFused);
             gameObject.SetActive(false);
         }
 
         private void OnDestroy()
         {
             closeButton.onClick.RemoveListener(Hide);
-            GlobalEventBus.Unsubscribe<OnObjectSelectedEvent>(OnObjectSelected);
-            GlobalEventBus.Unsubscribe<SummonedUnitFused>(OnSummonedUnitFused);
+            _events.Unsubscribe<OnObjectSelectedEvent>(OnObjectSelected);
+            _events.Unsubscribe<SummonedUnitFused>(OnSummonedUnitFused);
         }
 
         private void OnObjectSelected(OnObjectSelectedEvent evt)

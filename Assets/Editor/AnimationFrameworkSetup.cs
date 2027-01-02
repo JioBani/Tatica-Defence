@@ -84,12 +84,12 @@ public static class AnimationFrameworkSetup
     /// 시트를 찾을 실제 폴더. SummonRoot 바로 아래의 소환수마다 찾으므로 소환수를 추가해도 이 코드를 고치지 않는다.
     /// 초상화가 섞이지 않도록 Visuals/Sprites만 포함한다.
     /// </summary>
-    internal static IEnumerable<string> SpriteFolders => AssetDatabase.GetSubFolders(SummonRoot)
+    public static IEnumerable<string> SpriteFolders => AssetDatabase.GetSubFolders(SummonRoot)
         .Select(folder => folder + "/Visuals/Sprites")
         .Where(AssetDatabase.IsValidFolder);
 
     /// <summary>폴더에서 슬라이스와 클립 생성에 쓸 PNG 시트를 찾는다.</summary>
-    internal static string[] FindSpriteSheets(string spriteFolder)
+    public static string[] FindSpriteSheets(string spriteFolder)
     {
         return AssetDatabase.FindAssets("t:Texture2D", new[] { spriteFolder })
             .Select(AssetDatabase.GUIDToAssetPath)
@@ -98,7 +98,7 @@ public static class AnimationFrameworkSetup
     }
 
     /// <summary>클립과 오버라이드를 만들 폴더. 시트 폴더와 나란한 Animation이다.</summary>
-    internal static string GetAnimationFolder(string spriteFolder)
+    public static string GetAnimationFolder(string spriteFolder)
     {
         return Path.GetDirectoryName(spriteFolder).Replace("\\", "/") + "/Animation";
     }

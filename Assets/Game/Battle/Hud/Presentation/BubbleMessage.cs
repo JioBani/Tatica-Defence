@@ -14,13 +14,7 @@ namespace Tatica.Battle.Hud.Presentation
         [SerializeField] private CanvasGroup canvasGroup;
         [SerializeField] private Poolable poolable;
 
-        private RectTransform _rectTransform;
         private Sequence _sequence;
-
-        private void Awake()
-        {
-            _rectTransform = GetComponent<RectTransform>();
-        }
 
         public void Play(string text, BubbleMessageConfig config, BubbleMessageParams param)
         {
@@ -39,14 +33,20 @@ namespace Tatica.Battle.Hud.Presentation
 
             _sequence = DOTween.Sequence();
 
+            // HUD가 꺼져 있으면 Awake가 아직 실행되지 않았을 수 있어 재생할 때 읽는다.
+            var rect = (RectTransform)transform;
             _sequence.Join(
-                _rectTransform.DOAnchorPosY(floatDist, duration)
+                DOTween.To(() => rect.anchoredPosition, position => rect.anchoredPosition = position,
+                        new Vector2(0f, floatDist), duration)
+                    .SetOptions(AxisConstraint.Y)
+                    .SetTarget(rect)
                     .SetRelative(true)
                     .SetEase(config.moveEase)
             );
 
             _sequence.Insert(fadeDelay,
-                canvasGroup.DOFade(0f, fadeDuration)
+                DOTween.To(() => canvasGroup.alpha, alpha => canvasGroup.alpha = alpha, 0f, fadeDuration)
+                    .SetTarget(canvasGroup)
                     .SetEase(config.fadeEase)
             );
 

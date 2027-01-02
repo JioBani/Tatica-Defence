@@ -32,7 +32,6 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Synergy;
 using Tatica.Battle.Bootstrap;
 using Tatica.Battle.Deployment.Domain.Contracts;
 using Tatica.Battle.Deployment.Infrastructure.Contracts;
@@ -234,6 +233,7 @@ namespace Tests.Editor
         private SynergyAsset _definition;
         private SynergyActivation _activation;
         private SynergyBinder _binder;
+        private EventBus _events;
 
         private SummonedUnit _summonedUnit1;
         private SummonedUnit _summonedUnit2;
@@ -275,16 +275,17 @@ namespace Tests.Editor
             _nonSynergySummonedUnit = CreateSummonedUnitWithSynergy(_goNonSynergy, synergy: null, unitId: 3);
             _nonSynergySummonedUnit.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.MaxHealth, 100f)));
 
-            _binder = new SynergyBinder(new[] { _activation.CreateController("Bruiser") });
+            _events = new EventBus();
+            _binder = new SynergyBinder(
+                new[] { _activation.CreateController("Bruiser") }, new SynergyFactory(), _events);
 
             _receivedEvents.Clear();
-            GlobalEventBus.Subscribe<SynergiesRecalculated>(RecordEvent);
+            _events.Subscribe<SynergiesRecalculated>(RecordEvent);
         }
 
         [TearDown]
         public void TearDown()
         {
-            GlobalEventBus.Unsubscribe<SynergiesRecalculated>(RecordEvent);
             _binder.Dispose();
             Object.DestroyImmediate(_go1);
             Object.DestroyImmediate(_go2);
@@ -327,7 +328,7 @@ namespace Tests.Editor
             PublishPlacement(_summonedUnit1, Placement.Battlefield);
             _receivedEvents.Clear();
 
-            GlobalEventBus.Publish(new SummonedUnitRosterChanged(_summonedUnit1, SummonedUnitChanges.Despawn));
+            _events.Publish(new SummonedUnitRosterChanged(_summonedUnit1, SummonedUnitChanges.Despawn));
 
             Assert.AreEqual(1, _receivedEvents.Count);
             Assert.AreEqual(new[] { _activation }, _receivedEvents[0].Changed);
@@ -386,7 +387,7 @@ namespace Tests.Editor
 
         // C-3: SynergyListPanel 초기화 (CD-7)
         [Test]
-        [Ignore("MonoBehaviour(SynergyListPanel)와 SynergyCoordinator 싱글톤에 의존하여 에디터 테스트 불가")]
+        [Ignore("MonoBehaviour(SynergyListPanel)와 SynergyCoordinator에 의존하여 에디터 테스트 불가")]
         public void SynergyListPanel_Start_BindsIndicators()
         {
         }
@@ -414,9 +415,9 @@ namespace Tests.Editor
             _receivedEvents.Add(dto);
         }
 
-        private static void PublishPlacement(SummonedUnit summonedUnit, Placement placement)
+        private void PublishPlacement(SummonedUnit summonedUnit, Placement placement)
         {
-            GlobalEventBus.Publish(new SummonedUnitPlacementChanged((summonedUnit, placement)));
+            _events.Publish(new SummonedUnitPlacementChanged((summonedUnit, placement)));
         }
 
         /// <summary>SummonedUnit에 StatusEffectController와 UnitLoadoutAsset를 설정한다.</summary>

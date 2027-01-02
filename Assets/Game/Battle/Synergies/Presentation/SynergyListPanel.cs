@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Scenes.Battle.Feature.Synergy;
 using Tatica.Battle.Synergies.Infrastructure.Contracts;
 using Tatica.Content.Synergies.Infrastructure;
 using Tatica.Shared;
@@ -12,7 +11,6 @@ namespace Tatica.Battle.Synergies.Presentation
     /// <summary>
     /// 시너지 목록 패널. 사전 배치된 인디케이터를 시너지 수만큼 활성화하고 클릭 이벤트를 상위에 전달한다.
     /// </summary>
-    [DefaultExecutionOrder(100)]
     public class SynergyListPanel : MonoBehaviour
     {
         /// <summary>에디터에서 사전 배치된 인디케이터 배열.</summary>
@@ -29,11 +27,19 @@ namespace Tatica.Battle.Synergies.Presentation
 
         private IDisposable _recalculatedSubscription;
 
+        private SynergyCoordinator _synergyCoordinator;
+        private EventBus _events;
+
+        /// <summary>전장을 조립할 때 OnEnable보다 먼저 한 번 부른다.</summary>
+        public void SetDependencies(SynergyCoordinator synergyCoordinator, EventBus events)
+        {
+            _synergyCoordinator = synergyCoordinator;
+            _events = events;
+        }
+
         private void Start()
         {
-            // SynergyCoordinator.Start()에서 초기화된 시너지 목록을 읽는다
-            IReadOnlyDictionary<SynergyAsset, SynergyActivation> activations =
-                SynergyCoordinator.Instance.SynergyActivations;
+            IReadOnlyDictionary<SynergyAsset, SynergyActivation> activations = _synergyCoordinator.SynergyActivations;
 
             ValidateIndicators(activations.Count);
 
@@ -58,7 +64,7 @@ namespace Tatica.Battle.Synergies.Presentation
 
         private void OnEnable()
         {
-            _recalculatedSubscription = GlobalEventBus.Subscribe<SynergiesRecalculated>(HandleSynergyRecalculated);
+            _recalculatedSubscription = _events.Subscribe<SynergiesRecalculated>(HandleSynergyRecalculated);
 
             // 첫 활성화는 Start가 처리한다.
             if (_isBound)

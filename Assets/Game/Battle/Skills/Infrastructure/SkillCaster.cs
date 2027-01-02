@@ -5,7 +5,6 @@ using Tatica.Battle.Hud.Presentation.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Battle.Skills.Application.Contracts;
-using Tatica.Battle.Skills.Infrastructure.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
 using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Content.Skills;
@@ -20,7 +19,7 @@ using UnityEngine;
 namespace Tatica.Battle.Skills.Infrastructure
 {
     public class SkillCaster : MonoBehaviour,
-        IStateListener<RoundPhase>, IStateListener<UnitActionState>, ISkillHost, ISkillDependencyReceiver
+        IStateListener<RoundPhase>, IStateListener<UnitActionState>, ISkillHost
     {
         [SerializeField] private Unit unit; // 이 스킬 실행기를 가진 유닛 참조
         [SerializeField] private AttackSource attacker; // 공격자(타겟을 가진 컴포넌트)
@@ -33,22 +32,17 @@ namespace Tatica.Battle.Skills.Infrastructure
         private ISkillCasting _casting;
         private TimerScheduler _timerScheduler;
         private ISkillFactory _skillFactory;
-        private RoundCoordinator _roundCoordinator; // 리스너를 등록한 라운드. 해제도 이 객체에 요청한다.
+        private RoundCoordinator _roundCoordinator;
+        private BubbleMessageSpawner _messages;
 
-        /// <inheritdoc/>
-        public void SetDependencies(TimerScheduler timerScheduler, ISkillFactory skillFactory)
+        /// <summary>풀이 객체를 만들 때 Awake보다 먼저 한 번 부른다.</summary>
+        public void SetDependencies(
+            TimerScheduler timerScheduler, ISkillFactory skillFactory, RoundCoordinator roundCoordinator, BubbleMessageSpawner messages)
         {
-            if (timerScheduler == null)
-            {
-                throw new ArgumentNullException(nameof(timerScheduler));
-            }
-            if (skillFactory == null)
-            {
-                throw new ArgumentNullException(nameof(skillFactory));
-            }
-
             _timerScheduler = timerScheduler;
             _skillFactory = skillFactory;
+            _roundCoordinator = roundCoordinator;
+            _messages = messages;
         }
 
         private void Awake()
@@ -57,7 +51,6 @@ namespace Tatica.Battle.Skills.Infrastructure
             unit = GetComponent<Unit>();
 
             // IStateListener 등록
-            _roundCoordinator = RoundCoordinator.Instance;
             _roundCoordinator.RegisterListener(this);
             actionStateController.RegisterListener(this);
         }
@@ -99,15 +92,8 @@ namespace Tatica.Battle.Skills.Infrastructure
 
         private void OnDestroy()
         {
-            // 씬 언로드(재도전 재로드 등) 시 참조 대상이 먼저 파괴될 수 있어 존재를 확인한다.
-            if (_roundCoordinator != null)
-            {
-                _roundCoordinator.UnregisterListener(this);
-            }
-            if (actionStateController != null)
-            {
-                actionStateController.UnregisterListener(this);
-            }
+            _roundCoordinator.UnregisterListener(this);
+            actionStateController.UnregisterListener(this);
         }
 
         // IStateListener<UnitActionState> 명시적 구현
@@ -243,7 +229,7 @@ namespace Tatica.Battle.Skills.Infrastructure
 
         void ISkillMessageView.ShowMessage(string text)
         {
-            BubbleMessageSpawner.Instance.SpawnAtWorld(text, attacker.transform.position);
+            _messages.SpawnAtWorld(text, attacker.transform.position);
         }
 
         void ISkillHost.Launch(ShotRequest request, Action onEnded)

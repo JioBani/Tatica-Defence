@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Scenes.Battle.Feature.Synergy;
 using Tatica.Battle.Synergies.Infrastructure.Contracts;
 using Tatica.Content.Synergies.Infrastructure;
 using Tatica.Shared;
@@ -38,8 +37,11 @@ namespace Tatica.Battle.Synergies.Presentation
         private SynergyActivation _activation;
         private IDisposable _recalculatedSubscription;
 
-        public SynergyDetailEffectSection(VisualElement sectionRoot)
+        private readonly EventBus _events;
+
+        public SynergyDetailEffectSection(VisualElement sectionRoot, EventBus events)
         {
+            _events = events;
             _nameLabel = sectionRoot?.Q<Label>("synergy-name");
             _descriptionLabel = sectionRoot?.Q<Label>("synergy-description");
             _progressContainer = sectionRoot?.Q<VisualElement>("tier-list");
@@ -56,7 +58,7 @@ namespace Tatica.Battle.Synergies.Presentation
             _activation = activation;
             RenderStatic();
             RenderActiveTier();
-            _recalculatedSubscription = GlobalEventBus.Subscribe<SynergiesRecalculated>(HandleSynergyRecalculated);
+            _recalculatedSubscription = _events.Subscribe<SynergiesRecalculated>(HandleSynergyRecalculated);
         }
 
         /// <summary>표시 상태 유지 교체 — 이전 구독 해제 + 새 시너지 렌더·구독.</summary>

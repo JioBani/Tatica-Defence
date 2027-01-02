@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Scenes.Battle.Feature.Synergy;
 using Tatica.Battle.Deployment.Domain.Contracts;
 using Tatica.Battle.Deployment.Infrastructure.Contracts;
+using Tatica.Battle.Synergies.Infrastructure.Contracts;
 using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Content.Units.Infrastructure;
 using Tatica.Shared;
@@ -14,7 +14,7 @@ namespace Tatica.Battle.Synergies.Presentation
     /// 시너지 상세 패널의 보유 소환수 목록 섹션 뷰.
     /// SynergyCoordinator 가 노출하는 시너지 → 보유 소환수 역참조 통로에서 목록을 조회하여 항목을 생성하고,
     /// 각 소환수의 전장(Battlefield) 배치 여부를 시각 상태로 적용한다.
-    /// 표시 상태 동안 SummonedUnitRoster가 발행하는 배치/제거 변경 알림(GlobalEventBus)을 구독하여
+    /// 표시 상태 동안 SummonedUnitRoster가 발행하는 배치/제거 변경 알림을 구독하여
     /// 영향받는 항목 1개의 시각만 재판정한다.
     /// 시너지 종류(소환술사 효과 / 소환수 특성) 무관 일반 책임 — 역참조에 보유 정보가 누적되지 않은 시너지는
     /// 자연스럽게 빈 목록으로 표시된다 (분기 / 배제 로직 없음).
@@ -32,11 +32,15 @@ namespace Tatica.Battle.Synergies.Presentation
 
         private SynergyActivation _activation;
         private bool _loggedListContainerMissing;
-        private bool _loggedSynergyCoordinatorMissing;
         private bool _loggedSummonedUnitRosterMissing;
+        private readonly SynergyCoordinator _synergyCoordinator;
+        private readonly EventBus _events;
 
-        public SynergyDetailMemberList(VisualElement sectionRoot, SummonedUnitRoster summonedUnitRoster = null)
+        public SynergyDetailMemberList(
+            VisualElement sectionRoot, SummonedUnitRoster summonedUnitRoster, SynergyCoordinator synergyCoordinator, EventBus events)
         {
+            _synergyCoordinator = synergyCoordinator;
+            _events = events;
             _listContainer = sectionRoot?.Q<VisualElement>("member-list");
             _summonedUnitRoster = summonedUnitRoster;
         }
@@ -84,20 +88,9 @@ namespace Tatica.Battle.Synergies.Presentation
                 return;
             }
 
-            SynergyCoordinator synergyCoordinator = SynergyCoordinator.Instance;
-            if (synergyCoordinator == null)
-            {
-                if (!_loggedSynergyCoordinatorMissing)
-                {
-                    Debug.LogError("[SynergyDetailMemberList] SynergyCoordinator 인스턴스를 찾을 수 없습니다. 씬에 SynergyCoordinator 가 배치되어 있는지 확인하세요.");
-                    _loggedSynergyCoordinatorMissing = true;
-                }
-                return;
-            }
-
             // 키 부재 시 자연스럽게 빈 목록 — 시너지 종류 분기 없음.
             // 이 분기는 *정상 흐름* (소환수 특성 시너지의 자연 상태) 이므로 로그 없음.
-            if (!synergyCoordinator.SynergyMembers.TryGetValue(_activation.Definition, out IReadOnlyList<UnitLoadoutAsset> units))
+            if (!_synergyCoordinator.SynergyMembers.TryGetValue(_activation.Definition, out IReadOnlyList<UnitLoadoutAsset> units))
             {
                 return;
             }
@@ -190,14 +183,14 @@ namespace Tatica.Battle.Synergies.Presentation
 
         private void SubscribeSummonedUnitEvents()
         {
-            GlobalEventBus.Subscribe<SummonedUnitRosterChanged>(HandleSummonedUnitChanged);
-            GlobalEventBus.Subscribe<SummonedUnitPlacementChanged>(HandlePlacementChanged);
+            _events.Subscribe<SummonedUnitRosterChanged>(HandleSummonedUnitChanged);
+            _events.Subscribe<SummonedUnitPlacementChanged>(HandlePlacementChanged);
         }
 
         private void UnsubscribeSummonedUnitEvents()
         {
-            GlobalEventBus.Unsubscribe<SummonedUnitRosterChanged>(HandleSummonedUnitChanged);
-            GlobalEventBus.Unsubscribe<SummonedUnitPlacementChanged>(HandlePlacementChanged);
+            _events.Unsubscribe<SummonedUnitRosterChanged>(HandleSummonedUnitChanged);
+            _events.Unsubscribe<SummonedUnitPlacementChanged>(HandlePlacementChanged);
         }
 
         private void HandleSummonedUnitChanged(SummonedUnitRosterChanged dto)

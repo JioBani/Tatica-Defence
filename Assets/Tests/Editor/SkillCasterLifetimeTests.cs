@@ -21,6 +21,7 @@ using Tatica.Content.Skills.Infrastructure;
 using Tatica.Content.Units.Infrastructure;
 using Tatica.Shared;
 using Tatica.Shared.Infrastructure;
+using Tatica.Tests.Editor.Battle.Rounds;
 using UnityEngine;
 using BattleUnit = Tatica.Battle.Units.Infrastructure.Contracts.Unit;
 
@@ -48,7 +49,7 @@ namespace Tatica.Tests.Editor
 
             // 씬의 전장을 시작하지 않고 단계만 바꿀 수 있도록 라운드 진행만 넣는다.
             RoundCoordinator coordinator = root.AddComponent<RoundCoordinator>();
-            _round = new RoundFlow(new FakeRoundHost());
+            _round = new RoundFlow(new FakeRoundHost(), new FakePhaseSteps());
             _round.TryStart(2, false);
             SetField(coordinator, "_flow", _round);
 
@@ -60,8 +61,7 @@ namespace Tatica.Tests.Editor
             SetField(_caster, "unit", _unit);
             SetField(_caster, "attacker", _attacker);
             SetField(_caster, "actionStateController", root.AddComponent<ActionStateController>());
-            SetField(_caster, "_roundCoordinator", coordinator);
-            _caster.SetDependencies(_scheduler, new FakeSkillFactory());
+            _caster.SetDependencies(_scheduler, new FakeSkillFactory(), coordinator, messages: null);
         }
 
         [TearDown]
@@ -283,7 +283,7 @@ namespace Tatica.Tests.Editor
         private static FieldInfo GetField(Type type, string fieldName)
         {
             FieldInfo field = type.GetField(
-                fieldName, BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic);
+                fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.That(field, Is.Not.Null, $"{type.Name}.{fieldName} 필드를 찾지 못했다.");
             return field;
         }

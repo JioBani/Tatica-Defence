@@ -11,6 +11,14 @@ namespace Tatica.Battle.Units.Infrastructure
         [SerializeField] private Poolable poolable;
         [SerializeField] private ActionStateController actionStateController;
 
+        private EventBus _events;
+
+        /// <summary>풀이 객체를 만들 때 Awake보다 먼저 한 번 부른다.</summary>
+        public void SetDependencies(EventBus events)
+        {
+            _events = events;
+        }
+
         private void Awake()
         {
             // IStateListener 등록
@@ -44,7 +52,7 @@ namespace Tatica.Battle.Units.Infrastructure
         private void OnDown()
         {
             // 처치 순간을 1회 통지한다 — 남은 침략자 수 카운트다운이 처치를 누적 집계하는 원천(풀 재사용과 무관하게 정확).
-            GlobalEventBus.Publish(new InvaderDefeated());
+            _events.Publish(new InvaderDefeated());
             poolable.DeSpawn();
         }
 

@@ -26,7 +26,7 @@ namespace Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            // Awake()가 RoundCoordinator.Instance를 참조하므로, 두 MonoBehaviour 모두 비활성 GO로 Awake를 회피한다.
+            // Awake()가 RoundCoordinator에 등록하므로, 연결하지 않은 채 비활성 GO로 Awake를 회피한다.
             var counterViewGo = new GameObject("RemainingInvaderCountView(Test)");
             counterViewGo.SetActive(false);
             _counterView = counterViewGo.AddComponent<RemainingInvaderCountView>();

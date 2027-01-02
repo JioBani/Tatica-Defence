@@ -12,7 +12,7 @@ namespace Tatica.Battle.Synergies.Application
     /// 한 전장의 시너지를 관리한다. 배치 변화를 모아 두었다가 ApplyChanges에서 이미 반영한 상태와의 차이만 적용한다.
     /// 모든 시너지의 수와 단계를 먼저 확정하므로 어느 구독자도 일부만 바뀐 수를 기준으로 효과를 받지 않는다.
     /// </summary>
-    public sealed class SynergySession
+    public sealed class SynergySession : ISynergySession
     {
         private readonly SynergyComposition _composition = new SynergyComposition();
         private readonly List<Track> _tracks;
@@ -32,22 +32,18 @@ namespace Tatica.Battle.Synergies.Application
             _tracks = synergies.Select(synergy => new Track(synergy)).ToList();
         }
 
-        /// <summary>전투 시작 때의 구성을 유지하는 중인지 나타낸다.</summary>
         public bool IsInCombat { get; private set; }
 
-        /// <summary>전장에 놓인 소환수를 기록한다. 효과는 ApplyChanges에서 반영한다.</summary>
         public void Deploy(UnitSpawnId unit, int unitId, IEnumerable<SynergyDefinition> synergies)
         {
             _composition.Deploy(unit, unitId, synergies);
         }
 
-        /// <summary>전장을 떠난 소환수를 기록한다. 효과는 ApplyChanges에서 반영한다.</summary>
         public void Withdraw(UnitSpawnId unit)
         {
             _composition.Withdraw(unit);
         }
 
-        /// <summary>지금까지의 배치를 반영하고 전투가 끝날 때까지 그 구성을 유지한다.</summary>
         public void BeginCombat()
         {
             ApplyChanges();
@@ -55,7 +51,6 @@ namespace Tatica.Battle.Synergies.Application
             IsInCombat = true;
         }
 
-        /// <summary>전투 동안 미룬 배치 변화를 반영한다.</summary>
         public void EndCombat()
         {
             _composition.ReleaseAfterCombat();
@@ -63,7 +58,6 @@ namespace Tatica.Battle.Synergies.Application
             ApplyChanges();
         }
 
-        /// <summary>기록한 배치와 반영한 상태의 차이를 적용한다. 적용 중에 다시 요청하면 현재 처리가 끝난 뒤 이어서 실행한다.</summary>
         public void ApplyChanges()
         {
             _hasRequest = true;

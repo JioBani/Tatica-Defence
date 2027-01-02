@@ -1,5 +1,4 @@
 using System.Reflection;
-using Scenes.Battle.Feature.Synergy;
 using Tatica.Battle.Bootstrap;
 using Tatica.Battle.Combat.Domain.Contracts;
 using Tatica.Battle.Combat.Infrastructure.Contracts;
@@ -7,6 +6,7 @@ using Tatica.Battle.Effects.Application;
 using Tatica.Battle.Synergies.Application;
 using Tatica.Battle.Synergies.Application.Contracts;
 using Tatica.Battle.Synergies.Infrastructure;
+using Tatica.Battle.Synergies.Infrastructure.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
 using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Content.Synergies;
@@ -45,7 +45,7 @@ namespace Tests.Editor
             SpawnedUnits units = null, SummonedUnitRoster roster = null)
         {
             var host = new SynergyEffectHost(
-                activation.Definition, definition: null, unit, units ?? new SpawnedUnits(), roster);
+                activation.Definition, definition: null, unit, units ?? new SpawnedUnits(), roster, messages: null);
             bool isCreated = CreateBehavior(behaviorId).TryCreateEffect(host, isHolder, out ISynergyEffect effect);
             NUnit.Framework.Assert.That(isCreated, $"'{behaviorId}'가 효과를 만들지 않았다.");
             return new SynergyStatusEffect(null, activation, effect);
@@ -54,7 +54,8 @@ namespace Tests.Editor
         /// <summary>등록된 구현으로 컨트롤러를 만든다. 다른 유닛을 찾는 효과는 시험할 수 없다.</summary>
         public static SynergyController CreateController(this SynergyActivation activation, string behaviorId)
         {
-            return new SynergyController(activation, CreateBehavior(behaviorId), new SpawnedUnits(), roster: null);
+            return new SynergyController(
+                activation, CreateBehavior(behaviorId), new SpawnedUnits(), roster: null, messages: null);
         }
 
         /// <summary>피해가 없는 적중 한 번을 실제 반응 순서로 효과에 알린다. 효과가 준 추가 피해는 다시 알리지 않는다.</summary>

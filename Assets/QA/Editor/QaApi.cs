@@ -5,7 +5,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
 using Newtonsoft.Json.Linq;
-using Scenes.Battle.Feature.Synergy;
 using Tatica.Battle.Deployment.Application.Contracts;
 using Tatica.Battle.Deployment.Domain.Contracts;
 using Tatica.Battle.Deployment.Infrastructure.Contracts;
@@ -15,6 +14,7 @@ using Tatica.Battle.SummonTerminal.Application.Contracts;
 using Tatica.Battle.SummonTerminal.Domain.Contracts;
 using Tatica.Battle.SummonTerminal.Infrastructure.Contracts;
 using Tatica.Battle.SummonTerminal.Presentation;
+using Tatica.Battle.Synergies.Infrastructure.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
 using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Battle.Waves.Infrastructure;
@@ -24,13 +24,13 @@ using Tatica.Content.Units.Infrastructure;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace QA.Editor
+namespace Tatica.QA.Editor
 {
     // ─────────────────────────────────────────────
     // QaApi: QA 자동화의 파사드(통로 독립 순수 C# 로직층). qa-spec.json 의 커맨드와 1:1 메서드.
     //   - 통로 독립: MCP 의존(JObject) 없음. 어댑팅·검증은 QaDispatch 가 스펙 기준으로 한다.
-    //   - 단방향 의존(QA→게임): 게임 매니저는 SceneSingleton.Instance / Find 로 접근. 게임은 QA를 모른다.
-    //   - 에디터 전용(Assembly-CSharp-Editor) → static 허용, 빌드 자연 배제.
+    //   - 단방향 의존(QA→게임): 게임 객체는 열린 씬에서 Find 로 찾고 공개 행동·조회만 쓴다. 게임은 QA를 모른다.
+    //   - 에디터 전용(Tatica.Qa.Editor) → static 허용, 빌드에서 제외.
     // 새 커맨드 추가: 여기 메서드 추가 + qa-spec.json 에 등재(드리프트 검증기가 정합 강제). 레시피 정본: Assets/QA/README.md.
     //
     // 구현 범위: S1(관측 6 + 입력 5) + S2(관측 GetSummonerState·GetSynergyState, 입력 Reroll·ToggleScanLock·
@@ -47,7 +47,7 @@ namespace QA.Editor
         /// <summary>전장의 큰 흐름(페이즈·라운드·마나·목숨·배치상한)을 반환한다.</summary>
         public static object GetBattleState()
         {
-            RoundCoordinator round = RoundCoordinator.Instance;
+            RoundCoordinator round = UnityEngine.Object.FindAnyObjectByType<RoundCoordinator>();
             if (round == null)
             {
                 throw new InvalidOperationException("RoundCoordinator 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
@@ -129,7 +129,7 @@ namespace QA.Editor
         public static object GetCombatState()
         {
             SummonedUnitRoster summonedUnitRoster = FindSummonedUnitRoster();
-            RoundCoordinator round = RoundCoordinator.Instance;
+            RoundCoordinator round = UnityEngine.Object.FindAnyObjectByType<RoundCoordinator>();
             WaveSpawner waveSpawner = UnityEngine.Object.FindAnyObjectByType<WaveSpawner>();
             if (round == null || waveSpawner == null)
             {
@@ -168,7 +168,7 @@ namespace QA.Editor
         /// <summary>각 레인 끝을 지키는 소환술사들의 상태를 반환한다.</summary>
         public static object GetSummonerState()
         {
-            SummonerRoster summonerRoster = SummonerRoster.Instance;
+            SummonerRoster summonerRoster = UnityEngine.Object.FindAnyObjectByType<SummonerRoster>();
             if (summonerRoster == null)
             {
                 throw new InvalidOperationException("SummonerRoster 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
@@ -193,7 +193,7 @@ namespace QA.Editor
         /// <summary>시너지(심상 효과) 현황을 반환한다.</summary>
         public static object GetSynergyState()
         {
-            SynergyCoordinator synergyCoordinator = SynergyCoordinator.Instance;
+            SynergyCoordinator synergyCoordinator = UnityEngine.Object.FindAnyObjectByType<SynergyCoordinator>();
             if (synergyCoordinator == null)
             {
                 throw new InvalidOperationException("SynergyCoordinator 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
@@ -267,7 +267,7 @@ namespace QA.Editor
         /// <summary>전투 시작 버튼을 눌러 정비 페이즈를 끝낸다.</summary>
         public static object StartCombat()
         {
-            RoundCoordinator round = RoundCoordinator.Instance;
+            RoundCoordinator round = UnityEngine.Object.FindAnyObjectByType<RoundCoordinator>();
             if (round == null)
             {
                 throw new InvalidOperationException("RoundCoordinator 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
@@ -656,7 +656,7 @@ namespace QA.Editor
 #pragma warning restore CS0618
         }
 
-        /// <summary>씬의 SummonedUnitRoster 를 찾는다(SceneSingleton 아님 → Find). 없으면 예외.</summary>
+        /// <summary>씬의 SummonedUnitRoster 를 찾는다. 없으면 예외.</summary>
         private static SummonedUnitRoster FindSummonedUnitRoster()
         {
             SummonedUnitRoster summonedUnitRoster = UnityEngine.Object.FindAnyObjectByType<SummonedUnitRoster>();
@@ -682,7 +682,7 @@ namespace QA.Editor
 
         private static DeploymentCoordinator FindDeploymentCoordinator()
         {
-            DeploymentCoordinator coordinator = DeploymentCoordinator.Instance;
+            DeploymentCoordinator coordinator = UnityEngine.Object.FindAnyObjectByType<DeploymentCoordinator>();
             if (coordinator == null)
             {
                 throw new InvalidOperationException("DeploymentCoordinator 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");
@@ -692,7 +692,7 @@ namespace QA.Editor
 
         private static SummonCoordinator FindSummonCoordinator()
         {
-            SummonCoordinator summonCoordinator = SummonCoordinator.Instance;
+            SummonCoordinator summonCoordinator = UnityEngine.Object.FindAnyObjectByType<SummonCoordinator>();
             if (summonCoordinator == null)
             {
                 throw new InvalidOperationException("SummonCoordinator 가 없음 — 플레이모드/Battle 씬 로드를 확인하세요.");

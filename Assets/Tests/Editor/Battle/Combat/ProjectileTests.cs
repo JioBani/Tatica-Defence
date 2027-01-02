@@ -31,6 +31,7 @@ namespace Tatica.Tests.Editor.Battle.Combat
 
         private static readonly BattleAttempt Battle = new BattleAttempt(1, 1);
 
+        private readonly CombatResolver _combat = new CombatResolver();
         private readonly List<GameObject> _roots = new List<GameObject>();
         private BattleAttempt _currentBattle;
         private Transform _field;
@@ -254,13 +255,13 @@ namespace Tatica.Tests.Editor.Battle.Combat
         private AttackStrike CreateStrike(System.Action onEnded = null)
         {
             return new AttackStrike(
-                _attacker, _victim, new ShotRequest(AttackCause.Skill, stats => stats.Attack.CurrentValue), onEnded);
+                _attacker, _victim, new ShotRequest(AttackCause.Skill, stats => stats.Attack.CurrentValue), onEnded, _combat);
         }
 
         private Projectile Launch(IShotExecution execution)
         {
             Projectile projectile = _pooler.Spawn(_prefab, _field).GetComponent<Projectile>();
-            projectile.Launch(_attacker, _victim, execution, _pooler, () => _currentBattle);
+            projectile.Launch(_attacker, _victim, execution, _combat, () => _currentBattle);
             return projectile;
         }
 
@@ -273,7 +274,7 @@ namespace Tatica.Tests.Editor.Battle.Combat
 
         private void AssertDamage(float baseDamage, float defense)
         {
-            float damage = CombatResolver.ResolveDamage(new DamageInput(baseDamage, 0f, 0f, defense, 0f), 1f);
+            float damage = _combat.ResolveDamage(new DamageInput(baseDamage, 0f, 0f, defense, 0f), 1f);
             Assert.That(damage, Is.GreaterThan(0f));
             Assert.That(_victim.Unit.StatSheet.Health.Value, Is.EqualTo(MaxHealth - damage).Within(0.001f));
         }

@@ -2,15 +2,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Synergy;
 using Tatica.Battle.Deployment.Domain.Contracts;
 using Tatica.Battle.Deployment.Infrastructure.Contracts;
+using Tatica.Battle.Synergies.Infrastructure.Contracts;
 using Tatica.Battle.Synergies.Presentation;
 using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Content.Synergies.Infrastructure;
 using Tatica.Content.Units.Infrastructure;
 using Tatica.Shared;
-using Tatica.Shared.Infrastructure;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -25,8 +24,8 @@ namespace Tests.Editor
     ///
     /// 픽스처 전략:
     /// - sectionRoot VisualElement 수동 구성 (member-list 명명 자식).
-    /// - SynergyCoordinator: 비활성 GameObject 에 AddComponent 후, SceneSingleton 정적 _instance 와
-    ///   인스턴스 _synergyMembersPublic 을 리플렉션 주입하여 라이프사이클(Awake/Start)을 우회.
+    /// - SynergyCoordinator: 비활성 GameObject 에 AddComponent 후, _synergyMembersPublic 을
+    ///   리플렉션 주입하여 시너지 준비(PrepareSynergies)를 우회.
     /// - SummonedUnitRoster: 비활성 GameObject 에 AddComponent + units 리플렉션 주입.
     /// - SummonedUnit: 비활성 GameObject + StubSummonedUnit (Placement 백킹 필드 리플렉션 주입).
     /// </summary>
@@ -36,6 +35,7 @@ namespace Tests.Editor
         private const string PlacedClass = "unit--placed";
         private const string BenchClass = "unit--bench";
 
+        private EventBus _events;
         private VisualElement _sectionRoot;
         private VisualElement _listContainer;
 
@@ -53,6 +53,7 @@ namespace Tests.Editor
         [SetUp]
         public void SetUp()
         {
+            _events = new EventBus();
             _sectionRoot = new VisualElement { name = "member-section" };
             _listContainer = new VisualElement { name = "member-list" };
             _sectionRoot.Add(_listContainer);
@@ -61,7 +62,6 @@ namespace Tests.Editor
             _synergyCoordinatorGo = new GameObject("SynergyCoordinator(Test)");
             _synergyCoordinatorGo.SetActive(false);
             _synergyCoordinator = _synergyCoordinatorGo.AddComponent<SynergyCoordinator>();
-            SetSceneSingletonInstance<SynergyCoordinator>(_synergyCoordinator);
             _synergyMembers = new Dictionary<SynergyAsset, IReadOnlyList<UnitLoadoutAsset>>();
             SetInstanceField(_synergyCoordinator, "_synergyMembersPublic", _synergyMembers);
 
@@ -76,8 +76,6 @@ namespace Tests.Editor
         [TearDown]
         public void TearDown()
         {
-            SetSceneSingletonInstance<SynergyCoordinator>(null);
-
             if (_synergyCoordinatorGo != null) Object.DestroyImmediate(_synergyCoordinatorGo);
             if (_summonedUnitRosterGo != null) Object.DestroyImmediate(_summonedUnitRosterGo);
 
@@ -105,7 +103,7 @@ namespace Tests.Editor
             UnitLoadoutAsset u3 = MakeUnit("unit3");
             _synergyMembers[def] = new List<UnitLoadoutAsset> { u1, u2, u3 };
 
-            var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
+            var memberList = CreateMemberList();
             memberList.Bind(new SynergyActivation(def));
 
             Assert.That(_listContainer.childCount, Is.EqualTo(3),
@@ -118,7 +116,7 @@ namespace Tests.Editor
             SynergyAsset def = MakeDefinition();
             // 의도적으로 _synergyMembers 에 def 키를 넣지 않음.
 
-            var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
+            var memberList = CreateMemberList();
             memberList.Bind(new SynergyActivation(def));
 
             Assert.That(_listContainer.childCount, Is.EqualTo(0),
@@ -131,7 +129,7 @@ namespace Tests.Editor
             SynergyAsset def = MakeDefinition();
             _synergyMembers[def] = new List<UnitLoadoutAsset>();
 
-            var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
+            var memberList = CreateMemberList();
 
             Assert.DoesNotThrow(() => memberList.Bind(new SynergyActivation(def)));
             Assert.That(_listContainer.childCount, Is.EqualTo(0));
@@ -147,7 +145,7 @@ namespace Tests.Editor
             UnitLoadoutAsset u2 = MakeUnit("애쉬", MakeIcon());
             _synergyMembers[def] = new List<UnitLoadoutAsset> { u1, u2 };
 
-            var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
+            var memberList = CreateMemberList();
             memberList.Bind(new SynergyActivation(def));
 
             Assert.That(ReadPortraits(), Is.EqualTo(new[] { u1.Unit.Icon, u2.Unit.Icon }));
@@ -161,7 +159,7 @@ namespace Tests.Editor
             UnitLoadoutAsset u1 = MakeUnit("u1", icon: icon);
             _synergyMembers[def] = new List<UnitLoadoutAsset> { u1 };
 
-            var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
+            var memberList = CreateMemberList();
             memberList.Bind(new SynergyActivation(def));
 
             var item = _listContainer.ElementAt(0);
@@ -196,7 +194,7 @@ namespace Tests.Editor
                 AddSummonedUnit(u1, placement);
             }
 
-            var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
+            var memberList = CreateMemberList();
             memberList.Bind(new SynergyActivation(def));
 
             return IsShownAsPlaced();
@@ -212,7 +210,7 @@ namespace Tests.Editor
             AddSummonedUnit(u1, Placement.Bench);
             AddSummonedUnit(u1, Placement.Battlefield);
 
-            var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
+            var memberList = CreateMemberList();
             memberList.Bind(new SynergyActivation(def));
 
             Assert.That(IsShownAsPlaced(), Is.True,
@@ -230,13 +228,13 @@ namespace Tests.Editor
 
             SummonedUnit summonedUnit = AddSummonedUnit(u1, Placement.Bench);
 
-            var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
+            var memberList = CreateMemberList();
             memberList.Bind(new SynergyActivation(def));
             Assume.That(IsShownAsPlaced(), Is.False);
 
             // Battlefield 로 이동 → summonedUnit.Placement 갱신 + 이벤트 publish.
             SetSummonedUnitPlacement(summonedUnit, Placement.Battlefield);
-            GlobalEventBus.Publish(new SummonedUnitPlacementChanged((summonedUnit, Placement.Battlefield)));
+            _events.Publish(new SummonedUnitPlacementChanged((summonedUnit, Placement.Battlefield)));
 
             Assert.That(IsShownAsPlaced(), Is.True,
                 "SummonedUnitPlacementChanged publish 후 해당 unit 항목의 시각이 활성으로 갱신되어야 한다.");
@@ -251,13 +249,13 @@ namespace Tests.Editor
 
             SummonedUnit summonedUnit = AddSummonedUnit(u1, Placement.Battlefield);
 
-            var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
+            var memberList = CreateMemberList();
             memberList.Bind(new SynergyActivation(def));
             Assume.That(IsShownAsPlaced(), Is.True);
 
             // 디스폰 — summonedUnit 를 roster 목록에서 제거 + 이벤트 publish.
             _ownedUnits.Remove(summonedUnit);
-            GlobalEventBus.Publish(new SummonedUnitRosterChanged(summonedUnit, SummonedUnitChanges.Despawn));
+            _events.Publish(new SummonedUnitRosterChanged(summonedUnit, SummonedUnitChanges.Despawn));
 
             Assert.That(IsShownAsPlaced(), Is.False,
                 "SummonedUnitRosterChanged(Despawn) publish 후 해당 unit 항목이 비활성으로 갱신되어야 한다.");
@@ -271,7 +269,7 @@ namespace Tests.Editor
             _synergyMembers[def] = new List<UnitLoadoutAsset> { u1 };
             SummonedUnit summonedUnit = AddSummonedUnit(u1, Placement.Bench);
 
-            var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
+            var memberList = CreateMemberList();
             memberList.Bind(new SynergyActivation(def));
             memberList.Unbind();
 
@@ -279,8 +277,8 @@ namespace Tests.Editor
             Assert.DoesNotThrow(() =>
             {
                 SetSummonedUnitPlacement(summonedUnit, Placement.Battlefield);
-                GlobalEventBus.Publish(new SummonedUnitPlacementChanged((summonedUnit, Placement.Battlefield)));
-                GlobalEventBus.Publish(new SummonedUnitRosterChanged(summonedUnit, SummonedUnitChanges.Spawn));
+                _events.Publish(new SummonedUnitPlacementChanged((summonedUnit, Placement.Battlefield)));
+                _events.Publish(new SummonedUnitRosterChanged(summonedUnit, SummonedUnitChanges.Spawn));
             },
             "Unbind 후 두 종 알림이 도착해도 핸들러는 호출되지 않아야 한다 (구독 해제).");
 
@@ -293,7 +291,7 @@ namespace Tests.Editor
         [Test]
         public void Test_TC1601_Bind_NullActivation_IsIgnored_NoThrow()
         {
-            var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
+            var memberList = CreateMemberList();
 
             Assert.DoesNotThrow(() => memberList.Bind(null));
             Assert.That(_listContainer.childCount, Is.EqualTo(0));
@@ -310,7 +308,7 @@ namespace Tests.Editor
             _synergyMembers[defA] = new List<UnitLoadoutAsset> { uA };
             _synergyMembers[defB] = new List<UnitLoadoutAsset> { uB1, uB2 };
 
-            var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
+            var memberList = CreateMemberList();
             memberList.Bind(new SynergyActivation(defA));
             Assume.That(_listContainer.childCount, Is.EqualTo(1));
 
@@ -329,7 +327,7 @@ namespace Tests.Editor
             UnitLoadoutAsset u1 = MakeUnit("u1");
             _synergyMembers[def] = new List<UnitLoadoutAsset> { u1 };
 
-            var memberList = new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster);
+            var memberList = CreateMemberList();
             memberList.Bind(new SynergyActivation(def));
             Assume.That(_listContainer.childCount, Is.EqualTo(1));
 
@@ -339,6 +337,11 @@ namespace Tests.Editor
         }
 
         // ── helpers ──
+
+        private SynergyDetailMemberList CreateMemberList()
+        {
+            return new SynergyDetailMemberList(_sectionRoot, _summonedUnitRoster, _synergyCoordinator, _events);
+        }
 
         /// <summary>첫 항목이 전장에 배치된 모습인지 읽는다. 배치와 대기 표시는 항상 하나만 붙어야 한다.</summary>
         private bool IsShownAsPlaced()
@@ -406,15 +409,6 @@ namespace Tests.Editor
             Assert.That(backing, Is.Not.Null,
                 "SummonedUnit.Placement 의 자동 프로퍼티 백킹 필드를 찾지 못했다.");
             backing.SetValue(summonedUnit, placement);
-        }
-
-        private static void SetSceneSingletonInstance<T>(T value) where T : Component
-        {
-            FieldInfo field = typeof(SceneSingleton<T>).GetField(
-                "_instance", BindingFlags.Static | BindingFlags.NonPublic);
-            Assert.That(field, Is.Not.Null,
-                $"SceneSingleton<{typeof(T).Name}>._instance 정적 필드를 찾지 못했다.");
-            field.SetValue(null, value);
         }
 
         private static void SetInstanceField(object target, string fieldName, object value)

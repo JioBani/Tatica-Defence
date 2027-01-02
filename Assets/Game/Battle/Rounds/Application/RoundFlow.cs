@@ -15,6 +15,7 @@ namespace Tatica.Battle.Rounds.Application
     {
         private readonly RoundProgress _progress = new RoundProgress();
         private readonly IRoundHost _host;
+        private readonly BattlePhaseSequence _sequence;
         private readonly RoundValue<int> _failureCount;
         private readonly RoundValue<bool> _isExtraActive;
 
@@ -24,9 +25,11 @@ namespace Tatica.Battle.Rounds.Application
         private bool _isProcessing;
         private BattleReward? _confirmedReward;
 
-        public RoundFlow(IRoundHost host)
+        /// <param name="steps">페이즈가 바뀔 때 기능들이 할 일. 화면이 바뀐 상태를 읽도록 host에 알리기 전에 부른다.</param>
+        public RoundFlow(IRoundHost host, IBattlePhaseSteps steps)
         {
             _host = host ?? throw new ArgumentNullException(nameof(host));
+            _sequence = new BattlePhaseSequence(steps);
             _failureCount = new RoundValue<int>(() => _progress.FailureCount);
             _isExtraActive = new RoundValue<bool>(() => _progress.IsExtraActive);
         }
@@ -67,7 +70,7 @@ namespace Tatica.Battle.Rounds.Application
             Process(() =>
             {
                 _progress.Start(normalRoundCount, isExtraEnabled);
-                _host.NotifyPhaseEntered(_progress.Phase);
+                EnterPhase();
             });
             return true;
         }
@@ -180,6 +183,7 @@ namespace Tatica.Battle.Rounds.Application
             int previousFailures = _progress.FailureCount;
             bool wasExtraActive = _progress.IsExtraActive;
 
+            _sequence.Exit(_progress.Phase);
             _host.NotifyPhaseExited(_progress.Phase);
             _progress.MoveTo(next);
             if (_progress.IsBattleOver)
@@ -189,11 +193,17 @@ namespace Tatica.Battle.Rounds.Application
 
             _failureCount.NotifyIfChanged(previousFailures);
             _isExtraActive.NotifyIfChanged(wasExtraActive);
-            _host.NotifyPhaseEntered(_progress.Phase);
+            EnterPhase();
             if (Result != null)
             {
                 PublishResult();
             }
+        }
+
+        private void EnterPhase()
+        {
+            _sequence.Enter(_progress.Phase, _progress.RoundNumber);
+            _host.NotifyPhaseEntered(_progress.Phase);
         }
 
         /// <summary>보상을 확정하고 임무 완수를 알린다. 받는 쪽이 방금 이긴 회차를 읽도록 회차를 올리기 전에 호출한다.</summary>

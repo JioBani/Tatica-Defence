@@ -9,7 +9,7 @@ using MCPForUnity.Editor.Tools;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
-namespace QA.Editor
+namespace Tatica.QA.Editor
 {
     // ─────────────────────────────────────────────
     // QaDispatch: qa-spec.json 을 단일 진실로, QA 파사드(QaApi)를 네이티브 MCP 도구로 노출하는 게이트웨이.

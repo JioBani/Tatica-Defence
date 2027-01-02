@@ -1,4 +1,4 @@
-using Scenes.Battle.Feature.Synergy;
+using Tatica.Battle.Synergies.Infrastructure.Contracts;
 using UnityEngine;
 
 namespace Tatica.Battle.Synergies.Presentation

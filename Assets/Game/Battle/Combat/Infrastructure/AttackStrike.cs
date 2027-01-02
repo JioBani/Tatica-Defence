@@ -1,5 +1,4 @@
 ﻿using System;
-using Tatica.Battle.Combat.Application;
 using Tatica.Battle.Combat.Application.Contracts;
 using Tatica.Battle.Combat.Domain.Contracts;
 using Tatica.Battle.Combat.Infrastructure.Contracts;
@@ -18,12 +17,15 @@ namespace Tatica.Battle.Combat.Infrastructure
         private readonly AttackTarget _victim;
         private readonly ShotRequest _request;
         private readonly Action _onEnded;
+        private readonly ICombatResolver _combat;
         private readonly UnitSpawnId _attackerId;
         private readonly DamageInput _launchInput;
 
         /// <param name="onEnded">적중이나 취소 처리가 끝나면 불린다. 처리 중 예외가 나도 불린다. 알릴 곳이 없으면 null이다.</param>
-        public AttackStrike(AttackSource attacker, AttackTarget victim, ShotRequest request, Action onEnded)
+        public AttackStrike(
+            AttackSource attacker, AttackTarget victim, ShotRequest request, Action onEnded, ICombatResolver combat)
         {
+            _combat = combat;
             _attacker = attacker;
             _victim = victim;
             _request = request;
@@ -39,7 +41,7 @@ namespace Tatica.Battle.Combat.Infrastructure
                 DamageInput input = isAttackerPresent
                     ? ReadCurrentInput()
                     : _launchInput.WithDefense(_victim.Unit.Stats.Defense.CurrentValue);
-                float damage = CombatResolver.ResolveDamage(input, UnityEngine.Random.value);
+                float damage = _combat.ResolveDamage(input, UnityEngine.Random.value);
 
                 // 재사용된 객체는 다른 유닛이므로 이전 발사의 적중을 알리지 않는다.
                 var hit = new AttackHit(_attackerId, _victim.Unit.SpawnId, damage, _request.Cause);

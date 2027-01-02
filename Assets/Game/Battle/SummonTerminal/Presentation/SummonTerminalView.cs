@@ -1,5 +1,6 @@
 using DG.Tweening;
 using Tatica.Battle.Economy.Application.Contracts;
+using Tatica.Battle.Hud.Presentation.Contracts;
 using Tatica.Battle.SummonTerminal.Application.Contracts;
 using Tatica.Battle.SummonTerminal.Domain.Contracts;
 using Tatica.Battle.SummonTerminal.Infrastructure.Contracts;
@@ -39,12 +40,21 @@ namespace Tatica.Battle.SummonTerminal.Presentation
 
         private IEconomy _economy;
         private ISummonTerminal _terminal;
+        private BubbleMessageSpawner _messages;
+        private EventBus _events;
         private float _shownX;
         private float _hiddenX;
         private Tweener _tween;
 
         /// <summary>터미널 패널이 열려 있는지(QA 관측·열기/닫기 판정용 read-only).</summary>
         public bool IsOpen { get; private set; }
+
+        /// <summary>전장을 조립할 때 Awake보다 먼저 한 번 부른다.</summary>
+        public void SetDependencies(BubbleMessageSpawner messages, EventBus events)
+        {
+            _messages = messages;
+            _events = events;
+        }
 
         private void Awake()
         {
@@ -66,7 +76,7 @@ namespace Tatica.Battle.SummonTerminal.Presentation
             _terminal.DeploymentLimitChanged += HandleDeploymentLimitChanged;
             _terminal.ScanLockChanged += HandleScanLockChanged;
             _terminal.AvailabilityChanged += HandleAvailabilityChanged;
-            GlobalEventBus.Subscribe<SummonedUnitDragged>(HandleSummonedUnitDragged);
+            _events.Subscribe<SummonedUnitDragged>(HandleSummonedUnitDragged);
 
             // 구독할 때 현재 값을 알려주지 않으므로 한 번 직접 표시한다.
             HandleDeploymentLimitChanged();
@@ -80,7 +90,7 @@ namespace Tatica.Battle.SummonTerminal.Presentation
             _terminal.DeploymentLimitChanged -= HandleDeploymentLimitChanged;
             _terminal.ScanLockChanged -= HandleScanLockChanged;
             _terminal.AvailabilityChanged -= HandleAvailabilityChanged;
-            GlobalEventBus.Unsubscribe<SummonedUnitDragged>(HandleSummonedUnitDragged);
+            _events.Unsubscribe<SummonedUnitDragged>(HandleSummonedUnitDragged);
         }
 
         /// <summary>배치 상한 증가 버튼이 호출한다.</summary>
@@ -88,7 +98,7 @@ namespace Tatica.Battle.SummonTerminal.Presentation
         {
             if (!_terminal.TryIncreaseDeploymentLimit(out SummonFailure failure))
             {
-                SummonFailureMessage.Show(failure);
+                SummonFailureMessage.Show(failure, _messages);
             }
         }
 
@@ -97,7 +107,7 @@ namespace Tatica.Battle.SummonTerminal.Presentation
         {
             if (!_terminal.TryScan(out SummonFailure failure))
             {
-                SummonFailureMessage.Show(failure);
+                SummonFailureMessage.Show(failure, _messages);
             }
         }
 
@@ -106,7 +116,7 @@ namespace Tatica.Battle.SummonTerminal.Presentation
         {
             if (!_terminal.TryToggleScanLock(out SummonFailure failure))
             {
-                SummonFailureMessage.Show(failure);
+                SummonFailureMessage.Show(failure, _messages);
             }
         }
 
@@ -177,7 +187,10 @@ namespace Tatica.Battle.SummonTerminal.Presentation
         private void SlidePanel(bool isOpen)
         {
             _tween?.Kill();
-            _tween = marketPanel.DOAnchorPosX(isOpen ? _shownX : _hiddenX, slideDuration)
+            _tween = DOTween.To(() => marketPanel.anchoredPosition, position => marketPanel.anchoredPosition = position,
+                    new Vector2(isOpen ? _shownX : _hiddenX, 0f), slideDuration)
+                .SetOptions(AxisConstraint.X)
+                .SetTarget(marketPanel)
                 .SetEase(Ease.InOutSine);
             ShowOpen(isOpen);
         }

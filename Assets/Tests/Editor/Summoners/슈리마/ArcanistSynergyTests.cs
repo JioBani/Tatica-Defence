@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Synergy;
 using Tatica.Battle.Bootstrap;
 using Tatica.Battle.Deployment.Domain.Contracts;
 using Tatica.Battle.Deployment.Infrastructure.Contracts;
 using Tatica.Battle.Effects.Infrastructure.Contracts;
 using Tatica.Battle.Synergies.Infrastructure;
+using Tatica.Battle.Synergies.Infrastructure.Contracts;
 using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Content.Synergies.Infrastructure;
 using Tatica.Content.Units;
@@ -25,6 +25,7 @@ namespace Tatica.Tests.Editor.Summoners.Shurima
         private SynergyAsset _definition;
         private SynergyActivation _activation;
         private SynergyBinder _binder;
+        private EventBus _events;
 
         private SummonedUnit _arcanistSummonedUnit;
         private SummonedUnit _nonArcanistSummonedUnit;
@@ -62,7 +63,9 @@ namespace Tatica.Tests.Editor.Summoners.Shurima
             _nonArcanistSummonedUnit = CreateSummonedUnitWithSynergy(_nonArcanistGo, synergy: null, unitId: 2);
             _nonArcanistSummonedUnit.StatSheet.Initialize(TestStatTables.Create((UnitStatKind.Attack, BaseAttack)));
 
-            _binder = new SynergyBinder(new[] { _activation.CreateController("Arcanist") });
+            _events = new EventBus();
+            _binder = new SynergyBinder(
+                new[] { _activation.CreateController("Arcanist") }, new SynergyFactory(), _events);
         }
 
         [TearDown]
@@ -131,9 +134,9 @@ namespace Tatica.Tests.Editor.Summoners.Shurima
 
         // ── 헬퍼 ──
 
-        private static void PublishPlacement(SummonedUnit summonedUnit, Placement placement)
+        private void PublishPlacement(SummonedUnit summonedUnit, Placement placement)
         {
-            GlobalEventBus.Publish(new SummonedUnitPlacementChanged((summonedUnit, placement)));
+            _events.Publish(new SummonedUnitPlacementChanged((summonedUnit, placement)));
         }
 
         /// <summary>SummonedUnit에 StatusEffectController와 UnitLoadoutAsset를 설정한다.</summary>

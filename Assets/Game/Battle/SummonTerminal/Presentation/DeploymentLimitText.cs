@@ -4,7 +4,6 @@ using Tatica.Battle.Deployment.Infrastructure.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Battle.SummonTerminal.Application.Contracts;
-using Tatica.Battle.SummonTerminal.Infrastructure.Contracts;
 using TMPro;
 using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Shared;
@@ -18,36 +17,42 @@ namespace Tatica.Battle.SummonTerminal.Presentation
         private TextMeshProUGUI _text;
         private IDeployment _deployment;
         private ISummonTerminal _terminal;
+        private RoundCoordinator _roundCoordinator;
+        private EventBus _events;
+
+        /// <summary>전장을 조립할 때 Awake보다 먼저 한 번 부른다.</summary>
+        public void SetDependencies(
+            IDeployment deployment, ISummonTerminal terminal, RoundCoordinator roundCoordinator, EventBus events)
+        {
+            _deployment = deployment;
+            _terminal = terminal;
+            _roundCoordinator = roundCoordinator;
+            _events = events;
+        }
 
         private void Awake()
         {
             _text = GetComponent<TextMeshProUGUI>();
-            _deployment = DeploymentCoordinator.Instance.Deployment;
-            _terminal = SummonCoordinator.Instance.Terminal;
-            RoundCoordinator.Instance.RegisterListener(this);
+            _roundCoordinator.RegisterListener(this);
         }
 
         private void OnEnable()
         {
             _terminal.DeploymentLimitChanged += Refresh;
-            GlobalEventBus.Subscribe<SummonedUnitPlacementChanged>(HandlePlacementChanged);
-            GlobalEventBus.Subscribe<SummonedUnitRosterChanged>(HandleSummonedUnitChanged);
+            _events.Subscribe<SummonedUnitPlacementChanged>(HandlePlacementChanged);
+            _events.Subscribe<SummonedUnitRosterChanged>(HandleSummonedUnitChanged);
         }
 
         private void OnDisable()
         {
             _terminal.DeploymentLimitChanged -= Refresh;
-            GlobalEventBus.Unsubscribe<SummonedUnitPlacementChanged>(HandlePlacementChanged);
-            GlobalEventBus.Unsubscribe<SummonedUnitRosterChanged>(HandleSummonedUnitChanged);
+            _events.Unsubscribe<SummonedUnitPlacementChanged>(HandlePlacementChanged);
+            _events.Unsubscribe<SummonedUnitRosterChanged>(HandleSummonedUnitChanged);
         }
 
         private void OnDestroy()
         {
-            // 씬 언로드(재도전 재로드 등) 시 RoundCoordinator가 먼저 파괴될 수 있어 존재를 확인한다.
-            if (RoundCoordinator.Instance != null)
-            {
-                RoundCoordinator.Instance.UnregisterListener(this);
-            }
+            _roundCoordinator.UnregisterListener(this);
         }
 
         void IStateListener<RoundPhase>.OnStateEnter(RoundPhase phaseType)

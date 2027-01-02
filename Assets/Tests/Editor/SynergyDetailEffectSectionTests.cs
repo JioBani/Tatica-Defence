@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Synergy;
 using Tatica.Battle.Synergies.Infrastructure.Contracts;
 using Tatica.Battle.Synergies.Presentation;
 using Tatica.Content.Synergies.Infrastructure;
@@ -38,6 +37,7 @@ namespace Tests.Editor
         private Label _descriptionLabel;
         private VisualElement _tierListContainer;
         private SynergyDetailEffectSection _section;
+        private EventBus _events;
 
         private readonly List<ScriptableObject> _createdAssets = new();
 
@@ -52,7 +52,8 @@ namespace Tests.Editor
             _sectionRoot.Add(_descriptionLabel);
             _sectionRoot.Add(_tierListContainer);
 
-            _section = new SynergyDetailEffectSection(_sectionRoot);
+            _events = new EventBus();
+            _section = new SynergyDetailEffectSection(_sectionRoot, _events);
         }
 
         [TearDown]
@@ -392,10 +393,10 @@ namespace Tests.Editor
         // ── helpers ──
 
         /// <summary>시너지 판정과 같은 순서로 상태를 바꾼 뒤 재계산을 알린다.</summary>
-        private static void RecalculateAndNotify(SynergyActivation activation, int count)
+        private void RecalculateAndNotify(SynergyActivation activation, int count)
         {
             activation.Recalculate(count);
-            GlobalEventBus.Publish(new SynergiesRecalculated(activation));
+            _events.Publish(new SynergiesRecalculated(activation));
         }
 
         private void AssertActiveStage(int expectedActiveStage, int stageCount)

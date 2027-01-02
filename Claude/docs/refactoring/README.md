@@ -35,22 +35,19 @@ main이 리뷰 의견을 근거와 대조해 채택 여부를 판단한다. 설�
 
 ## 시스템별 이관 상태
 
-[이관 중 작업](architecture.md#이관-중-작업)에 사용할 계약을 확인하는 표다. 아래는 기존 구현의 출발점이다. 새 임시 연결이 생기면 해당 행에 타입과 제거 조건을 추가한다.
+기능을 수정할 때 [파일 배치 기준](architecture.md#폴더-구조)과 [참조 방향](assembly-boundaries.md#3-최종-참조-방향)을 먼저 확인한다. 아래 표는 기능을 따라가는 출발점이다. 검증 결과는 변경 묶음별로 구분한다.
 
-| 기능 | 현재 상태와 연결 | 전환 완료 기준 |
+| 기능 | 상태·규칙 소유자 | 연결 경로 |
 |---|---|---|
-| 라운드 | `RoundProgress`가 페이즈·회차·시도·패배를 소유한다. `RoundFlow`는 전환과 임무 완수, 승패 결과를 관리하고 `RoundCoordinator`는 Unity의 대기·입력과 연결한다. [웨이브](../system/침략자.md)는 `WaveSpawner`가 생성하고 전멸을 알린다. | 나머지 리스너와 씬 조립을 명시적 계약으로 전환하고 전역 조회를 제거한다. |
-| [유닛·전투](units-and-combat.md) | 행동 상태, 대상 선택, 피해 계산, 능력치·체력과 투사체 수명을 검증했다. `Tatica.Content`와 `Tatica.Content.Unity`는 기본 어셈블리에서 임시 자동 참조한다. | 유닛 생성과 개별 유닛 연결부를 이관한 뒤 기본 어셈블리 자동 참조를 끈다. |
-| [공통 도구와 콘텐츠](../common-architecture-map.md) | 순수 정의와 범용 도구는 Content와 Shared, 각 Unity 연결부는 하위 Infrastructure에 둔다. 소환수 32종의 동일한 수치표를 한 곳에서 관리한다. | 공용 플러그인 연동을 Shared.Unity로 옮겼다. 소비자 이관 후 자동 참조를 끈다. |
-| [씬 진입과 복귀](../system/infra/씬수명과접근.md) | `BattleEntry`가 전장과 편성을 확정한다. GameFlow의 `BattleExit`가 확정 결과를 받아 씬을 연다. | 전장 직접 실행과 재시작은 같은 입력을 사용한다. 복귀 뒤에도 이전 구독과 예약을 이어받지 않는다. |
-| 전장 자동 참조 | 기본 어셈블리의 페이즈 리스너는 `Tatica.Battle.Values`, 관측값·연동부는 `Tatica.Battle.Contracts`, `RoundCoordinator`의 조립 코드는 `Tatica.Battle.Application`을 참조한다. | 소비자를 명시 참조 어셈블리로 옮길 때 각 자동 참조를 끈다. Domain은 처음부터 자동 참조 금지. |
-| [배치](../system/배치드롭존.md)와 [합성](../system/합성.md) | `DeploymentBoard`가 칸 점유를 보유한다. `DeploymentFlow`와 `FusionFlow`가 이동·교환·승급·강화를 조율한다. | 씬 조립에서 `DeploymentCoordinator`와 `FusionCoordinator`의 전역 참조를 제거한다. |
-| 캐릭터·전장 자료 | 소환수 32종, 소환술사 4명과 테스트용 소환술사, 침략자 공뇽은 [각 소유자의 폴더](architecture.md#폴더-구조)에 둔다. 전장과 공용 능력치 표는 Content에서 관리한다. | 유닛 정의가 사라진 출전 구성 5개와 사용하지 않는 상점 컴포넌트를 보관하고 전장에서 제거했다. |
-| [소환 터미널과 경제](../system/소환터미널.md) | `SummonTerminalFlow`가 거래를 확정하고 `BattleEconomy`가 잔액을 관리한다. | 배치 이관과 씬 조립 때 정비 입력, 대기석과 로스터를 주입한다. |
-| [전장 HUD](../system/전투UI.md) | 화면을 기능별 Presentation으로 옮겼다. 공통 큐는 `Hud/Presentation/Contracts`에 둔다. | 화면을 공개 계약으로 연결하고 큐와 화면을 함께 Battle.Unity로 옮긴다. |
-| 스킬 | 스폰별로 `SkillCaster`가 스킬과 타이머를 해제한다. [스킬](../system/스킬.md)은 `BattleSkills.Registrations`와 `SkillRegistry`를 사용한다. | 씬 조립부 이관 때 등록 목록을 전달하는 `SkillFactory` 컴포넌트를 정리하고 소환술사 스킬도 진입 시 검사한다. |
-| 시너지 | [시너지](../system/시너지.md) 단계와 적용 대상은 `SynergySession`이 관리한다. 동작 키를 등록하고 임의 대체 효과를 제거했다. | [전용 구현](../system/시너지.md#항목별-구현)과 등록을 분리했다. 씬 조립을 이관하면서 `SynergyControllerFactory`의 전역 접근을 제거한다. |
-| 상태효과 | [효과 대기열](../system/infra/StatusEffect.md)에 행동 상태와 적중 반응을 연결했다. 대상의 생성 건과 전투 시도를 확인하고 파생 행동을 순서대로 처리한다. | 전용 동작은 생성 ID와 사건 값을 사용한다. 전장 바인더와 유닛 조회를 Battle.Unity로 이관한다. |
+| [씬 진입과 복귀](../system/infra/씬수명과접근.md) | `BattleStart`로 편성과 전장 정의를 확정하고 `BattleResult`로 한 판을 끝낸다. | `BattleEntry` → `BattleBootstrap` → `IBattleExit`와 GameFlow |
+| [라운드](../system/라운드와페이즈.md)와 [웨이브](../system/침략자.md) | `RoundProgress`가 회차·시도·패배와 페이즈를 소유한다. | `RoundFlow`, `RoundCoordinator`, `WaveSpawner` |
+| [유닛·전투](units-and-combat.md) | 행동 상태, 능력치·체력, 피해 계산과 투사체 수명을 분리한다. | `UnitFlowFactory`와 [풀의 최초 연결](../system/infra/ObjectPool.md) |
+| [소환·경제](../system/소환터미널.md) | `SummonTerminalFlow`가 거래를 확정하고 `BattleEconomy`가 잔액을 관리한다. | UI와 QA가 같은 행동 계약을 사용한다. |
+| [배치](../system/배치드롭존.md)·[합성](../system/합성.md) | `DeploymentBoard`가 칸 점유를 관리한다. | `DeploymentFlow`와 `FusionFlow`가 이동·교환·승급·강화를 조율한다. |
+| [스킬](../system/스킬.md)·[시너지](../system/시너지.md) | 스폰별 시전 수명은 `SkillCaster`, 단계와 적용 대상은 `SynergySession`이 맡는다. | `BattleSkills`와 `BattleSynergies`에서 동작 ID를 등록한다. |
+| [효과 대기열](../system/infra/StatusEffect.md) | 적중과 행동 전이에 반응한다. | 전투 시도와 대상의 생성 건을 확인한 뒤 파생 행동을 순서대로 실행한다. |
+| [전장 HUD](../system/전투UI.md) | 기능별 Presentation에서 상태를 읽는다. | 공통 큐는 `Hud/Presentation/Contracts`, [사건 통지](../system/infra/EventBus.md)는 전장마다 연결한다. |
+| [공통 도구와 콘텐츠](../common-architecture-map.md) | 순수 정의와 공통 도구는 Content와 Shared, 각 Unity 연결부는 하위 Infrastructure에 둔다. | 소환수 32종과 소환술사 4명·테스트용 소환술사, 침략자 공뇽은 각각 소유자별 폴더에 둔다. |
 
 ## 단계와 완료 기준
 
@@ -109,6 +106,11 @@ main이 리뷰 의견을 근거와 대조해 채택 여부를 판단한다. 설�
 - 전장 15건이 통과했다. 격리된 640×480 화면에서 가상 마우스로 상세 패널을 조작하고, 열린 채로 전장을 재시작했다. 카메라를 전환하는 도중 재시작해도 카메라 트윈 경고가 없었다. 작은 화면에서 카드가 일부 인디케이터를 덮는 문제는 다른 해상도에서도 확인한다.
 - 로컬 복구 씬은 변경하지 않았다. 이관 전 `628f084`의 `ButtonHandler`는 로컬 `tmp/phase3/phase6-ui-archive`에도 보관했다. 이전 터미널 자료와 함께 이 복구본에만 참조가 세 건 남는다.
 
+### 씬 진입과 재시작
+
+- `b09c9f0`에서 공용 자료 이관과 [전장별 입력 및 복귀](../system/infra/씬수명과접근.md)를 분리했다. 씬에 지정된 편성과 전장 정의를 읽어 직접 실행과 재시작에 사용한다.
+- 전장 시험 `battle-20270102-103004`는 17건 통과했다. 이후 리뷰 수정이 포함된 `editmode-20270102-103730`은 1,025건 통과, 기존 제외 5건이다. 두 실행의 소스가 달라 같은 버전의 통합 결과로 합산하지 않는다. 두 번째 전장 실행은 세션 전환 때 종료돼 결과가 없다.
+
 ## Phase 3 회귀 기준 기록
 
 첫 교체 대상은 [정비 진입과 재도전 판정](assembly-boundaries.md#8-라운드-시범-이관)이다. [전장과 전환별 회귀 기준](regression-baseline.md)에 코드에서 예상한 값과 개명 후 빌드에서 관측한 결과를 구분해 기록한다.
@@ -132,6 +134,8 @@ main이 리뷰 의견을 근거와 대조해 채택 여부를 판단한다. 설�
 개성 방어전에서 첫 배열 항목을 건너뛰고 4/5에서 승리 정산으로 넘어갔다. [정규 승리와 정산](regression-baseline.md#정규-승리와-정산)에 실제 전투와 이벤트를 주입한 구간을 나눠 기록했다. 첫 회차와 정규 종료 기준을 바꾸는 결정은 시범 이관과 구분한다.
 
 ## 테스트와 완료 판정
+
+전장 조립과 수명, 제작 도구·QA 어셈블리, 콘텐츠 탐색기를 한 단위로 통합한다. 중간에는 컴파일과 변경 범위에 해당하는 규칙·참조 검사를 진행한다. 전체 플레이 경로는 리뷰를 반영한 최종 통합본에서 함께 검증한다. 실패하면 원인이 영향을 미치는 경로에 집중해 다시 확인한다.
 
 테스트 코드의 전면 개편은 별도 작업으로 진행한다. 기능 이관 중에는 기존 검증을 재사용하고 바뀐 계약이나 동작에서 빠진 사례만 보강한다. 기존 실패는 이전 실행과 비교해 이번 변경으로 생긴 문제와 구분한다.
 

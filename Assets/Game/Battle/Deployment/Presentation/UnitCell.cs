@@ -10,6 +10,16 @@ namespace Tatica.Battle.Deployment.Presentation
     /// <summary>끌어온 소환수를 배치에 넘기고, 거절되면 이유를 보여주는 칸.</summary>
     public abstract class UnitCell : DropZone2D
     {
+        private DeploymentCoordinator _coordinator;
+        private BubbleMessageSpawner _messages;
+
+        /// <summary>전장을 조립할 때 첫 입력보다 먼저 한 번 부른다.</summary>
+        public void SetDependencies(DeploymentCoordinator coordinator, BubbleMessageSpawner messages)
+        {
+            _coordinator = coordinator;
+            _messages = messages;
+        }
+
         /// <summary>정비가 아닐 때 놓으면 보여줄 안내.</summary>
         protected abstract string NotInMaintenanceMessage { get; }
 
@@ -18,9 +28,8 @@ namespace Tatica.Battle.Deployment.Presentation
             bool isPlaced = false;
             if (item.TryGetComponent(out SummonedUnit unit))
             {
-                DeploymentCoordinator coordinator = DeploymentCoordinator.Instance;
-                isPlaced = coordinator.Deployment.TryPlace(
-                    unit.SpawnId, coordinator.GetCellId(transform), out DeploymentFailure failure);
+                isPlaced = _coordinator.Deployment.TryPlace(
+                    unit.SpawnId, _coordinator.GetCellId(transform), out DeploymentFailure failure);
                 if (!isPlaced)
                 {
                     ShowFailure(failure, item);
@@ -38,10 +47,10 @@ namespace Tatica.Battle.Deployment.Presentation
             switch (failure)
             {
                 case DeploymentFailure.NotInMaintenance:
-                    BubbleMessageSpawner.Instance.SpawnAtWorld(NotInMaintenanceMessage, item.transform.position);
+                    _messages.SpawnAtWorld(NotInMaintenanceMessage, item.transform.position);
                     break;
                 case DeploymentFailure.LimitReached:
-                    BubbleMessageSpawner.Instance.SpawnAtWorld("배치 한계 초과!", item.transform.position);
+                    _messages.SpawnAtWorld("배치 한계 초과!", item.transform.position);
                     break;
                 case DeploymentFailure.SameCell:
                     // 들었다가 제자리에 놓은 것이므로 안내하지 않는다.

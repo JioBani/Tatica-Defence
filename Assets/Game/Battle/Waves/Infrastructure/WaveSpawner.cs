@@ -19,7 +19,8 @@ using Random = UnityEngine.Random;
 
 namespace Tatica.Battle.Waves.Infrastructure
 {
-    public class WaveSpawner : MonoBehaviour, IStateListener<RoundPhase>
+    /// <summary>전투마다 웨이브의 침략자를 내보내고 모두 처치되었는지 확인한다.</summary>
+    public class WaveSpawner : MonoBehaviour
     {
         [SerializeField] private UnitGenerator unitGenerator;
         [SerializeField] private List<Transform> spawnPoints;
@@ -44,6 +45,8 @@ namespace Tatica.Battle.Waves.Infrastructure
 
         // 한 라운드(Combat 페이즈) 동안의 스폰 작업을 제어할 취소 토큰 소스
         private CancellationTokenSource _roundContext;
+        private RoundCoordinator _roundCoordinator;
+        private EventBus _events;
         private readonly List<Unit> _invaders = new ();
         private readonly List<UniTaskHandle> _invaderTaskHandles = new();
 
@@ -61,41 +64,15 @@ namespace Tatica.Battle.Waves.Infrastructure
         /// </summary>
         public RxValue<int> RemainingWaveInvaderCount { get; } = new RxValue<int>(0);
 
-        private void Awake()
+        /// <summary>전장을 조립할 때 첫 전투보다 먼저 한 번 부른다.</summary>
+        public void SetDependencies(RoundCoordinator roundCoordinator, EventBus events)
         {
-            // IStateListener 등록
-            RoundCoordinator.Instance.RegisterListener(this);
-        }
-
-        // IStateListener 명시적 구현
-        void IStateListener<RoundPhase>.OnStateEnter(RoundPhase phaseType)
-        {
-            if (phaseType == RoundPhase.Combat)
-            {
-                OnRoundEnter();
-            }
-        }
-
-        void IStateListener<RoundPhase>.OnStateRun(RoundPhase phaseType)
-        {
-            // Run 단계에서는 특별한 동작 없음
-        }
-
-        void IStateListener<RoundPhase>.OnStateExit(RoundPhase phaseType)
-        {
-            if (phaseType == RoundPhase.Combat)
-            {
-                OnRoundEnd();
-            }
+            _roundCoordinator = roundCoordinator;
+            _events = events;
         }
 
         private void OnDestroy()
         {
-            // 씬 언로드(재도전 재로드 등) 시 RoundCoordinator가 먼저 파괴될 수 있어 존재를 확인한다.
-            if (RoundCoordinator.Instance != null)
-            {
-                RoundCoordinator.Instance.UnregisterListener(this);
-            }
             CancelGeneration();
             UnsubscribeDefeated();
         }
@@ -110,23 +87,24 @@ namespace Tatica.Battle.Waves.Infrastructure
 
             // 스폰 완료 후 모든 침략자가 비활성화되었는지 확인
             if (
-                RoundCoordinator.Instance.CurrentState == RoundPhase.Combat &&
+                _roundCoordinator.CurrentState == RoundPhase.Combat &&
                 WaveState == WaveState.Spawned &&
                 _invaders.All(invader => !invader.gameObject.activeInHierarchy)
             )
             {
                 WaveState = WaveState.Completed;
                 
-                GlobalEventBus.Publish<WaveCleared>(new WaveCleared());
+                _events.Publish(new WaveCleared());
             }
         }
 
-        private void OnRoundEnter()
+        /// <summary>현재 회차의 웨이브 스폰을 예약한다. 전투에 들어갈 때 부른다.</summary>
+        public void BeginCombat()
         {
             WaveState = WaveState.Spawning;
 
             // 남은 침략자 수 카운트다운의 시작값 = 이번 웨이브 총량(정비 프리뷰와 동일 출처). 처치 누적은 0에서 시작.
-            RoundDefinition roundDefinition = RoundCoordinator.Instance.GetCurrentRoundDefinition();
+            RoundDefinition roundDefinition = _roundCoordinator.GetCurrentRoundDefinition();
             _waveTotal = _planAssembler.Assemble(roundDefinition).TotalCount;
             _defeatedCount = 0;
             RemainingWaveInvaderCount.Value = _waveTotal;
@@ -136,7 +114,7 @@ namespace Tatica.Battle.Waves.Infrastructure
         }
 
         /// <summary>전투를 벗어날 때 이번 시도의 스폰 예약과 남은 침략자를 정리한다. 승리, 패배와 퇴장이 모두 이 경로를 지난다.</summary>
-        private void OnRoundEnd()
+        public void EndCombat()
         {
             WaveState = WaveState.Waiting;
 
@@ -156,7 +134,7 @@ namespace Tatica.Battle.Waves.Infrastructure
         {
             if (!_defeatedSubscribed)
             {
-                GlobalEventBus.Subscribe<InvaderDefeated>(HandleInvaderDefeated);
+                _events.Subscribe<InvaderDefeated>(HandleInvaderDefeated);
                 _defeatedSubscribed = true;
             }
         }
@@ -166,7 +144,7 @@ namespace Tatica.Battle.Waves.Infrastructure
         {
             if (_defeatedSubscribed)
             {
-                GlobalEventBus.Unsubscribe<InvaderDefeated>(HandleInvaderDefeated);
+                _events.Unsubscribe<InvaderDefeated>(HandleInvaderDefeated);
                 _defeatedSubscribed = false;
             }
         }
@@ -200,7 +178,7 @@ namespace Tatica.Battle.Waves.Infrastructure
             _roundContext = new CancellationTokenSource();
             
             // 현재 라운드 정보 조회 (각 엔트리에는 지연시간, 수량, 유닛 로드아웃 포함)
-            RoundDefinition roundDefinition = RoundCoordinator.Instance.GetCurrentRoundDefinition();
+            RoundDefinition roundDefinition = _roundCoordinator.GetCurrentRoundDefinition();
 
             // 각 스폰 엔트리별로 비동기 예약 실행 (완료를 기다리지 않음)
             foreach (SpawnDefinition spawn in roundDefinition.Spawns)
@@ -230,7 +208,7 @@ namespace Tatica.Battle.Waves.Infrastructure
 
                 // 스폰포인트를 셔플하여 겹치지 않게 분배
                 var shuffledSpawnPoints = GetShuffledSpawnPointIndices(spawn.Count);
-                UnitLoadoutAsset loadout = RoundCoordinator.Instance.GetInvaderLoadout(spawn.Invader.Id);
+                UnitLoadoutAsset loadout = _roundCoordinator.GetInvaderLoadout(spawn.Invader.Id);
 
                 for (int i = 0; i < spawn.Count; i++)
                 {
@@ -280,11 +258,11 @@ namespace Tatica.Battle.Waves.Infrastructure
         /// <summary>엑스트라 라운드에서 스폰된 침략자에 회차별 난이도 배수를 적용한다. 정규 라운드면 아무것도 하지 않는다.</summary>
         private void ApplyExtraRoundDifficulty(Unit unit)
         {
-            int extraOrdinal = RoundCoordinator.Instance.CurrentExtraOrdinal;
+            int extraOrdinal = _roundCoordinator.CurrentExtraOrdinal;
             // 정규 라운드(-1)면 배수를 적용하지 않는다(정상 분기).
             if (extraOrdinal >= 0)
             {
-                ExtraRoundDefinition extraRounds = RoundCoordinator.Instance.Battlefield.ExtraRounds;
+                ExtraRoundDefinition extraRounds = _roundCoordinator.Battlefield.ExtraRounds;
                 float difficultyPercent = _difficultyScaler.GetDifficultyPercent(extraRounds, extraOrdinal);
 
                 // 핵심 위협 능력치(최대 체력·공격력)에 비율 수정자로 배수를 부여한다.

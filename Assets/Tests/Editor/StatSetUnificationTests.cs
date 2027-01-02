@@ -147,7 +147,7 @@ namespace Tests.Editor
             var victim = MakeVictim(defense: 0f);
 
             float baseDamage = attacker.Attack.CurrentValue * skillCoefficient;
-            float result = CombatResolver.ResolveDamage(DamageInputReader.Read(attacker, victim, baseDamage), 0f);
+            float result = new CombatResolver().ResolveDamage(DamageInputReader.Read(attacker, victim, baseDamage), 0f);
 
             // 단일 공격력 100 * 스킬계수 1.5 = 150
             Assert.That(result, Is.EqualTo(150f));
@@ -230,7 +230,7 @@ namespace Tests.Editor
         /// <summary>가장 낮은 난수로 피해를 확정한다. 치명타 확률이 0이면 치명타가 아니고 그 외에는 치명타다.</summary>
         private static float ResolveAttack(UnitStatSheet attacker, UnitStatSheet victim)
         {
-            return CombatResolver.ResolveDamage(DamageInputReader.Read(attacker, victim, attacker.Attack.CurrentValue), 0f);
+            return new CombatResolver().ResolveDamage(DamageInputReader.Read(attacker, victim, attacker.Attack.CurrentValue), 0f);
         }
 
         /// <summary>지정한 단일 공격력·치명타 배율·피해 증가를 가진 공격자 스탯 시트를 만든다.</summary>

@@ -7,7 +7,7 @@ using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Battle.Waves.Infrastructure;
 using UnityEngine;
 
-namespace QA.Editor
+namespace Tatica.QA.Editor
 {
     // ─────────────────────────────────────────────
     // QaConditionFactory: RunUntil 조건 명세(JObject {type, ...params})를 평가 probe(Func<object>)로 변환한다(T8 RunUntil).
@@ -52,7 +52,7 @@ namespace QA.Editor
         /// <summary>지정 페이즈로의 진입(entering)·이탈(!entering) 전이를 기준선 이후 엣지로 검출하는 probe 를 만든다.</summary>
         private static Func<object> BuildPhaseTransition(JObject condition, bool entering)
         {
-            RoundCoordinator round = RoundCoordinator.Instance;
+            RoundCoordinator round = UnityEngine.Object.FindAnyObjectByType<RoundCoordinator>();
             if (round == null)
             {
                 Debug.LogError("[QA] RunUntil phase 조건 — RoundCoordinator 가 없습니다.");
@@ -159,7 +159,7 @@ namespace QA.Editor
         {
             if (scope == DownedScope.Summoner)
             {
-                SummonerRoster summonerRoster = SummonerRoster.Instance;
+                SummonerRoster summonerRoster = UnityEngine.Object.FindAnyObjectByType<SummonerRoster>();
                 if (summonerRoster == null)
                 {
                     Debug.LogError("[QA] summonerDowned 조건 — SummonerRoster 가 없습니다.");

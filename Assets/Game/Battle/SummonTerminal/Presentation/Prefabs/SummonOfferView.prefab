@@ -444,7 +444,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 2224071446855053469}
-        m_TargetAssemblyTypeName: Tatica.Battle.SummonTerminal.Presentation.SummonOfferView, Assembly-CSharp
+        m_TargetAssemblyTypeName: Tatica.Battle.SummonTerminal.Presentation.SummonOfferView, Tatica.Battle.Unity
         m_MethodName: OnClick
         m_Mode: 1
         m_Arguments:

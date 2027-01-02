@@ -20,22 +20,25 @@ namespace Tatica.Battle.Rounds.Presentation
 
         private readonly RoundCounterFormatter _formatter = new RoundCounterFormatter();
 
+        private RoundCoordinator _roundCoordinator;
+
+        /// <summary>전장을 조립할 때 Awake보다 먼저 한 번 부른다.</summary>
+        public void SetDependencies(RoundCoordinator roundCoordinator)
+        {
+            _roundCoordinator = roundCoordinator;
+        }
+
         private void Awake()
         {
             // 유효한 값이 조립되기 전(첫 페이즈 통지 전)에는 플레이스홀더가 노출되지 않도록 숨긴 채 시작한다.
             counterRoot.SetActive(false);
 
-            // IStateListener 등록
-            RoundCoordinator.Instance.RegisterListener(this);
+            _roundCoordinator.RegisterListener(this);
         }
 
         private void OnDestroy()
         {
-            // 씬 언로드(재도전 재로드 등) 시 RoundCoordinator가 먼저 파괴될 수 있어 존재를 확인한다.
-            if (RoundCoordinator.Instance != null)
-            {
-                RoundCoordinator.Instance.UnregisterListener(this);
-            }
+            _roundCoordinator.UnregisterListener(this);
         }
 
         // IStateListener 명시적 구현
@@ -59,7 +62,7 @@ namespace Tatica.Battle.Rounds.Presentation
         {
             // 전장 최종 승/패 종료, 또는 엑스트라 구간에서는 정규 카운터를 숨긴다.
             bool isBattleOver = phaseType == RoundPhase.BattleWin || phaseType == RoundPhase.BattleLose;
-            bool isExtraRound = RoundCoordinator.Instance.IsExtraRoundActive.Value;
+            bool isExtraRound = _roundCoordinator.IsExtraRoundActive.Value;
 
             if (isBattleOver || isExtraRound)
             {
@@ -70,7 +73,7 @@ namespace Tatica.Battle.Rounds.Presentation
                 // 정규 라운드가 없는 전장은 RoundCoordinator가 시작하지 않으므로 여기서는 항상 1개 이상이다.
                 counterRoot.SetActive(true);
                 counterText.text = _formatter.Build(
-                    RoundCoordinator.Instance.RoundNumber, RoundCoordinator.Instance.Battlefield.Rounds.Count);
+                    _roundCoordinator.RoundNumber, _roundCoordinator.Battlefield.Rounds.Count);
             }
         }
     }

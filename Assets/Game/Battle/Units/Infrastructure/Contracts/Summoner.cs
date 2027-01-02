@@ -12,6 +12,14 @@ namespace Tatica.Battle.Units.Infrastructure.Contracts
         /// <summary>소환술사 정의 데이터. OnSpawn 이후 접근 가능.</summary>
         public SummonerAsset SummonerDefinition { get; private set; }
 
+        private EventBus _events;
+
+        /// <summary>풀이 객체를 만들 때 Awake보다 먼저 한 번 부른다.</summary>
+        public void SetDependencies(EventBus events)
+        {
+            _events = events;
+        }
+
         protected override void Awake()
         {
             // 공통 유닛 라이프사이클 배선(체력 변화→체력바 갱신·성급 변경 구독)을 먼저 적용한다.
@@ -44,7 +52,7 @@ namespace Tatica.Battle.Units.Infrastructure.Contracts
         {
             if (stateType == UnitActionState.Downed)
             {
-                GlobalEventBus.Publish(new SummonerDowned());
+                _events.Publish(new SummonerDowned());
             }
             else if (stateType == UnitActionState.Waiting)
             {

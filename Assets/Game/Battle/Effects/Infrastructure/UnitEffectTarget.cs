@@ -17,14 +17,17 @@ namespace Tatica.Battle.Effects.Infrastructure
     {
         private readonly Unit _unit;
         private readonly SpawnedUnits _units;
+        private readonly BubbleMessageSpawner _messages;
         private readonly StatusEffectAsset _definition;
 
         /// <param name="units">적중을 알릴 공격자를 찾는 곳.</param>
+        /// <param name="messages">문구를 띄울 곳. 화면이 없으면 null이고 문구를 표시하지 않는다.</param>
         /// <param name="definition">이 유닛에 남길 상태 효과의 표시 정보.</param>
-        public UnitEffectTarget(Unit unit, SpawnedUnits units, StatusEffectAsset definition)
+        public UnitEffectTarget(Unit unit, SpawnedUnits units, BubbleMessageSpawner messages, StatusEffectAsset definition)
         {
             _unit = unit;
             _units = units;
+            _messages = messages;
             _definition = definition;
         }
 
@@ -56,8 +59,10 @@ namespace Tatica.Battle.Effects.Infrastructure
 
         public void ShowMessage(string text, EffectMessageTone tone)
         {
-            BubbleMessageSpawner.Instance?.SpawnAtWorld(
-                text, _unit.transform.position, new BubbleMessageParams(color: GetColor(tone)));
+            if (_messages != null)
+            {
+                _messages.SpawnAtWorld(text, _unit.transform.position, new BubbleMessageParams(color: GetColor(tone)));
+            }
         }
 
         private static Color GetColor(EffectMessageTone tone)

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Tatica.Battle.Effects.Application.Contracts;
 using Tatica.Battle.Effects.Domain.Contracts;
-using Tatica.Battle.Rounds.Application.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
 
 namespace Tatica.Battle.Effects.Application
@@ -25,18 +24,6 @@ namespace Tatica.Battle.Effects.Application
         public EffectReactionQueue(Func<BattleAttempt> readBattle)
         {
             _readBattle = readBattle ?? throw new ArgumentNullException(nameof(readBattle));
-        }
-
-        /// <summary>라운드가 진행 중인 전투를 따라가는 대기열을 만든다.</summary>
-        // Tatica.Bootstrap은 BattleAttempt가 있는 어셈블리를 참조하지 않으므로 전투를 읽는 함수를 여기서 만든다.
-        public static EffectReactionQueue CreateFor(IRoundFlow rounds)
-        {
-            if (rounds == null)
-            {
-                throw new ArgumentNullException(nameof(rounds));
-            }
-
-            return new EffectReactionQueue(() => rounds.CurrentBattle);
         }
 
         /// <inheritdoc/>

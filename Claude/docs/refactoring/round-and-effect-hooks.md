@@ -19,7 +19,20 @@
 
 Rounds의 Application이 전이 순서를 관리하고 Domain이 전이 가능 여부와 결과를 판정한다. 기본 수입, 합성 처리, 웨이브 시작, 승패와 정산 같이 빠지면 판이 진행되지 않는 작업은 명시적으로 호출한다. 구독자 등록 순서에 맡기지 않는다.
 
+### 현재 구현
+
+[BattlePhaseSequence](../../../Assets/Game/Battle/Rounds/Application/BattlePhaseSequence.cs)가 실행 순서를 정한다. [BattlePhaseSteps](../../../Assets/Game/Battle/Bootstrap/BattlePhaseSteps.cs)가 실제 객체에 작업을 연결한다. [RoundFlow](../../../Assets/Game/Battle/Rounds/Application/RoundFlow.cs)는 화면에 진입을 알리기 전에 필수 처리를 진행한다.
+
+| 전환 | 호출 순서 |
+|---|---|
+| 정비 진입 | 터미널의 수입 지급·잠금과 스캔 처리 → 미룬 합성 재개 |
+| 정비 이탈 | 터미널 닫기 → 합성 일시 정지 |
+| 전투 진입 | 시너지 확정 → 웨이브 시작 |
+| 전투 이탈 | 남은 침략자와 생성 예약 정리 → 시너지 변경 재개 |
+
 ### 실행 순서와 반복 범위
+
+이하 순서는 전술 지원을 도입할 때의 목표다. 현재 게임에는 후보 추첨이나 선택 대기가 없다.
 
 회차와 실제 시도에는 서로 다른 식별자를 부여한다. 같은 라운드를 재도전하면 시도만 바뀐다. 표의 영문 이름은 발동 시점을 가리킨다. 시점마다 별도의 페이즈나 이벤트 클래스를 만들 필요는 없다.
 

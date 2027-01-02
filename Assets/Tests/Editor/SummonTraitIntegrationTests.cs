@@ -1,14 +1,13 @@
-using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
-using Scenes.Battle.Feature.SummonTrait;
-using Scenes.Battle.Feature.Synergy;
 using Tatica.Battle.Bootstrap;
 using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Battle.Synergies.Application;
 using Tatica.Battle.Synergies.Application.Contracts;
+using Tatica.Battle.Synergies.Infrastructure;
+using Tatica.Battle.Synergies.Infrastructure.Contracts;
 using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Content.Battlefields.Infrastructure;
 using Tatica.Content.Summoners.Infrastructure;
@@ -31,11 +30,13 @@ namespace Tests.Editor
         private readonly List<ScriptableObject> _createdAssets = new();
         private readonly List<GameObject> _createdGameObjects = new();
 
+        private EventBus _events;
+        private BattleEntry _battleEntry;
+
         [SetUp]
         public void SetUp()
         {
-            ResetAllSingletons();
-            ResetGlobalEventBus();
+            _events = new EventBus();
         }
 
         [TearDown]
@@ -52,16 +53,6 @@ namespace Tests.Editor
                 if (asset != null) Object.DestroyImmediate(asset);
             }
             _createdAssets.Clear();
-
-            ResetAllSingletons();
-            ResetGlobalEventBus();
-        }
-
-        private static void ResetAllSingletons()
-        {
-            ResetSceneSingletonInstance<SynergyCoordinator>();
-            ResetSceneSingletonInstance<SummonerRoster>();
-            ResetSceneSingletonInstance<SynergyControllerFactory>();
         }
 
         // ── reflection helpers ──
@@ -93,36 +84,6 @@ namespace Tests.Editor
                 type = type.BaseType;
             }
             return (T)field?.GetValue(target);
-        }
-
-        /// <summary>SceneSingleton 의 정적 인스턴스를 설정한다.</summary>
-        private static void SetSceneSingletonInstance<T>(T instance) where T : Component
-        {
-            var instanceField = typeof(SceneSingleton<T>)
-                .GetField("_instance", BindingFlags.NonPublic | BindingFlags.Static);
-            instanceField?.SetValue(null, instance);
-        }
-
-        /// <summary>SceneSingleton 의 정적 인스턴스 캐시를 비운다.</summary>
-        private static void ResetSceneSingletonInstance<T>() where T : Component
-        {
-            var instanceField = typeof(SceneSingleton<T>)
-                .GetField("_instance", BindingFlags.NonPublic | BindingFlags.Static);
-            instanceField?.SetValue(null, null);
-        }
-
-        /// <summary>GlobalEventBus 의 정적 핸들러 사전을 반환한다.</summary>
-        private static IDictionary GetEventBusHandlers()
-        {
-            var handlersField = typeof(GlobalEventBus)
-                .GetField("Handlers", BindingFlags.NonPublic | BindingFlags.Static);
-            return handlersField?.GetValue(null) as IDictionary;
-        }
-
-        /// <summary>GlobalEventBus 핸들러 사전을 비운다.</summary>
-        private static void ResetGlobalEventBus()
-        {
-            GetEventBusHandlers()?.Clear();
         }
 
         // ── 픽스처 생성 ──
@@ -186,31 +147,16 @@ namespace Tests.Editor
             return registry;
         }
 
-        /// <summary>편성을 담은 BattleEntry와 연결한 SummonerRoster 인스턴스 생성.</summary>
-        private SummonerRoster CreateSummonerRosterInScene(SummonerLoadoutAsset[] summoners)
+        /// <summary>시너지를 준비할 때 읽을 편성을 BattleEntry에 담는다.</summary>
+        private void CreateBattleEntry(SummonerLoadoutAsset[] summoners)
         {
-            var go = new GameObject("TestSummonerRoster");
+            var go = new GameObject("TestBattleEntry");
             _createdGameObjects.Add(go);
             var battlefield = ScriptableObject.CreateInstance<BattlefieldAsset>();
             _createdAssets.Add(battlefield);
-            var battleEntry = go.AddComponent<BattleEntry>();
-            SetPrivateField(battleEntry, "battlefield", battlefield);
-            SetPrivateField(battleEntry, "summoners", summoners);
-            var summonerRoster = go.AddComponent<SummonerRoster>();
-            SetPrivateField(summonerRoster, "battleEntry", battleEntry);
-            SetSceneSingletonInstance(summonerRoster);
-            return summonerRoster;
-        }
-
-        /// <summary>SynergyControllerFactory 인스턴스 생성.</summary>
-        private SynergyControllerFactory CreateFactoryInScene()
-        {
-            var go = new GameObject("TestSynergyControllerFactory");
-            _createdGameObjects.Add(go);
-            var factory = go.AddComponent<SynergyControllerFactory>();
-            SetPrivateField(factory, "unitGenerator", go.AddComponent<UnitGenerator>());
-            SetSceneSingletonInstance(factory);
-            return factory;
+            _battleEntry = go.AddComponent<BattleEntry>();
+            SetPrivateField(_battleEntry, "battlefield", battlefield);
+            SetPrivateField(_battleEntry, "summoners", summoners);
         }
 
         /// <summary>컨트롤러가 쓰는 시너지별 구현을 읽는다.</summary>
@@ -219,15 +165,9 @@ namespace Tests.Editor
             return GetPrivateField<ISynergyBehavior>(controller, "_behavior");
         }
 
-        /// <summary>SynergyCoordinator 인스턴스 생성 (registry 주입 옵션). Start 자동 발화 안 됨.</summary>
+        /// <summary>SynergyCoordinator 인스턴스 생성 (registry 주입 옵션). 편성의 시너지는 아직 준비하지 않는다.</summary>
         private SynergyCoordinator CreateSynergyCoordinatorInScene(SummonTraitRegistry registry = null)
         {
-            // Start에서 라운드 단계를 구독하므로 씬에 RoundCoordinator가 있어야 한다.
-            var rounds = new GameObject("TestRoundCoordinator");
-            _createdGameObjects.Add(rounds);
-            rounds.AddComponent<BattleFlowFactory>();
-            rounds.AddComponent<RoundCoordinator>();
-
             var go = new GameObject("TestSynergyCoordinator");
             _createdGameObjects.Add(go);
             var synergyCoordinator = go.AddComponent<SynergyCoordinator>();
@@ -235,8 +175,15 @@ namespace Tests.Editor
             {
                 SetPrivateField(synergyCoordinator, "summonTraitRegistry", registry);
             }
-            SetSceneSingletonInstance(synergyCoordinator);
+            synergyCoordinator.SetDependencies(
+                new SynergyFactory(), new SpawnedUnits(), roster: null, messages: null, _events);
             return synergyCoordinator;
+        }
+
+        /// <summary>전장을 조립할 때처럼 편성을 넘겨 시너지를 준비한다.</summary>
+        private void PrepareSynergies(SynergyCoordinator synergyCoordinator)
+        {
+            synergyCoordinator.PrepareSynergies(_battleEntry.BattleStart.Summoners, _battleEntry.SummonerLoadouts);
         }
 
         /// <summary>StubSummonedUnit + UnitLoadoutAsset 주입.</summary>
@@ -256,11 +203,10 @@ namespace Tests.Editor
             return GetPrivateField<SerializableDictionary<UnitLoadoutAsset, SynergyAsset>>(synergyCoordinator, "summonTraitMap");
         }
 
-        /// <summary>표준 통합 셋업 — 4 summoners(각 8 unit) + 3 trait + Factory + SynergyCoordinator(registry 주입).</summary>
+        /// <summary>표준 통합 셋업 — 4 summoners(각 8 unit) + 3 trait + SynergyCoordinator(registry 주입).</summary>
         private (SynergyCoordinator synergyCoordinator, SummonerLoadoutAsset[] summoners, SynergyAsset[] traits, SynergyAsset summonerEffect)
             SetupStandardIntegration()
         {
-            CreateFactoryInScene();
             var summonerEffect = CreateSummonerEffect(SynergyId.Bruiser, "BruiserEffect");
             var traits = new[] { CreateTrait("TraitA"), CreateTrait("TraitB"), CreateTrait("TraitC") };
 
@@ -275,22 +221,22 @@ namespace Tests.Editor
                 }
                 summoners[i] = CreateSummoner(pool, summonerEffect);
             }
-            CreateSummonerRosterInScene(summoners);
+            CreateBattleEntry(summoners);
 
             var registry = CreateRegistry(traits);
             var synergyCoordinator = CreateSynergyCoordinatorInScene(registry);
             return (synergyCoordinator, summoners, traits, summonerEffect);
         }
 
-        // ── DoD-S1·S2·S3·S5·S6·S7: Start() 통합 흐름 ──
+        // ── DoD-S1·S2·S3·S5·S6·S7: PrepareSynergies() 통합 흐름 ──
 
         [Test]
-        public void Test_TC001_Start_Distributes_32_Units_Into_SummonTraitMap()
+        public void Test_TC001_PrepareSynergies_Distributes_32_Units_Into_SummonTraitMap()
         {
             var (synergyCoordinator, summoners, traits, _) = SetupStandardIntegration();
             var traitPoolSet = new HashSet<SynergyAsset>(traits);
 
-            InvokeNonPublic(synergyCoordinator, "Start");
+            PrepareSynergies(synergyCoordinator);
 
             var traitMap = GetTraitMap(synergyCoordinator);
             Assert.That(traitMap.Count, Is.EqualTo(32),
@@ -308,11 +254,11 @@ namespace Tests.Editor
         }
 
         [Test]
-        public void Test_TC002_Start_Coexists_SummonerEffect_And_SummonTrait_In_SynergyActivations()
+        public void Test_TC002_PrepareSynergies_Coexists_SummonerEffect_And_SummonTrait_In_SynergyActivations()
         {
             var (synergyCoordinator, _, _, summonerEffect) = SetupStandardIntegration();
 
-            InvokeNonPublic(synergyCoordinator, "Start");
+            PrepareSynergies(synergyCoordinator);
 
             Assert.That(synergyCoordinator.SynergyActivations.ContainsKey(summonerEffect), Is.True,
                 "SummonerEffect 활성화가 등록되어야 함");
@@ -330,11 +276,11 @@ namespace Tests.Editor
         }
 
         [Test]
-        public void Test_TC003_Start_Adds_SummonTrait_Entries_To_SynergyMembers()
+        public void Test_TC003_PrepareSynergies_Adds_SummonTrait_Entries_To_SynergyMembers()
         {
             var (synergyCoordinator, _, _, summonerEffect) = SetupStandardIntegration();
 
-            InvokeNonPublic(synergyCoordinator, "Start");
+            PrepareSynergies(synergyCoordinator);
 
             // SummonerEffect 항목 보존
             Assert.That(synergyCoordinator.SynergyMembers.ContainsKey(summonerEffect), Is.True);
@@ -356,11 +302,11 @@ namespace Tests.Editor
         }
 
         [Test]
-        public void Test_TC004_Start_Creates_CountOnlyController_Per_Trait()
+        public void Test_TC004_PrepareSynergies_Creates_CountOnlyController_Per_Trait()
         {
             var (synergyCoordinator, _, _, _) = SetupStandardIntegration();
 
-            InvokeNonPublic(synergyCoordinator, "Start");
+            PrepareSynergies(synergyCoordinator);
 
             var controllers = GetPrivateField<Dictionary<SynergyAsset, SynergyController>>(synergyCoordinator, "_controllers");
             int summonTraitControllerCount = 0;
@@ -383,7 +329,7 @@ namespace Tests.Editor
         public void Test_TC101_GetSummonTrait_Assigned_Unit_Returns_Assigned_Trait()
         {
             var (synergyCoordinator, summoners, _, _) = SetupStandardIntegration();
-            InvokeNonPublic(synergyCoordinator, "Start");
+            PrepareSynergies(synergyCoordinator);
 
             var traitMap = GetTraitMap(synergyCoordinator);
             var someUnit = summoners[0].Summoner.SummonPool[0];
@@ -397,7 +343,7 @@ namespace Tests.Editor
         public void Test_TC102_GetSummonTrait_Unassigned_Unit_Returns_Null()
         {
             var (synergyCoordinator, _, _, _) = SetupStandardIntegration();
-            InvokeNonPublic(synergyCoordinator, "Start");
+            PrepareSynergies(synergyCoordinator);
             var unrelatedUnit = CreateUnit(9999); // 분배에 포함되지 않은 unit
 
             Assert.That(synergyCoordinator.GetSummonTrait(unrelatedUnit), Is.Null);
@@ -420,11 +366,11 @@ namespace Tests.Editor
         public void Test_TC201_OnBattleWin_Clears_SummonTraitMap()
         {
             var (synergyCoordinator, _, _, _) = SetupStandardIntegration();
-            InvokeNonPublic(synergyCoordinator, "Start");
+            PrepareSynergies(synergyCoordinator);
             InvokeNonPublic(synergyCoordinator, "OnEnable"); // EditMode 자동 비발화 보정 — Battle 이벤트 구독
-            Assert.That(GetTraitMap(synergyCoordinator).Count, Is.EqualTo(32), "전제 검증: Start 후 분배됨");
+            Assert.That(GetTraitMap(synergyCoordinator).Count, Is.EqualTo(32), "전제 검증: 준비 후 분배됨");
 
-            GlobalEventBus.Publish(new BattleWon());
+            _events.Publish(new BattleWon());
 
             Assert.That(GetTraitMap(synergyCoordinator).Count, Is.EqualTo(0));
         }
@@ -433,11 +379,11 @@ namespace Tests.Editor
         public void Test_TC202_OnBattleLose_Clears_SummonTraitMap()
         {
             var (synergyCoordinator, _, _, _) = SetupStandardIntegration();
-            InvokeNonPublic(synergyCoordinator, "Start");
+            PrepareSynergies(synergyCoordinator);
             InvokeNonPublic(synergyCoordinator, "OnEnable");
             Assert.That(GetTraitMap(synergyCoordinator).Count, Is.EqualTo(32));
 
-            GlobalEventBus.Publish(new BattleLost());
+            _events.Publish(new BattleLost());
 
             Assert.That(GetTraitMap(synergyCoordinator).Count, Is.EqualTo(0));
         }
@@ -446,19 +392,19 @@ namespace Tests.Editor
         public void Test_TC203_AfterOnDisable_BattleEvents_Do_Not_Clear_Map()
         {
             var (synergyCoordinator, _, _, _) = SetupStandardIntegration();
-            InvokeNonPublic(synergyCoordinator, "Start");
+            PrepareSynergies(synergyCoordinator);
             InvokeNonPublic(synergyCoordinator, "OnEnable");
             Assert.That(GetTraitMap(synergyCoordinator).Count, Is.EqualTo(32));
 
             InvokeNonPublic(synergyCoordinator, "OnDisable");
-            GlobalEventBus.Publish(new BattleWon());
-            GlobalEventBus.Publish(new BattleLost());
+            _events.Publish(new BattleWon());
+            _events.Publish(new BattleLost());
 
             Assert.That(GetTraitMap(synergyCoordinator).Count, Is.EqualTo(32),
                 "OnDisable 후에는 Battle 이벤트가 SummonTraitMap 을 비우지 않아야 함");
         }
 
-        // ── DoD-S7: HandleSummonedUnitChanged Spawn 결정 테이블 ──
+        // ── DoD-S7: AssignSynergies 결정 테이블 ──
 
         private SynergyCoordinator SetupSynergiesWithSummonedUnits(
             Dictionary<UnitLoadoutAsset, SynergyAsset> summonerEffectMap,
@@ -483,17 +429,16 @@ namespace Tests.Editor
                 new Dictionary<UnitLoadoutAsset, SynergyAsset> { { unit, trait } });
             var summonedUnit = CreateStubSummonedUnit(unit);
 
-            InvokeNonPublic(synergyCoordinator, "HandleSummonedUnitChanged",
-                new SummonedUnitRosterChanged(summonedUnit, SummonedUnitChanges.Spawn));
+            synergyCoordinator.AssignSynergies(summonedUnit);
 
             Assert.That(summonedUnit.HasSynergy(effect), Is.True);
             Assert.That(summonedUnit.HasSynergy(trait), Is.True);
             Assert.That(summonedUnit.Synergies.Count, Is.EqualTo(2));
         }
 
-        /// <summary>구매 직후 합성 재료가 된 소환수는 반환된 뒤에도 같은 Spawn 통지를 받는다.</summary>
+        /// <summary>풀에서 다시 나온 객체는 이전 소환수의 시너지를 이어받지 않는다.</summary>
         [Test]
-        public void SummonedUnitSpawn_ReusedAfterLateNotice_KeepsOnlyNewSynergies()
+        public void AssignSynergies_ReusedSummonedUnit_KeepsOnlyNewSynergies()
         {
             var oldEffect = CreateSummonerEffect();
             var newEffect = CreateSummonerEffect();
@@ -503,12 +448,10 @@ namespace Tests.Editor
                 new Dictionary<UnitLoadoutAsset, SynergyAsset> { { oldUnit, oldEffect }, { newUnit, newEffect } },
                 new Dictionary<UnitLoadoutAsset, SynergyAsset>());
             var summonedUnit = CreateStubSummonedUnit(oldUnit);
-            InvokeNonPublic(synergyCoordinator, "HandleSummonedUnitChanged",
-                new SummonedUnitRosterChanged(summonedUnit, SummonedUnitChanges.Spawn));
+            synergyCoordinator.AssignSynergies(summonedUnit);
 
             summonedUnit.Loadout = newUnit;
-            InvokeNonPublic(synergyCoordinator, "HandleSummonedUnitChanged",
-                new SummonedUnitRosterChanged(summonedUnit, SummonedUnitChanges.Spawn));
+            synergyCoordinator.AssignSynergies(summonedUnit);
 
             Assert.That(summonedUnit.Synergies, Is.EqualTo(new[] { newEffect }));
         }
@@ -523,8 +466,7 @@ namespace Tests.Editor
                 new Dictionary<UnitLoadoutAsset, SynergyAsset>());
             var summonedUnit = CreateStubSummonedUnit(unit);
 
-            InvokeNonPublic(synergyCoordinator, "HandleSummonedUnitChanged",
-                new SummonedUnitRosterChanged(summonedUnit, SummonedUnitChanges.Spawn));
+            synergyCoordinator.AssignSynergies(summonedUnit);
 
             Assert.That(summonedUnit.HasSynergy(effect), Is.True);
             Assert.That(summonedUnit.Synergies.Count, Is.EqualTo(1));
@@ -540,8 +482,7 @@ namespace Tests.Editor
                 new Dictionary<UnitLoadoutAsset, SynergyAsset> { { unit, trait } });
             var summonedUnit = CreateStubSummonedUnit(unit);
 
-            InvokeNonPublic(synergyCoordinator, "HandleSummonedUnitChanged",
-                new SummonedUnitRosterChanged(summonedUnit, SummonedUnitChanges.Spawn));
+            synergyCoordinator.AssignSynergies(summonedUnit);
 
             Assert.That(summonedUnit.HasSynergy(trait), Is.True);
             Assert.That(summonedUnit.Synergies.Count, Is.EqualTo(1));
@@ -556,44 +497,24 @@ namespace Tests.Editor
                 new Dictionary<UnitLoadoutAsset, SynergyAsset>());
             var summonedUnit = CreateStubSummonedUnit(unit);
 
-            InvokeNonPublic(synergyCoordinator, "HandleSummonedUnitChanged",
-                new SummonedUnitRosterChanged(summonedUnit, SummonedUnitChanges.Spawn));
+            synergyCoordinator.AssignSynergies(summonedUnit);
 
             Assert.That(summonedUnit.Synergies.Count, Is.EqualTo(0));
-        }
-
-        [Test]
-        public void Test_TC305_SummonedUnitDespawn_HandlerIsNoOp()
-        {
-            var effect = CreateSummonerEffect();
-            var trait = CreateTrait();
-            var unit = CreateUnit(1);
-            var synergyCoordinator = SetupSynergiesWithSummonedUnits(
-                new Dictionary<UnitLoadoutAsset, SynergyAsset> { { unit, effect } },
-                new Dictionary<UnitLoadoutAsset, SynergyAsset> { { unit, trait } });
-            var summonedUnit = CreateStubSummonedUnit(unit);
-
-            InvokeNonPublic(synergyCoordinator, "HandleSummonedUnitChanged",
-                new SummonedUnitRosterChanged(summonedUnit, SummonedUnitChanges.Despawn));
-
-            Assert.That(summonedUnit.Synergies.Count, Is.EqualTo(0),
-                "본 핸들러는 Spawn 만 처리, Despawn 은 SynergyBinder 책임");
         }
 
         // ── DoD-S2: 가드 (registry 미연결) ──
 
         [Test]
-        public void Test_TC401_Start_With_Null_Registry_Logs_Error_And_Skips_SummonTrait()
+        public void Test_TC401_PrepareSynergies_With_Null_Registry_Logs_Error_And_Skips_SummonTrait()
         {
-            CreateFactoryInScene();
             var summonerEffect = CreateSummonerEffect();
             var unit = CreateUnit(1);
             var summoner = CreateSummoner(new[] { unit }, summonerEffect);
-            CreateSummonerRosterInScene(new[] { summoner });
+            CreateBattleEntry(new[] { summoner });
             var synergyCoordinator = CreateSynergyCoordinatorInScene(registry: null);
 
             LogAssert.Expect(LogType.Error, new Regex(@"\[SynergyCoordinator\].*summonTraitRegistry"));
-            InvokeNonPublic(synergyCoordinator, "Start");
+            PrepareSynergies(synergyCoordinator);
 
             // summonTraitMap 비어 있고 SummonTrait 활성화 없음. SummonerEffect 만 등록.
             Assert.That(GetTraitMap(synergyCoordinator).Count, Is.EqualTo(0));
@@ -610,25 +531,21 @@ namespace Tests.Editor
         [Test]
         public void Test_TC501_Factory_Routes_SummonTraitType_To_CountOnlySynergy()
         {
-            CreateFactoryInScene();
             var trait = CreateTrait();
-            var activation = new SynergyActivation(trait);
 
-            SynergyController controller = SynergyControllerFactory.Instance.Create(activation);
+            ISynergyBehavior behavior = new SynergyFactory().CreateBehavior(trait.CreateDefinition());
 
-            Assert.That(GetBehavior(controller), Is.InstanceOf<CountOnlySynergy>());
+            Assert.That(behavior, Is.InstanceOf<CountOnlySynergy>());
         }
 
         [Test]
         public void Test_TC502_Factory_Routes_SummonerEffect_To_Own_Behavior()
         {
-            CreateFactoryInScene();
             var effect = CreateSummonerEffect(SynergyId.Bruiser);
-            var activation = new SynergyActivation(effect);
 
-            SynergyController controller = SynergyControllerFactory.Instance.Create(activation);
+            ISynergyBehavior behavior = new SynergyFactory().CreateBehavior(effect.CreateDefinition());
 
-            Assert.That(GetBehavior(controller).GetType().Name, Is.EqualTo("BruiserSynergy"),
+            Assert.That(behavior.GetType().Name, Is.EqualTo("BruiserSynergy"),
                 "동작 키 Bruiser → BruiserSynergy");
         }
 

@@ -18,7 +18,7 @@ namespace Tatica.Battle.Effects.Infrastructure
         /// <summary>효과가 걸린 유닛에 사건이 일어났을 때 읽는다.</summary>
         protected IEffectReactionQueue GetReactions()
         {
-            return _reactions ?? throw new InvalidOperationException($"'{name}'에 반응 대기열이 전달되지 않았다. 유닛은 UnitGenerator로 꺼내야 한다.");
+            return _reactions ?? throw new InvalidOperationException($"'{name}'에 반응 대기열이 전달되지 않았다. 유닛은 전장의 ObjectPooler가 만들어야 한다.");
         }
     }
 }

@@ -13,7 +13,7 @@ namespace Tatica.Battle.Waves.Presentation
     /// </summary>
     public class RemainingInvaderCountView : MonoBehaviour, IStateListener<RoundPhase>
     {
-        /// <summary>남은 침략자 수 관측 표면의 소유자. 싱글톤이 아니므로 씬에서 주입한다.</summary>
+        /// <summary>남은 침략자 수 관측 표면의 소유자.</summary>
         [SerializeField] private WaveSpawner waveSpawner;
         /// <summary>노출/미노출 토글 대상(우상단 표시 패널의 루트).</summary>
         [SerializeField] private GameObject displayRoot;
@@ -23,20 +23,24 @@ namespace Tatica.Battle.Waves.Presentation
         /// <summary>관측 표면 구독 여부. 중복 구독/해제를 막는다.</summary>
         private bool _subscribed;
 
+        private RoundCoordinator _roundCoordinator;
+
+        /// <summary>전장을 조립할 때 Awake보다 먼저 한 번 부른다.</summary>
+        public void SetDependencies(RoundCoordinator roundCoordinator)
+        {
+            _roundCoordinator = roundCoordinator;
+        }
+
         private void Awake()
         {
-            RoundCoordinator.Instance.RegisterListener(this);
+            _roundCoordinator.RegisterListener(this);
             // 전투 페이즈 전에는 표시하지 않는다.
             displayRoot.SetActive(false);
         }
 
         private void OnDestroy()
         {
-            // 씬 언로드(재도전 재로드 등) 시 RoundCoordinator가 먼저 파괴될 수 있어 존재를 확인한다.
-            if (RoundCoordinator.Instance != null)
-            {
-                RoundCoordinator.Instance.UnregisterListener(this);
-            }
+            _roundCoordinator.UnregisterListener(this);
             Unsubscribe();
         }
 

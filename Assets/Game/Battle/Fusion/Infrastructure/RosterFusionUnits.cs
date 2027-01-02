@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Tatica.Battle.Deployment.Application.Contracts;
-using Tatica.Battle.Deployment.Infrastructure.Contracts;
 using Tatica.Battle.Fusion.Application.Contracts;
 using Tatica.Battle.Fusion.Domain.Contracts;
 using Tatica.Battle.Fusion.Infrastructure.Contracts;
@@ -17,18 +15,20 @@ namespace Tatica.Battle.Fusion.Infrastructure
     public sealed class RosterFusionUnits : IFusionUnits
     {
         private readonly SummonedUnitRoster _roster;
+        private readonly BubbleMessageSpawner _messages;
+        private readonly EventBus _events;
 
-        public RosterFusionUnits(SummonedUnitRoster roster)
+        public RosterFusionUnits(SummonedUnitRoster roster, BubbleMessageSpawner messages, EventBus events)
         {
             _roster = roster;
+            _messages = messages;
+            _events = events;
         }
 
         public IReadOnlyList<FusionCandidate> GetCandidates()
         {
-            IDeployment deployment = DeploymentCoordinator.Instance.Deployment;
             return _roster.SummonedUnits
-                .Select(unit => new FusionCandidate(
-                    unit.SpawnId, unit.Definition.Id, unit.Star, deployment.GetOrder(unit.SpawnId)))
+                .Select(unit => new FusionCandidate(unit.SpawnId, unit.Definition.Id, unit.Star, _roster.GetOrder(unit)))
                 .ToArray();
         }
 
@@ -53,13 +53,13 @@ namespace Tatica.Battle.Fusion.Infrastructure
 
         public void NotifyBlocked(UnitSpawnId unit)
         {
-            BubbleMessageSpawner.Instance.SpawnAtWorld("전투 중에는 합성이 불가능합니다", _roster.Get(unit).transform.position);
+            _messages.SpawnAtWorld("전투 중에는 합성이 불가능합니다", _roster.Get(unit).transform.position);
         }
 
-        private static void NotifyFused(SummonedUnit unit, string message)
+        private void NotifyFused(SummonedUnit unit, string message)
         {
-            GlobalEventBus.Publish(new SummonedUnitFused(unit, unit.Star));
-            BubbleMessageSpawner.Instance.SpawnAtWorld(message, unit.transform.position);
+            _events.Publish(new SummonedUnitFused(unit, unit.Star));
+            _messages.SpawnAtWorld(message, unit.transform.position);
         }
     }
 }

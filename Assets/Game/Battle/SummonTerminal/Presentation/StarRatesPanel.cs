@@ -1,5 +1,4 @@
 using Tatica.Battle.SummonTerminal.Application.Contracts;
-using Tatica.Battle.SummonTerminal.Infrastructure.Contracts;
 using Tatica.Content.SummonTerminal;
 using TMPro;
 using UnityEngine;
@@ -20,9 +19,10 @@ namespace Tatica.Battle.SummonTerminal.Presentation
 
         private ISummonTerminal _terminal;
 
-        private void Awake()
+        /// <summary>전장을 조립할 때 OnEnable보다 먼저 한 번 부른다.</summary>
+        public void SetDependencies(ISummonTerminal terminal)
         {
-            _terminal = SummonCoordinator.Instance.Terminal;
+            _terminal = terminal;
         }
 
         private void OnEnable()

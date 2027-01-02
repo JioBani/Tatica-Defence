@@ -8,7 +8,7 @@ using UnityEditor;
 using UnityEditor.Callbacks;
 using UnityEngine;
 
-namespace QA.Editor
+namespace Tatica.QA.Editor
 {
     // ─────────────────────────────────────────────
     // QaSpecValidator: qa-spec.json(WHAT) ↔ QaApi(구현) 정합을 검증하는 드리프트 검증기(계약 테스트 역할).

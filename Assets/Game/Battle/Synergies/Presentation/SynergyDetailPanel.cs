@@ -1,5 +1,6 @@
-using Scenes.Battle.Feature.Synergy;
+using Tatica.Battle.Synergies.Infrastructure.Contracts;
 using Tatica.Battle.Units.Infrastructure.Contracts;
+using Tatica.Shared;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UIElements;
@@ -49,6 +50,16 @@ namespace Tatica.Battle.Synergies.Presentation
 
         /// <summary>현재 표시 대상 시너지. 비표시 상태이면 null.</summary>
         public SynergyActivation Current => _current;
+
+        private SynergyCoordinator _synergyCoordinator;
+        private EventBus _events;
+
+        /// <summary>전장을 조립할 때 OnEnable보다 먼저 한 번 부른다.</summary>
+        public void SetDependencies(SynergyCoordinator synergyCoordinator, EventBus events)
+        {
+            _synergyCoordinator = synergyCoordinator;
+            _events = events;
+        }
 
         private bool _initialized;
         private bool _loggedDocumentMissing;
@@ -108,8 +119,8 @@ namespace Tatica.Battle.Synergies.Presentation
                 return;
             }
 
-            _effectSection = new SynergyDetailEffectSection(effectRoot);
-            _memberList = new SynergyDetailMemberList(memberRoot, summonedUnitRoster);
+            _effectSection = new SynergyDetailEffectSection(effectRoot, _events);
+            _memberList = new SynergyDetailMemberList(memberRoot, summonedUnitRoster, _synergyCoordinator, _events);
 
             if (_closeButton != null)
             {

@@ -11,6 +11,7 @@ namespace Tatica.Tests.Editor.Battle.Combat
     /// <summary>능력치 시트에서 읽은 값이 치명타 판정과 피해 계산에 바르게 전달되는지 검사한다.</summary>
     public class CombatResolverTests
     {
+        private readonly CombatResolver _combat = new CombatResolver();
         private UnitStatSheet _attacker;
         private UnitStatSheet _victim;
 
@@ -32,7 +33,7 @@ namespace Tatica.Tests.Editor.Battle.Combat
         {
             DamageInput input = ReadAttack();
 
-            Assert.That(CombatResolver.ResolveDamage(input, roll), Is.EqualTo(expected));
+            Assert.That(_combat.ResolveDamage(input, roll), Is.EqualTo(expected));
         }
 
         [Test]
@@ -41,7 +42,7 @@ namespace Tatica.Tests.Editor.Battle.Combat
             _attacker = CreateSheet(
                 attack: 100f, criticalChance: 0f, criticalMultiplier: 1.5f, defense: 0.5f, increase: 0.2f);
 
-            float damage = CombatResolver.ResolveDamage(ReadAttack(), 0f);
+            float damage = _combat.ResolveDamage(ReadAttack(), 0f);
 
             Assert.That(damage, Is.EqualTo(84f));
         }
@@ -51,8 +52,8 @@ namespace Tatica.Tests.Editor.Battle.Combat
         {
             DamageInput input = DamageInputReader.Read(_attacker, _victim, baseDamage: 200f);
 
-            Assert.That(CombatResolver.ResolveDamage(input, 0f), Is.EqualTo(252f));
-            Assert.That(CombatResolver.ResolveDamage(input, 1f), Is.EqualTo(168f));
+            Assert.That(_combat.ResolveDamage(input, 0f), Is.EqualTo(252f));
+            Assert.That(_combat.ResolveDamage(input, 1f), Is.EqualTo(168f));
         }
 
         private DamageInput ReadAttack()

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
-using Tatica.Battle.Rounds.Domain.Contracts;
+using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Battle.Units.Infrastructure.Contracts;
 using Tatica.Battle.Waves.Infrastructure;
 using Tatica.Shared;
@@ -21,10 +21,10 @@ namespace Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            // Awake()가 RoundCoordinator.Instance를 참조하므로, 비활성 GO로 Awake를 회피한다.
             _waveSpawnerGo = new GameObject("WaveSpawner(Test)");
             _waveSpawnerGo.SetActive(false);
             _waveSpawner = _waveSpawnerGo.AddComponent<WaveSpawner>();
+            _waveSpawner.SetDependencies(_waveSpawnerGo.AddComponent<RoundCoordinator>(), new EventBus());
             _spawned.Add(_waveSpawnerGo);
         }
 
@@ -109,7 +109,7 @@ namespace Tests.Editor
             Assume.That(_waveSpawner.RemainingWaveInvaderCount.Value, Is.EqualTo(3),
                 "사전 조건: 리셋 전 값이 0 이 아니어야 한다.");
 
-            ((IStateListener<RoundPhase>)_waveSpawner).OnStateExit(RoundPhase.Combat);
+            _waveSpawner.EndCombat();
 
             Assert.That(
                 _waveSpawner.RemainingWaveInvaderCount.Value,

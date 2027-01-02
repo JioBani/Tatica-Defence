@@ -15,11 +15,13 @@ namespace Tatica.Battle.Deployment.Infrastructure
     {
         private readonly SummonedUnitRoster _roster;
         private readonly Func<CellId, Vector3> _getPosition;
+        private readonly EventBus _events;
 
-        public RosterDeployedUnits(SummonedUnitRoster roster, Func<CellId, Vector3> getPosition)
+        public RosterDeployedUnits(SummonedUnitRoster roster, Func<CellId, Vector3> getPosition, EventBus events)
         {
             _roster = roster;
             _getPosition = getPosition;
+            _events = events;
         }
 
         public Action Show(IReadOnlyList<UnitPlacement> placements)
@@ -30,7 +32,7 @@ namespace Tatica.Battle.Deployment.Infrastructure
             {
                 moved[position].unit.ShowPlacement(moved[position].placement, _getPosition(placements[position].Cell));
             }
-            return () => GlobalEventBus.Publish(new SummonedUnitPlacementChanged(moved));
+            return () => _events.Publish(new SummonedUnitPlacementChanged(moved));
         }
     }
 }

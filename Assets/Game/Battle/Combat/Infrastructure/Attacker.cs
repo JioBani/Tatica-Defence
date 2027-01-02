@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Tatica.Battle.Combat.Application;
 using Tatica.Battle.Combat.Application.Contracts;
 using Tatica.Battle.Combat.Domain.Contracts;
 using Tatica.Battle.Combat.Infrastructure.Contracts;
@@ -37,6 +36,16 @@ namespace Tatica.Battle.Combat.Infrastructure
 
         /// <summary>_victimsInRange와 같은 순서의 위치. 대상을 고를 때마다 할당하지 않도록 재사용한다.</summary>
         private readonly List<CombatPosition> _candidatePositions = new();
+
+        private ProjectileGenerator _projectiles;
+        private ICombatResolver _combat;
+
+        /// <summary>풀이 객체를 만들 때 Awake보다 먼저 한 번 부른다.</summary>
+        public void SetDependencies(ProjectileGenerator projectiles, ICombatResolver combat)
+        {
+            _projectiles = projectiles;
+            _combat = combat;
+        }
 
         private void Awake()
         {
@@ -127,7 +136,7 @@ namespace Tatica.Battle.Combat.Infrastructure
             {
                 _candidatePositions.Add(ReadPosition(candidate.transform));
             }
-            int nearest = CombatResolver.FindNearestTarget(ReadPosition(transform), _candidatePositions);
+            int nearest = _combat.FindNearestTarget(ReadPosition(transform), _candidatePositions);
 
             // 사거리 안에 유효 후보가 없으면 타겟을 잡지 못한 채로 둔다(정상 흐름 — 획득 알림 없음).
             if (nearest >= 0)
@@ -145,7 +154,7 @@ namespace Tatica.Battle.Combat.Infrastructure
 
         public override void Launch(AttackTarget target, ShotRequest request, Action onEnded)
         {
-            ProjectileGenerator.Instance.Launch(this, target, new AttackStrike(this, target, request, onEnded));
+            _projectiles.Launch(this, target, new AttackStrike(this, target, request, onEnded, _combat));
         }
 
         /// <summary>풀로 반환되면 Attack 상태의 Exit가 오지 않으므로 공격 반복을 직접 멈춘다.</summary>
@@ -206,7 +215,7 @@ namespace Tatica.Battle.Combat.Infrastructure
         private void Attack()
         {
             // 발사 예외는 공격 반복을 멈추므로 쏠 수 없는 동안은 이번 차례만 건너뛴다.
-            if (_victim != null && ProjectileGenerator.Instance.CanLaunchAt(_victim))
+            if (_victim != null && _projectiles.CanLaunchAt(_victim))
             {
                 Launch(_victim, NormalShot, onEnded: null);
             }

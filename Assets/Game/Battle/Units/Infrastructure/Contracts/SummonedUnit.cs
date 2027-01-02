@@ -21,9 +21,16 @@ namespace Tatica.Battle.Units.Infrastructure.Contracts
         public int Reinforcement => StatSheet.Reinforcement;
 
         private readonly List<SynergyAsset> _synergies = new();
+        private EventBus _events;
 
         /// <summary>런타임에 부여된 시너지 목록. 시너지 시스템이 조회한다.</summary>
         public IReadOnlyList<SynergyAsset> Synergies => _synergies;
+
+        /// <summary>풀이 객체를 만들 때 Awake보다 먼저 한 번 부른다.</summary>
+        public void SetDependencies(EventBus events)
+        {
+            _events = events;
+        }
 
         /// <summary>
         /// 이번 스폰의 시너지 전체를 정한다. 소환수 스폰 시 SynergyCoordinator가 호출한다.
@@ -99,17 +106,17 @@ namespace Tatica.Battle.Units.Infrastructure.Contracts
 
         private void NotifyDragStart()
         {
-            GlobalEventBus.Publish(new SummonedUnitDragged(this, DragState.DragStart));
+            _events.Publish(new SummonedUnitDragged(this, DragState.DragStart));
         }
 
         private void NotifyDragEnd()
         {
-            GlobalEventBus.Publish(new SummonedUnitDragged(this, DragState.DragEnd));
+            _events.Publish(new SummonedUnitDragged(this, DragState.DragEnd));
         }
 
         private void NotifyDragCancel()
         {
-            GlobalEventBus.Publish(new SummonedUnitDragged(this, DragState.DragCancel));
+            _events.Publish(new SummonedUnitDragged(this, DragState.DragCancel));
         }
     }
 }

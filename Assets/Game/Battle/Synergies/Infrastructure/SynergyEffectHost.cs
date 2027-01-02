@@ -4,6 +4,7 @@ using System.Linq;
 using Tatica.Battle.Effects.Application.Contracts;
 using Tatica.Battle.Effects.Domain.Contracts;
 using Tatica.Battle.Effects.Infrastructure.Contracts;
+using Tatica.Battle.Hud.Presentation.Contracts;
 using Tatica.Battle.Synergies.Application.Contracts;
 using Tatica.Battle.Units.Application.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
@@ -23,12 +24,16 @@ namespace Tatica.Battle.Synergies.Infrastructure
         private readonly Unit _unit;
         private readonly SpawnedUnits _units;
         private readonly SummonedUnitRoster _roster;
+        private readonly BubbleMessageSpawner _messages;
 
         /// <param name="definition">이 효과가 다른 유닛에 남기는 상태 효과의 표시 정보.</param>
         /// <param name="roster">같은 시너지를 가진 소환수를 찾는 명단.</param>
+        /// <param name="messages">효과 문구를 띄울 곳. 화면이 없으면 null이고 문구를 표시하지 않는다.</param>
         public SynergyEffectHost(
-            SynergyAsset synergy, StatusEffectAsset definition, Unit unit, SpawnedUnits units, SummonedUnitRoster roster)
+            SynergyAsset synergy, StatusEffectAsset definition, Unit unit,
+            SpawnedUnits units, SummonedUnitRoster roster, BubbleMessageSpawner messages)
         {
+            _messages = messages;
             _synergy = synergy;
             _definition = definition;
             _unit = unit;
@@ -67,7 +72,7 @@ namespace Tatica.Battle.Synergies.Infrastructure
 
         public IEffectAction CreateAction(UnitSpawnId target, Action<IEffectTarget> execute, bool isIndependent = false)
         {
-            return new UnitEffectAction(_units, _definition, target, execute, isIndependent);
+            return new UnitEffectAction(_units, _messages, _definition, target, execute, isIndependent);
         }
 
         private sealed class Holder : ISynergyHolder

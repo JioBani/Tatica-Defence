@@ -41,7 +41,7 @@
 | 판정·계산 | `Rule`, `Calculator` | 조건이나 전이 판정은 `RoundTransitionRule`, 수치 계산은 `DamageCalculator` |
 | 진행 조율 | `Coordinator` | 여러 기능의 공개 행동을 정해진 순서로 호출하는 `RoundCoordinator` |
 | 화면·Unity 연결 | `View`, `Binder`, `Bootstrap` | 표시와 입력은 `RoundCounterView`, 구독 연결과 해제는 `AttackHitHookBinder`, 씬 조립은 `BattleBootstrap` |
-| 생성·등록·조회 | `Factory`, `Registry`, `Catalog` | 객체 생성은 `SkillFactory`, 동작 등록과 탐색은 `SkillRegistry`, 읽기 전용 자료 조회는 `PortraitCatalog` |
+| 생성·등록·조회 | `Factory`, `Registry`, `Catalog` | 객체 생성은 `SynergyFactory`, 동작 등록과 탐색은 `SkillRegistry`, 읽기 전용 자료 조회는 `PortraitCatalog` |
 | 제작 원본·정의·실행 상태 | `Asset`, `Definition`, `Instance` | `SkillAsset`은 ScriptableObject, `SkillDefinition`은 불변 정의, `EffectInstance`는 실행 중인 효과 한 건 |
 | 훅과 전용 행동 | `Condition`, `Modifier`, `Reaction`, `Skill` | 지속 조건은 `MatchingOffersCondition`, 계산 개입은 `ScanCostModifier`, 확정 사건 반응은 `HitReaction`, 전용 시전 구현은 `NitenSkill` |
 | 결과·시점별 값 | `Result`, `Snapshot` | 종료 결과는 `BattleResult`, 조회 시점의 불변 상태는 `BattleSnapshot` |
@@ -99,11 +99,11 @@
 | UnitDefinitionData | UnitAsset |
 | UnitLoadOutData | UnitLoadoutAsset |
 | UnitStatsByLevelData | UnitStatTableAsset |
-| SceneData | SceneTransferSlot |
-| SceneDataManager | SceneTransferStore |
+| SceneData | BattleStart |
+| SceneDataManager | BattleEntry · BattleExit |
 | TimerManager | TimerScheduler |
 | CameraControlManager | BattleCameraController |
-| DefenderFusionManager | FusionCoordinator |
+| DefenderFusionManager | FusionFlow |
 | LifeCrystalManager | LifeCrystalMarker |
 | MarketManager | SummonCoordinator |
 | RoundAggressorManager | WaveSpawner |
@@ -112,7 +112,7 @@
 | AggressorSideSellManager | InvaderGrid |
 | SummonTraitService | SummonTraitDistributor |
 | SynergyManager | SynergyCoordinator |
-| AlertManager | AlertLogger |
+| AlertManager | 호출이 없어 전장 조립 이관 중 제거 |
 | SwitchViewManager | BattlePerspectiveView |
 | MarketUiManager | SummonTerminalView |
 | BattleLoseUiManager | BattleDefeatView |

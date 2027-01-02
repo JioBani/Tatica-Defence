@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Scenes.Battle.Feature.Synergy;
 using Tatica.Battle.Deployment.Domain.Contracts;
 using Tatica.Battle.Deployment.Infrastructure.Contracts;
-using Tatica.Battle.Synergies.Application;
 using Tatica.Battle.Synergies.Application.Contracts;
 using Tatica.Battle.Synergies.Infrastructure.Contracts;
 using Tatica.Battle.Units.Domain.Contracts;
@@ -22,12 +20,14 @@ namespace Tatica.Battle.Synergies.Infrastructure
         private readonly Dictionary<SynergyAsset, SynergyDefinition> _definitions = new();
         private readonly Dictionary<SynergyDefinition, SynergyController> _controllers = new();
         private readonly Dictionary<UnitSpawnId, SummonedUnit> _deployed = new();
-        private readonly SynergySession _session;
+        private readonly ISynergySession _session;
+        private readonly EventBus _events;
         private readonly IDisposable _placementSubscription;
         private readonly IDisposable _unitSubscription;
 
-        public SynergyBinder(IEnumerable<SynergyController> controllers)
+        public SynergyBinder(IEnumerable<SynergyController> controllers, ISynergyFactory factory, EventBus events)
         {
+            _events = events;
             foreach (SynergyController controller in controllers)
             {
                 SynergyDefinition definition = controller.Activation.Definition.CreateDefinition();
@@ -35,9 +35,9 @@ namespace Tatica.Battle.Synergies.Infrastructure
                 _controllers.Add(definition, controller);
             }
 
-            _session = new SynergySession(_controllers.Keys, this);
-            _placementSubscription = GlobalEventBus.Subscribe<SummonedUnitPlacementChanged>(HandlePlacementChanged);
-            _unitSubscription = GlobalEventBus.Subscribe<SummonedUnitRosterChanged>(HandleSummonedUnitChanged);
+            _session = factory.CreateSession(_controllers.Keys, this);
+            _placementSubscription = _events.Subscribe<SummonedUnitPlacementChanged>(HandlePlacementChanged);
+            _unitSubscription = _events.Subscribe<SummonedUnitRosterChanged>(HandleSummonedUnitChanged);
         }
 
         public void Dispose()
@@ -75,7 +75,7 @@ namespace Tatica.Battle.Synergies.Infrastructure
 
         void ISynergyHost.PublishRecalculated(IReadOnlyList<SynergyDefinition> changed)
         {
-            GlobalEventBus.Publish(new SynergiesRecalculated(
+            _events.Publish(new SynergiesRecalculated(
                 changed.Select(synergy => _controllers[synergy].Activation).ToArray()));
         }
 

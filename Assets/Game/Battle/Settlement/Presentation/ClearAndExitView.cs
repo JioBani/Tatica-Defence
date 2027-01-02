@@ -19,35 +19,26 @@ namespace Tatica.Battle.Settlement.Presentation
 
         private const float ShowAnimationDuration = 0.5f;
 
-        /// <summary>구독 시점에 확보한 라운드 진행 관리자. 표시·확인·구독 해제에 동일 인스턴스를 사용한다.</summary>
         private RoundCoordinator _roundCoordinator;
+
+        /// <summary>전장을 조립할 때 OnEnable보다 먼저 한 번 부른다.</summary>
+        public void SetDependencies(RoundCoordinator roundCoordinator)
+        {
+            _roundCoordinator = roundCoordinator;
+        }
 
         private void OnEnable()
         {
             // 다이얼로그는 항상 닫힌 상태로 시작한다.
             confirmDialogPanel.SetActive(false);
 
-            // 구독할 관리자를 한 번 확보해 보관한다(해제 시 새로 찾지 않고 동일 발행자에서 해제하기 위함).
-            _roundCoordinator = RoundCoordinator.Instance;
-            if (_roundCoordinator != null)
-            {
-                // 현재 엑스트라 진행 여부로 버튼 노출을 초기화한 뒤 변경을 구독한다(남은 패배 횟수 UI와 동일한 초기화+구독 순서).
-                UpdateExitButtonVisibility();
-                _roundCoordinator.IsExtraRoundActive.OnChange += OnExtraRoundActiveChange;
-            }
-            else
-            {
-                Debug.LogError("[ClearAndExitView] RoundCoordinator를 찾을 수 없어 엑스트라 퇴장 버튼 노출을 초기화할 수 없다.");
-            }
+            UpdateExitButtonVisibility();
+            _roundCoordinator.IsExtraRoundActive.OnChange += OnExtraRoundActiveChange;
         }
 
         private void OnDisable()
         {
-            // 구독했던 동일 인스턴스에서만 해제한다(종료 순서에 따라 새 조회로 null을 역참조하지 않도록).
-            if (_roundCoordinator != null)
-            {
-                _roundCoordinator.IsExtraRoundActive.OnChange -= OnExtraRoundActiveChange;
-            }
+            _roundCoordinator.IsExtraRoundActive.OnChange -= OnExtraRoundActiveChange;
         }
 
         /// <summary>엑스트라 진행 여부가 바뀔 때 호출된다.</summary>

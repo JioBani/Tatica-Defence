@@ -2,13 +2,12 @@ using System.Collections.Generic;
 using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Content.Summoners;
 using Tatica.Content.Summoners.Infrastructure;
-using Tatica.Shared.Infrastructure;
 using UnityEngine;
 
 namespace Tatica.Battle.Units.Infrastructure.Contracts
 {
     /// <summary>소환술사의 생성·배치·정리를 관리한다.</summary>
-    public class SummonerRoster : SceneSingleton<SummonerRoster>
+    public class SummonerRoster : MonoBehaviour
     {
         [SerializeField] private BattleEntry battleEntry;
         [SerializeField] private UnitGenerator unitGenerator;
@@ -25,15 +24,8 @@ namespace Tatica.Battle.Units.Infrastructure.Contracts
         /// <summary>스폰된 소환술사 인스턴스 목록(QA 관측용 read-only).</summary>
         public IReadOnlyList<Summoner> SpawnedSummoners => _summoners;
 
-        private void Start()
-        {
-            SpawnSummoners();
-        }
-
-        // ── 스폰 ──
-
-        /// <summary>편성 순서대로 소환술사를 스폰 포인트에 배치한다.</summary>
-        private void SpawnSummoners()
+        /// <summary>편성 순서대로 소환술사를 스폰 포인트에 배치한다. 첫 정비보다 먼저 한 번 부른다.</summary>
+        public void SpawnSummoners()
         {
             if (Formation.Count == 0)
             {

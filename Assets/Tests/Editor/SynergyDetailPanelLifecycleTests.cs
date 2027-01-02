@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Synergy;
+using Tatica.Battle.Synergies.Infrastructure.Contracts;
 using Tatica.Battle.Synergies.Presentation;
 using Tatica.Content.Synergies.Infrastructure;
 using Tatica.Content.Units.Infrastructure;
-using Tatica.Shared.Infrastructure;
+using Tatica.Shared;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -54,7 +54,8 @@ namespace Tests.Editor
             _coordinatorGo.SetActive(false);
             SynergyCoordinator coordinator = _coordinatorGo.AddComponent<SynergyCoordinator>();
             SetPrivateField(coordinator, "_synergyMembersPublic", new Dictionary<SynergyAsset, IReadOnlyList<UnitLoadoutAsset>>());
-            SetSynergyCoordinator(coordinator);
+            var events = new EventBus();
+            _panel.SetDependencies(coordinator, events);
 
             VisualTreeAsset uxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(UxmlPath);
             Assert.That(uxml, Is.Not.Null, UxmlPath);
@@ -67,8 +68,10 @@ namespace Tests.Editor
             SetPrivateField(_panel, "_initialized", true);
             SetPrivateField(_panel, "_root", _root);
             SetPrivateField(_panel, "_closeButton", _closeButton);
-            SetPrivateField(_panel, "_effectSection", new SynergyDetailEffectSection(effectRoot));
-            SetPrivateField(_panel, "_memberList", new SynergyDetailMemberList(memberRoot));
+            SetPrivateField(_panel, "_effectSection", new SynergyDetailEffectSection(effectRoot, events));
+            SetPrivateField(
+                _panel, "_memberList",
+                new SynergyDetailMemberList(memberRoot, summonedUnitRoster: null, coordinator, events));
 
             MethodInfo handleClose = typeof(SynergyDetailPanel).GetMethod(
                 "HandleCloseButton", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -85,7 +88,6 @@ namespace Tests.Editor
         {
             // 편집 모드에서는 OnDisable 이 오지 않으므로 열린 패널의 구독을 직접 끊는다.
             _panel.Hide();
-            SetSynergyCoordinator(null);
 
             if (_go != null)
             {
@@ -297,14 +299,6 @@ namespace Tests.Editor
         }
 
         // ── helpers ──
-
-        private static void SetSynergyCoordinator(SynergyCoordinator coordinator)
-        {
-            FieldInfo field = typeof(SceneSingleton<SynergyCoordinator>).GetField(
-                "_instance", BindingFlags.Static | BindingFlags.NonPublic);
-            Assert.That(field, Is.Not.Null, "SceneSingleton._instance 정적 필드를 찾지 못했다.");
-            field.SetValue(null, coordinator);
-        }
 
         private static void SetPrivateField(object target, string fieldName, object value)
         {

@@ -25,10 +25,17 @@ namespace Tatica.Battle.CameraControl.Presentation
         /// <summary>카메라 전환 버튼. 전투 페이즈에서는 비활성화된다.</summary>
         [SerializeField] private Button cameraToggleButton;
 
+        private RoundCoordinator _roundCoordinator;
+
+        /// <summary>전장을 조립할 때 Awake보다 먼저 한 번 부른다.</summary>
+        public void SetDependencies(RoundCoordinator roundCoordinator)
+        {
+            _roundCoordinator = roundCoordinator;
+        }
+
         private void Awake()
         {
-            // IStateListener 등록
-            RoundCoordinator.Instance.RegisterListener(this);
+            _roundCoordinator.RegisterListener(this);
         }
 
         // IStateListener 명시적 구현
@@ -59,11 +66,7 @@ namespace Tatica.Battle.CameraControl.Presentation
 
         private void OnDestroy()
         {
-            // 씬 언로드(재도전 재로드 등) 시 RoundCoordinator가 먼저 파괴될 수 있어 존재를 확인한다.
-            if (RoundCoordinator.Instance != null)
-            {
-                RoundCoordinator.Instance.UnregisterListener(this);
-            }
+            _roundCoordinator.UnregisterListener(this);
         }
 
         public void SwitchView()
@@ -100,7 +103,7 @@ namespace Tatica.Battle.CameraControl.Presentation
         /// </summary>
         void SetRoundInfo()
         {
-            RoundDefinition roundDefinition = RoundCoordinator.Instance.GetCurrentRoundDefinition();
+            RoundDefinition roundDefinition = _roundCoordinator.GetCurrentRoundDefinition();
 
             Dictionary<string, int> enemyInfos = roundDefinition.Spawns
                 .GroupBy(spawn => spawn.Invader.DisplayName)

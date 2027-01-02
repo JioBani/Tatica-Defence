@@ -55,7 +55,7 @@
 
 - **상태이상 프레임워크** (`StatusEffect`) — 유닛 상태이상/효과 관리 + 게임 이벤트 전달 플러그인 기반. · [infra](../system/infra/StatusEffect.md)
 - **투사체** (`Projectiles`) — 원거리 공격·스킬의 발사체 풀링·발사·명중. · [infra](../system/infra/투사체.md)
-- **전역 이벤트 버스** (`GlobalEventBus`) — 컴포넌트 간 느슨한 결합 이벤트 통지. · [infra](../system/infra/GlobalEventBus.md)
+- **전장별 사건 통지** (`EventBus`) — 컴포넌트 간 느슨한 결합 이벤트 통지. · [infra](../system/infra/EventBus.md)
 - **상태 머신 베이스** (`StateBase`) — 열거형 기반 범용 상태 머신(행동 상태·페이즈 등). · [infra](../system/infra/StateBase.md)
 - **오브젝트 풀** (`ObjectPool`) — 투사체·침략자·UI 등 재사용 풀링. · [infra](../system/infra/ObjectPool.md)
 - **관찰 가능 값** (`Rx`/`RxValue`) — 마나·티어·체력 등 변경 통지. · [infra](../system/infra/Rx.md)

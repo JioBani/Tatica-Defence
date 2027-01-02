@@ -29,139 +29,53 @@ namespace Tatica.Tests.Editor
         private const string SharedUnity = "Tatica.Shared.Unity";
         private const string Abilities = "Tatica.Battle.Abilities";
         private const string AbilitiesUnity = "Tatica.Battle.Abilities.Unity";
+        private const string BattleUnity = "Tatica.Battle.Unity";
+        private const string GameFlowUnity = "Tatica.GameFlow.Unity";
         private const string Bootstrap = "Tatica.Bootstrap";
+        private const string EditorTools = "Tatica.Editor";
+        private const string QaEditor = "Tatica.Qa.Editor";
+        private const string EditorTests = "Tatica.Tests.Editor";
 
         private static readonly string[] PureAssemblies = { Values, Contracts, Domain, Application, Content, Shared, Abilities };
 
-        private static readonly string[] EngineAssemblies = { ContentUnity, SharedUnity, AbilitiesUnity, Bootstrap };
-
-        // 기존 코드가 Assembly-CSharp에 남아 있는 동안만 허용한다. Domain과 항목별 전용 구현은 예외에 넣지 않는다.
-        private static readonly string[] AutoReferencedAssemblies =
+        private static readonly string[] EngineAssemblies =
         {
-            Values, Contracts, Application, Content, ContentUnity, Shared, SharedUnity, Bootstrap,
+            ContentUnity, SharedUnity, AbilitiesUnity, BattleUnity, GameFlowUnity, Bootstrap,
         };
 
-        // 연결하는 유닛·공격·능력치 타입이 이관될 때까지 기본 어셈블리에 둔다. 새 파일이 함께 허용되지 않도록 파일마다 적는다.
-        private static readonly string[] DefaultAssemblyFiles =
-        {
-            "Assets/Game/Battle/CameraControl/Presentation/AspectRatioPolicy.cs",
-            "Assets/Game/Battle/CameraControl/Presentation/BattleCameraController.cs",
-            "Assets/Game/Battle/CameraControl/Presentation/BattlePerspectiveView.cs",
-            "Assets/Game/Battle/CameraControl/Presentation/LetterboxCameraController.cs",
-            "Assets/Game/Battle/CameraControl/Presentation/LetterboxViewport.cs",
-            "Assets/Game/Battle/Combat/Infrastructure/Attacker.cs",
-            "Assets/Game/Battle/Combat/Infrastructure/AttackStrike.cs",
-            "Assets/Game/Battle/Combat/Infrastructure/DamageInputReader.cs",
-            "Assets/Game/Battle/Combat/Infrastructure/IShotExecution.cs",
-            "Assets/Game/Battle/Combat/Infrastructure/Projectile.cs",
-            "Assets/Game/Battle/Combat/Infrastructure/ProjectileGenerator.cs",
-            "Assets/Game/Battle/Combat/Infrastructure/Victim.cs",
-            "Assets/Game/Battle/Combat/Infrastructure/Contracts/AttackContext.cs",
-            "Assets/Game/Battle/Combat/Infrastructure/Contracts/AttackSource.cs",
-            "Assets/Game/Battle/Combat/Infrastructure/Contracts/AttackTarget.cs",
-            "Assets/Game/Battle/Deployment/Infrastructure/RosterDeployedUnits.cs",
-            "Assets/Game/Battle/Deployment/Infrastructure/Contracts/DeploymentCoordinator.cs",
-            "Assets/Game/Battle/Deployment/Infrastructure/Contracts/SummonedUnitPlacementChanged.cs",
-            "Assets/Game/Battle/Economy/Infrastructure/Contracts/EconomyProvider.cs",
-            "Assets/Game/Battle/Effects/Infrastructure/ActionStateHookBinder.cs",
-            "Assets/Game/Battle/Effects/Infrastructure/AttackHitHookBinder.cs",
-            "Assets/Game/Battle/Effects/Infrastructure/EffectHookBinder.cs",
-            "Assets/Game/Battle/Effects/Infrastructure/EffectReactionProvider.cs",
-            "Assets/Game/Battle/Effects/Infrastructure/OnActionStateChangedHookProvider.cs",
-            "Assets/Game/Battle/Effects/Infrastructure/OnAttackHitHookProvider.cs",
-            "Assets/Game/Battle/Effects/Infrastructure/TimedStatModifier.cs",
-            "Assets/Game/Battle/Effects/Infrastructure/UnitEffectTarget.cs",
-            "Assets/Game/Battle/Effects/Infrastructure/Contracts/IEffectReactionSource.cs",
-            "Assets/Game/Battle/Effects/Infrastructure/Contracts/IStatusEffectHook.cs",
-            "Assets/Game/Battle/Effects/Infrastructure/Contracts/IStatusEffectHookProvider.cs",
-            "Assets/Game/Battle/Effects/Infrastructure/Contracts/StatusEffect.cs",
-            "Assets/Game/Battle/Effects/Infrastructure/Contracts/StatusEffectContext.cs",
-            "Assets/Game/Battle/Effects/Infrastructure/Contracts/StatusEffectController.cs",
-            "Assets/Game/Battle/Effects/Infrastructure/Contracts/StatusEffectHookProvider.cs",
-            "Assets/Game/Battle/Effects/Infrastructure/Contracts/UnitEffectAction.cs",
-            "Assets/Game/Battle/Fusion/Infrastructure/RosterFusionUnits.cs",
-            "Assets/Game/Battle/Fusion/Infrastructure/Contracts/FusionCoordinator.cs",
-            "Assets/Game/Battle/Fusion/Infrastructure/Contracts/SummonedUnitFused.cs",
-            "Assets/Game/Battle/Rounds/Infrastructure/Contracts/BattleEntry.cs",
-            "Assets/Game/Battle/Rounds/Infrastructure/Contracts/BattleLost.cs",
-            "Assets/Game/Battle/Rounds/Infrastructure/Contracts/BattleWon.cs",
-            "Assets/Game/Battle/Rounds/Infrastructure/Contracts/MissionCompleted.cs",
-            "Assets/Game/Battle/Rounds/Infrastructure/Contracts/RoundCoordinator.cs",
-            "Assets/Game/Battle/Rounds/Presentation/RoundCounterFormatter.cs",
-            "Assets/Game/Battle/Rounds/Presentation/RoundCounterView.cs",
-            "Assets/Game/Battle/Rounds/Presentation/RoundFailCountView.cs",
-            "Assets/Game/Battle/Rounds/Presentation/RoundPhaseView.cs",
-            "Assets/Game/Battle/Settlement/Presentation/BattleDefeatView.cs",
-            "Assets/Game/Battle/Settlement/Presentation/BattleSettlementAssembler.cs",
-            "Assets/Game/Battle/Settlement/Presentation/BattleSettlementResult.cs",
-            "Assets/Game/Battle/Settlement/Presentation/BattleVictoryView.cs",
-            "Assets/Game/Battle/Settlement/Presentation/ClearAndExitView.cs",
-            "Assets/Game/Battle/Skills/Infrastructure/SkillCaster.cs",
-            "Assets/Game/Battle/Skills/Infrastructure/Contracts/ISkillDependencyReceiver.cs",
-            "Assets/Game/Battle/SummonTerminal/Infrastructure/RosterSummonedUnits.cs",
-            "Assets/Game/Battle/SummonTerminal/Infrastructure/UnitySummonRandom.cs",
-            "Assets/Game/Battle/SummonTerminal/Infrastructure/Contracts/SummonCoordinator.cs",
-            "Assets/Game/Battle/SummonTerminal/Presentation/DeploymentLimitText.cs",
-            "Assets/Game/Battle/SummonTerminal/Presentation/RefundDropZone.cs",
-            "Assets/Game/Battle/SummonTerminal/Presentation/StarRatesPanel.cs",
-            "Assets/Game/Battle/SummonTerminal/Presentation/SummonFailureMessage.cs",
-            "Assets/Game/Battle/SummonTerminal/Presentation/SummonOfferView.cs",
-            "Assets/Game/Battle/SummonTerminal/Presentation/SummonTerminalView.cs",
-            "Assets/Game/Battle/Synergies/Infrastructure/SynergyBinder.cs",
-            "Assets/Game/Battle/Synergies/Infrastructure/SynergyEffectHost.cs",
-            "Assets/Game/Battle/Synergies/Infrastructure/Contracts/SynergiesRecalculated.cs",
-            "Assets/Game/Battle/Synergies/Presentation/SynergyDetailEffectSection.cs",
-            "Assets/Game/Battle/Synergies/Presentation/SynergyDetailMemberList.cs",
-            "Assets/Game/Battle/Synergies/Presentation/SynergyDetailPanel.cs",
-            "Assets/Game/Battle/Synergies/Presentation/SynergyIndicator.cs",
-            "Assets/Game/Battle/Synergies/Presentation/SynergyIndicatorRatioCalculator.cs",
-            "Assets/Game/Battle/Synergies/Presentation/SynergyInfoPanel.cs",
-            "Assets/Game/Battle/Synergies/Presentation/SynergyListPanel.cs",
-            "Assets/Game/Battle/Units/Infrastructure/Invader.cs",
-            "Assets/Game/Battle/Units/Infrastructure/Mover.cs",
-            "Assets/Game/Battle/Units/Infrastructure/Contracts/ActionStateController.cs",
-            "Assets/Game/Battle/Units/Infrastructure/Contracts/InvaderDefeated.cs",
-            "Assets/Game/Battle/Units/Infrastructure/Contracts/SpawnedUnits.cs",
-            "Assets/Game/Battle/Units/Infrastructure/Contracts/SummonedUnit.cs",
-            "Assets/Game/Battle/Units/Infrastructure/Contracts/SummonedUnitDragged.cs",
-            "Assets/Game/Battle/Units/Infrastructure/Contracts/SummonedUnitRoster.cs",
-            "Assets/Game/Battle/Units/Infrastructure/Contracts/SummonedUnitRosterChanged.cs",
-            "Assets/Game/Battle/Units/Infrastructure/Contracts/Summoner.cs",
-            "Assets/Game/Battle/Units/Infrastructure/Contracts/SummonerDowned.cs",
-            "Assets/Game/Battle/Units/Infrastructure/Contracts/SummonerRoster.cs",
-            "Assets/Game/Battle/Units/Infrastructure/Contracts/Unit.cs",
-            "Assets/Game/Battle/Units/Infrastructure/Contracts/UnitGenerator.cs",
-            "Assets/Game/Battle/Units/Presentation/HealthBar.cs",
-            "Assets/Game/Battle/Units/Presentation/Animation/UnitAnimator.cs",
-            "Assets/Game/Battle/Units/Presentation/Stats/StatCell.cs",
-            "Assets/Game/Battle/Units/Presentation/Stats/StatInfoPanel.cs",
-            "Assets/Game/Battle/Units/Presentation/Stats/UnitStatKindExtensions.cs",
-            "Assets/Game/Battle/Waves/Infrastructure/WaveSpawner.cs",
-            "Assets/Game/Battle/Waves/Infrastructure/WaveState.cs",
-            "Assets/Game/Battle/Waves/Infrastructure/Contracts/WaveCleared.cs",
-            "Assets/Game/Battle/Waves/Presentation/InvaderCell.cs",
-            "Assets/Game/Battle/Waves/Presentation/InvaderGrid.cs",
-            "Assets/Game/Battle/Waves/Presentation/InvaderPreview.cs",
-            "Assets/Game/Battle/Waves/Presentation/NextWaveView.cs",
-            "Assets/Game/Battle/Waves/Presentation/RemainingInvaderCountView.cs",
-            "Assets/Game/GameFlow/Infrastructure/BattleExit.cs",
-        };
+        /// <summary>플레이어에 들어가지 않는 어셈블리.</summary>
+        private static readonly string[] EditorAssemblies = { DomainTests, EditorTools, QaEditor, EditorTests };
 
+        /// <summary>시험이 아닌 에디터 도구. 시험 실행기를 쓰지 않아야 한다.</summary>
+        private static readonly string[] EditorToolAssemblies = { EditorTools, QaEditor };
+
+        private static readonly string[] ProjectFolders = { "Assets/Game", "Assets/Editor", "Assets/QA", "Assets/Tests" };
+
+        // 직접 관리하지 않는 플러그인 소스는 Unity 기본 어셈블리에 둔다.
+        private static readonly string[] ExternalFolders = { "Assets/Plugins/" };
+
+        // 에디터 전용 어셈블리에는 Unity가 설정과 상관없이 붙인다. 도구가 실제로 쓰는지는 컴파일된 DLL에서 확인한다.
         private static readonly string[] TestFrameworkAssemblies = { "UnityEngine.TestRunner", "UnityEditor.TestRunner" };
 
         // 엔진을 참조하는 어셈블리에는 Unity가 설정과 상관없이 붙인다. 실제로 쓰는지는 컴파일된 DLL에서 확인한다.
         private static readonly string[] ImplicitUnityAssemblies = { "UnityEngine.UI", "UnityEditor.UI" };
 
-        // 플러그인 연동과 공용 입력 도구를 모은 Shared.Unity만 직접 지정한다. 다른 경계 어셈블리로 번지면 실패한다.
+        // 화면과 연출이 있는 어셈블리만 직접 지정한다. 다른 경계 어셈블리로 번지면 실패한다.
         private static readonly Dictionary<string, string[]> AllowedPackages = new Dictionary<string, string[]>
         {
             [SharedUnity] = new[] { "UniTask", "UnityEngine.UI" },
+            [BattleUnity] = new[] { "UniTask", "UnityEngine.UI", "Unity.TextMeshPro", "Unity.InputSystem" },
+            [QaEditor] = new[] { "UniTask", "UnityEngine.UI", "MCPForUnity.Editor" },
+            [EditorTests] = new[] { "UniTask", "UnityEngine.UI", "Unity.TextMeshPro" },
         };
 
         private static readonly Dictionary<string, string[]> AllowedPlugins = new Dictionary<string, string[]>
         {
             [DomainTests] = new[] { "nunit.framework.dll" },
             [SharedUnity] = new[] { "DOTween.dll" },
+            [BattleUnity] = new[] { "DOTween.dll" },
+            [QaEditor] = new[] { "Newtonsoft.Json.dll" },
+            [EditorTests] = new[] { "nunit.framework.dll", "Newtonsoft.Json.dll", "Mono.Cecil.dll" },
         };
 
         private static readonly Dictionary<string, string[]> AllowedReferences = new Dictionary<string, string[]>
@@ -177,7 +91,20 @@ namespace Tatica.Tests.Editor
             [SharedUnity] = new[] { Shared },
             [Abilities] = new[] { Contracts, Values, Content },
             [AbilitiesUnity] = new[] { Abilities, Contracts, Content, ContentUnity },
-            [Bootstrap] = new[] { Abilities, AbilitiesUnity, Application, Contracts, Content },
+            // 화면과 Unity 연결부는 규칙의 구현을 모르고 계약만 쓴다. 구현을 고르고 잇는 곳은 Bootstrap뿐이다.
+            [BattleUnity] = new[] { Contracts, Values, Content, ContentUnity, Shared, SharedUnity },
+            [GameFlowUnity] = new[] { Contracts, Values },
+            [Bootstrap] = new[]
+            {
+                Abilities, AbilitiesUnity, Application, BattleUnity, Contracts, Values, Content, ContentUnity, Shared, SharedUnity,
+            },
+            [EditorTools] = new[] { Bootstrap, BattleUnity, Contracts, Content, ContentUnity, SharedUnity },
+            [QaEditor] = new[] { BattleUnity, Contracts, Values, Content, ContentUnity, Shared, SharedUnity },
+            [EditorTests] = new[]
+            {
+                EditorTools, QaEditor, Bootstrap, BattleUnity, GameFlowUnity, Application, Contracts, Values, Content, ContentUnity,
+                Shared, SharedUnity,
+            },
         };
 
         [TestCase(AssembliesType.Editor)]
@@ -187,9 +114,7 @@ namespace Tatica.Tests.Editor
             Dictionary<string, string> actualOwners = CompilationPipeline.GetAssemblies(type)
                 .SelectMany(assembly => assembly.sourceFiles.Select(path => (path: path.Replace('\\', '/'), assembly.name)))
                 .ToDictionary(source => source.path, source => source.name);
-            string[] files = FindFiles("Assets/Game", "*.cs")
-                .Concat(FindFiles("Assets/Tests/Editor", "*.cs").Where(path => FindExpectedOwner(path) != null))
-                .ToArray();
+            string[] files = ProjectFolders.SelectMany(folder => FindFiles(folder, "*.cs")).ToArray();
             Assert.That(files, Is.Not.Empty);
 
             var violations = new List<string>();
@@ -203,8 +128,7 @@ namespace Tatica.Tests.Editor
                     continue;
                 }
 
-                // 테스트 어셈블리는 플레이어에 들어가지 않아야 한다.
-                if (expected == DomainTests && type != AssembliesType.Editor)
+                if (EditorAssemblies.Contains(expected) && type != AssembliesType.Editor)
                 {
                     expected = null;
                 }
@@ -217,7 +141,13 @@ namespace Tatica.Tests.Editor
             // 다른 폴더의 파일이 경계 어셈블리에 섞인 경우도 찾는다.
             violations.AddRange(actualOwners
                 .Where(source => AllowedReferences.ContainsKey(source.Value) && !files.Contains(source.Key))
-                .Select(source => $"{source.Key}: 이관 폴더 밖의 파일이 {source.Value}에 포함됨"));
+                .Select(source => $"{source.Key}: 프로젝트 폴더 밖의 파일이 {source.Value}에 포함됨"));
+
+            // 어셈블리 정의가 없는 폴더에 새 소스를 두면 기본 어셈블리로 들어가 참조 방향을 막지 못한다.
+            violations.AddRange(actualOwners
+                .Where(source => source.Value.StartsWith("Assembly-CSharp", StringComparison.Ordinal)
+                    && !ExternalFolders.Any(folder => source.Key.StartsWith(folder, StringComparison.Ordinal)))
+                .Select(source => $"{source.Key}: 기본 어셈블리에 남은 프로젝트 소스"));
 
             Assert.That(violations, Is.Empty, string.Join(Environment.NewLine, violations));
         }
@@ -234,23 +164,22 @@ namespace Tatica.Tests.Editor
                 string[] references = assembly.assemblyReferences.Select(reference => reference.name).ToArray();
                 if (AllowedReferences.TryGetValue(assembly.name, out string[] allowed))
                 {
-                    IEnumerable<string> expected = allowed;
-                    if (assembly.name == DomainTests)
+                    IEnumerable<string> expected = allowed.Concat(FindAllowed(AllowedPackages, assembly.name));
+                    if (EditorAssemblies.Contains(assembly.name))
                     {
-                        expected = allowed.Concat(TestFrameworkAssemblies);
+                        expected = expected.Concat(TestFrameworkAssemblies);
                     }
-                    else if (EngineAssemblies.Contains(assembly.name))
+                    if (UsesEngine(assembly.name))
                     {
-                        expected = allowed.Concat(ImplicitUnityAssemblies).Concat(FindAllowed(AllowedPackages, assembly.name));
+                        expected = expected.Concat(ImplicitUnityAssemblies);
                     }
                     violations.AddRange(references.Except(expected)
                         .Select(reference => $"{assembly.name} → {reference}"));
                 }
                 else
                 {
-                    // 기본 어셈블리는 임시로 자동 참조를 연 대상만 볼 수 있다.
+                    // 기본 어셈블리와 외부 패키지는 프로젝트 코드를 볼 수 없다.
                     violations.AddRange(references.Where(AllowedReferences.ContainsKey)
-                        .Except(AutoReferencedAssemblies)
                         .Select(reference => $"{assembly.name} → {reference}"));
                 }
 
@@ -263,7 +192,8 @@ namespace Tatica.Tests.Editor
 
             string[] names = assemblies.Select(assembly => assembly.name).ToArray();
             Assert.That(PureAssemblies.Concat(EngineAssemblies), Is.SubsetOf(names), "컴파일 목록에 없는 경계 어셈블리가 있다.");
-            Assert.That(names.Contains(DomainTests), Is.EqualTo(type == AssembliesType.Editor));
+            Assert.That(names.Intersect(EditorAssemblies),
+                Is.EquivalentTo(type == AssembliesType.Editor ? EditorAssemblies : new string[0]), "에디터 전용 어셈블리");
             Assert.That(violations, Is.Empty, string.Join(Environment.NewLine, violations));
         }
 
@@ -278,16 +208,27 @@ namespace Tatica.Tests.Editor
         public void CompiledCode_EngineAssemblies_UsesOnlyEngineAndAllowedAssemblies(
             [ValueSource(nameof(EngineAssemblies))] string name)
         {
-            string[] unexpected = FindUsedAssemblies(name)
+            Assert.That(FindUnexpectedAssemblies(name, "UnityEngine"), Is.Empty);
+        }
+
+        [Test]
+        public void CompiledCode_EditorTools_DoesNotUseTestAssemblies(
+            [ValueSource(nameof(EditorToolAssemblies))] string name)
+        {
+            Assert.That(FindUnexpectedAssemblies(name, "UnityEngine", "UnityEditor"), Is.Empty);
+        }
+
+        /// <summary>허용한 참조와 지정한 Unity 기본 모듈을 빼고 DLL이 쓰는 어셈블리.</summary>
+        private static string[] FindUnexpectedAssemblies(string name, params string[] unityRoots)
+        {
+            return FindUsedAssemblies(name)
                 .Except(AllowedReferences[name])
                 .Except(FindAllowed(AllowedPackages, name))
                 .Except(FindAllowed(AllowedPlugins, name).Select(Path.GetFileNameWithoutExtension))
-                .Where(reference => reference != "UnityEngine"
-                    && !(reference.StartsWith("UnityEngine.", StringComparison.Ordinal)
-                        && reference.EndsWith("Module", StringComparison.Ordinal)))
+                .Where(reference => !unityRoots.Any(root => reference == root
+                    || (reference.StartsWith(root + ".", StringComparison.Ordinal)
+                        && reference.EndsWith("Module", StringComparison.Ordinal))))
                 .ToArray();
-
-            Assert.That(unexpected, Is.Empty);
         }
 
         [Test]
@@ -337,16 +278,16 @@ namespace Tatica.Tests.Editor
             {
                 JObject settings = JObject.Parse(File.ReadAllText(path));
                 string name = Path.GetFileNameWithoutExtension(path);
-                bool isTest = name == DomainTests;
+                bool isEditorOnly = EditorAssemblies.Contains(name);
 
                 Assert.That((string)settings["name"], Is.EqualTo(name), path);
-                Assert.That((bool)settings["noEngineReferences"], Is.EqualTo(!EngineAssemblies.Contains(name)), path + ": 엔진 참조");
+                Assert.That((bool)settings["noEngineReferences"], Is.EqualTo(!UsesEngine(name)), path + ": 엔진 참조");
                 Assert.That((bool)settings["overrideReferences"], Is.True, path + ": 플러그인 직접 지정");
-                Assert.That((bool)settings["autoReferenced"], Is.EqualTo(AutoReferencedAssemblies.Contains(name)), path + ": 자동 참조");
+                Assert.That((bool)settings["autoReferenced"], Is.False, path + ": 자동 참조");
                 Assert.That(settings["precompiledReferences"].Values<string>(),
                     Is.EqualTo(FindAllowed(AllowedPlugins, name)), path + ": 플러그인");
                 Assert.That(settings["includePlatforms"].Values<string>(),
-                    Is.EqualTo(isTest ? new[] { "Editor" } : new string[0]), path + ": 플랫폼");
+                    Is.EqualTo(isEditorOnly ? new[] { "Editor" } : new string[0]), path + ": 플랫폼");
 
                 foreach (string reference in settings["references"].Values<string>())
                 {
@@ -365,11 +306,37 @@ namespace Tatica.Tests.Editor
             return exceptions.TryGetValue(name, out string[] allowed) ? allowed : new string[0];
         }
 
+        /// <summary>엔진 없이 도는 것은 순수 어셈블리와 그 시험뿐이다.</summary>
+        private static bool UsesEngine(string name)
+        {
+            return !PureAssemblies.Contains(name) && name != DomainTests;
+        }
+
         private static string FindExpectedOwner(string path)
         {
             if (Regex.IsMatch(path, "^Assets/Tests/Editor/Battle/[^/]+/Domain/"))
             {
                 return DomainTests;
+            }
+
+            if (path.StartsWith("Assets/Tests/Editor/", StringComparison.Ordinal))
+            {
+                return EditorTests;
+            }
+
+            if (path.StartsWith("Assets/Editor/", StringComparison.Ordinal))
+            {
+                return EditorTools;
+            }
+
+            if (path.StartsWith("Assets/QA/Editor/", StringComparison.Ordinal))
+            {
+                return QaEditor;
+            }
+
+            if (path.StartsWith("Assets/Game/GameFlow/Infrastructure/", StringComparison.Ordinal))
+            {
+                return GameFlowUnity;
             }
 
             if (path.StartsWith("Assets/Game/Content/", StringComparison.Ordinal))
@@ -400,12 +367,9 @@ namespace Tatica.Tests.Editor
                 return abilityLayer.Groups[1].Success ? Abilities : AbilitiesUnity;
             }
 
-            // 배치 칸은 기존 보유 목록을 읽고 HUD는 기존 화면과 DOTween을 사용하므로 그 의존성이 정리될 때까지 기본 어셈블리에 둔다.
-            if (path.StartsWith("Assets/Game/Battle/Deployment/Presentation/", StringComparison.Ordinal)
-                || path.StartsWith("Assets/Game/Battle/Hud/Presentation/", StringComparison.Ordinal)
-                || DefaultAssemblyFiles.Contains(path))
+            if (Regex.IsMatch(path, "^Assets/Game/Battle/[^/]+/(Infrastructure|Presentation)/"))
             {
-                return "Assembly-CSharp";
+                return BattleUnity;
             }
 
             Match layer = Regex.Match(path, "^Assets/Game/Battle/[^/]+/(Domain|Application)/(Contracts/)?");

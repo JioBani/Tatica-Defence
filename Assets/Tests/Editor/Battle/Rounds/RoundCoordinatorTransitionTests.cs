@@ -5,7 +5,8 @@ using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
-using Tatica.Battle.Bootstrap;
+using Tatica.Battle.Rounds.Application;
+using Tatica.Battle.Rounds.Application.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using Tatica.Battle.Rounds.Infrastructure.Contracts;
 using Tatica.Battle.Units.Infrastructure.Contracts;
@@ -37,9 +38,8 @@ namespace Tatica.Tests.Editor.Battle.Rounds
         private const double SettleSeconds = 0.1;
 
         private readonly List<string> _trace = new List<string>();
-        private readonly Dictionary<Type, Delegate> _originalHandlers = new Dictionary<Type, Delegate>();
 
-        private Dictionary<Type, Delegate> _eventHandlers;
+        private EventBus _events;
         private GameObject _coordinatorObject;
         private BattlefieldAsset _battlefield;
         private UnitAsset _invaderUnit;
@@ -61,14 +61,7 @@ namespace Tatica.Tests.Editor.Battle.Rounds
             _battleLoseCount = 0;
             _wasExtraActiveAtBattleWin = false;
 
-            // 다른 테스트가 남긴 구독이 통지 횟수에 섞이지 않게 비우고, 종료할 때 그대로 되돌린다.
-            _eventHandlers = (Dictionary<Type, Delegate>)GetField(typeof(GlobalEventBus), "Handlers").GetValue(null);
-            _originalHandlers.Clear();
-            foreach (KeyValuePair<Type, Delegate> handler in _eventHandlers)
-            {
-                _originalHandlers.Add(handler.Key, handler.Value);
-            }
-            _eventHandlers.Clear();
+            _events = new EventBus();
 
             _battlefield = ScriptableObject.CreateInstance<BattlefieldAsset>();
             // 회차는 목록 순서로 정한다. roundIndex는 실제 에셋처럼 순서와 어긋나게 둔다.
@@ -82,13 +75,13 @@ namespace Tatica.Tests.Editor.Battle.Rounds
             SetField(_invader, "unit", _invaderUnit);
 
             _coordinatorObject = new GameObject("RoundCoordinator(Test)");
-            _coordinatorObject.AddComponent<BattleFlowFactory>();
             var battleEntry = _coordinatorObject.AddComponent<BattleEntry>();
             SetField(battleEntry, "battlefield", _battlefield);
             _coordinator = _coordinatorObject.AddComponent<RoundCoordinator>();
             SetField(_coordinator, "battleEntry", battleEntry);
             SetField(_coordinator, "readyPhaseDuration", PhaseDurationSeconds);
             SetField(_coordinator, "endPhaseDuration", PhaseDurationSeconds);
+            _coordinator.SetDependencies(new RoundFlow(_coordinator, new FakePhaseSteps()), _events, new FakeBattleExit());
         }
 
         [TearDown]
@@ -100,12 +93,6 @@ namespace Tatica.Tests.Editor.Battle.Rounds
             }
             finally
             {
-                _eventHandlers.Clear();
-                foreach (KeyValuePair<Type, Delegate> handler in _originalHandlers)
-                {
-                    _eventHandlers.Add(handler.Key, handler.Value);
-                }
-
                 UnityEngine.Object.DestroyImmediate(_coordinatorObject);
                 UnityEngine.Object.DestroyImmediate(_battlefield);
                 UnityEngine.Object.DestroyImmediate(_invader);
@@ -519,8 +506,9 @@ namespace Tatica.Tests.Editor.Battle.Rounds
 
                 AssertTrace();
                 Assert.That(_coordinator.CurrentState, Is.EqualTo(RoundPhase.Ready));
-                Assert.That(_eventHandlers.ContainsKey(typeof(WaveCleared)), Is.False);
-                Assert.That(_eventHandlers.ContainsKey(typeof(SummonerDowned)), Is.False);
+                var handlers = (Dictionary<Type, Delegate>)GetField(typeof(EventBus), "_handlers").GetValue(_events);
+                Assert.That(handlers.ContainsKey(typeof(WaveCleared)), Is.False);
+                Assert.That(handlers.ContainsKey(typeof(SummonerDowned)), Is.False);
             }
         }
 
@@ -690,9 +678,9 @@ namespace Tatica.Tests.Editor.Battle.Rounds
             _coordinator.RegisterListener(new PhaseObserver("뒤", _coordinator, _trace));
             EnableCoordinator();
 
-            GlobalEventBus.Subscribe<MissionCompleted>(HandleMissionCompleted);
-            GlobalEventBus.Subscribe<BattleWon>(HandleBattleWin);
-            GlobalEventBus.Subscribe<BattleLost>(HandleBattleLose);
+            _events.Subscribe<MissionCompleted>(HandleMissionCompleted);
+            _events.Subscribe<BattleWon>(HandleBattleWin);
+            _events.Subscribe<BattleLost>(HandleBattleLose);
 
             _coordinator.StartRound();
         }
@@ -792,14 +780,14 @@ namespace Tatica.Tests.Editor.Battle.Rounds
             }
         }
 
-        private static void PublishWin()
+        private void PublishWin()
         {
-            GlobalEventBus.Publish(new WaveCleared());
+            _events.Publish(new WaveCleared());
         }
 
-        private static void PublishLoss()
+        private void PublishLoss()
         {
-            GlobalEventBus.Publish(new SummonerDowned());
+            _events.Publish(new SummonerDowned());
         }
 
         private void HandleMissionCompleted(MissionCompleted completed)
@@ -849,9 +837,21 @@ namespace Tatica.Tests.Editor.Battle.Rounds
         private static FieldInfo GetField(Type type, string fieldName)
         {
             FieldInfo field = type.GetField(
-                fieldName, BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic);
+                fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.That(field, Is.Not.Null, $"{type.Name}.{fieldName} 필드를 찾지 못했다.");
             return field;
+        }
+
+        /// <summary>이 시험은 전장을 떠나지 않는다.</summary>
+        private sealed class FakeBattleExit : IBattleExit
+        {
+            public void Restart(BattleResult result)
+            {
+            }
+
+            public void ReturnToBattleFront(BattleResult result)
+            {
+            }
         }
 
         /// <summary>지정한 페이즈에 들어갈 때 통지 안에서 다른 요청을 보낸다.</summary>

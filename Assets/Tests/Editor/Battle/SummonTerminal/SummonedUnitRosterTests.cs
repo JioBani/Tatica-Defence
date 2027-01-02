@@ -10,7 +10,8 @@ using Tatica.Battle.Deployment.Domain.Contracts;
 using Tatica.Battle.Deployment.Infrastructure;
 using Tatica.Battle.Deployment.Infrastructure.Contracts;
 using Tatica.Battle.Deployment.Presentation;
-using Tatica.Battle.Fusion.Infrastructure.Contracts;
+using Tatica.Battle.Fusion.Application;
+using Tatica.Battle.Fusion.Infrastructure;
 using Tatica.Battle.SummonTerminal.Infrastructure;
 using Tatica.Battle.Units.Domain.Contracts;
 using Tatica.Battle.Units.Infrastructure.Contracts;
@@ -34,10 +35,15 @@ namespace Tatica.Tests.Editor.Battle.SummonTerminal
         private DeploymentCoordinator _coordinator;
         private GameObject _prefab;
         private BenchSlot[] _benches;
+        private EventBus _events;
+        private FakeConditions _conditions;
 
         [SetUp]
         public void SetUp()
         {
+            _events = new EventBus();
+            _conditions = new FakeConditions();
+
             _pooler = CreateRoot("Pool").AddComponent<ObjectPooler>();
             SetField(_pooler, typeof(ObjectPooler), "poolParent", _pooler.transform);
 
@@ -55,26 +61,25 @@ namespace Tatica.Tests.Editor.Battle.SummonTerminal
             _roster = CreateRoot("Roster").AddComponent<SummonedUnitRoster>();
             SetField(_roster, typeof(SummonedUnitRoster), "unitGenerator", _generator);
 
-            FusionCoordinator fusion = CreateRoot("Fusion").AddComponent<FusionCoordinator>();
-            SetField(fusion, typeof(FusionCoordinator), "summonedUnitRoster", _roster);
-
             GameObject benchParent = CreateRoot("Benches");
             _benches = new[] { CreateBench(benchParent, 3f), CreateBench(benchParent, 5f) };
             _coordinator = CreateRoot("Deployment").AddComponent<DeploymentCoordinator>();
-            SetField(_coordinator, typeof(DeploymentCoordinator), "summonedUnitRoster", _roster);
             SetField(_coordinator, typeof(DeploymentCoordinator), "benchParent", benchParent);
             SetField(_coordinator, typeof(DeploymentCoordinator), "battlefieldParent", CreateRoot("Battlefield"));
+            foreach (BenchSlot bench in _benches)
+            {
+                bench.SetDependencies(_coordinator, messages: null);
+            }
+            ConnectDeployment();
 
             _notices.Clear();
-            GlobalEventBus.Subscribe<SummonedUnitPlacementChanged>(RecordPlacement);
-            GlobalEventBus.Subscribe<SummonedUnitRosterChanged>(RecordChange);
+            _events.Subscribe<SummonedUnitPlacementChanged>(RecordPlacement);
+            _events.Subscribe<SummonedUnitRosterChanged>(RecordChange);
         }
 
         [TearDown]
         public void TearDown()
         {
-            GlobalEventBus.Unsubscribe<SummonedUnitPlacementChanged>(RecordPlacement);
-            GlobalEventBus.Unsubscribe<SummonedUnitRosterChanged>(RecordChange);
             foreach (UnityEngine.Object created in _created)
             {
                 // 풀로 돌아간 소환수는 풀과 함께 먼저 사라졌을 수 있다.
@@ -141,6 +146,9 @@ namespace Tatica.Tests.Editor.Battle.SummonTerminal
         {
             _benches[0].transform.position = new Vector3(firstX, firstY);
             _benches[1].transform.position = new Vector3(secondX, secondY);
+
+            // 위치 순서는 배치를 만들 때 정해진다.
+            ConnectDeployment();
 
             _roster.AddToBench(Spawn(1));
             _roster.AddToBench(Spawn(2));
@@ -284,14 +292,19 @@ namespace Tatica.Tests.Editor.Battle.SummonTerminal
             _notices.Add($"{dto.Change} {dto.SummonedUnit.SpawnId} {dto.SummonedUnit.gameObject.activeSelf}");
         }
 
-        /// <summary>씬에서 찾은 칸을 그대로 쓰고, 라운드와 터미널이 정하는 조건만 정비 중으로 바꾼다.</summary>
+        /// <summary>씬에서 찾은 칸으로 배치를 만들어 연결한다. 라운드와 터미널이 정하는 조건만 시험이 정한다.</summary>
+        private void ConnectDeployment()
+        {
+            var deployment = new DeploymentFlow(
+                _coordinator.CreateCells(), new RosterDeployedUnits(_roster, _coordinator.GetPosition, _events),
+                _conditions, new FusionFlow(new RosterFusionUnits(_roster, messages: null, _events)));
+            _coordinator.SetDependencies(deployment);
+            _roster.SetDependencies(deployment, _events);
+        }
+
         private void BeginMaintenance()
         {
-            Dictionary<CellId, Vector3> positions = _benches.ToDictionary(
-                bench => _coordinator.GetCellId(bench.transform), bench => bench.transform.position);
-            SetField(_coordinator, typeof(DeploymentCoordinator), "_flow", new DeploymentFlow(
-                positions.Keys, new RosterDeployedUnits(_roster, cell => positions[cell]),
-                new MaintenanceConditions(), FusionCoordinator.Instance.Fusion));
+            _conditions.IsMaintenance = true;
         }
 
         /// <summary>소환수를 들어 칸 위로 옮긴다. 놓는 것은 시험이 한다.</summary>
@@ -359,9 +372,9 @@ namespace Tatica.Tests.Editor.Battle.SummonTerminal
             type.GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value);
         }
 
-        private sealed class MaintenanceConditions : IDeploymentConditions
+        private sealed class FakeConditions : IDeploymentConditions
         {
-            public bool IsMaintenance => true;
+            public bool IsMaintenance { get; set; }
 
             public int DeploymentLimit => 1;
         }

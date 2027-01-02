@@ -1,4 +1,5 @@
 ﻿using System;
+using Tatica.Battle.Combat.Application.Contracts;
 using Tatica.Battle.Combat.Infrastructure.Contracts;
 using Tatica.Battle.Rounds.Domain.Contracts;
 using Tatica.Battle.Rounds.Infrastructure.Contracts;
@@ -8,7 +9,7 @@ using UnityEngine;
 namespace Tatica.Battle.Combat.Infrastructure
 {
     /// <summary>투사체를 풀에서 꺼내 발사한다.</summary>
-    public class ProjectileGenerator : SceneSingleton<ProjectileGenerator>
+    public class ProjectileGenerator : MonoBehaviour
     {
         [SerializeField] private GameObject projectilePrefab;
         [SerializeField] private Transform projectileParent;
@@ -17,7 +18,14 @@ namespace Tatica.Battle.Combat.Infrastructure
         [SerializeField] private ObjectPooler objectPooler;
         [SerializeField] private RoundCoordinator roundCoordinator;
 
+        private ICombatResolver _combat;
         private Func<BattleAttempt> _readBattle; // 발사마다 할당하지 않도록 재사용한다.
+
+        /// <summary>전장을 조립할 때 첫 발사보다 먼저 한 번 부른다.</summary>
+        public void SetDependencies(ICombatResolver combat)
+        {
+            _combat = combat;
+        }
 
         /// <summary>전투 중이고 대상이 전장에 있는지 알린다. 정비 중에는 미리보기 침략자가 사거리에 들 수 있다.</summary>
         public bool CanLaunchAt(AttackTarget target)
@@ -33,7 +41,7 @@ namespace Tatica.Battle.Combat.Infrastructure
             GameObject spawned = objectPooler.Spawn(projectilePrefab, projectileParent);
             try
             {
-                spawned.GetComponent<Projectile>().Launch(attacker, target, execution, objectPooler, _readBattle);
+                spawned.GetComponent<Projectile>().Launch(attacker, target, execution, _combat, _readBattle);
             }
             catch
             {

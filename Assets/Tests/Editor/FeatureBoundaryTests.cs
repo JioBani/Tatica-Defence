@@ -22,8 +22,9 @@ namespace Tatica.Tests.Editor
         private const string ComponentNamespace = "Tatica.Battle.Effects.Components";
         private const string ComponentAssembly = "Tatica.Battle.Abilities";
         private const string SampleRoot = "Tatica.Tests.Editor.BoundarySamples";
-        private const string DefaultAssembly = "Assembly-CSharp";
-        private const string TestAssembly = "Assembly-CSharp-Editor";
+        private const string BattleAssembly = "Tatica.Battle.Unity";
+        private const string GameFlowAssembly = "Tatica.GameFlow.Unity";
+        private const string TestAssembly = "Tatica.Tests.Editor";
 
         private static readonly Dictionary<string, string> PureAssemblyLayers = new Dictionary<string, string>
         {
@@ -47,7 +48,7 @@ namespace Tatica.Tests.Editor
         {
             _resolver = new DefaultAssemblyResolver();
             IEnumerable<string> folders = CompilationPipeline.GetAssemblies(AssembliesType.Editor)
-                .Where(assembly => assembly.name == DefaultAssembly || assembly.name == TestAssembly)
+                .Where(assembly => assembly.name == BattleAssembly || assembly.name == GameFlowAssembly || assembly.name == TestAssembly)
                 .SelectMany(assembly => assembly.allReferences.Append(assembly.outputPath))
                 .Select(Path.GetDirectoryName)
                 .Distinct();
@@ -108,7 +109,7 @@ namespace Tatica.Tests.Editor
         [Test]
         public void CompiledCode_GameFlow_UsesBattleOnlyThroughContracts()
         {
-            using (ModuleDefinition module = ReadModule(DefaultAssembly))
+            using (ModuleDefinition module = ReadModule(GameFlowAssembly))
             {
                 TypeDefinition[] types = module.Types
                     .Where(type => type.Namespace.StartsWith(GameFlowRoot + ".", StringComparison.Ordinal)).ToArray();
@@ -123,7 +124,7 @@ namespace Tatica.Tests.Editor
         {
             var violations = new List<string>();
             var features = new HashSet<string>();
-            foreach (string name in PureAssemblyLayers.Keys.Append(DefaultAssembly))
+            foreach (string name in PureAssemblyLayers.Keys.Append(BattleAssembly))
             {
                 using (ModuleDefinition module = ReadModule(name))
                 {

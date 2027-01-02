@@ -3,12 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
-using Scenes.Battle.Feature.Synergy;
 using Tatica.Battle.Synergies.Infrastructure.Contracts;
 using Tatica.Battle.Synergies.Presentation;
 using Tatica.Content.Synergies.Infrastructure;
 using Tatica.Shared;
-using Tatica.Shared.Infrastructure;
 using Tests.Editor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -20,8 +18,7 @@ namespace Tatica.Tests.Editor.Battle.Hud
     {
         private readonly List<UnityEngine.Object> _created = new List<UnityEngine.Object>();
 
-        private FieldInfo _coordinatorInstance;
-        private object _originalCoordinator;
+        private EventBus _events;
         private SynergyListPanel _panel;
         private SynergyIndicator[] _indicators;
         private SynergyActivation[] _activations;
@@ -29,11 +26,8 @@ namespace Tatica.Tests.Editor.Battle.Hud
         [SetUp]
         public void SetUp()
         {
-            _coordinatorInstance = GetField(typeof(SceneSingleton<SynergyCoordinator>), "_instance");
-            _originalCoordinator = _coordinatorInstance.GetValue(null);
-
+            _events = new EventBus();
             SynergyCoordinator coordinator = CreateObject("SynergyCoordinator").AddComponent<SynergyCoordinator>();
-            _coordinatorInstance.SetValue(null, coordinator);
 
             _activations = new[] { CreateActivation(), CreateActivation() };
             var registered = (Dictionary<SynergyAsset, SynergyActivation>)
@@ -44,6 +38,7 @@ namespace Tatica.Tests.Editor.Battle.Hud
             }
 
             _panel = CreateObject("SynergyListPanel").AddComponent<SynergyListPanel>();
+            _panel.SetDependencies(coordinator, _events);
             _indicators = new[] { CreateIndicator("A"), CreateIndicator("B"), CreateIndicator("남는 칸") };
         }
 
@@ -51,7 +46,6 @@ namespace Tatica.Tests.Editor.Battle.Hud
         public void TearDown()
         {
             Invoke(_panel, "OnDisable");
-            _coordinatorInstance.SetValue(null, _originalCoordinator);
             foreach (UnityEngine.Object created in _created)
             {
                 // 인디케이터는 부모 패널과 함께 이미 파괴되었을 수 있다.
@@ -127,15 +121,15 @@ namespace Tatica.Tests.Editor.Battle.Hud
             Invoke(_panel, "Start");
         }
 
-        private static void Recalculate(SynergyActivation activation)
+        private void Recalculate(SynergyActivation activation)
         {
             activation.Recalculate(1);
-            GlobalEventBus.Publish(new SynergiesRecalculated(activation));
+            _events.Publish(new SynergiesRecalculated(activation));
         }
 
-        private static int CountSubscriptions()
+        private int CountSubscriptions()
         {
-            var handlers = (Dictionary<Type, Delegate>)GetField(typeof(GlobalEventBus), "Handlers").GetValue(null);
+            var handlers = (Dictionary<Type, Delegate>)GetField(typeof(EventBus), "_handlers").GetValue(_events);
             return handlers.TryGetValue(typeof(SynergiesRecalculated), out Delegate handler)
                 ? handler.GetInvocationList().Length
                 : 0;
@@ -197,7 +191,7 @@ namespace Tatica.Tests.Editor.Battle.Hud
         private static FieldInfo GetField(Type type, string fieldName)
         {
             FieldInfo field = type.GetField(
-                fieldName, BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic);
+                fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.That(field, Is.Not.Null, $"{type.Name}.{fieldName} 필드를 찾지 못했다.");
             return field;
         }
